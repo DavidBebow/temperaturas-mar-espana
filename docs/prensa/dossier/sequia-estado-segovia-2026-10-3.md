@@ -6,7 +6,7 @@
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Lluvia desde el 1 de octubre en Segovia: 159.9 mm.
+- Lluvia desde el 1 de octubre en Segovia: 160.4 mm.
 - Días sin lluvia de 1 mm en la capital: 1.
 
 ## Fuente y método

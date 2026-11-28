@@ -1,4 +1,4 @@
-# Granada está en sequía severa a cierre de octubre: SPI a 6 meses de −1,50, el 89 % de la lluvia normal del año hidrológico
+# Granada está en sequía severa a cierre de octubre: SPI a 6 meses de −1,50, el 87 % de la lluvia normal del año hidrológico
 
 **Dato:** Nivel 3 (Sequía severa); SPI-3 −0,51, SPI-6 −1,50, SPI-12 1,13.  
 **Fecha del dato:** 31 de octubre de 2026  
@@ -7,7 +7,7 @@
 
 ## Contexto
 - Lluvia desde el 1 de octubre en Granada: 73.7 mm.
-- Días sin lluvia de 1 mm en la capital: 7.
+- Días sin lluvia de 1 mm en la capital: 8.
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es

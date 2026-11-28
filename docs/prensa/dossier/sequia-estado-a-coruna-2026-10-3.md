@@ -1,4 +1,4 @@
-# A Coruña está en sequía severa a cierre de octubre: SPI a 6 meses de −1,75, el 86 % de la lluvia normal del año hidrológico
+# A Coruña está en sequía severa a cierre de octubre: SPI a 6 meses de −1,75, el 84 % de la lluvia normal del año hidrológico
 
 **Dato:** Nivel 3 (Sequía severa); SPI-3 −1,04, SPI-6 −1,75, SPI-12 0,11.  
 **Fecha del dato:** 31 de octubre de 2026  
@@ -7,7 +7,7 @@
 
 ## Contexto
 - Lluvia desde el 1 de octubre en A Coruña: 217.6 mm.
-- Días sin lluvia de 1 mm en la capital: 0.
+- Días sin lluvia de 1 mm en la capital: 1.
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es

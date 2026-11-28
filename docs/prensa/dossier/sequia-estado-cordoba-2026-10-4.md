@@ -7,7 +7,7 @@
 
 ## Contexto
 - Lluvia desde el 1 de octubre en Córdoba: 97.1 mm.
-- Días sin lluvia de 1 mm en la capital: 4.
+- Días sin lluvia de 1 mm en la capital: 5.
 - Embalses de la provincia al 74.2 % (hace un año 46.7 %; media de 10 años 31.3 %): el agua embalsada es del año hidrológico anterior, que fue húmedo (SPI a 12 meses 0,59). La sequía meteorológica ha empezado antes de que se note en los pantanos.
 
 ## Fuente y método
