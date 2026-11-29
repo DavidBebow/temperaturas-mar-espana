@@ -1,7 +1,7 @@
 # Sequía cálida en Córdoba: sequía extrema y 2,6 °C más que lo normal en noviembre de 2026
 
-**Dato:** Córdoba está en «sequía extrema» en el Monitor de sequía (SPI-12 de 0,6) y la media de noviembre de 2026 hasta el 27 de noviembre de 2026 es de 16,4 °C, 2,6 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
-**Fecha del dato:** 27 de noviembre de 2026  
+**Dato:** Córdoba está en «sequía extrema» en el Monitor de sequía (SPI-12 de 0,6) y la media de noviembre de 2026 hasta el 28 de noviembre de 2026 es de 16,3 °C, 2,6 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
+**Fecha del dato:** 28 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Córdoba  
 **Citabilidad:** media · **Exclusivo:** sí
 
