@@ -65,7 +65,7 @@ def slug(s: str) -> str:
 
 def titulo_est(nombre: str) -> str:
     peq = {"de", "del", "la", "las", "el", "los", "y", "en", "a", "al", "d'"}
-    ps = [w.capitalize() for w in (nombre or "").split()]
+    ps = [("(" + w[1:].capitalize() if w.startswith("(") else w.capitalize()) for w in (nombre or "").split()]
     return " ".join(w.lower() if (i and w.lower().rstrip(",") in peq) else w for i, w in enumerate(ps))
 
 
@@ -224,6 +224,81 @@ def _generico(p, ests):
     return [{"n": str(v), "t": k.replace("_", " "), "tono": "calor"} for k, v in list(c.items())[:3] if isinstance(v, (int, float))]
 
 
+def svg_reparto(titulo, sub, partes, pie):
+    """Una barra horizontal partida en tramos: partes = [(etiqueta, n, color, color_texto)]. Sirve para «cuántas estaciones»."""
+    w, h = 760, 300
+    tot = sum(n for _, n, _, _ in partes) or 1
+    x, cu = 24, []
+    for et, n, col, tc in partes:
+        ww = 712 * n / tot
+        cu.append(f'<rect x="{x:.1f}" y="110" width="{ww:.1f}" height="64" fill="{col}" stroke="#fff" stroke-width="2"/>')
+        if ww > 34:
+            cu.append(_t(x + ww / 2, 150, n, 26, tc, "middle", 700))
+        x += ww
+    x = 24
+    for i, (et, n, col, tc) in enumerate(partes):
+        y = 206 + i * 22
+        cu.append(f'<rect x="24" y="{y - 11}" width="12" height="12" fill="{col}"/>' + _t(44, y, f"{et}: {n} de {tot} estaciones", 12.5, TINTA))
+    return svg_base(w, h, titulo, sub, "".join(cu), pie)
+
+
+def _dif(ests, a, b):
+    """Estaciones con ambos valores, ordenadas por (b - a) descendente: [(dif, estacion)]."""
+    r = [(e["p"]["cifra"][b] - e["p"]["cifra"][a], e) for e in ests if e["p"]["cifra"].get(a) is not None and e["p"]["cifra"].get(b) is not None]
+    return sorted(r, key=lambda x: -x[0])
+
+
+def _desarrollo_g3(nac, ests):
+    c = nac["cifra"]
+    sin = sorted([e for e in ests if e["p"]["cifra"]["mas_calidos"] == 0], key=lambda e: -e["p"]["cifra"]["anios_previos"])
+    con = sorted(ests, key=lambda e: -e["p"]["cifra"]["mas_calidos"])
+    d = []
+    if sin:
+        e = sin[0]
+        d.append({"n": str(e["p"]["cifra"]["anios_previos"]), "t": f"años de serie anteriores a 1990 en {e['nombre']}, la estación con más serie entre las {len(sin)} donde ninguno iguala el año más frío reciente ({e['p']['cifra']['anio_frio']}).", "tono": "calor"})
+    ya = [e for e in ests if e["p"]["cifra"]["mas_calidos"] == 1]
+    d.append({"n": str(c["uno"]), "t": "estaciones más donde solo un año anterior a 1990 fue igual de cálido o más. Entre ellas, " + ", ".join(e["nombre"] for e in ya[:3]) + "." if ya else
+              "estaciones más donde solo un año anterior a 1990 fue igual de cálido o más.", "tono": "calor"})
+    if con:
+        e = con[0]
+        k = e["p"]["cifra"]
+        d.append({"n": f"{k['mas_calidos']} de {k['anios_previos']}", "t": f"años anteriores a 1990 fueron igual de cálidos o más que el año más frío reciente en {e['nombre']}, la estación donde más ocurre. "
+                  f"En {c['total'] - c['ninguno']} de {c['total']} estaciones aún hay algún año anterior a 1990 así de cálido.", "tono": "frio", "matiz": True})
+    return d
+
+
+def _desarrollo_g45(regla, nac, ests):
+    c = nac["cifra"]
+    d = []
+    if regla == "G4":
+        s30 = _dif(ests, "d30_antes", "d30_ahora")
+        s35 = _dif(ests, "d35_antes", "d35_ahora")
+        if s30:
+            dif, e = s30[0]
+            d.append({"n": f"+{n_es(dif, 0)}", "t": f"días al año de 30 °C o más en {e['nombre']} ({n_es(e['p']['cifra']['d30_antes'], 0)} a {n_es(e['p']['cifra']['d30_ahora'], 0)}), el mayor aumento entre las estaciones.", "tono": "calor"})
+        if s35:
+            dif, e = s35[0]
+            d.append({"n": f"{n_es(e['p']['cifra']['d35_antes'], 1)} a {n_es(e['p']['cifra']['d35_ahora'], 1)}", "t": f"días al año de 35 °C o más en {e['nombre']}, el mayor salto en los días muy calurosos.", "tono": "calor"})
+        if s30:
+            dif, e = s30[-1]
+            d.append({"n": (f"+{n_es(dif, 0)}" if dif >= 0 else n_es(dif, 0)), "t": f"días al año de 30 °C o más en {e['nombre']}, la estación con menos cambio"
+                      + (": aun así, no baja." if dif >= 0 else ": allí hay menos días que antes."), "tono": "frio", "matiz": True})
+    else:
+        sn = _dif(ests, "noches_antes", "noches_ahora")
+        sh = sorted([(e["p"]["cifra"]["heladas_ahora"] - e["p"]["cifra"]["heladas_antes"], e) for e in ests if e["p"]["cifra"].get("heladas_antes") is not None and e["p"]["cifra"].get("heladas_ahora") is not None], key=lambda x: x[0])
+        if sn:
+            dif, e = sn[0]
+            d.append({"n": f"{n_es(e['p']['cifra']['noches_antes'], 1)} a {n_es(e['p']['cifra']['noches_ahora'], 1)}", "t": f"noches al año de 20 °C o más en {e['nombre']}, el mayor aumento entre las estaciones.", "tono": "calor"})
+        if sh:
+            dif, e = sh[0]
+            d.append({"n": f"{n_es(e['p']['cifra']['heladas_antes'], 1)} a {n_es(e['p']['cifra']['heladas_ahora'], 1)}", "t": f"días de helada al año en {e['nombre']}, la mayor bajada entre las estaciones.", "tono": "frio"})
+        if sn:
+            dif, e = sn[-1]
+            d.append({"n": f"{n_es(e['p']['cifra']['noches_antes'], 1)} a {n_es(e['p']['cifra']['noches_ahora'], 1)}", "t": f"noches de 20 °C o más en {e['nombre']}, la estación con menos cambio: "
+                      + ("allí hay menos noches cálidas que antes, al contrario que en casi todas las demás." if dif < 0 else "también sube, pero menos que en el resto."), "tono": "frio", "matiz": True})
+    return d
+
+
 def historia_nacional(raiz: Path, nac: dict, piezas: list, ref: dict, datos_hasta: str) -> tuple[str, dict]:
     regla = nac["regla"]
     fecha = nac["fecha_dato"][:10]
@@ -270,16 +345,44 @@ def historia_nacional(raiz: Path, nac: dict, piezas: list, ref: dict, datos_hast
         metodo = ("Para cada estación y cada día del año se calcula, con 1961-1990 y una ventana de ± 7 días, el percentil 90 de la máxima y el percentil 10. "
                   "Por definición, el 10 % de los días de ese periodo queda por encima del primero. Se cuenta qué parte de los días del año en curso lo supera.")
     else:
-        pares = {"G3": [], "G4": [("Días de 30 °C o más", c.get("d30_antes"), c.get("d30_ahora"), "días"), ("Días de 35 °C o más", c.get("d35_antes"), c.get("d35_ahora"), "días")],
-                 "G5": [("Noches de 20 °C o más", c.get("noches_antes"), c.get("noches_ahora"), "noches"), ("Días con helada", c.get("heladas_antes"), c.get("heladas_ahora"), "días")]}[regla]
-        if not pares:
-            pares = [("Años anteriores a 1990 igual de cálidos o más", c.get("total", 0), c.get("ninguno", 0), "est.")]
-        svg = svg_antes_ahora(nac["titular"][:84], "Mediana de estaciones de AEMET con serie larga", [x for x in pares if x[1] is not None and x[2] is not None], pie)
-        csv_rows = [["indicador", "antes_1961_1990", "periodo_reciente"]] + [[a, b, d] for a, b, d, _ in pares]
-        gtit = nac["titular"][:84]
-        cifras = [{"n": n_es(pares[0][2], 0) if pares else "", "l": pares[0][0].lower() + " (periodo reciente)", "tono": "calor"}] if pares else []
-        desarrollo = _generico(nac, ests)
-        metodo = nac.get("serie_txt", "")
+        pr = ref.get("periodo_reciente") or [2011, 2025]
+        pa = ref.get("periodo_antiguo") or [1961, 1990]
+        per_rec, per_ant = f"{pr[0]}-{pr[1]}", f"{pa[0]}-{pa[1]}"
+        yc = c.get("anio_cerrado")
+        if regla == "G3":
+            gtit = "Años de antes de 1990 que igualan al año más frío de hoy"
+            sub_g = f"Estaciones de AEMET con serie larga · año más frío de los diez últimos (hasta {yc})"
+            otras = c["total"] - c["ninguno"] - c["uno"]
+            partes = [("Ningún año anterior a 1990 lo iguala", c["ninguno"], CALOR, "#fff"), ("Solo uno lo iguala", c["uno"], CALOR_SUAVE, TINTA), ("Dos o más lo igualan", otras, RAYA, TINTA)]
+            svg = svg_reparto(gtit, sub_g, partes, pie)
+            csv_rows = [["grupo", "estaciones"]] + [[a, b] for a, b, _, _ in partes]
+            cifras = [{"n": f"{c['ninguno']} de {c['total']}", "l": "estaciones donde el año más frío de la última década supera a todos los anteriores a 1990", "tono": "calor"},
+                      {"n": str(c["uno"]), "l": "estaciones donde solo lo iguala un año anterior a 1990", "tono": "calor"},
+                      {"n": str(c["total"]), "l": "estaciones de AEMET con 25 años o más anteriores a 1990", "tono": "otros"}]
+            desarrollo = _desarrollo_g3(nac, ests)
+            metodo = ("Para cada estación se calcula la temperatura media de cada año como la media de (máxima + mínima) / 2, con años de al menos 350 días de datos. "
+                      "Se toma el año más frío de los diez últimos años completos y se cuenta cuántos años anteriores a 1990 fueron igual de cálidos o más. Solo cuentan las estaciones con al menos 25 años anteriores a 1990.")
+        else:
+            if regla == "G4":
+                pares = [("Días de 30 °C o más", c["d30_antes"], c["d30_ahora"], "días"), ("Días de 35 °C o más", c["d35_antes"], c["d35_ahora"], "días")]
+                gtit = f"Días al año de 30 °C o más y de 35 °C o más: {per_ant} frente a {per_rec}"
+                cifras = [{"n": f"{n_es(c['d30_ahora'], 0)} días", "l": f"al año con máxima de 30 °C o más en {per_rec} (en {per_ant}: {n_es(c['d30_antes'], 0)})", "tono": "calor"},
+                          {"n": f"{n_es(c['primero_dias_antes'], 0)} días antes", "l": "llega el primer día de 30 °C del año", "tono": "calor"},
+                          {"n": f"{n_es(c['ultimo_dias_despues'], 0)} días después", "l": "llega el último día de 30 °C del año", "tono": "calor"},
+                          {"n": str(c["estaciones"]), "l": "estaciones de AEMET (mediana)", "tono": "otros"}]
+                metodo = ("Para cada estación se cuentan los días de cada año con máxima de 30 °C o más (y de 35 °C o más), con años de al menos 350 días de datos, y se promedia cada periodo. "
+                          "La cifra nacional es la mediana de lo que publica cada estación. El primer y el último día de 30 °C se miden en día del año.")
+            else:
+                pares = [("Noches de 20 °C o más", c["noches_antes"], c["noches_ahora"], "noches"), ("Días con helada", c["heladas_antes"], c["heladas_ahora"], "días")]
+                gtit = f"Noches de 20 °C o más y días de helada al año: {per_ant} frente a {per_rec}"
+                cifras = [{"n": f"{n_es(c['noches_ahora'], 1)} noches", "l": f"al año con mínima de 20 °C o más en {per_rec} (en {per_ant}: {n_es(c['noches_antes'], 1)})", "tono": "calor"},
+                          {"n": f"{n_es(c['heladas_ahora'], 1)} días", "l": f"al año con helada (mínima de 0 °C o menos) en {per_rec} (en {per_ant}: {n_es(c['heladas_antes'], 1)})", "tono": "frio"},
+                          {"n": str(c["estaciones"]), "l": "estaciones de AEMET (mediana)", "tono": "otros"}]
+                metodo = ("Para cada estación se cuentan los días de cada año con mínima de 20 °C o más (noche tropical) y con mínima de 0 °C o menos (helada), con años de al menos 350 días de datos, "
+                          "y se promedia cada periodo. La cifra nacional es la mediana de lo que publica cada estación.")
+            svg = svg_antes_ahora(gtit, f"Mediana de {c['estaciones']} estaciones de AEMET con serie larga · {per_ant} y {per_rec}", pares, pie)
+            csv_rows = [["indicador", f"antes_{per_ant}", f"periodo_{per_rec}"]] + [[a, b, d] for a, b, d, _ in pares]
+            desarrollo = _desarrollo_g45(regla, nac, ests)
     (graf_dir / f"{hid}.svg").write_text(svg, encoding="utf-8")
     (graf_dir / f"{hid}.csv").write_text("\n".join(",".join(str(x) for x in r) for r in csv_rows) + "\n", encoding="utf-8")
     grafico = {"titulo": gtit, "leyenda": [], "pie": pie, "svg": f"prensa/noticias/graficos/{hid}.svg", "png": None, "ancho": 760,
