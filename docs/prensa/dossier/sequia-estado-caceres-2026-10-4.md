@@ -6,8 +6,8 @@
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Lluvia desde el 1 de octubre en Cáceres: 144.0 mm.
-- Días sin lluvia de 1 mm en la capital: 0.
+- Lluvia desde el 1 de octubre en Cáceres: 145.9 mm.
+- Días sin lluvia de 1 mm en la capital: 1.
 - Embalses de la provincia al 60.2 % (hace un año 59.7 %; media de 10 años 54.4 %): el agua embalsada es del año hidrológico anterior, que fue húmedo (SPI a 12 meses 0,49). La sequía meteorológica ha empezado antes de que se note en los pantanos.
 
 ## Fuente y método
