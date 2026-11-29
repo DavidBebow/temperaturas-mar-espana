@@ -877,5 +877,15 @@ def bloque_cambio(hoy: date, raiz: Path = RAIZ) -> dict:
     if not nac:
         return {"dato_hasta": f.get("datos_hasta"), "pieza": None, "n_piezas": 0, "avisos": ["sin piezas nacionales"]}
     x = nac[hoy.toordinal() % len(nac)]
-    return {"dato_hasta": x.get("fecha_dato") or f.get("datos_hasta"), "n_piezas": len(nac), "avisos": [],
-            "pieza": {k: x.get(k) for k in ("regla", "id", "titular", "frase", "cifra", "limites", "serie_txt")}}
+    pieza = {k: x.get(k) for k in ("regla", "id", "titular", "frase", "cifra", "limites", "serie_txt")}
+    avisos = []
+    try:  # la ficha (historia + gráfico + CSV) de las piezas; si falla, la portada pinta el bloque sin enlace a la ficha
+        import ficha_cambio as _fc
+        fi = _fc.generar(raiz).get(x["regla"])
+        if fi:
+            pieza.update({"noticia_id": fi["noticia_id"], "nota": fi["nota"], "grafico": fi["grafico"], "cifra_grande": fi["cifra_grande"]})
+        else:
+            avisos.append("ficha del cambio: sin historia para " + x["regla"])
+    except Exception as e:  # noqa: BLE001
+        avisos.append(f"ficha del cambio: {type(e).__name__}: {str(e)[:100]}")
+    return {"dato_hasta": x.get("fecha_dato") or f.get("datos_hasta"), "n_piezas": len(nac), "avisos": avisos, "pieza": pieza}

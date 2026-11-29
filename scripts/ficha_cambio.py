@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""Ficha de noticia de la familia «generaciones» (G1-G5) · 29-11-2026.
+
+Convierte las piezas de `docs/prensa/almacen/generaciones.json` (las escribe el detector) en historias en el MISMO formato que las de
+`redaccion_prensa.py` (`docs/prensa/noticias/historias/<id>.json`), para que `cg-sala-prensa-portada` 7.7.0 las pinte como ficha en
+`/prensa/noticia/<id>/` y `/prensa/noticia/<id>/<estacion>/`. No calcula ninguna cifra: usa la que ya publica el detector; solo lee de las
+referencias (`referencias/generaciones.json.gz`) las series año a año que la pieza no lleva.
+
+Escribe, por pieza nacional:
+  docs/prensa/noticias/historias/<fecha>-cambio-<regla>.json
+  docs/prensa/noticias/graficos/<fecha>-cambio-<regla>.svg|.csv      (gráfico con título, dato de hoy resaltado y fuente DENTRO del SVG)
+  docs/prensa/noticias/graficos/<fecha>-cambio-<regla>-<estacion>.svg (uno por estación: su posición en el ranking)
+Campos nuevos que entiende el plugin (opcionales; si faltan, usa hechos/cifras como las demás historias): `desarrollo` (tres datos, uno con `matiz`),
+`tabla` (columnas de la tabla por estación), `cita`, `provisional`, `ambito_txt`.
+Uso: python scripts/ficha_cambio.py [raiz_del_repo]   (sin red; falla en silencio por pieza: una pieza rota no tumba a las demás)."""
+from __future__ import annotations
+
+import gzip
+import json
+import os
+import re
+import sys
+import unicodedata
+from datetime import date
+from html import escape
+from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import generaciones_almacen as GA  # noqa: E402
+
+CALOR, CALOR_SUAVE, FRIO, TINTA, SUAVE, RAYA = "#E8731A", "#F2C9A4", "#14517A", "#1D1408", "#6B5C4B", "#ECE3D8"
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+PROV = {"01": "Álava", "02": "Albacete", "03": "Alicante", "04": "Almería", "05": "Ávila", "06": "Badajoz", "07": "Illes Balears", "08": "Barcelona",
+        "09": "Burgos", "10": "Cáceres", "11": "Cádiz", "12": "Castellón", "13": "Ciudad Real", "14": "Córdoba", "15": "A Coruña", "16": "Cuenca",
+        "17": "Girona", "18": "Granada", "19": "Guadalajara", "20": "Gipuzkoa", "21": "Huelva", "22": "Huesca", "23": "Jaén", "24": "León", "25": "Lleida",
+        "26": "La Rioja", "27": "Lugo", "28": "Madrid", "29": "Málaga", "30": "Murcia", "31": "Navarra", "32": "Ourense", "33": "Asturias", "34": "Palencia",
+        "35": "Las Palmas", "36": "Pontevedra", "37": "Salamanca", "38": "Santa Cruz de Tenerife", "39": "Cantabria", "40": "Segovia", "41": "Sevilla",
+        "42": "Soria", "43": "Tarragona", "44": "Teruel", "45": "Toledo", "46": "Valencia", "47": "Valladolid", "48": "Bizkaia", "49": "Zamora",
+        "50": "Zaragoza", "51": "Ceuta", "52": "Melilla"}
+ETIQ = {"G1": ("Calor", "calor"), "G2": ("Calor", "calor"), "G3": ("Calor", "calor"), "G4": ("Calor", "calor"), "G5": ("Calor", "calor")}
+LICENCIA = "Observatorio climático de calentamientoglobal.es, con datos de AEMET. Licencia CC BY 4.0."
+
+
+def n_es(x, nd=1) -> str:
+    """Número a la española, con redondeo «de colegio» (mismo criterio que generaciones_almacen)."""
+    from decimal import ROUND_HALF_UP, Decimal
+    d = Decimal(str(x)).quantize(Decimal(1).scaleb(-nd), rounding=ROUND_HALF_UP)
+    s = f"{d:,.{nd}f}".replace(",", "§").replace(".", ",").replace("§", ".")
+    return s
+
+
+def n1(x) -> str:
+    return n_es(x, 1).removesuffix(",0")
+
+
+def fecha_es(iso: str) -> str:
+    d = date.fromisoformat(iso[:10])
+    return f"{d.day} de {MESES[d.month - 1]} de {d.year}"
+
+
+def slug(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"-+", "-", re.sub(r"[^a-z]+", "-", s)).strip("-")      # las rutas del plugin solo admiten letras y guiones
+
+
+def titulo_est(nombre: str) -> str:
+    peq = {"de", "del", "la", "las", "el", "los", "y", "en", "a", "al", "d'"}
+    ps = [w.capitalize() for w in (nombre or "").split()]
+    return " ".join(w.lower() if (i and w.lower().rstrip(",") in peq) else w for i, w in enumerate(ps))
+
+
+# ------------------------------------------------------------------------------------------ SVG
+def _t(x, y, s, size=13, color=TINTA, anchor="start", weight=400):
+    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" text-anchor="{anchor}" font-weight="{weight}">{escape(str(s))}</text>'
+
+
+def svg_base(w, h, titulo, sub, cuerpo, pie):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(titulo)}" '
+            f'font-family="Inter, Arial, Helvetica, sans-serif"><rect width="{w}" height="{h}" fill="#fff"/>'
+            + _t(24, 34, titulo, 19, TINTA, weight=700) + (_t(24, 56, sub, 13, SUAVE) if sub else "") + cuerpo
+            + f'<line x1="24" x2="{w - 24}" y1="{h - 40}" y2="{h - 40}" stroke="{RAYA}"/>' + _t(24, h - 18, pie, 11.5, SUAVE) + "</svg>")
+
+
+def svg_serie(titulo, sub, anios, valores, resaltado, etiquetas, unidad, pie, ref_y=None):
+    """Barras año a año; el último (dato de hoy) resaltado y con su cifra; las demás, atenuadas."""
+    w, h, x0, x1, y0, y1 = 760, 440, 54, 736, 84, 360
+    vm = max(v for v in valores if v is not None)
+    paso_v = next(p for p in (1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000) if vm / p <= 5)
+    vmax = paso_v * (int(vm / paso_v) + 1)
+    paso = (x1 - x0) / len(anios)
+    cu = []
+    for k in range(int(vmax / paso_v) + 1):
+        y = y1 - (y1 - y0) * k * paso_v / vmax
+        cu.append(f'<line x1="{x0}" x2="{x1}" y1="{y:.1f}" y2="{y:.1f}" stroke="{RAYA}"/>' + _t(x0 - 8, y + 4, n_es(k * paso_v, 0), 11, SUAVE, "end"))
+    for i, (a, v) in enumerate(zip(anios, valores)):
+        if v is None:
+            continue
+        hh = (y1 - y0) * v / vmax
+        x = x0 + i * paso + paso * 0.14
+        ult = (a == resaltado)
+        cu.append(f'<rect x="{x:.1f}" y="{y1 - hh:.1f}" width="{paso * 0.72:.1f}" height="{hh:.1f}" fill="{CALOR if ult else CALOR_SUAVE}"' + (f' stroke="{TINTA}" stroke-width="1.2"' if ult else "") + "/>")
+        if ult or a in etiquetas:
+            cu.append(_t(x + paso * 0.36, y1 - hh - 6, n_es(v, 1 if v < 100 else 0), 12 if ult else 10.5, TINTA, "middle", 700 if ult else 500))
+        if a % 10 == 0 or a == resaltado:
+            cu.append(_t(x + paso * 0.36, y1 + 18, a, 11, TINTA if a == resaltado else SUAVE, "middle", 700 if a == resaltado else 400))
+    cu.append(f'<line x1="{x0}" x2="{x1}" y1="{y1}" y2="{y1}" stroke="{TINTA}" stroke-width="1.4"/>')
+    cu.append(_t(x0, y1 + 40, unidad, 12, SUAVE))
+    cu.append(f'<rect x="{x1 - 188}" y="{y1 + 28}" width="12" height="12" fill="{CALOR}" stroke="{TINTA}"/>' + _t(x1 - 170, y1 + 39, f"{resaltado}, dato provisional", 12, TINTA))
+    return svg_base(w, h, titulo, sub, "".join(cu), pie)
+
+
+def svg_antes_ahora(titulo, sub, filas, pie):
+    """filas: [(etiqueta, antes, ahora, unidad)] — dos barras por fila: antes (azul oscuro) y ahora (naranja)."""
+    w, h = 760, 130 + 74 * len(filas)
+    vmax = max(max(a, b) for _, a, b, _ in filas) * 1.15 or 1
+    cu = [f'<rect x="24" y="68" width="12" height="12" fill="{FRIO}"/>' + _t(42, 79, "1961-1990", 12), f'<rect x="132" y="68" width="12" height="12" fill="{CALOR}"/>' + _t(150, 79, "Periodo reciente", 12)]
+    for i, (et, a, b, u) in enumerate(filas):
+        y = 104 + i * 74
+        cu.append(_t(24, y, et, 13, TINTA, weight=600))
+        for j, (v, col) in enumerate(((a, FRIO), (b, CALOR))):
+            ww = 520 * v / vmax
+            cu.append(f'<rect x="24" y="{y + 8 + j * 26}" width="{ww:.1f}" height="20" fill="{col}"/>' + _t(24 + ww + 8, y + 24 + j * 26, f"{n_es(v, 1)} {u}", 12.5, TINTA, weight=700 if j else 500))
+    return svg_base(w, h, titulo, sub, "".join(cu), pie)
+
+
+def svg_ranking(titulo, sub, filas, actual, unidad, pie):
+    """Ranking de estaciones: las 10 primeras y, si no está, la actual; la actual resaltada."""
+    filas = sorted(filas, key=lambda x: -x[1])
+    top = filas[:10]
+    if actual not in [f[0] for f in top]:
+        top = top[:9] + [f for f in filas if f[0] == actual][:1]
+    w, h = 760, 130 + 30 * len(top)
+    vmax = max(v for _, v in top) * 1.1 or 1
+    cu = []
+    for i, (n, v) in enumerate(top):
+        y = 84 + i * 30
+        a = (n == actual)
+        ww = 440 * v / vmax
+        cu.append(_t(24, y + 15, n, 12.5, TINTA, weight=700 if a else 400) + f'<rect x="230" y="{y}" width="{ww:.1f}" height="20" fill="{CALOR if a else CALOR_SUAVE}"' + (f' stroke="{TINTA}" stroke-width="1.2"' if a else "") + "/>"
+                  + _t(230 + ww + 8, y + 15, f"{n_es(v, 0)}", 12.5, TINTA, weight=700 if a else 500))
+    cu.append(_t(230, 84 + 30 * len(top) + 8, unidad, 11.5, SUAVE))
+    return svg_base(w, h, titulo, sub, "".join(cu), pie)
+
+
+# ------------------------------------------------------------------------------------------ historias
+def _valor_est(p):
+    c = p["cifra"]
+    return {"G1": c.get("calor"), "G2": c.get("calidos_pct"), "G3": c.get("mas_calidos"), "G4": c.get("d30_ahora"), "G5": c.get("noches_ahora")}.get(p["regla"])
+
+
+UNIDAD = {"G1": "récords diarios de calor en lo que va de año", "G2": "% de días por encima del percentil 90 de 1961-1990", "G3": "años anteriores a 1990 igual de cálidos o más",
+          "G4": "días al año con 30 °C o más (periodo reciente)", "G5": "noches al año de 20 °C o más (periodo reciente)"}
+TABLA = {
+    "G1": (["Estación", "Calor", "Frío", "Años"], ["", "calor", "frio", ""], lambda c: [c.get("calor"), c.get("frio"), c.get("serie_anios")]),
+    "G2": (["Estación", "Cálidos %", "Fríos %", "Días"], ["", "calor", "frio", ""], lambda c: [c.get("calidos_pct"), c.get("frios_pct"), c.get("dias")]),
+    "G3": (["Estación", "Años ≥", "De", "Año frío"], ["", "", "", ""], lambda c: [c.get("mas_calidos"), c.get("anios_previos"), c.get("anio_frio")]),
+    "G4": (["Estación", "Antes", "Ahora", "35 °C"], ["", "", "calor", "calor"], lambda c: [c.get("d30_antes"), c.get("d30_ahora"), c.get("d35_ahora")]),
+    "G5": (["Estación", "Antes", "Ahora", "Heladas"], ["", "", "calor", "frio"], lambda c: [c.get("noches_antes"), c.get("noches_ahora"), c.get("heladas_ahora")]),
+}
+
+
+def _nombre_est(p, ref):
+    est = titulo_est(p.get("estacion") or (ref["estaciones"].get(p["ent"]) or {}).get("nombre", p["ent"]))
+    cod = ((ref["estaciones"].get(p["ent"]) or {}).get("prov") or "").split(":")[-1]
+    return est, (p.get("provincia") or PROV.get(cod, ""))
+
+
+def _estaciones(piezas, regla, ref):
+    out, usados = [], set()
+    for p in piezas:
+        if p["regla"] != regla or p["ambito"] != "estacion" or _valor_est(p) is None:
+            continue
+        est, prov = _nombre_est(p, ref)
+        et = est if est.lower() == prov.lower() or not prov else f"{est}"
+        s = slug(f"{prov} {est}" if prov and est.lower() != prov.lower() else est) or slug(p["ent"])
+        while s in usados:
+            s += "-b"
+        usados.add(s)
+        out.append({"p": p, "slug": s, "nombre": et, "prov": prov, "v": _valor_est(p)})
+    return out
+
+
+def _y(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " y " + xs[-1]
+
+
+def _desarrollo_g1(nac, ests, hist):
+    c = nac["cifra"]
+    ochenta = {y: v["cociente"] for y, v in hist.items() if 1980 <= y <= 1989 and v.get("cociente")}
+    ymax = max(ochenta, key=ochenta.get)
+    top = sorted(ests, key=lambda e: -e["p"]["cifra"]["calor"])[:3]
+    d = [{"n": n_es(ochenta[ymax], 1) + " a 1", "t": f"fue la proporción más alta de los años ochenta ({ymax}). En {c['anio'] - 3}, {c['anio'] - 2} y {c['anio'] - 1} fue de "
+          + _y([n_es(hist[y]["cociente"], 1) for y in (c["anio"] - 3, c["anio"] - 2, c["anio"] - 1) if y in hist]) + ".", "tono": "calor"},
+         {"n": str(top[0]["p"]["cifra"]["calor"]), "t": f"récords de calor en {top[0]['nombre']}, la estación que más suma. Le siguen "
+          + _y([f"{e['nombre']} ({e['p']['cifra']['calor']})" for e in top[1:]]) + ".", "tono": "calor"}]
+    mas_frio = [e for e in ests if e["p"]["cifra"]["frio"] >= e["p"]["cifra"]["calor"]]
+    sin_frio = sum(1 for e in ests if e["p"]["cifra"]["frio"] == 0) + max(0, c["estaciones"] - len(ests))
+    if mas_frio:
+        d.append({"n": str(len(mas_frio)), "t": f"de {c['estaciones']} estaciones han batido tantos o más récords de frío que de calor: " + ", ".join(e["nombre"] for e in mas_frio[:3]) + ".", "tono": "frio", "matiz": True})
+    else:
+        ef = max(ests, key=lambda e: e["p"]["cifra"]["frio"])
+        d.append({"n": str(ef["p"]["cifra"]["frio"]), "t": f"récords de frío en {ef['nombre']}, la estación que más suma; aun así acumula {ef['p']['cifra']['calor']} de calor. "
+                  f"{sin_frio} de {c['estaciones']} estaciones no han batido ninguno de frío.", "tono": "frio", "matiz": True})
+    return d
+
+
+def _desarrollo_g2(nac, ests, hist):
+    c = nac["cifra"]
+    yc = c["anio"]
+    ant = [(y, hist[y]) for y in (yc - 3, yc - 2, yc - 1) if y in hist]
+    alto = max(ests, key=lambda e: e["v"])
+    bajo = min(ests, key=lambda e: e["v"])
+    d = [{"n": f"{n1(c['noches_calidas_pct'])} %", "t": "de las noches de este año superan el percentil 90 de la mínima de 1961-1990; el 10 % es lo esperable por definición.", "tono": "calor"},
+         {"n": f"{n_es(alto['v'], 0)} %", "t": f"de días cálidos en {alto['nombre']}, la estación con más. Es lo que dista más del 10 % esperable.", "tono": "calor"},
+         {"n": f"{n_es(bajo['v'], 0)} %", "t": f"de días cálidos en {bajo['nombre']}, la estación con menos: también por encima del 10 % de referencia."
+          if bajo["v"] > 10 else f"de días cálidos en {bajo['nombre']}, la estación con menos: es de las pocas que se queda en lo esperable.", "tono": "frio", "matiz": True}]
+    if ant:
+        d[0]["t"] += " En años anteriores, los días cálidos fueron " + ", ".join(f"{n1(v['cal'])} % ({y})" for y, v in ant) + "."
+    return d
+
+
+def _generico(p, ests):
+    c = p["cifra"]
+    return [{"n": str(v), "t": k.replace("_", " "), "tono": "calor"} for k, v in list(c.items())[:3] if isinstance(v, (int, float))]
+
+
+def historia_nacional(raiz: Path, nac: dict, piezas: list, ref: dict, datos_hasta: str) -> tuple[str, dict]:
+    regla = nac["regla"]
+    fecha = nac["fecha_dato"][:10]
+    hid = f"{fecha}-cambio-{regla.lower()}"
+    ests = _estaciones(piezas, regla, ref)
+    c = nac["cifra"]
+    graf_dir = raiz / "docs" / "prensa" / "noticias" / "graficos"
+    graf_dir.mkdir(parents=True, exist_ok=True)
+    hasta = fecha_es(fecha)
+    pie = f"Fuente: calentamientoglobal.es con datos diarios validados de AEMET, hasta el {hasta} · CC BY 4.0"
+    csv_rows, cifras, tabla_unidad = [], [], UNIDAD[regla]
+    sub_g = None
+    if regla == "G1":
+        hist = {int(y): {"cal": v[0], "fri": v[1], "est": v[2], "cociente": GA.redondea(v[0] / v[1], 1) if v[1] else None} for y, v in ref["g1_historico"].items()}
+        yc = c["anio"]
+        hist[yc] = {"cal": c["calor"], "fri": c["frio"], "est": c["estaciones"], "cociente": c["cociente"]}
+        anios = sorted(hist)
+        svg = svg_serie("Récords diarios de calor por cada récord de frío, año a año", f"Estaciones de AEMET con serie larga · {yc}: hasta el {hasta} (provisional)",
+                        anios, [hist[a]["cociente"] for a in anios], yc, {1989, 2003, 2023}, "récords de calor por cada récord de frío", pie)
+        csv_rows = [["anio", "records_calor", "records_frio", "estaciones", "cociente"]] + [[a, hist[a]["cal"], hist[a]["fri"], hist[a]["est"], hist[a]["cociente"]] for a in anios]
+        gtit = "Récords diarios de calor por cada récord de frío, año a año"
+        cifras = [{"n": f"{n_es(c['cociente'])} a 1", "l": "récords de calor por cada uno de frío", "tono": "calor"},
+                  {"n": n_es(c["calor"], 0), "l": "máximas más altas para su día del año", "tono": "calor"},
+                  {"n": n_es(c["frio"], 0), "l": "mínimas más bajas para su día del año", "tono": "frio"},
+                  {"n": str(c["estaciones"]), "l": "estaciones de AEMET con 30 años previos", "tono": "otros"}]
+        desarrollo = _desarrollo_g1(nac, ests, hist)
+        metodo = ("Para cada estación de AEMET y cada día del año se compara la temperatura máxima (y la mínima) con las de todos los años anteriores de su serie. "
+                  "Es récord de calor la máxima más alta de esa fecha; de frío, la mínima más baja. Solo cuentan las estaciones con al menos 30 años previos. "
+                  "Se divide el total de récords de calor entre el de frío.")
+    elif regla == "G2":
+        hist = {int(y): {"cal": v[0], "fri": v[1], "noches_cal": v[2], "noches_fri": v[3], "est": v[4]} for y, v in ref["g2_historico"].items()}
+        yc = c["anio"]
+        k = "cal"
+        hist[yc] = {"cal": c["calidos_pct"], "fri": c["frios_pct"], "noches_cal": c["noches_calidas_pct"], "noches_fri": c["noches_frias_pct"], "est": c["estaciones"]}
+        anios = sorted(hist)
+        svg = svg_serie("Días «anormalmente cálidos» respecto a 1961-1990, año a año", f"% de días por encima del percentil 90 de su día del año · {yc}: hasta el {hasta} (provisional)",
+                        anios, [hist[a].get(k) for a in anios], yc, {2003, 2022}, "% de días con máxima por encima del percentil 90 de 1961-1990 (esperable: 10 %)", pie)
+        csv_rows = [["anio", "pct_dias_calidos"]] + [[a, hist[a].get(k)] for a in anios]
+        gtit = "Días «anormalmente cálidos» respecto a 1961-1990, año a año"
+        cifras = [{"n": f"{n_es(c['calidos_pct'])} %", "l": "de los días del año supera el percentil 90 de 1961-1990", "tono": "calor"},
+                  {"n": f"{n_es(c['frios_pct'])} %", "l": "de los días queda por debajo del percentil 10", "tono": "frio"},
+                  {"n": str(c["estaciones"]), "l": "estaciones de AEMET", "tono": "otros"}]
+        desarrollo = _desarrollo_g2(nac, ests, hist)
+        metodo = ("Para cada estación y cada día del año se calcula, con 1961-1990 y una ventana de ± 7 días, el percentil 90 de la máxima y el percentil 10. "
+                  "Por definición, el 10 % de los días de ese periodo queda por encima del primero. Se cuenta qué parte de los días del año en curso lo supera.")
+    else:
+        pares = {"G3": [], "G4": [("Días de 30 °C o más", c.get("d30_antes"), c.get("d30_ahora"), "días"), ("Días de 35 °C o más", c.get("d35_antes"), c.get("d35_ahora"), "días")],
+                 "G5": [("Noches de 20 °C o más", c.get("noches_antes"), c.get("noches_ahora"), "noches"), ("Días con helada", c.get("heladas_antes"), c.get("heladas_ahora"), "días")]}[regla]
+        if not pares:
+            pares = [("Años anteriores a 1990 igual de cálidos o más", c.get("total", 0), c.get("ninguno", 0), "est.")]
+        svg = svg_antes_ahora(nac["titular"][:84], "Mediana de estaciones de AEMET con serie larga", [x for x in pares if x[1] is not None and x[2] is not None], pie)
+        csv_rows = [["indicador", "antes_1961_1990", "periodo_reciente"]] + [[a, b, d] for a, b, d, _ in pares]
+        gtit = nac["titular"][:84]
+        cifras = [{"n": n_es(pares[0][2], 0) if pares else "", "l": pares[0][0].lower() + " (periodo reciente)", "tono": "calor"}] if pares else []
+        desarrollo = _generico(nac, ests)
+        metodo = nac.get("serie_txt", "")
+    (graf_dir / f"{hid}.svg").write_text(svg, encoding="utf-8")
+    (graf_dir / f"{hid}.csv").write_text("\n".join(",".join(str(x) for x in r) for r in csv_rows) + "\n", encoding="utf-8")
+    grafico = {"titulo": gtit, "leyenda": [], "pie": pie, "svg": f"prensa/noticias/graficos/{hid}.svg", "png": None, "ancho": 760,
+               "alto": int(re.search(r'viewBox="0 0 \d+ (\d+)"', svg).group(1)), "csv": f"prensa/noticias/graficos/{hid}.csv"}
+    # tabla por estación (cada fila enlaza a su versión) y una versión por estación
+    cab, tonos, fcols = TABLA[regla]
+    filas, provs = [], {}
+    nomb = [(e["nombre"], e["v"]) for e in ests]
+    for e in sorted(ests, key=lambda e: -e["v"]):
+        p = e["p"]
+        filas.append({"slug": e["slug"], "v": [e["nombre"]] + fcols(p["cifra"]), "sub": e["prov"]})
+        gs = f"{hid}-{e['slug']}"
+        (graf_dir / f"{gs}.svg").write_text(svg_ranking(f"{e['nombre']} entre las estaciones de AEMET", "Récords diarios de calor en lo que va de año" if regla == "G1" else UNIDAD[regla].capitalize(),
+                                                         nomb, e["nombre"], UNIDAD[regla], pie), encoding="utf-8")
+        provs[e["slug"]] = {"provincia": e["nombre"], "territorio": e["prov"], "slug": e["slug"], "puntos": 0,
+                            "texto": {"titular": p["titular"], "subtitulo": p["frase"], "entradilla": p["frase"], "cuerpo": [], "claves": [p["frase"]]},
+                            "cifras": ([{"n": f"{c2['calor']} a {c2['frio']}", "l": "récords diarios de calor y de frío", "tono": "calor"}, {"n": str(c2["serie_anios"]), "l": f"años de serie, desde {ref['estaciones'][p['ent']]['serie'][1]}", "tono": "otros"}]
+                                       if regla == "G1" and (c2 := p["cifra"]) else [{"n": str(e["v"]), "l": UNIDAD[regla], "tono": "calor"}]),
+                            "grafico": {"titulo": f"{e['nombre']} entre las estaciones de AEMET", "leyenda": [], "pie": pie, "svg": f"prensa/noticias/graficos/{gs}.svg", "png": None, "ancho": 760,
+                                        "alto": 130 + 30 * min(10, len(ests)), "csv": None},
+                            "hechos": [{"id": f"{regla.lower()}_est", "dice": p["frase"], "fuente": "AEMET, series diarias validadas"}]}
+    entradilla = nac["frase"]
+    if regla == "G1":
+        prev = {y: v["cociente"] for y, v in hist.items() if y < c["anio"] and v.get("cociente")}
+        ym = max(prev, key=prev.get)
+        primera = nac["frase"].split(". Cociente")[0].rstrip(".") + "."
+        entradilla = primera + (f" Supera la de cualquier año completo desde {min(prev)} (la más alta hasta ahora fue {n_es(prev[ym], 1)} a 1, en {ym})." if c["cociente"] > prev[ym]
+                                else f" En {ym}, el año más alto de la serie, fue de {n_es(prev[ym], 1)} a 1.")
+    n_hechos = [{"id": f"{regla.lower()}_{i}", "dice": f"{d['n']} {d['t']}", "fuente": "AEMET, series diarias validadas", **({"matiz": True} if d.get("matiz") else {})} for i, d in enumerate(desarrollo)]
+    n_hechos.insert(0, {"id": f"{regla.lower()}_ppal", "dice": nac["frase"], "fuente": "AEMET, series diarias validadas"})
+    cita = f"«{nac['titular']} (hasta el {hasta}, dato provisional)», según el observatorio de calentamientoglobal.es, con datos de AEMET."
+    h = {"id": hid, "tipo": f"cambio_{regla.lower()}", "fecha": fecha, "kicker": "El cambio, en una cifra", "tono": "calor", "puntos": 0, "seccion": "planeta",
+         "provisional": True, "ambito_txt": "España", "hechos": n_hechos, "cifras": cifras, "desarrollo": desarrollo, "cita": cita,
+         "fuentes": "AEMET, series diarias validadas (archivo del observatorio)", "metodo": metodo,
+         "criterios": ["solo estaciones con al menos 30 años previos", "series diarias validadas de AEMET", "dato provisional hasta cierre de año", "sin medias de España: la cifra nacional suma estaciones"], "limites": list(nac["limites"]),
+         "pagina": "https://calentamientoglobal.es/prensa/", "tabla": {"cabecera": cab, "tonos": tonos, "filas": filas, "nota": f"{UNIDAD[regla].capitalize()}. «Años» es la longitud de la serie de cada estación." if regla == "G1" else ""},
+         "provincias": provs, "grafico": grafico, "generador": "ficha_cambio",
+         "texto": {"titular": nac["titular"], "subtitulo": entradilla, "entradilla": entradilla, "cuerpo": [], "claves": [nac["frase"]]},
+         "redaccion": {"modo": "plantilla", "verificado": True, "rechazos": [], "errores_plantilla": []}, "actualizada": f"{datos_hasta}T00:00:00Z"}
+    hp = raiz / "docs" / "prensa" / "noticias" / "historias"
+    hp.mkdir(parents=True, exist_ok=True)
+    (hp / f"{hid}.json").write_text(json.dumps(h, ensure_ascii=False, indent=1), encoding="utf-8")
+    return hid, {"noticia_id": hid, "nota": f"prensa/noticias/historias/{hid}.json", "grafico": grafico, "cifra_grande": cifras[0] if cifras else None}
+
+
+def generar(raiz) -> dict:
+    """Escribe la ficha de cada pieza nacional de generaciones.json y devuelve {regla: {noticia_id, nota, grafico, cifra_grande}}."""
+    raiz = Path(raiz)
+    f = json.loads((raiz / "docs" / "prensa" / "almacen" / "generaciones.json").read_text(encoding="utf-8"))
+    with gzip.open(raiz / "docs" / "prensa" / "referencias" / "generaciones.json.gz", "rt", encoding="utf-8") as fh:
+        ref = json.load(fh)
+    out = {}
+    for nac in (x for x in f["piezas"] if x.get("ambito") == "nacional"):
+        try:
+            _, d = historia_nacional(raiz, nac, f["piezas"], ref, f.get("datos_hasta") or nac["fecha_dato"])
+            out[nac["regla"]] = d
+        except Exception as e:  # noqa: BLE001 — una ficha rota no tumba a las demás ni a la portada
+            print(f"ficha_cambio: {nac.get('regla')}: {type(e).__name__}: {e}", file=sys.stderr)
+    return out
+
+
+if __name__ == "__main__":
+    r = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
+    print(json.dumps({k: v["noticia_id"] for k, v in generar(r).items()}, ensure_ascii=False))
