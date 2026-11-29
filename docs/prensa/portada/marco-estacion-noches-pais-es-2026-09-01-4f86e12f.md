@@ -1,6 +1,6 @@
 # Lo que va de otoño de 2026 es el de noches más cálidas registrado en 4 capitales con serie de AEMET de 40 años o más; en Madrid, desde 1923
 
-En 4 de las 44 capitales con estación de AEMET en la propia ciudad, lo que va de otoño de 2026 es el de noches más cálidas de su serie, entre las de 40 años o más. La más larga es la de Madrid, Retiro (101 años, desde 1923): 13,89 °C frente a 13,28 en 2006. Dato validado de AEMET hasta el 24 de noviembre; el periodo no ha terminado. Capitales: Madrid, Alicante, Cádiz y Almería.
+En 4 de las 31 capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, lo que va de otoño de 2026 es el de noches más cálidas de su serie. La más larga es la de Madrid, Retiro (101 años, desde 1923): 13,89 °C frente a 13,28 en 2006. Dato validado de AEMET hasta el 24 de noviembre; el periodo no ha terminado. Capitales: Madrid, Alicante, Cádiz y Almería.
 
 | Lugar | Valor | Referencia |
 |---|---|---|

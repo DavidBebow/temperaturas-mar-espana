@@ -1,6 +1,6 @@
 # Lo que va de otoño de 2026 es el más cálido registrado en 13 capitales con serie de AEMET de 40 años o más; en Madrid, desde 1923
 
-En 13 de las 44 capitales con estación de AEMET en la propia ciudad, lo que va de otoño de 2026 es el más cálido de su serie, entre las de 40 años o más. La más larga es la de Madrid, Retiro (101 años, desde 1923): 23,11 °C frente a 22,86 en 1983. Dato validado de AEMET hasta el 24 de noviembre; el periodo no ha terminado. Capitales: Madrid, Zamora, Alicante, Valencia, Burgos, Salamanca, Badajoz, Almería, Ourense, Cáceres, Toledo, Huelva y Murcia.
+En 13 de las 31 capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, lo que va de otoño de 2026 es el más cálido de su serie. La más larga es la de Madrid, Retiro (101 años, desde 1923): 23,11 °C frente a 22,86 en 1983. Dato validado de AEMET hasta el 24 de noviembre; el periodo no ha terminado. Capitales: Madrid, Zamora, Alicante, Valencia, Burgos, Salamanca, Badajoz, Almería, Ourense, Cáceres, Toledo, Huelva y Murcia.
 
 | Lugar | Valor | Referencia |
 |---|---|---|

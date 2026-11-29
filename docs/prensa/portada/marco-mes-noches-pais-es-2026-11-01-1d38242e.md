@@ -1,6 +1,6 @@
 # Lo que va de noviembre de 2026 es el de noches más cálidas registrado en 3 capitales con serie de AEMET de 40 años o más; en Santa Cruz de Tenerife, desde 1931
 
-En 3 de las 44 capitales con estación de AEMET en la propia ciudad, lo que va de noviembre de 2026 es el de noches más cálidas de su serie, entre las de 40 años o más. La más larga es la de Santa Cruz de Tenerife (96 años, desde 1931): 20,73 °C frente a 20,59 en 2023. Dato validado de AEMET hasta el 24 de noviembre; el periodo no ha terminado. Capitales: Santa Cruz de Tenerife, Valencia y Castellón.
+En 3 de las 29 capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, lo que va de noviembre de 2026 es el de noches más cálidas de su serie. La más larga es la de Santa Cruz de Tenerife (96 años, desde 1931): 20,73 °C frente a 20,59 en 2023. Dato validado de AEMET hasta el 24 de noviembre; el periodo no ha terminado. Capitales: Santa Cruz de Tenerife, Valencia y Castellón.
 
 | Lugar | Valor | Referencia |
 |---|---|---|

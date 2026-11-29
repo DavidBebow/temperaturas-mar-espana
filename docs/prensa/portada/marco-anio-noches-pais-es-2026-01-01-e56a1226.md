@@ -1,6 +1,6 @@
 # Lo que va de 2026 es el de noches más cálidas registrado en 29 capitales con serie de AEMET de 40 años o más; en Madrid, desde 1923
 
-En 29 de las 44 capitales con estación de AEMET en la propia ciudad, lo que va de 2026 es el de noches más cálidas de su serie, entre las de 40 años o más. La más larga es la de Madrid, Retiro (101 años, desde 1923): 13,29 °C frente a 12,66 en 2022. Dato validado de AEMET hasta el 24 de noviembre; el periodo no ha terminado. Capitales: Madrid, San Sebastián, Zamora, León, Alicante, Albacete, Burgos, Soria, Huesca, Logroño, Bilbao, Badajoz, Cuenca, Zaragoza, Cádiz, Almería, Ciudad Real, Valladolid, Girona, Castellón, Lugo, Ourense, Pamplona, Vitoria, Cáceres, Toledo, Ávila, Huelva y Lleida.
+En 29 de las 39 capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, lo que va de 2026 es el de noches más cálidas de su serie. La más larga es la de Madrid, Retiro (101 años, desde 1923): 13,29 °C frente a 12,66 en 2022. Dato validado de AEMET hasta el 24 de noviembre; el periodo no ha terminado. Capitales: Madrid, San Sebastián, Zamora, León, Alicante, Albacete, Burgos, Soria, Huesca, Logroño, Bilbao, Badajoz, Cuenca, Zaragoza, Cádiz, Almería, Ciudad Real, Valladolid, Girona, Castellón, Lugo, Ourense, Pamplona, Vitoria, Cáceres, Toledo, Ávila, Huelva y Lleida.
 
 | Lugar | Valor | Referencia |
 |---|---|---|

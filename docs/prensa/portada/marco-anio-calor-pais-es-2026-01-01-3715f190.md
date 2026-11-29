@@ -1,6 +1,6 @@
 # Lo que va de 2026 es el más cálido registrado en 25 capitales con serie de AEMET de 40 años o más; en Madrid, desde 1923
 
-En 25 de las 44 capitales con estación de AEMET en la propia ciudad, lo que va de 2026 es el más cálido de su serie, entre las de 40 años o más. La más larga es la de Madrid, Retiro (101 años, desde 1923): 23,57 °C frente a 23,39 en 2017. Dato validado de AEMET hasta el 24 de noviembre; el periodo no ha terminado. Capitales: Madrid, San Sebastián, Zamora, León, Albacete, Valencia, Burgos, Soria, Huesca, Logroño, Bilbao, Sevilla, Zaragoza, Ciudad Real, Valladolid, Girona, Castellón, Ourense, Pamplona, Palma, Vitoria, Cáceres, Toledo, Ávila y Lleida.
+En 25 de las 39 capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, lo que va de 2026 es el más cálido de su serie. La más larga es la de Madrid, Retiro (101 años, desde 1923): 23,57 °C frente a 23,39 en 2017. Dato validado de AEMET hasta el 24 de noviembre; el periodo no ha terminado. Capitales: Madrid, San Sebastián, Zamora, León, Albacete, Valencia, Burgos, Soria, Huesca, Logroño, Bilbao, Sevilla, Zaragoza, Ciudad Real, Valladolid, Girona, Castellón, Ourense, Pamplona, Palma, Vitoria, Cáceres, Toledo, Ávila y Lleida.
 
 | Lugar | Valor | Referencia |
 |---|---|---|
