@@ -163,9 +163,11 @@ def analiza_periodo(serie: dict, ini: date, hasta: date, per: str, idx: int) -> 
             continue
         p = _tramo(serie, i2, h2, idx)
         t = _tramo(serie, i2, f2, idx)
-        if p is None or t is None:
+        if p is None:
             continue
-        parc[y], full[y] = p[0], t[0]
+        parc[y] = p[0]            # un año cuenta con que el tramo tenga ≥ 95 % de días: la misma regla que M.puesto_periodo (la mesa)
+        if t is not None:
+            full[y] = t[0]        # el periodo completo solo hace falta para el récord de «lo que queda»
         if 1991 <= y <= 2020 and resto_dias:
             r = _tramo(serie, h2 + timedelta(days=1), f2, idx)
             if r is not None:
@@ -173,16 +175,21 @@ def analiza_periodo(serie: dict, ini: date, hasta: date, per: str, idx: int) -> 
     if idx == 2 and trans >= 30:        # 30 días o más con 0,0 mm exactos: casi siempre un hueco codificado como cero
         parc = {y: v for y, v in parc.items() if v > 0}
         full = {y: v for y, v in full.items() if y in parc}
-    if len(parc) < MIN_ANIOS - 1:
+    if len(parc) < MIN_ANIOS - 1 or not full:
         return None
     r = 2 if idx == 2 else 2
     v_act = round(cur[0], 1 if idx == 2 else r)
     pv = {y: round(v, 1 if idx == 2 else r) for y, v in parc.items()}
     por_encima = sum(1 for v in pv.values() if v > v_act)
-    empate_alto = any(v == v_act for v in pv.values())
     por_debajo = sum(1 for v in pv.values() if v < v_act)
+    # «empate práctico» con el récord: la misma regla que la mesa (mesa_redaccion.marcos_grandes): a menos de 0,05 °C (o 1 % / 0,5 mm en lluvia) no es «el más…»
+    mx, mn = max(pv.values()), min(pv.values())
+    tol_a = 0.05 if idx < 2 else max(0.5, 0.01 * abs(mx))
+    tol_b = 0.05 if idx < 2 else max(0.5, 0.01 * abs(mn))
+    empate_alto = por_encima == 0 and (v_act - mx) < tol_a
+    empate_bajo = por_debajo == 0 and (mn - v_act) < tol_b
     return {"valor": v_act, "n_anios": len(parc) + 1, "hasta": str(hasta), "resto_dias": resto_dias, "total_dias": total,
-            "puesto_alto": por_encima + 1, "empate_alto": empate_alto, "puesto_bajo": por_debajo + 1,
+            "puesto_alto": por_encima + 1, "empate_alto": empate_alto, "empate_bajo": empate_bajo, "puesto_bajo": por_debajo + 1,
             "alto": _vy(max(pv.items(), key=lambda x: x[1])), "bajo": _vy(min(pv.items(), key=lambda x: x[1])),
             "full_alto": _vy(max(full.items(), key=lambda x: x[1])), "full_bajo": _vy(min(full.items(), key=lambda x: x[1])),
             "resto_normal": (sum(resto_norm) / len(resto_norm)) if resto_norm else None,
@@ -279,9 +286,9 @@ def carrera_periodo(hasta: date, per: str, raiz: Path = RAIZ) -> list[dict]:
         s = M.serie_diaria(ind, raiz)
         if not s:
             continue
-        h_est = min(hasta, ultima_fecha(s))
-        if (hasta - h_est).days > 20:
+        if (hasta - ultima_fecha(s)).days > 20:      # serie parada: fuera
             continue
+        h_est = hasta                                # el mismo corte que la mesa (puesto_periodo ya exige ≥ 95 % de días con dato)
         ac = analiza_periodo(s, ini, h_est, per, 0)
         if ac:
             ac.update({"ciudad": ciu, "indicativo": ind, "cod": cod})
@@ -309,7 +316,7 @@ def carrera_periodo(hasta: date, per: str, raiz: Path = RAIZ) -> list[dict]:
                            "progreso": round(len(primeras) / len(calor), 3), "detalle": det})
     if lluvia:
         mas = [a for a in lluvia if a["puesto_alto"] == 1 and not a["empate_alto"]]
-        seco = [a for a in lluvia if a["puesto_bajo"] == 1]
+        seco = [a for a in lluvia if a["puesto_bajo"] == 1 and not a["empate_bajo"]]
         cola = "lluvioso" if len(mas) >= len(seco) and mas else ("seco" if seco else ("lluvioso" if min(a["puesto_alto"] for a in lluvia) <= min(a["puesto_bajo"] for a in lluvia) else "seco"))
         grupo = mas if cola == "lluvioso" and mas else (seco if cola == "seco" and seco else lluvia)
         key = (lambda a: a["puesto_alto"]) if cola == "lluvioso" else (lambda a: a["puesto_bajo"])
@@ -855,3 +862,20 @@ def bloque_viene(hoy: date, raiz: Path = RAIZ) -> dict:
         pv = {"etiqueta": "previsión", "textos": ["La previsión no se ha podido calcular en esta pasada."], "desviaciones": [], "lluvia": [], "emitida": None}
         avisos.append(f"previsión: {type(e).__name__}: {str(e)[:100]}")
     return {"dato_hasta": str(hoy), "prevision": pv, "agenda": agenda(hoy), "avisos": avisos}
+
+
+def bloque_cambio(hoy: date, raiz: Path = RAIZ) -> dict:
+    """«El cambio, en una cifra» (29-11-2026): una pieza nacional de la familia «generaciones» (G1-G5) por día, rotando.
+    Lee docs/prensa/almacen/generaciones.json (lo escribe el detector); no calcula nada: la cifra es la del detector."""
+    import json as _json
+    p = raiz / "docs" / "prensa" / "almacen" / "generaciones.json"
+    try:
+        f = _json.loads(p.read_text(encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        return {"dato_hasta": None, "pieza": None, "n_piezas": 0, "avisos": [f"sin generaciones.json: {type(e).__name__}"]}
+    nac = sorted((x for x in f.get("piezas", []) if x.get("ambito") == "nacional"), key=lambda x: x["regla"])
+    if not nac:
+        return {"dato_hasta": f.get("datos_hasta"), "pieza": None, "n_piezas": 0, "avisos": ["sin piezas nacionales"]}
+    x = nac[hoy.toordinal() % len(nac)]
+    return {"dato_hasta": x.get("fecha_dato") or f.get("datos_hasta"), "n_piezas": len(nac), "avisos": [],
+            "pieza": {k: x.get(k) for k in ("regla", "id", "titular", "frase", "cifra", "limites", "serie_txt")}}

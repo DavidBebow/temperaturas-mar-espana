@@ -377,7 +377,7 @@ def noticia_de_mesa(c: dict, hoy: date, raiz: Path, graficos_provinciales: bool 
 
     def add(k, txt):
         H.append({"id": f"mf_{k}", "dice": txt, "fuente": FUENTE_H})
-    add("cuenta", f"En {n} de las {total} capitales con estación de AEMET en la propia ciudad, {largo} es el {w['adj']} de su serie, entre las de 40 años o más. "
+    add("cuenta", f"En {n} de las {total} capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, {largo} es el {w['adj']} de su serie. "
                   f"Dato validado de AEMET hasta el {_dia(h0)}{'' if cerrado else '; el periodo no ha terminado'}.")
     lc, lf, lt = lider
     add("lider", f"La serie más larga es la de {lt['estacion']}, con {lf['n']} años (desde {lf['desde']}): {_n(lf['valor'], dec)} {u} de {w['var']} en {largo}, "
@@ -411,7 +411,7 @@ def noticia_de_mesa(c: dict, hoy: date, raiz: Path, graficos_provinciales: bool 
         fin = M.fin_periodo(i0, per)
         add("pendiente", f"El periodo termina el {_dia(fin)}: quedan {(fin - h0).days} días por contar y AEMET valida sus datos con unos {lag} días de retraso, "
                          f"así que la cuenta de capitales puede cambiar.")
-    cif = [{"n": f"{n} de {total}", "l": "capitales con estación de AEMET en la propia ciudad en primer puesto de su serie", "tono": TONO.get(cola, "calor")},
+    cif = [{"n": f"{n} de {total}", "l": "capitales con serie de AEMET de 40 años o más en primer puesto de su serie", "tono": TONO.get(cola, "calor")},
            {"n": f"{_n(lf['valor'], dec)} {u}", "l": f"{lt['estacion']}; el anterior, {_n(lf['anterior'][1], dec)} en {lf['anterior'][0]}", "tono": TONO.get(cola, "calor")},
            {"n": f"{_n(mx[0], dec)} {u}", "l": f"el mayor margen sobre el registro anterior, en {mx[1]}", "tono": TONO.get(cola, "calor")}]
     # gráfico nacional: la serie de la capital con la serie más larga; el CSV lleva todas las que van primeras

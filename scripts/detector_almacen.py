@@ -21,6 +21,7 @@ Reglas que NO se evalúan aquí por falta de fuente pública (se dice en docs/es
 from __future__ import annotations
 
 import argparse
+import calendar
 import csv
 import gzip
 import json
@@ -167,6 +168,13 @@ class Contexto:
         self.R = {}
         for k in ("capitales", "estaciones", "municipios", "provincias", "global", "umbrales", "maestro"):
             self.R[k] = leer_gz(ref / f"{k}.json.gz")
+        # 29-11-2026 · familia «generaciones» (G1-G5): paquete propio, opcional (si falta o está roto, solo se avisa y el resto del detector sigue)
+        self.G, self.G_error = None, None
+        try:
+            if (ref / "generaciones.json.gz").exists():
+                self.G = leer_gz(ref / "generaciones.json.gz")
+        except Exception as e:   # gzip truncado, JSON roto…
+            self.G_error = str(e)[:120]
         self.U = self.R["umbrales"]["umbrales"]
         self.hasta_ref = date.fromisoformat(self.R["capitales"]["datos_hasta"])
         self.valido_desde = date.fromisoformat(self.R["capitales"]["valido_desde"])
@@ -278,6 +286,90 @@ def hallazgo(C: Contexto, *, regla, variante, tipo, ent, fecha, indicador, titul
          "requiere_revision": any("COMPROBAR" in x for x in lim), "fuerza": pz["fuerza"], "fuerza_detalle": pz,
          "ent_id": ent, **(extra or {})}
     return h
+
+
+# ------------------------------------------------------------------------------------------ familia «generaciones» (G1-G5)
+def _ga():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import generaciones_almacen as GA
+    return GA
+
+
+def _hallazgo_g(C, p, tipo_emision, periodo, vers, n_est):
+    """Pieza nacional de la familia → hallazgo del detector. El id depende de la cifra publicada, no del día: mientras la cifra no cambie
+    no vuelve a salir (y si salió hoy, sigue en la lista de hoy)."""
+    regla = p["regla"]
+    fecha = date.fromisoformat(p["fecha_dato"])
+    return hallazgo(C, regla=regla, variante="estacion_aemet:nacional", tipo="contexto", ent="pais:es", fecha=fecha, indicador=f"{regla.lower()}_nacional",
+                    titular=p["titular"], dato=p["frase"], cifra=p["cifra"], comparacion={"puesto": None, "de": None, "periodo": periodo},
+                    muestra=f"{n_est} estaciones de AEMET con serie larga", calidad="validado", serie=p["serie_txt"],
+                    invalidar="cambios de emplazamiento de las estaciones, isla de calor urbana y datos del año en curso aún provisionales",
+                    ambito="nacional", limites=p["limites"], contexto=[p["frase"]], territorio="España",
+                    extra={"id": slug_id("almacen", regla, "nacional", tipo_emision, p["clave"]), "versiones_provinciales": vers, "frase": p["frase"],
+                           "emision": tipo_emision})
+
+
+def g_generaciones(C, D, desde, hasta, salida, docs, hoy, escribir, est):
+    """G1-G5: suma los días nuevos del año en curso sobre `generaciones.json.gz` y emite la pieza nacional (con una versión por estación y provincia).
+      G1 y G2: cuando cambia la cifra publicada (cociente redondeado; porcentaje entero) y al cerrar mes y año; solo con el año cerrado o ≥ 2/3 transcurrido.
+      G3, G4 y G5: una vez al año, al cerrar el año. Quedan siempre en docs/prensa/almacen/generaciones.json como piezas de fondo por estación."""
+    if C.G is None:
+        est["reglas_no_evaluadas"].append({"reglas": "G1-G5 (generaciones)", "motivo": (C.G_error and f"generaciones.json.gz ilegible ({C.G_error})") or
+                                           "no hay generaciones.json.gz en las referencias: lo calcula almacen/referencias.py en el Air"})
+        return
+    GA = _ga()
+    ref = C.G
+    ref_hasta = date.fromisoformat(ref["datos_hasta"])
+    yc = ref["anio_curso"]
+    acc, ultimo = GA.acumular(ref, D)
+    datos_hasta = ultimo or ref_hasta
+    prov_de = lambda ent: C.provincia(ent)[1] or ref["estaciones"].get(ent, {}).get("nombre", ent)   # noqa: E731
+
+    def versiones(piezas, regla, tipo_emision):
+        return [{"territorio": prov_de(q["ent"]), "estacion": ref["estaciones"].get(q["ent"], {}).get("nombre", q["ent"]).title(), "titular": q["titular"],
+                 "id": slug_id("almacen", regla, "estacion", tipo_emision, q["ent"], q["clave"]), "indicador": f"{regla.lower()}_estacion",
+                 "fecha_dato": q["fecha_dato"], "cifra": q["cifra"]} for q in piezas if q["regla"] == regla and q["ambito"] == "estacion"]
+
+    # G1 y G2: la cifra de hoy y los cierres de mes y de año que caen en los días nuevos
+    total = 366 if calendar.isleap(yc) else 365
+    cortes = [("curso", None, datos_hasta)]
+    for mes in range(ref_hasta.month, 13):
+        fin = date(yc, mes, calendar.monthrange(yc, mes)[1])
+        if ref_hasta < fin <= datos_hasta:
+            cortes.append(("cierre-anio" if mes == 12 else f"cierre-mes-{mes:02d}", fin, fin))
+    for tipo, corte, fecha in cortes:
+        if fecha < date(yc, 12, 31) and fecha.timetuple().tm_yday / total < GA.FRAC_MIN:
+            continue            # «lo que va de año» solo con ≥ 2/3 transcurrido (decisión de David, 25-11-2026)
+        a = acc if corte is None else GA.acumular(ref, D, corte)[0]
+        ps = GA.piezas(ref, a, fecha, None)
+        for p in ps:
+            if p["regla"] in ("G1", "G2") and p["ambito"] == "nacional":
+                p = dict(p, clave=p["clave"] if tipo == "curso" else f"{tipo}-{p['clave']}")
+                n_est = (p["cifra"] or {}).get("estaciones") or ""
+                salida.append(_hallazgo_g(C, p, tipo, str(yc) if tipo == "curso" else tipo, versiones(ps, p["regla"], tipo), n_est))
+    # G3, G4 y G5: al cerrar el año (por los días nuevos, o porque las referencias ya vienen de enero con el año cerrado)
+    cerrado, _fin = GA.anio_cerrado_por_dias(ref, D)
+    if cerrado:
+        cierre = {"anio": yc, "tablas": GA.tablas_anuales(ref, acc, yc), "fecha": datos_hasta, "nuevo": True}
+    else:
+        Y = ref["ultimo_anio_cerrado"]
+        cierre = {"anio": Y, "tablas": GA.tablas_anuales(ref, None, None), "fecha": ref_hasta, "nuevo": ref_hasta.year == Y + 1 and (ref_hasta - date(Y, 12, 31)).days <= VIDA_DIAS}
+    ps = GA.piezas(ref, acc, datos_hasta, cierre)
+    if cierre["nuevo"]:
+        for p in ps:
+            if p["regla"] in ("G3", "G4", "G5") and p["ambito"] == "nacional":
+                n_est = (p["cifra"] or {}).get("estaciones") or (p["cifra"] or {}).get("total") or ""
+                salida.append(_hallazgo_g(C, p, f"cierre-{cierre['anio']}", f"{cierre['anio']}", versiones(ps, p["regla"], f"cierre-{cierre['anio']}"), n_est))
+    est["datos"]["generaciones"] = {"anio_curso": yc, "datos_hasta": str(datos_hasta), "anio_cerrado": cierre["anio"], "cierre_nuevo": cierre["nuevo"]}
+    if escribir:
+        piezas_f = [{k: v for k, v in q.items() if k != "serie"} | {"id": slug_id("almacen", q["regla"], q["ambito"], q["ent"], q["clave"]),
+                    "provincia": None if q["ambito"] == "nacional" else prov_de(q["ent"]),
+                    "estacion": None if q["ambito"] == "nacional" else ref["estaciones"].get(q["ent"], {}).get("nombre", q["ent"]).title()} for q in ps]
+        out = docs / "prensa" / "almacen" / "generaciones.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({"generado": est["generado"], "hoy": str(hoy), "datos_hasta": str(datos_hasta), "anio_curso": yc,
+                                   "anio_cerrado": cierre["anio"], "cierre_nuevo": cierre["nuevo"], "periodo_antiguo": ref["periodo_antiguo"],
+                                   "periodo_reciente": [cierre["anio"] - 14, cierre["anio"]], "piezas": piezas_f}, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 
 
 # ------------------------------------------------------------------------------------------ reglas (copiadas del catálogo del almacén)
@@ -825,6 +917,11 @@ def ejecutar(raiz: Path = RAIZ, hoy: date | None = None, ref: Path | None = None
         r03(C, fam, D, desde, hasta, salida, vigentes)
         r08(C, fam, D, desde, hasta, salida)
         r09(C, fam, D, desde, hasta, salida)
+        if fam == "estaciones":
+            try:
+                g_generaciones(C, D, desde, hasta, salida, docs, hoy, escribir, est)
+            except Exception as e:   # una regla nueva nunca tumba la pasada
+                est["descartados"].append({"id": "G1-G5", "motivo": f"familia generaciones: {type(e).__name__}: {str(e)[:100]}"})
         if fam == "capitales":
             r05_capitales(C, D, desde, hasta, salida)
             r07(C, D, desde, hasta, salida)
@@ -845,7 +942,7 @@ def ejecutar(raiz: Path = RAIZ, hoy: date | None = None, ref: Path | None = None
     if DATOS_DESCARTADOS:
         est["mensaje"] = (est["mensaje"] + f" {len(DATOS_DESCARTADOS)} valores imposibles o ficheros rotos saltados.").strip()
     for h in salida:
-        h["id"] = slug_id("almacen", h["regla"], h["variante"], h["ent_id"], h["fecha_dato"])
+        h["id"] = h.get("id") or slug_id("almacen", h["regla"], h["variante"], h["ent_id"], h["fecha_dato"])   # G1-G5 traen id propio (estable mientras la cifra no cambia)
     pub = [h for h in salida if h["destino"] == "publicable"]
     est["descartados"] += una_por_provincia(C, pub)
     agregados = agregar_nacional(C, pub)

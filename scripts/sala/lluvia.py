@@ -282,7 +282,8 @@ def g_otono(R, est, D):
                   f"lleva {R.f1(b0['mm'])} mm, el {b0['pct']} % de lo habitual. "))
     sub += f"De los {N} pluviómetros de AEMET con referencia propia, {arriba} van por encima de lo habitual."
     pl = {"titular": _titular_est(R, t0), "subtitulo": sub, "entradilla": ent["dice"], "cuerpo": [c for c in cuerpo if c],
-          "claves": [ent["dice"], hechos[[h["id"] for h in hechos].index("oto_bajo0")]["dice"], next(h["dice"] for h in hechos if h["id"] == "oto_n")]}
+          "claves": [ent["dice"], hechos[[h["id"] for h in hechos].index("oto_bajo0")]["dice"], next(h["dice"] for h in hechos if h["id"] == "oto_n")],
+          "fijar": ["titular"]}   # 29-11-2026: la IA titulaba con Oliva (767,8 mm) y la cifra era la de Agaete (385 %): titular y cifras del mismo pluviómetro
     # comprobar que el subtítulo solo usa lo de los hechos (el verificador lo mirará en conjunto)
     extremo = t0["pct"] >= 300 and t0["mm"] >= 150
     puntos = 62 if extremo else (50 if t0["pct"] >= 200 or b0["pct"] <= 25 else 42)

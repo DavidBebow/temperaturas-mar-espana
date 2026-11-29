@@ -263,7 +263,7 @@ def _cifras(c: dict) -> list[dict]:
         return c["_orig"]["cifras"][:4]
     if c.get("marco"):
         m = c["marco"]
-        return [{"n": f"{m['n_primeros']} de {m['total']}", "l": "capitales con estación de AEMET en la propia ciudad en primer puesto de su serie", "tono": "calor"}]
+        return [{"n": f"{m['n_primeros']} de {m['total']}", "l": "capitales con serie de AEMET de 40 años o más en primer puesto de su serie", "tono": "calor"}]
     comp = c.get("comparacion") or {}
     if c.get("tipo_mesa") in ("marco_capital", "record_mes", "racha") and comp.get("de"):
         return [{"n": f"{comp.get('puesto', 1)}.º de {comp['de']}", "l": f"puesto en su serie de AEMET ({comp.get('periodo', '')})", "tono": "calor"}]
@@ -577,6 +577,7 @@ def generar(hoy: date, raiz: Path = RAIZ, escribir: bool = True, hall: dict | No
         avisos.append(f"carrera del mes: {type(e).__name__}: {str(e)[:100]}")
     provs = _bloque("provincias", lambda: B.bloque_provincias(hoy, hasta_v, [c for c in cands if c.get("puntuacion")], tal, carr_mes, raiz), {"dato_hasta": None, "n": 0, "por_slug": {}})
     viene = _bloque("lo_que_viene", lambda: B.bloque_viene(hoy, raiz), {"dato_hasta": str(hoy), "prevision": {"etiqueta": "previsión", "textos": []}, "agenda": B.agenda(hoy)})
+    cambio = _bloque("el_cambio", lambda: B.bloque_cambio(hoy, raiz), {"dato_hasta": None, "pieza": None, "n_piezas": 0})
     est = guardar_estado(estado, {k: v for k, v in emitidos.items() if ayer.get(k) != v}, ayer, hoy)
     est["portada_diaria"] = guardar_historial(estado, hoy, emitida)
 
@@ -588,9 +589,9 @@ def generar(hoy: date, raiz: Path = RAIZ, escribir: bool = True, hall: dict | No
               "fuentes": fuentes, "avisos": avisos, "sin_noticia": False, "sin_noticia_texto": None, "marco_vigente": None,
               "dato_del_dia": dato, "mas_historias": mas_h,
               "historia_del_dia": dato, "mas": mas_h,                       # nombres anteriores, para el plugin 7.2.x
-              "carreras": carreras, "tal_dia_como_hoy": tal, "espana_ayer": espana, "provincias": provs, "lo_que_viene": viene,
+              "carreras": carreras, "tal_dia_como_hoy": tal, "espana_ayer": espana, "provincias": provs, "lo_que_viene": viene, "el_cambio": cambio,
               "dato_hasta": {"dato_del_dia": dato.get("corte"), "carreras": carreras.get("dato_hasta"), "tal_dia_como_hoy": tal.get("dato_hasta"),
-                             "espana_ayer": espana.get("dato_hasta"), "provincias": provs.get("dato_hasta"), "lo_que_viene": viene.get("dato_hasta")},
+                             "espana_ayer": espana.get("dato_hasta"), "provincias": provs.get("dato_hasta"), "lo_que_viene": viene.get("dato_hasta"), "el_cambio": cambio.get("dato_hasta")},
               "datos_del_dia": datos_item, "contexto": ctx_item,
               "totales": {"datos_del_dia": len(datos), "contexto": len(contexto)}}
     if escribir:

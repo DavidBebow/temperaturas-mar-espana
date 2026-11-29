@@ -485,12 +485,15 @@ def marcos_grandes(hoy: date, lag: int = 5, raiz: Path = RAIZ, colas=("calor", "
                     continue
                 idx, signo, adj = COLAS[cola]
                 filas = []
+                evaluables = 0       # capitales con serie de ≥ 40 años que entran en la comparación: el «de N» que leen todos los bloques
                 for cod, (ind, ciudad, est) in estaciones.items():
                     s = serie_diaria(ind, raiz)
                     r = puesto_periodo(s, i0, h0, idx, signo)
                     if not r:
                         continue
                     puesto, n, val, top, desde = r
+                    if n >= ANIOS_SERIE_LARGA:
+                        evaluables += 1
                     empate = bool(top) and puesto == 1 and abs(val - top[0][0]) < (0.05 if idx < 2 else max(0.5, 0.01 * abs(top[0][0])))
                     if empate:
                         puesto = 2          # empate práctico con el récord: no es «el más…»; se dice «iguala»
@@ -508,7 +511,7 @@ def marcos_grandes(hoy: date, lag: int = 5, raiz: Path = RAIZ, colas=("calor", "
                     out.append(_historia_marco_capital(f, per, cola, adj, corto, largo, cerrado, i0, h0, hoy, lag))
                 primeros = [f for f in filas if f["puesto"] == 1]
                 if len(primeros) >= 3:
-                    out.append(_historia_marco_nacional(primeros, filas, per, cola, adj, corto, largo, cerrado, i0, h0, hoy, lag, len(estaciones)))
+                    out.append(_historia_marco_nacional(primeros, filas, per, cola, adj, corto, largo, cerrado, i0, h0, hoy, lag, evaluables))
     return out
 
 
@@ -552,7 +555,7 @@ def _historia_marco_nacional(primeros, filas, per, cola, adj, corto, largo, cerr
     if largo.startswith("lo que va"):
         tit = f"{largo[0].upper() + largo[1:]} es el {adj} registrado en {n} capitales con serie de AEMET de 40 años o más; en {lider['ciudad']}, desde {lider['desde']}"
     otras = sorted(primeros, key=lambda f: -f["n"])
-    ent = (f"En {n} de las {total} capitales con estación de AEMET en la propia ciudad, {largo} es el {adj} de su serie, entre las de 40 años o más. "
+    ent = (f"En {n} de las {total} capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, {largo} es el {adj} de su serie. "
            f"La más larga es la de {lider['estacion']} ({lider['n']} años, desde {lider['desde']}): "
            f"{_fmt(lider['valor'], cola)} {_unidad(cola)} frente a {_fmt(lider['anterior'][0], cola)} en {lider['anterior'][1]}. "
            f"Dato validado de AEMET hasta el {h0.day} de {MESES[h0.month - 1]}"
@@ -715,7 +718,7 @@ PLANTILLAS = {
     ],
 }
 ENTRADILLAS = {
-    "marco_nacional": "En {n} de las {total} capitales con estación de AEMET en la propia ciudad, {periodo} es el {adj} de su serie entre las de 40 años o más. "
+    "marco_nacional": "En {n} de las {total} capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, {periodo} es el {adj} de su serie. "
                       "La más larga es la de {estacion_lider} ({n_lider} años): {valor} frente a {anterior} en {anio_ant}. Dato validado de AEMET hasta el {hasta}.",
     "marco_capital": "La estación de AEMET de {estacion} registra en {periodo} una {variable} de {valor}, {puesto_txt} de su serie, que empieza en {desde}. "
                      "Dato validado de AEMET hasta el {hasta}.",
