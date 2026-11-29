@@ -1,6 +1,6 @@
-# Málaga lleva en lo que va de noviembre de 2026 con 16,9 °C de media: un mes que en 1961-1990 ocurría una vez cada 20 años y ahora es 5,3 veces más probable
+# Málaga lleva en lo que va de noviembre de 2026 con 16,9 °C de media: un mes que en 1961-1990 ocurría una vez cada 19 años y ahora es 5,2 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 20 años en 1961-1990 y ahora una vez cada 3,8 años: es 5,3 veces más probable (intervalo 2,3-16). Serie: serie mensual de la estación de AEMET de Málaga Aeropuerto.  
+**Dato:** Un mes así ocurría una vez cada 19 años en 1961-1990 y ahora una vez cada 3,7 años: es 5,2 veces más probable (intervalo 2,3-16). Serie: serie mensual de la estación de AEMET de Málaga Aeropuerto.  
 **Fecha del dato:** 28 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Málaga  
 **Citabilidad:** alta · **Exclusivo:** sí
