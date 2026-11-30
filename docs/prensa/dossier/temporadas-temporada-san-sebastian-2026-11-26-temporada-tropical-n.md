@@ -1,7 +1,7 @@
 # San Sebastián: 2026 bate el máximo de su serie en noches tropicales: 34, frente a 15 del máximo anterior
 
-**Dato:** 2026 bate el máximo de su serie en noches tropicales: 34, frente a 15 del máximo anterior, con datos validados de AEMET hasta el 25 de noviembre de 2026 (serie desde 1961; temporada cerrada).  
-**Fecha del dato:** 25 de noviembre de 2026  
+**Dato:** 2026 bate el máximo de su serie en noches tropicales: 34, frente a 15 del máximo anterior, con datos validados de AEMET hasta el 26 de noviembre de 2026 (serie desde 1961; temporada cerrada).  
+**Fecha del dato:** 26 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** San Sebastián  
 **Citabilidad:** alta · **Exclusivo:** sí
 

@@ -1,12 +1,12 @@
-# Barcelona: 2026 bate el máximo de su serie en días de 30 °C o más: 74, frente a 71 del máximo anterior
+# San Sebastián: 2026 bate el máximo de su serie en días de 30 °C o más: 20, frente a 15 del máximo anterior
 
-**Dato:** 2026 bate el máximo de su serie en días de 30 °C o más: 74, frente a 71 del máximo anterior, con datos validados de AEMET hasta el 25 de noviembre de 2026 (serie desde 1961; temporada cerrada).  
-**Fecha del dato:** 25 de noviembre de 2026  
-**Ámbito:** provincial · **Territorio:** Barcelona  
+**Dato:** 2026 bate el máximo de su serie en días de 30 °C o más: 20, frente a 15 del máximo anterior, con datos validados de AEMET hasta el 26 de noviembre de 2026 (serie desde 1961; temporada cerrada).  
+**Fecha del dato:** 26 de noviembre de 2026  
+**Ámbito:** provincial · **Territorio:** San Sebastián  
 **Citabilidad:** alta · **Exclusivo:** sí
 
 ## Contexto
-- Serie de la estación de AEMET de Barcelona Aeropuerto, con 61 años válidos.
+- Serie de la estación de AEMET de Donostia, Igeldo, con 65 años válidos.
 
 ## Fuente y método
 - **Fuente:** AEMET OpenData (valores climatológicos diarios validados); cálculo de calentamientoglobal.es
@@ -18,7 +18,7 @@
 - Una estación mide un punto, no toda la provincia
 
 ## Enlaces
-- Página: https://calentamientoglobal.es/el-tiempo/barcelona/
+- Página: https://calentamientoglobal.es/el-tiempo/gipuzkoa/
 
 ## Atribución
 Observatorio climático de calentamientoglobal.es, a partir de AEMET OpenData (valores climatológicos diarios validados); cálculo de calentamientoglobal.es. Cálculo propio reutilizable con CC BY 4.0 citando a CalentamientoGlobal.es; los datos de origen conservan la licencia de su organismo.
