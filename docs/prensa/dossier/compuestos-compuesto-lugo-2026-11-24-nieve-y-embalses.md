@@ -1,8 +1,8 @@
-# Poca nieve y embalses bajos en Pontevedra: mala señal para la primavera
+# Poca nieve y embalses bajos en Lugo: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 0 % de lo normal a la fecha y los embalses están al 43,0 %, 21,8 puntos por debajo de su media de 10 años (64,8 %).  
+**Dato:** La nieve acumulada este invierno es el 15 % de lo normal a la fecha y los embalses están al 39,9 %, 15,0 puntos por debajo de su media de 10 años (54,9 %).  
 **Fecha del dato:** 24 de noviembre de 2026  
-**Ámbito:** provincial · **Territorio:** Pontevedra  
+**Ámbito:** provincial · **Territorio:** Lugo  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
@@ -18,7 +18,7 @@
 - No predice la primavera: indica menos reserva en la montaña
 
 ## Enlaces
-- Página: https://calentamientoglobal.es/nieve/pontevedra/
+- Página: https://calentamientoglobal.es/nieve/lugo/
 
 ## Atribución
 Observatorio climático de calentamientoglobal.es, a partir de ERA5 (Copernicus/ECMWF) y MITECO (Boletín Hidrológico), cálculo propio de calentamientoglobal.es. Cálculo propio reutilizable con CC BY 4.0 citando a CalentamientoGlobal.es; los datos de origen conservan la licencia de su organismo.

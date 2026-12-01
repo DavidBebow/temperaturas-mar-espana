@@ -1,8 +1,8 @@
-# Poca nieve y embalses bajos en Segovia: mala señal para la primavera
+# Poca nieve y embalses bajos en Huesca: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 45 % de lo normal a la fecha y los embalses están al 45,0 %, 11,2 puntos por debajo de su media de 10 años (56,2 %).  
+**Dato:** La nieve acumulada este invierno es el 46 % de lo normal a la fecha y los embalses están al 46,3 %, 12,5 puntos por debajo de su media de 10 años (58,8 %).  
 **Fecha del dato:** 24 de noviembre de 2026  
-**Ámbito:** provincial · **Territorio:** Segovia  
+**Ámbito:** provincial · **Territorio:** Huesca  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
@@ -18,7 +18,7 @@
 - No predice la primavera: indica menos reserva en la montaña
 
 ## Enlaces
-- Página: https://calentamientoglobal.es/nieve/segovia/
+- Página: https://calentamientoglobal.es/nieve/huesca/
 
 ## Atribución
 Observatorio climático de calentamientoglobal.es, a partir de ERA5 (Copernicus/ECMWF) y MITECO (Boletín Hidrológico), cálculo propio de calentamientoglobal.es. Cálculo propio reutilizable con CC BY 4.0 citando a CalentamientoGlobal.es; los datos de origen conservan la licencia de su organismo.
