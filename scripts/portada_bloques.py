@@ -445,7 +445,34 @@ def bloque_carreras(hasta: date, raiz: Path = RAIZ) -> dict:
         piezas += rachas_vivas(hasta, raiz)[:3]
     except Exception as e:  # noqa: BLE001
         avisos.append(f"rachas: {type(e).__name__}: {str(e)[:100]}")
+    try:
+        _cabeceras_distintas(piezas)
+    except Exception as e:  # noqa: BLE001
+        avisos.append(f"carreras, cabeceras: {type(e).__name__}: {str(e)[:100]}")
     return {"dato_hasta": str(hasta), "piezas": piezas[:6], "avisos": avisos}
+
+
+def _cabeceras_distintas(piezas: list[dict]) -> None:
+    """30-11-2026: las carreras del año y de la estación abrían las dos con «Madrid va primera de su serie de 101 años…». Si una carrera de la misma
+    variable repetiría la ciudad que ya encabeza otra, abre con la siguiente ciudad de su propio detalle (la lista ya viene ordenada por puesto)."""
+    usadas: dict[str, set] = {}
+    for pz in piezas:
+        det = pz.get("detalle") or []
+        if pz.get("tipo") != "carrera" or not det:
+            continue
+        usa = usadas.setdefault(pz.get("variable", ""), set())
+        if det[0]["ciudad"] in usa:
+            alt = next((d for d in det[1:] if d["ciudad"] not in usa), None)
+            if alt:
+                det.remove(alt)
+                det.insert(0, alt)
+                pz.update({"frase": alt["frase"], "valor_hoy": alt["valor"], "record": alt["record"], "anio_record": alt["anio_record"], "n_anios": alt["n_anios"]})
+                if pz.get("unidad") == "°C":
+                    pz["falta"] = None if alt["valor"] >= alt["record"] else round(alt["record"] - alt["valor"], 2)
+                else:
+                    pz["falta"] = round(abs(alt["record"] - alt["valor"]), 1)
+        pz["ciudad"] = det[0]["ciudad"]
+        usa.add(det[0]["ciudad"])
 
 
 # ============================================================================ C · tal día como hoy
@@ -551,12 +578,34 @@ def bloque_tal_dia(dia: date, raiz: Path = RAIZ, hasta: date | None = None) -> d
 
 
 # ============================================================================ D · España ayer
-def _nombre_est(ind: str, raiz: Path) -> str:
+_NOMBRES: dict = {}
+
+
+def _nombres_estaciones(raiz: Path) -> dict:
+    """{indicativo: nombre} juntando tres fuentes, de la más completa a la menos: inventario de AEMET (nombre y provincia), inventario de la lluvia
+    diaria (968 estaciones) y el mapa nombre→código de las estaciones de los municipios. 30-11-2026: la mínima de la red salía con el código
+    («1167H») porque esa estación no está en el primer inventario."""
+    if raiz in _NOMBRES:
+        return _NOMBRES[raiz]
+    out = {}
+    lm = leer_json(raiz / "docs" / "lluvias_municipios.json", {}) or {}
+    for nombre, cod in (lm.get("ids") or {}).items():
+        if isinstance(cod, str) and isinstance(nombre, str):
+            out[cod] = nombre.strip()
+    est = leer_json(raiz / "archivo" / "lluvia_diaria" / "estado.json", {}) or {}
+    for cod, v in (est.get("inventario") or {}).items():
+        if isinstance(v, dict) and v.get("nom"):
+            out[cod] = str(v["nom"]).strip()
     inv = leer_json(raiz / "docs" / "prensa" / "aemet_inventario.json", {}) or {}
-    v = inv.get(ind)
-    if not v:
-        return ind
-    return f"{v[0].title()} ({v[1].title()})"
+    for cod, v in inv.items():
+        if isinstance(v, list) and v and v[0]:
+            out[cod] = f"{str(v[0]).title()} ({str(v[1]).title()})" if len(v) > 1 and v[1] else str(v[0]).title()
+    _NOMBRES[raiz] = out
+    return out
+
+
+def _nombre_est(ind: str, raiz: Path) -> str:
+    return _nombres_estaciones(raiz).get(ind) or ind
 
 
 def bloque_espana(hoy: date, raiz: Path = RAIZ, previo: dict | None = None) -> dict:
@@ -590,21 +639,31 @@ def bloque_espana(hoy: date, raiz: Path = RAIZ, previo: dict | None = None) -> d
         val, ind = (max if signo > 0 else min)(filas)
         nom = _nombre_est(ind, raiz)
         return {"valor": f"{f1(val)} °C", "texto": f"{etiqueta}: {f1(val)} °C en {nom}, el {fecha_es(date.fromisoformat(d))}.", "fecha_dato": d,
-                "fuente": "AEMET, observación de tiempo real (sin validar)", "estacion": nom}
+                "fuente": "AEMET, observación de tiempo real (sin validar)", "estacion": nom, "provisional": True}
 
     def lluvia():
+        """Mayor lluvia de 24 horas. 30-11-2026: salía «sin dato» porque el archivo validado llega unos 4 días tarde y se pedía el día de ayer.
+        Primero la observación de tiempo real de ayer (envivo.json, marcada como provisional); si no, el día de ayer validado; si no, el
+        último día validado, con su fecha (nunca se hace pasar por la de ayer)."""
         import gzip
-        d = leer_json(raiz / "archivo" / "lluvia_diaria" / "estado.json", {}) or {}
+        lv = envivo.get("lluvia_ayer") or {}
+        if lv.get("fecha") == str(ayer) and isinstance(lv.get("mm"), (int, float)) and lv.get("estacion"):
+            lugar = lv["estacion"] + (f" ({lv['provincia']})" if lv.get("provincia") else "")
+            return {"valor": f"{f1(lv['mm'])} l/m²", "texto": f"Mayor lluvia en 24 horas: {f1(lv['mm'])} l/m² en {lugar}, el {fecha_es(ayer)}.",
+                    "fecha_dato": str(ayer), "fuente": "AEMET, observación de tiempo real (sin validar)", "estacion": lugar, "provisional": True}
         with gzip.open(raiz / "archivo" / "lluvia_diaria" / f"{ayer.year}.json.gz", "rt", encoding="utf-8") as f:
             est = json.load(f)["est"]
-        i = ayer.timetuple().tm_yday - 1
-        filas = [(v[i], k) for k, v in est.items() if len(v) > i and v[i] is not None]
-        if not filas:
-            return None
-        val, ind = max(filas)
-        nom = _nombre_est(ind, raiz)
-        return {"valor": f"{f1(val)} l/m²", "texto": f"Mayor lluvia en 24 horas: {f1(val)} l/m² en {nom}, el {fecha_es(ayer)}.", "fecha_dato": str(ayer),
-                "fuente": "AEMET, lluvia diaria por estación", "estacion": nom}
+        for atras in range(0, 8):
+            dia = ayer - timedelta(days=atras)
+            i = dia.timetuple().tm_yday - 1
+            filas = [(v[i], k) for k, v in est.items() if len(v) > i and v[i] is not None]
+            if filas:
+                val, ind = max(filas)
+                nom = _nombre_est(ind, raiz)
+                return {"valor": f"{f1(val)} l/m²", "texto": f"Mayor lluvia en 24 horas: {f1(val)} l/m² en {nom}, el {fecha_es(dia)}"
+                        + ("." if atras == 0 else " (último día validado por AEMET)."), "fecha_dato": str(dia),
+                        "fuente": "AEMET, lluvia diaria por estación (validada)", "estacion": nom, "provisional": False}
+        return None
 
     def embalses():
         e = envivo.get("embalses") or leer_json(raiz / "docs" / "embalses_nacional.json", {}).get("nacional")
@@ -698,7 +757,7 @@ def bloque_provincias(hoy: date, hasta: date, mesa_cands: list[dict], tal: dict,
         if cm:
             adj = "más cálido" if cm["puesto_alto"] <= cm["puesto_bajo"] else "más frío"
             p = cm["puesto_alto"] if adj == "más cálido" else cm["puesto_bajo"]
-            tit = (f"{cm['ciudad']}: lo que va de {MESES[cm["mes"] - 1]}, el {adj} en {cm['n_anios']} años de serie de AEMET ({f1(cm['valor'])} °C de media de máximas)"
+            tit = (f"{cm['ciudad']}: lo que va de {MESES[cm['mes'] - 1]}, el {adj} en {cm['n_anios']} años de serie de AEMET ({f1(cm['valor'])} °C de media de máximas)"
                    if (p == 1 and not cm["empate_alto"]) else
                    f"{cm['ciudad']}: lo que va de {MESES[cm['mes'] - 1]} ocupa el puesto {p} de {cm['n_anios']} {'por calor' if adj == 'más cálido' else 'por frío'} en la serie de AEMET ({f1(cm['valor'])} °C de media de máximas)")
             if min(cm["puesto_alto"], cm["puesto_bajo"]) <= 10:

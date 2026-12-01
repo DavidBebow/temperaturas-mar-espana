@@ -109,6 +109,34 @@ def svg_serie(titulo, sub, anios, valores, resaltado, etiquetas, unidad, pie, re
     return svg_base(w, h, titulo, sub, "".join(cu), pie)
 
 
+def _doy_txt(d: int) -> str:
+    """Día del año (año no bisiesto) → «20 may»."""
+    from datetime import date as _d, timedelta as _t
+    f = _d(2025, 1, 1) + _t(days=int(round(d)) - 1)
+    return f"{f.day} {MESES[f.month - 1][:3]}"
+
+
+def svg_calendario(titulo, sub, filas, pie):
+    """Dos barras sobre el calendario del año (enero-diciembre). filas: [(etiqueta, primer_dia, ultimo_dia, color, texto_derecha)]; días del año."""
+    w, h = 760, 300
+    x0, x1 = 54, 736
+    px = lambda d: x0 + (x1 - x0) * (d - 1) / 365   # noqa: E731
+    cu = []
+    acum = 0
+    for i, m in enumerate(MESES):
+        dm = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[i]
+        cu.append(f'<line x1="{px(acum + 1):.1f}" x2="{px(acum + 1):.1f}" y1="92" y2="226" stroke="{RAYA}"/>' + _t((px(acum + 1) + px(acum + dm + 1)) / 2, 244, m[:3], 11, SUAVE, "middle"))
+        acum += dm
+    for j, (et, a, b, col, dcha) in enumerate(filas):
+        y = 104 + j * 62
+        cu.append(_t(x0, y - 6, et, 12.5, TINTA, weight=600))
+        cu.append(f'<rect x="{px(a):.1f}" y="{y}" width="{px(b) - px(a):.1f}" height="30" fill="{col}"/>')
+        cu.append(_t(px(a) - 6, y + 20, _doy_txt(a), 12, TINTA, "end", 700))
+        cu.append(_t(px(b) + 6, y + 20, f"{_doy_txt(b)} · {dcha}", 12, TINTA, "start", 700))
+    cu.append(f'<line x1="{x0}" x2="{x1}" y1="228" y2="228" stroke="{TINTA}" stroke-width="1.4"/>')
+    return svg_base(w, h, titulo, sub, "".join(cu), pie)
+
+
 def svg_antes_ahora(titulo, sub, filas, pie):
     """filas: [(etiqueta, antes, ahora, unidad)] — dos barras por fila: antes (azul oscuro) y ahora (naranja)."""
     w, h = 760, 130 + 74 * len(filas)
@@ -382,6 +410,18 @@ def historia_nacional(raiz: Path, nac: dict, piezas: list, ref: dict, datos_hast
                           "y se promedia cada periodo. La cifra nacional es la mediana de lo que publica cada estación.")
             svg = svg_antes_ahora(gtit, f"Mediana de {c['estaciones']} estaciones de AEMET con serie larga · {per_ant} y {per_rec}", pares, pie)
             csv_rows = [["indicador", f"antes_{per_ant}", f"periodo_{per_rec}"]] + [[a, b, d] for a, b, d, _ in pares]
+            if regla == "G4":
+                try:                       # gráfico de calendario: dos barras (1961-1990 y reciente) del primer al último día de 30 °C
+                    g = GA.g45(GA.tablas_anuales(ref, None, None), yc)
+                    (pa_, pn_), (ua_, un_) = g["p30"], g["u30"]
+                    if g["n"] == c["estaciones"] and round(pa_ - pn_) == c["primero_dias_antes"] and round(un_ - ua_) == c["ultimo_dias_despues"]:
+                        gtit = "La temporada de 30 °C empieza antes y acaba después"
+                        sub_g = f"Mediana de {c['estaciones']} estaciones de AEMET: del primer al último día de máxima de 30 °C o más"
+                        svg = svg_calendario(gtit, sub_g, [(per_ant, pa_, ua_, FRIO, f"{n_es(c['d30_antes'], 0)} días al año"), (per_rec, pn_, un_, CALOR, f"{n_es(c['d30_ahora'], 0)} días al año")], pie)
+                        csv_rows = [["periodo", "primer_dia_30C_dia_del_ano", "ultimo_dia_30C_dia_del_ano", "primer_dia", "ultimo_dia", "dias_al_ano_30C"],
+                                    [per_ant, round(pa_), round(ua_), _doy_txt(pa_), _doy_txt(ua_), c["d30_antes"]], [per_rec, round(pn_), round(un_), _doy_txt(pn_), _doy_txt(un_), c["d30_ahora"]]]
+                except Exception as e:  # noqa: BLE001 — sin calendario, se queda el gráfico de barras de antes y ahora
+                    print(f"ficha_cambio: calendario G4: {type(e).__name__}: {e}", file=sys.stderr)
             desarrollo = _desarrollo_g45(regla, nac, ests)
     (graf_dir / f"{hid}.svg").write_text(svg, encoding="utf-8")
     (graf_dir / f"{hid}.csv").write_text("\n".join(",".join(str(x) for x in r) for r in csv_rows) + "\n", encoding="utf-8")
@@ -397,7 +437,7 @@ def historia_nacional(raiz: Path, nac: dict, piezas: list, ref: dict, datos_hast
         gs = f"{hid}-{e['slug']}"
         (graf_dir / f"{gs}.svg").write_text(svg_ranking(f"{e['nombre']} entre las estaciones de AEMET", "Récords diarios de calor en lo que va de año" if regla == "G1" else UNIDAD[regla].capitalize(),
                                                          nomb, e["nombre"], UNIDAD[regla], pie), encoding="utf-8")
-        provs[e["slug"]] = {"provincia": e["nombre"], "territorio": e["prov"], "slug": e["slug"], "puntos": 0,
+        provs[e["slug"]] = {"provincia": e["nombre"], "territorio": e["prov"], "slug": e["slug"], "ent": p["ent"], "puntos": 0,
                             "texto": {"titular": p["titular"], "subtitulo": p["frase"], "entradilla": p["frase"], "cuerpo": [], "claves": [p["frase"]]},
                             "cifras": ([{"n": f"{c2['calor']} a {c2['frio']}", "l": "récords diarios de calor y de frío", "tono": "calor"}, {"n": str(c2["serie_anios"]), "l": f"años de serie, desde {ref['estaciones'][p['ent']]['serie'][1]}", "tono": "otros"}]
                                        if regla == "G1" and (c2 := p["cifra"]) else [{"n": str(e["v"]), "l": UNIDAD[regla], "tono": "calor"}]),
@@ -411,11 +451,15 @@ def historia_nacional(raiz: Path, nac: dict, piezas: list, ref: dict, datos_hast
         primera = nac["frase"].split(". Cociente")[0].rstrip(".") + "."
         entradilla = primera + (f" Supera la de cualquier año completo desde {min(prev)} (la más alta hasta ahora fue {n_es(prev[ym], 1)} a 1, en {ym})." if c["cociente"] > prev[ym]
                                 else f" En {ym}, el año más alto de la serie, fue de {n_es(prev[ym], 1)} a 1.")
+    if regla in ("G3", "G4", "G5") and desarrollo:
+        d0 = desarrollo[0]
+        seg = f"{d0['n']} {d0['t']}"
+        entradilla = (nac["frase"].rstrip(".").split(". ")[0] + ".") + " " + seg[0].upper() + seg[1:]
     n_hechos = [{"id": f"{regla.lower()}_{i}", "dice": f"{d['n']} {d['t']}", "fuente": "AEMET, series diarias validadas", **({"matiz": True} if d.get("matiz") else {})} for i, d in enumerate(desarrollo)]
     n_hechos.insert(0, {"id": f"{regla.lower()}_ppal", "dice": nac["frase"], "fuente": "AEMET, series diarias validadas"})
     cita = f"«{nac['titular']} (hasta el {hasta}, dato provisional)», según el observatorio de calentamientoglobal.es, con datos de AEMET."
     h = {"id": hid, "tipo": f"cambio_{regla.lower()}", "fecha": fecha, "kicker": "El cambio, en una cifra", "tono": "calor", "puntos": 0, "seccion": "planeta",
-         "provisional": True, "ambito_txt": "España", "hechos": n_hechos, "cifras": cifras, "desarrollo": desarrollo, "cita": cita,
+         "provisional": True, "ambito_txt": "España", "hechos": n_hechos, "cifras": cifras, "desarrollo": desarrollo, "cita": cita, "frase_citar": cita,
          "fuentes": "AEMET, series diarias validadas (archivo del observatorio)", "metodo": metodo,
          "criterios": ["solo estaciones con al menos 30 años previos", "series diarias validadas de AEMET", "dato provisional hasta cierre de año", "sin medias de España: la cifra nacional suma estaciones"], "limites": list(nac["limites"]),
          "pagina": "https://calentamientoglobal.es/prensa/", "tabla": {"cabecera": cab, "tonos": tonos, "filas": filas, "nota": f"{UNIDAD[regla].capitalize()}. «Años» es la longitud de la serie de cada estación." if regla == "G1" else ""},

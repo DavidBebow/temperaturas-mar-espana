@@ -303,6 +303,11 @@ def elemento(c: dict, hoy: date, raiz: Path, completo: bool) -> dict:
           "citar": CITAR, "versiones_provinciales": _versiones(c), "provincias": o.get("provincias") or [],
           "n_miembros": len(c.get("miembros") or []) or None if c.get("agregada_por_mesa") else None,
           "emergencia": bool(c["rasgos"].get("emergencia")), "nota": None, "grafico": None, "noticia_id": o.get("id")}
+    try:
+        import tres_estantes as TE
+        it["familia"] = TE.familia_de(c)
+    except Exception:           # noqa: BLE001
+        it["familia"] = "marco"
     if o:                                                   # historia de redaccion_prensa.py: su nota y su gráfico ya existen
         it["grafico"] = o.get("grafico")
         it["nota"] = f"prensa/noticias/historias/{o.get('id')}.json"
@@ -437,9 +442,9 @@ def bloque_dato_del_dia(p: dict, pool: list[dict], carreras: dict, hoy: date, ra
     cab_c, cab = items[0]
     emitida = None
     if cab_c is not None:
-        emitida = {"clave": cab_c.get("_k"), "cifra": _cifra_txt(cab_c), "sello": cab["sello"]}
+        emitida = {"clave": cab_c.get("_k"), "cifra": _cifra_txt(cab_c), "sello": cab["sello"], "familia": cab.get("familia")}
     else:
-        emitida = {"clave": cab["clave"], "cifra": str(cab.get("cifras")), "sello": cab["sello"]}
+        emitida = {"clave": cab["clave"], "cifra": str(cab.get("cifras")), "sello": cab["sello"], "familia": "records"}
     return cab, [it for _, it in items[1:5]], emitida
 
 
@@ -581,6 +586,18 @@ def generar(hoy: date, raiz: Path = RAIZ, escribir: bool = True, hall: dict | No
     est = guardar_estado(estado, {k: v for k, v in emitidos.items() if ayer.get(k) != v}, ayer, hoy)
     est["portada_diaria"] = guardar_historial(estado, hoy, emitida)
 
+    # ---- tres estantes (30-11-2026): claves nuevas, aditivas; si algo falla, las antiguas salen igual
+    nuevos, te_estado = {}, estado.get("tres_estantes")
+    try:
+        import tres_estantes as TE
+        r = TE.construir(hoy, raiz, cands, espana, viene, provs, hj if isinstance(hj, dict) else {}, estado)
+        nuevos, te_estado = r["bloques"], r["estado"]
+        avisos += [f"tres_estantes {a}" for a in r["avisos"]]
+    except Exception as e:           # noqa: BLE001
+        avisos.append(f"tres_estantes: {type(e).__name__}: {str(e)[:140]}")
+    if te_estado:
+        est["tres_estantes"] = te_estado
+
     datos_item = [elemento(c, hoy, raiz, False) for c in datos[:MAX_DATOS]]
     ctx_item = [elemento(c, hoy, raiz, False) for c in contexto[:MAX_CONTEXTO]]
     salida = {"version": VERSION, "generado": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -593,7 +610,9 @@ def generar(hoy: date, raiz: Path = RAIZ, escribir: bool = True, hall: dict | No
               "dato_hasta": {"dato_del_dia": dato.get("corte"), "carreras": carreras.get("dato_hasta"), "tal_dia_como_hoy": tal.get("dato_hasta"),
                              "espana_ayer": espana.get("dato_hasta"), "provincias": provs.get("dato_hasta"), "lo_que_viene": viene.get("dato_hasta"), "el_cambio": cambio.get("dato_hasta")},
               "datos_del_dia": datos_item, "contexto": ctx_item,
+              "tres_estantes": {"version": 1, "claves_nuevas": sorted(nuevos)},
               "totales": {"datos_del_dia": len(datos), "contexto": len(contexto)}}
+    salida.update(nuevos)
     if escribir:
         try:
             import portada_fondo as F
