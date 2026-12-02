@@ -1,6 +1,6 @@
-# Valencia cerró noviembre de 2026 con 17,7 °C de media: un mes que en 1961-1990 ocurría una vez cada 358 años y ahora es 26 veces más probable
+# Valencia cerró noviembre de 2026 con 17,7 °C de media: un mes que en 1961-1990 ocurría una vez cada 332 años y ahora es 25 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 358 años en 1961-1990 y ahora una vez cada 14 años: es 26 veces más probable (intervalo 5,5-304). Serie: serie mensual de la estación de AEMET de València.  
+**Dato:** Un mes así ocurría una vez cada 332 años en 1961-1990 y ahora una vez cada 13 años: es 25 veces más probable (intervalo 5,4-283). Serie: serie mensual de la estación de AEMET de València.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Valencia  
 **Citabilidad:** alta · **Exclusivo:** sí
@@ -14,7 +14,7 @@
 - **Método:** Compara la probabilidad del valor observado en el clima de 1961-1990 y en el de 1996-2025 de la misma serie (ventana de ±15 días, ajuste normal y GEV en la cola, intervalo del 90 % por remuestreo de años); el índice sale del cociente de probabilidad con los umbrales 1,5 · 2 · 3 · 4 · 5.
 
 ## Límites (decirlos antes de que los descubran)
-- La rareza compara dos climas observados (1961-1990 y 1996-2025) de la misma serie; no atribuye este día a una causa. Intervalo del 90 % por remuestreo de años: 5,5-304.
+- La rareza compara dos climas observados (1961-1990 y 1996-2025) de la misma serie; no atribuye este día a una causa. Intervalo del 90 % por remuestreo de años: 5,4-283.
 - Todavía no es récord ni percentil extremo de la serie: la noticia es lo que ha cambiado, no el valor.
 - Dato validado de la estación (la validación llega con 10-20 días de retraso).
 

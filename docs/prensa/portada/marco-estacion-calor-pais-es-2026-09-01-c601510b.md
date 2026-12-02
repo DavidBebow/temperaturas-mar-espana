@@ -1,22 +1,23 @@
-# Lo que va de otoño de 2026 es el más cálido registrado en 13 capitales con serie de AEMET de 40 años o más; en Madrid, desde 1923
+# Lo que va de otoño de 2026 es el más cálido registrado en 14 capitales con serie de AEMET de 40 años o más; en Valencia, desde 1944
 
-En 13 de las 33 capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, lo que va de otoño de 2026 es el más cálido de su serie. La más larga es la de Madrid, Retiro (101 años, desde 1923): 23,11 °C frente a 22,77 en 1983. Dato validado de AEMET hasta el 25 de noviembre; el periodo no ha terminado. Capitales: Madrid, Zamora, Valencia, Burgos, Salamanca, Logroño, Sevilla, Almería, Ourense, Cáceres, Toledo, Ávila y Huelva.
+En 14 de las 24 capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, lo que va de otoño de 2026 es el más cálido de su serie. La más larga es la de València (83 años, desde 1944): 26,53 °C frente a 26,18 en 2014. Dato validado de AEMET hasta el 28 de noviembre; el periodo no ha terminado. Capitales: Valencia, Burgos, Huesca, Salamanca, Sevilla, Zaragoza, Almería, Valladolid, Ourense, Toledo, Ávila, Huelva, Murcia y Lleida.
 
 | Lugar | Valor | Referencia |
 |---|---|---|
-| Madrid | 23.11 °C | 22.7651 |
-| Zamora | 23.43 °C | 22.8686 |
-| Valencia | 26.53 °C | 26.3988 |
-| Burgos | 20.68 °C | 20.2686 |
-| Salamanca | 23.1 °C | 22.7151 |
-| Logroño | 23.91 °C | 23.757 |
-| Sevilla | 30.23 °C | 29.507 |
-| Almería | 27.01 °C | 26.5826 |
-| Ourense | 25.32 °C | 24.95 |
-| Cáceres | 26.5 °C | 26.257 |
-| Toledo | 26.09 °C | 25.8558 |
-| Ávila | 20.9 °C | 20.2814 |
-| Huelva | 28.78 °C | 28.0872 |
+| Valencia | 26.53 °C | 26.182 |
+| Burgos | 20.68 °C | 19.9865 |
+| Huesca | 23.19 °C | 22.8528 |
+| Salamanca | 23.1 °C | 22.3067 |
+| Sevilla | 30.23 °C | 29.2034 |
+| Zaragoza | 24.71 °C | 24.6202 |
+| Almería | 26.72 °C | 26.3236 |
+| Valladolid | 22.74 °C | 22.6022 |
+| Ourense | 25.32 °C | 24.6022 |
+| Toledo | 26.09 °C | 25.3921 |
+| Ávila | 20.52 °C | 19.9494 |
+| Huelva | 28.46 °C | 27.8348 |
+| Murcia | 28.39 °C | 28.1494 |
+| Lleida | 24.98 °C | 24.8685 |
 
 ## Fuente y método
 
@@ -28,4 +29,4 @@ AEMET valida con retraso; cada capital frente a su propia serie (no es un promed
 
 ## Cómo citar
 
-Observatorio climático de calentamientoglobal.es, con datos de AEMET (series diarias validadas) y cálculo propio. Licencia CC BY 4.0. https://calentamientoglobal.es/prensa/ Consultado el 1 de diciembre de 2026.
+Observatorio climático de calentamientoglobal.es, con datos de AEMET (series diarias validadas) y cálculo propio. Licencia CC BY 4.0. https://calentamientoglobal.es/prensa/ Consultado el 2 de diciembre de 2026.

@@ -1,6 +1,6 @@
-# Zamora cerró noviembre de 2026 con 10,4 °C de media: un mes que en 1961-1990 ocurría una vez cada 29 años y ahora es 3,6 veces más probable
+# Zamora cerró noviembre de 2026 con 10,4 °C de media: un mes que en 1961-1990 ocurría una vez cada 28 años y ahora es 3,5 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 29 años en 1961-1990 y ahora una vez cada 8,1 años: es 3,6 veces más probable (intervalo 1,2-23). Serie: serie mensual de la estación de AEMET de Zamora.  
+**Dato:** Un mes así ocurría una vez cada 28 años en 1961-1990 y ahora una vez cada 8,0 años: es 3,5 veces más probable (intervalo 1,2-23). Serie: serie mensual de la estación de AEMET de Zamora.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Zamora  
 **Citabilidad:** alta · **Exclusivo:** sí

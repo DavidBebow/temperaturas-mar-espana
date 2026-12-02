@@ -1,6 +1,6 @@
-# Lleida cerró noviembre de 2026 con 13,3 °C de media: un mes que en 1961-1990 ocurría una vez cada 96 años y ahora es 5,6 veces más probable
+# Lleida cerró noviembre de 2026 con 13,3 °C de media: un mes que en 1961-1990 ocurría una vez cada 95 años y ahora es 5,6 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 96 años en 1961-1990 y ahora una vez cada 17 años: es 5,6 veces más probable (intervalo 1,5-27). Serie: serie diaria de la celda de Lleida del reanálisis ERA5.  
+**Dato:** Un mes así ocurría una vez cada 95 años en 1961-1990 y ahora una vez cada 17 años: es 5,6 veces más probable (intervalo 1,5-27). Serie: serie diaria de la celda de Lleida del reanálisis ERA5.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Lleida  
 **Citabilidad:** media · **Exclusivo:** sí

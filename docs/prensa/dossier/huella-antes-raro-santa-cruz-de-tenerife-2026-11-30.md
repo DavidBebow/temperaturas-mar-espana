@@ -1,6 +1,6 @@
-# Santa Cruz de Tenerife cerró noviembre de 2026 con 22,8 °C de media: un mes que en 1961-1990 ocurría menos de una vez cada 1.000 años y ahora es 83 veces más probable
+# Santa Cruz de Tenerife cerró noviembre de 2026 con 22,8 °C de media: un mes que en 1961-1990 ocurría menos de una vez cada 1.000 años y ahora es 82 veces más probable
 
-**Dato:** Un mes así ocurría menos de una vez cada 1.000 años en 1961-1990 y ahora una vez cada 12 años: es 83 veces más probable (intervalo 21-más de 1.000); con tan pocos casos en 1961-1990 el cociente es un mínimo. Serie: serie mensual de la estación de AEMET de Santa Cruz de Tenerife.  
+**Dato:** Un mes así ocurría menos de una vez cada 1.000 años en 1961-1990 y ahora una vez cada 12 años: es 82 veces más probable (intervalo 21-más de 1.000); con tan pocos casos en 1961-1990 el cociente es un mínimo. Serie: serie mensual de la estación de AEMET de Santa Cruz de Tenerife.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Santa Cruz de Tenerife  
 **Citabilidad:** alta · **Exclusivo:** sí

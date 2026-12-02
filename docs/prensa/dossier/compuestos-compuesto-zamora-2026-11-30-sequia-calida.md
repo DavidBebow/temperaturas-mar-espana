@@ -1,6 +1,6 @@
 # Sequía cálida en Zamora: sequía moderada y 1,8 °C más que lo normal en noviembre de 2026
 
-**Dato:** Zamora está en «sequía moderada» en el Monitor de sequía (SPI-12 de 0,2) y la media de noviembre de 2026 es de 10,4 °C, 1,8 °C por encima de la media de ese mes en 1996-2025; es 3,6 veces más probable que en 1961-1990 (intervalo 1,2-23).  
+**Dato:** Zamora está en «sequía moderada» en el Monitor de sequía (SPI-12 de 0,2) y la media de noviembre de 2026 es de 10,4 °C, 1,8 °C por encima de la media de ese mes en 1996-2025; es 3,5 veces más probable que en 1961-1990 (intervalo 1,2-23).  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Zamora  
 **Citabilidad:** alta · **Exclusivo:** sí
