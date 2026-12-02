@@ -1,8 +1,8 @@
-# Sequía cálida en Ciudad Real: sequía moderada y 2,1 °C más que lo normal en noviembre de 2026
+# Sequía cálida en Cantabria: sequía severa y 2,3 °C más que lo normal en noviembre de 2026
 
-**Dato:** Ciudad Real está en «sequía moderada» en el Monitor de sequía (SPI-12 de 0,7) y la media de noviembre de 2026 es de 12,3 °C, 2,1 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
+**Dato:** Cantabria está en «sequía severa» en el Monitor de sequía (SPI-12 de -0,2) y la media de noviembre de 2026 es de 14,9 °C, 2,3 °C por encima de la media de ese mes en 1996-2025; es 4,8 veces más probable que en 1961-1990 (intervalo 1,4-48).  
 **Fecha del dato:** 30 de noviembre de 2026  
-**Ámbito:** provincial · **Territorio:** Ciudad Real  
+**Ámbito:** provincial · **Territorio:** Cantabria  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
@@ -19,7 +19,7 @@
 - Temperatura de la celda ERA5 de la capital: reanálisis, no medida
 
 ## Enlaces
-- Página: https://calentamientoglobal.es/sequia/ciudad-real/
+- Página: https://calentamientoglobal.es/sequia/cantabria/
 
 ## Atribución
 Observatorio climático de calentamientoglobal.es, a partir de AEMET, ERA5 (Copernicus/ECMWF) y cálculo propio de calentamientoglobal.es. Cálculo propio reutilizable con CC BY 4.0 citando a CalentamientoGlobal.es; los datos de origen conservan la licencia de su organismo.

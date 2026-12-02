@@ -1,9 +1,9 @@
-# Sequía cálida en León: sequía moderada y 1,8 °C más que lo normal en noviembre de 2026
+# Sequía cálida en Teruel: sequía severa y 3,0 °C más que lo normal en noviembre de 2026
 
-**Dato:** León está en «sequía moderada» en el Monitor de sequía (SPI-12 de 0,8) y la media de noviembre de 2026 es de 8,8 °C, 1,8 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
+**Dato:** Teruel está en «sequía severa» en el Monitor de sequía (SPI-12 de -1,0) y la media de noviembre de 2026 es de 10,5 °C, 3,0 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
 **Fecha del dato:** 30 de noviembre de 2026  
-**Ámbito:** provincial · **Territorio:** León  
-**Citabilidad:** alta · **Exclusivo:** sí
+**Ámbito:** provincial · **Territorio:** Teruel  
+**Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
 - Menos lluvia y más calor es la combinación que seca más deprisa el suelo y los embalses.
@@ -16,9 +16,10 @@
 ## Límites (decirlos antes de que los descubran)
 - SPI calculado por calentamientoglobal.es, no es el índice oficial de MITECO
 - La anomalía es de una estación (la de la capital), no de toda la provincia
+- Temperatura de la celda ERA5 de la capital: reanálisis, no medida
 
 ## Enlaces
-- Página: https://calentamientoglobal.es/sequia/leon/
+- Página: https://calentamientoglobal.es/sequia/teruel/
 
 ## Atribución
 Observatorio climático de calentamientoglobal.es, a partir de AEMET, ERA5 (Copernicus/ECMWF) y cálculo propio de calentamientoglobal.es. Cálculo propio reutilizable con CC BY 4.0 citando a CalentamientoGlobal.es; los datos de origen conservan la licencia de su organismo.
