@@ -502,7 +502,8 @@ def bloque_historia_semana(hoy: date, raiz: Path, estado_te: dict, fichas: dict)
     bloque = {"semana": {"desde": str(lunes), "hasta": str(lunes + timedelta(days=6))}, "regla": regla, "familia": "generaciones", "id": hid, "noticia_id": hid,
               "enlace": f"/prensa/noticia/{hid}/", "titular": (h.get("texto") or {}).get("titular"), "entradilla": (h.get("texto") or {}).get("entradilla"),
               "cifras": cifras, "frase_citar": h.get("frase_citar") or h.get("cita"), "grafico": h.get("grafico"), "tabla": tabla,
-              "metodo": h.get("metodo"), "limites": h.get("limites") or [], "desarrollo": h.get("desarrollo") or [], "dato_hasta": _fecha_iso(h.get("actualizada")),
+              "metodo": h.get("metodo"), "limites": h.get("limites") or [], "desarrollo": h.get("desarrollo") or [], "dato_hasta": None if h.get("periodo") else _fecha_iso(h.get("actualizada")),
+              "periodo": h.get("periodo"), "revision": h.get("revision"),
               "provisional": bool(h.get("provisional")), "fuente": h.get("fuentes"), "licencia": "CC BY 4.0",
               "botones": ["copiar_titular", "png", "csv", "insertar"], "proxima_semana": avance, "aviso": aviso}
     return bloque, {"lunes": str(lunes), "regla": regla, "prevista": prevista, "id": hid, "siguiente": sig}
@@ -538,65 +539,167 @@ def _slug_estaciones(raiz: Path, fichas: dict) -> dict:
     return out
 
 
-def bloque_tu_provincia(hoy: date, raiz: Path, provs: dict, fichas: dict) -> dict:
-    """Titular de cada provincia desde sus piezas G1-G5 por estación (mayor cambio con los mínimos de MIN_PROV) y cuatro cifras. Las provincias sin
-    estación con serie suficiente se quedan con el orden actual (`titular_de_respaldo` de bloque_provincias) y llevan `sin_serie_larga`."""
+def _gen_por_provincia(raiz: Path, fichas: dict) -> tuple[dict, dict, dict, dict, set]:
+    """Piezas de generaciones (G4, G5) por estación que pasan los mínimos, agrupadas por provincia y ordenadas por cambio. Devuelve
+    (generaciones.json, referencias, {ent: {regla: pieza}}, {cod: [item]}, {cod con alguna estación con serie})."""
     gen = _leer(raiz / "docs" / "prensa" / "almacen" / "generaciones.json", {}) or {}
     try:
         with gzip.open(raiz / "docs" / "prensa" / "referencias" / "generaciones.json.gz", "rt", encoding="utf-8") as fh:
             ref = json.load(fh)
     except Exception:  # noqa: BLE001
         ref = {}
+    pa = gen.get("periodo_antiguo") or ref.get("periodo_antiguo") or [1961, 1990]
+    pr = gen.get("periodo_reciente") or ref.get("periodo_reciente") or [2011, 2025]
+    periodo = f"{pa[0]}-{pa[1]} frente a {pr[0]}-{pr[1]}"
     piezas = [p for p in gen.get("piezas", []) if p.get("ambito") == "estacion"]
     por_ent: dict[str, dict] = {}
     for p in piezas:
         por_ent.setdefault(p["ent"], {})[p["regla"]] = p
-    por_prov: dict[str, list[str]] = {}
+    slugs = _slug_estaciones(raiz, fichas)
+    nombres = {cod: nombre for cod, _s, nombre in B.PROVINCIAS}
+    por_cod: dict[str, list] = {}
+    con_serie = set()
     for ent in por_ent:
         cod = _cod_prov(ref, ent)
-        if cod:
-            por_prov.setdefault(cod, []).append(ent)
-    slugs = _slug_estaciones(raiz, fichas)
-    out = {}
-    por_slug_old = (provs or {}).get("por_slug") or {}
-    n_gen = n_sin_serie = n_sin_cambio = 0
-    for cod, slug, nombre in B.PROVINCIAS:
-        old = por_slug_old.get(slug) or {}
-        mejor = None
-        hay_serie = False
-        for ent in por_prov.get(cod, []):
-            for regla, ci, ka, kn, etiq, dec in INDICADORES:
-                p = por_ent[ent].get(regla)
-                if not p or p["cifra"].get(ka) is None or p["cifra"].get(kn) is None:
-                    continue
-                hay_serie = True
-                a, n = p["cifra"][ka], p["cifra"][kn]
-                if cumple_minimos(a, n):
-                    clave = (abs(n - a), -INDICADORES.index((regla, ci, ka, kn, etiq, dec)))
-                    if mejor is None or clave > mejor[0]:
-                        mejor = (clave, ent, regla, ci, a, n, etiq, dec, p)
-        item = {"slug": slug, "cod": cod, "nombre": nombre, "url": f"/prensa/?provincia={slug}", "url_completa": f"{URL_BASE}/prensa/?provincia={slug}"}
-        if mejor:
-            _c, ent, regla, ci, a, n, etiq, dec, p = mejor
-            n_gen += 1
+        if not cod:
+            continue
+        for regla, ci, ka, kn, etiq, dec in INDICADORES:
+            p = por_ent[ent].get(regla)
+            if not p or p["cifra"].get(ka) is None or p["cifra"].get(kn) is None:
+                continue
+            con_serie.add(cod)
+            a, n = p["cifra"][ka], p["cifra"][kn]
+            if not cumple_minimos(a, n):
+                continue
             hid = (fichas.get(regla) or {}).get("noticia_id")
             sl = slugs.get((regla, ent))
-            cifras = _cuatro_cifras(cod, ent, por_ent, a, n, ci, etiq, dec, old, ref)
-            item.update({"titular": f"{nombre}: de {_fmt(a, dec)} a {_fmt(n, dec)} {etiq} al año", "entradilla": p["frase"], "origen": "generaciones",
-                         "regla": regla, "estacion": p.get("estacion"), "antes": a, "ahora": n, "indicador": ci, "dato_hasta": p.get("fecha_dato"),
-                         "fuente": "AEMET, series diarias validadas (1961-1990 frente al periodo reciente)", "sin_serie_larga": False, "cifras": cifras,
-                         "enlaces": {"ficha": f"/prensa/noticia/{hid}/{sl}/" if (hid and sl) else None, "medio": f"/prensa/?provincia={slug}"}})
+            por_cod.setdefault(cod, []).append({
+                "orden": (abs(n - a), -INDICADORES.index((regla, ci, ka, kn, etiq, dec))), "regla": regla, "indicador": ci, "ent": ent, "etiq": etiq, "dec": dec,
+                "titular": f"{nombres.get(cod, cod)}: de {_fmt(a, dec)} a {_fmt(n, dec)} {etiq} al año", "entradilla": p["frase"], "antes": a, "ahora": n,
+                "estacion": p.get("estacion"), "fuente": f"AEMET, series diarias validadas ({periodo})", "periodo": periodo, "revision": "al cerrar el año",
+                "ficha": f"/prensa/noticia/{hid}/{sl}/" if (hid and sl) else None})
+    for cod in por_cod:
+        por_cod[cod].sort(key=lambda g: g["orden"], reverse=True)
+    return gen, ref, por_ent, por_cod, con_serie
+
+
+def bloque_tu_provincia(hoy: date, raiz: Path, provs: dict, fichas: dict, cands: list | None = None, hoy_json: dict | None = None,
+                        estado_te: dict | None = None) -> dict:
+    """Titular de cada provincia: lo más reciente que sea noticia (scripts/provincia_fresca.py, 1-12-2026). Las piezas de generaciones dejan de titular
+    salvo como respaldo y van al bloque `contexto`. Conserva todas las claves anteriores de cada provincia y añade `novedad`, `dias_titular`,
+    `es_noticia`, `respaldo`, `alternativas` y `contexto`. El estado va en estado_te["tu_provincia"] (mesa_emitidos.json)."""
+    import provincia_fresca as PF
+    gen, ref, por_ent, gen_cod, con_serie = _gen_por_provincia(raiz, fichas)
+    st = (estado_te if estado_te is not None else {}).setdefault("tu_provincia", {})
+    st["version"] = PF.VERSION
+    previo = st.get("dias") or {}
+    ayer_tit = {}
+    for d in sorted(previo):
+        if d < str(hoy):
+            ayer_tit = previo[d]
+    try:
+        estaciones = PF.estaciones_provincia(raiz, hoy)
+    except Exception:  # noqa: BLE001
+        estaciones = {}
+    try:
+        hist = PF.piezas_historias(raiz, hoy_json or {}, hoy)
+    except Exception:  # noqa: BLE001
+        hist = {}
+    try:
+        mesa = PF.piezas_mesa(raiz, cands or [], hoy)
+    except Exception:  # noqa: BLE001
+        mesa = {}
+    por_slug_old = (provs or {}).get("por_slug") or {}
+    out, elegidos, usados, usos_tipo = {}, {}, set(), {}
+    n_gen = n_sin_serie = n_sin_cambio = 0
+    sin_fresco, sin_estacion_ref = [], []
+    limite_fresco = hoy - timedelta(days=PF.FRESCO_DIAS)
+    for cod, slug, nombre in B.PROVINCIAS:
+        old = por_slug_old.get(slug) or {}
+        est = estaciones.get(cod)
+        if not est:
+            sin_estacion_ref.append(slug)
+        piezas = []
+        for fn in ((lambda: PF.piezas_periodo(est, hoy, raiz, slug)) if est else None, (lambda: PF.piezas_racha(est, hoy, raiz, slug)) if est else None):
+            if fn:
+                try:
+                    piezas += fn()
+                except Exception as e:  # noqa: BLE001
+                    print(f"tu_provincia {slug}: {type(e).__name__}: {e}", file=sys.stderr)
+        piezas += mesa.get(cod, []) + hist.get(cod, [])
+        try:
+            piezas += PF.piezas_sequia_embalses(raiz, slug, nombre, any(p["tipo"] == "embalses" for p in hist.get(cod, [])))
+        except Exception as e:  # noqa: BLE001
+            print(f"tu_provincia {slug} (sequía/embalses): {type(e).__name__}: {e}", file=sys.stderr)
+        gens = gen_cod.get(cod, [])
+        piezas += PF.piezas_generaciones(gens)
+        # una clave por pieza (si dos fuentes dan la misma, se queda la primera)
+        vistas, uniq = set(), []
+        for p in piezas:
+            if p["clave"] not in vistas:
+                vistas.add(p["clave"])
+                uniq.append(p)
+        piezas = uniq
+        vis = st.setdefault("vistos", {}).setdefault(slug, {})
+        for p in piezas:
+            p["novedad"] = PF.novedad(vis, p, hoy)
+        tit, resto, info = PF.elegir(slug, piezas, hoy, st, usados, usos_tipo)
+        if not any((PF._d(p.get("dato_hasta")) or date(1900, 1, 1)) >= limite_fresco for p in piezas):
+            sin_fresco.append(slug)
+        item = {"slug": slug, "cod": cod, "nombre": nombre, "url": f"/prensa/?provincia={slug}", "url_completa": f"{URL_BASE}/prensa/?provincia={slug}"}
+        ctx_g = next((g for g in gens if not tit or tit.get("origen") != "generaciones" or tit.get("gen") is not g), None)
+        if gens:
+            n_gen += 1
         else:
-            n_sin_serie += 0 if hay_serie else 1
-            n_sin_cambio += 1 if hay_serie else 0
+            n_sin_serie += 0 if cod in con_serie else 1
+            n_sin_cambio += 1 if cod in con_serie else 0
+        if tit is None:      # sin ninguna pieza: el respaldo de siempre
             r = old.get("titular_de_respaldo") or old.get("dato_del_dia") or {}
-            item.update({"titular": r.get("titular") or f"{nombre}: datos climáticos de la provincia, con series de AEMET y comparación", "entradilla": r.get("entradilla", ""),
-                         "origen": r.get("origen") or "respaldo", "dato_hasta": r.get("dato_hasta"), "fuente": r.get("fuente"), "sin_serie_larga": True,
-                         "motivo_sin_serie": "sin estación de AEMET con serie suficiente" if not hay_serie else "ninguna estación pasa los mínimos de cambio (5 o más y 5 días o más)",
-                         "cifras": (old.get("cifras") or [])[:4], "enlaces": {"ficha": f"/prensa/{slug}/", "medio": f"/prensa/?provincia={slug}"}})
+            tit = PF.pieza(clave="respaldo", origen=r.get("origen") or "respaldo", tipo="respaldo",
+                           titular=r.get("titular") or f"{nombre}: datos climáticos de la provincia, con series de AEMET y comparación",
+                           entradilla=r.get("entradilla", ""), dato_hasta=r.get("dato_hasta"), fuente=r.get("fuente"), enlace=f"/prensa/{slug}/", respaldo=True)
+            tit["novedad"] = PF.novedad(vis, tit, hoy)
+        usados.add(tit["titular"])
+        usos_tipo[tit.get("tipo")] = usos_tipo.get(tit.get("tipo"), 0) + 1
+        elegidos[slug] = tit
+        g = tit.get("gen") if tit.get("origen") == "generaciones" else None
+        item.update({"titular": tit["titular"], "entradilla": tit["entradilla"], "origen": tit["origen"], "tipo": tit["tipo"],
+                     "dato_hasta": tit.get("dato_hasta"), "fuente": tit.get("fuente"), "sin_serie_larga": not gens,
+                     "enlaces": {"ficha": tit.get("enlace") or f"/prensa/{slug}/", "medio": f"/prensa/?provincia={slug}"},
+                     "es_noticia": bool(tit.get("es_noticia")) and not tit.get("respaldo"), "respaldo": bool(tit.get("respaldo")),
+                     "eleccion": tit.get("motivo", ""), "rango": tit.get("rango"), "novedad": tit.get("novedad"),
+                     "dias_titular": PF.dias_titulando(previo, slug, tit["clave"], hoy), "cambia_respecto_a_ayer": (ayer_tit.get(slug) or {}).get("clave") != tit["clave"]})
+        item.update({"regla": None, "estacion": None, "antes": None, "ahora": None, "indicador": None})   # claves de siempre, vacías si no es de generaciones
+        if g:
+            item.update({"regla": g["regla"], "estacion": g.get("estacion"), "antes": g["antes"], "ahora": g["ahora"], "indicador": g["indicador"],
+                         "periodo": g["periodo"], "revision": g["revision"], "dato_hasta": None})
+        if not gens:
+            item["motivo_sin_serie"] = ("sin estación de AEMET con serie suficiente" if cod not in con_serie else
+                                        "ninguna estación pasa los mínimos de cambio (5 o más y 5 días o más)")
+        # cifras: las de la pieza que titula, y después las de siempre
+        base = (_cuatro_cifras(cod, gens[0]["ent"], por_ent, gens[0]["antes"], gens[0]["ahora"], gens[0]["indicador"], gens[0]["etiq"], gens[0]["dec"], old, ref)
+                if gens else (old.get("cifras") or []))
+        cf, ls = [], set()
+        for c in list(tit.get("cifras") or []) + list(base):
+            if c.get("l") not in ls:
+                ls.add(c.get("l"))
+                cf.append(dict(c))
+        item["cifras"] = cf[:4]
+        item["alternativas"] = [PF.publica(p, hoy) for p in resto if not (p.get("origen") == "generaciones" and ctx_g is not None and p.get("gen") is ctx_g)][:PF.MAX_ALTERNATIVAS]
+        item["n_alternativas"] = len(item["alternativas"])
+        item["contexto"] = ({"titular": ctx_g["titular"], "entradilla": ctx_g["entradilla"], "regla": ctx_g["regla"], "estacion": ctx_g.get("estacion"),
+                             "antes": ctx_g["antes"], "ahora": ctx_g["ahora"], "indicador": ctx_g["indicador"], "periodo": ctx_g["periodo"],
+                             "revision": ctx_g["revision"], "fuente": ctx_g["fuente"], "enlace": ctx_g.get("ficha")} if ctx_g else None)
         out[slug] = item
-    return {"dato_hasta": gen.get("datos_hasta"), "n": len(out), "con_generaciones": n_gen, "sin_estacion": n_sin_serie, "sin_cambio_suficiente": n_sin_cambio,
-            "minimos": {"valor": MIN_PROV, "diferencia": MIN_PROV}, "por_slug": out}
+    PF.guardar_dia(st, hoy, elegidos)
+    cambian = sum(1 for v in out.values() if v["cambia_respecto_a_ayer"])
+    fechas = [v["dato_hasta"] for v in out.values() if v.get("dato_hasta")]
+    return {"dato_hasta": max(fechas) if fechas else gen.get("datos_hasta"), "n": len(out), "con_generaciones": n_gen, "sin_estacion": n_sin_serie,
+            "sin_cambio_suficiente": n_sin_cambio, "minimos": {"valor": MIN_PROV, "diferencia": MIN_PROV},
+            "eleccion": {"version": PF.VERSION, "regla": "lo más reciente que sea noticia; a igualdad de fecha, más rango; máximo 3 días seguidos con la misma cifra",
+                         "noticias": sum(1 for v in out.values() if v["es_noticia"]), "respaldo": sum(1 for v in out.values() if v["respaldo"]),
+                         "cambian_respecto_a_ayer": cambian, "sin_nada_fresco_7_dias": sin_fresco, "sin_estacion_de_referencia": sin_estacion_ref},
+            "por_slug": out}
 
 
 def _cuatro_cifras(cod, ent, por_ent, a, n, ci_titular, etiq, dec, old, ref) -> list[dict]:
@@ -612,7 +715,8 @@ def _cuatro_cifras(cod, ent, por_ent, a, n, ci_titular, etiq, dec, old, ref) -> 
             otras.append((abs(p["cifra"][kn] - p["cifra"][ka]), p["cifra"][ka], p["cifra"][kn], et, d, p))
     if otras:
         _d, x, y, et, d, p = max(otras, key=lambda t: t[0])
-        cf.append({"n": f"{_fmt(x, d)} → {_fmt(y, d)}", "l": f"{et} al año, 1961-1990 frente al periodo reciente", "tono": "calor", "dato_hasta": p.get("fecha_dato")})
+        cf.append({"n": f"{_fmt(x, d)} → {_fmt(y, d)}", "l": f"{et} al año, 1961-1990 frente al periodo reciente", "tono": "calor", "dato_hasta": None,
+                   "periodo": "1961-1990 frente a 2011-2025", "revision": "al cerrar el año"})
     # 2 · récords de calor y de frío en lo que va de año (G1 de la misma estación; si no, otra de la provincia)
     def pieza(regla):
         p = por_ent.get(ent, {}).get(regla)
@@ -735,7 +839,7 @@ def construir(hoy: date, raiz: Path, cands: list[dict], espana: dict, viene: dic
 
     # tu provincia
     try:
-        bloques["tu_provincia"] = bloque_tu_provincia(hoy, raiz, provs, fichas)
+        bloques["tu_provincia"] = bloque_tu_provincia(hoy, raiz, provs, fichas, cands, hoy_json or {}, te)
     except Exception as e:  # noqa: BLE001
         avisos.append(f"tu_provincia: {type(e).__name__}: {str(e)[:140]}")
     return {"bloques": bloques, "estado": te, "avisos": avisos, "pool": pool}

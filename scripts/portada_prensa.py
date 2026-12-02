@@ -621,6 +621,11 @@ def generar(hoy: date, raiz: Path = RAIZ, escribir: bool = True, hall: dict | No
             pass
         escribir_json(raiz / "docs" / "prensa" / "portada.json", salida, indent=1)
         escribir_json(raiz / "docs" / "prensa" / "mesa_emitidos.json", est, indent=1)
+        try:                         # 1-12-2026: las fichas que se escriben aquí (generaciones, mesa) también entran en el archivo de noticias
+            import archivo_noticias as AN
+            AN.actualizar(raiz, hoy)
+        except Exception as e:       # noqa: BLE001
+            print(f"archivo de noticias: {type(e).__name__}: {e}", file=sys.stderr)
     return salida
 
 

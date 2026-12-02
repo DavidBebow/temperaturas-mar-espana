@@ -14,7 +14,7 @@ Convierte los datos del observatorio en HISTORIAS publicables, no en cifras suel
   5. Gráfico SVG + CSV por historia (el PNG lo compone el navegador).
 
 Salida en docs/prensa/noticias/: hoy.json (portada), historias/<id>.json (una por historia, URL fija),
-graficos/<id>*.svg|csv y archivo.json (60 días). La caché de textos evita llamar a la API si los
+graficos/<id>*.svg|csv y archivo.json (60 días; desde el 1-12-2026 no se borra nada: índice completo por meses en archivo/ y archivo_indice.json). La caché de textos evita llamar a la API si los
 hechos no han cambiado.
 
 IA solo gratuita (sin tarjeta, coste cero): GEMINI_API_KEY (Google AI Studio) y/o GROQ_API_KEY. Si se agota el cupo
@@ -1927,22 +1927,13 @@ def main():
                    key=lambda x: (x["fecha"], x["id"]), reverse=True)
     with open(SALIDA / "archivo.json", "w", encoding="utf-8") as f:
         json.dump({"generado": ahora, "historias": lista}, f, ensure_ascii=False, indent=1)
-    # lo que sale del archivo (más de 60 días) se borra: historias y gráficos llevan la fecha delante
-    vivos = {x["id"] for x in lista}
-    en_uso = set()
-    for h in hs:
-        for g in [h.get("grafico")] + [v.get("grafico") for v in h["provincias"].values()]:
-            if g:
-                en_uso.update(Path(g.get(k) or "").name for k in ("svg", "csv"))
-    for f in list((SALIDA / "historias").glob("*.json")) + list((SALIDA / "graficos").glob("*")):
-        fecha_f = f.name[:10]
-        if f.name in en_uso:
-            continue
-        if re.match(r"\d{4}-\d{2}-\d{2}$", fecha_f):
-            if fecha_f < lim:
-                f.unlink()
-        elif f.parent.name == "graficos" or f.stem not in vivos:
-            f.unlink()  # nombres antiguos sin fecha
+    # 1-12-2026: ya no se borra nada. archivo.json sigue con 60 días; todo lo demás queda en su URL y en el índice por meses
+    # (docs/prensa/noticias/archivo/AAAA-MM.json) y en archivo_indice.json, que escribe scripts/archivo_noticias.py.
+    try:
+        import archivo_noticias as AN
+        AN.actualizar(DOCS.parent, HOY, RETIRADAS, SALIDA)
+    except Exception as e:  # noqa: BLE001 — el archivo nunca tumba la redacción
+        LOG.append(f"archivo de noticias: {type(e).__name__}: {str(e)[:120]}")
     # caché: solo lo que se ha usado en las últimas pasadas (tope 400)
     R.uso["agotados"] = sorted(AGOTADOS_HOY)
     with open(SALIDA / "uso_ia.json", "w", encoding="utf-8") as f:

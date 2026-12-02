@@ -866,6 +866,9 @@ def agregar_nacional(C, pub):
 
 
 VIDA_DIAS = 10
+# 1-12-2026: R08 (primera vez desde) y R09 (récord de fecha o de mes) se miden en estaciones de AEMET cuyo dato validado llega con 5-6 días de retraso;
+# con 10 días de vida, un hecho del día 18 caducaba antes de llegar a la sala. 14 días les dan margen sin dejar pasar datos viejos.
+VIDA_REGLA = {"R08": 14, "R09": 14}
 
 
 def ejecutar(raiz: Path = RAIZ, hoy: date | None = None, ref: Path | None = None, escribir: bool = True, ahora: datetime | None = None) -> dict:
@@ -959,7 +962,7 @@ def ejecutar(raiz: Path = RAIZ, hoy: date | None = None, ref: Path | None = None
         edad = (hoy - date.fromisoformat(h["fecha_dato"])).days
         if h["id"] in emitidos:
             continue
-        if edad > VIDA_DIAS:
+        if edad > VIDA_REGLA.get(h.get("regla"), VIDA_DIAS):
             est["descartados"].append({"id": h["id"], "motivo": f"dato de hace {edad} días: caducado"})
             continue
         previo = [x for x in emitidos.values() if x.get("variante") == h["variante"] and x.get("ent") == h["ent_id"]

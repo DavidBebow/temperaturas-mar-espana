@@ -53,6 +53,11 @@ def n1(x) -> str:
     return n_es(x, 1).removesuffix(",0")
 
 
+def mayuscula(s: str) -> str:
+    """Primera letra en mayúscula sin tocar el resto (str.capitalize() convertía «20 °C» en «20 °c»)."""
+    return s[:1].upper() + s[1:]
+
+
 def fecha_es(iso: str) -> str:
     d = date.fromisoformat(iso[:10])
     return f"{d.day} de {MESES[d.month - 1]} de {d.year}"
@@ -336,7 +341,12 @@ def historia_nacional(raiz: Path, nac: dict, piezas: list, ref: dict, datos_hast
     graf_dir = raiz / "docs" / "prensa" / "noticias" / "graficos"
     graf_dir.mkdir(parents=True, exist_ok=True)
     hasta = fecha_es(fecha)
-    pie = f"Fuente: calentamientoglobal.es con datos diarios validados de AEMET, hasta el {hasta} · CC BY 4.0"
+    cerrado = regla in ("G3", "G4", "G5")       # 1-12-2026: comparan 1961-1990 con años cerrados; no llevan «datos hasta» ni «provisional»
+    pr_ = ref.get("periodo_reciente") or [2011, 2025]
+    pa_ = ref.get("periodo_antiguo") or [1961, 1990]
+    periodo_txt = f"{pa_[0]}-{pa_[1]} frente a {pr_[0]}-{pr_[1]}"
+    pie = (f"Fuente: calentamientoglobal.es con datos diarios validados de AEMET, {periodo_txt} · CC BY 4.0" if cerrado else
+           f"Fuente: calentamientoglobal.es con datos diarios validados de AEMET, hasta el {hasta} · CC BY 4.0")
     csv_rows, cifras, tabla_unidad = [], [], UNIDAD[regla]
     sub_g = None
     if regla == "G1":
@@ -435,12 +445,12 @@ def historia_nacional(raiz: Path, nac: dict, piezas: list, ref: dict, datos_hast
         p = e["p"]
         filas.append({"slug": e["slug"], "v": [e["nombre"]] + fcols(p["cifra"]), "sub": e["prov"]})
         gs = f"{hid}-{e['slug']}"
-        (graf_dir / f"{gs}.svg").write_text(svg_ranking(f"{e['nombre']} entre las estaciones de AEMET", "Récords diarios de calor en lo que va de año" if regla == "G1" else UNIDAD[regla].capitalize(),
+        (graf_dir / f"{gs}.svg").write_text(svg_ranking(f"{e['nombre']} entre las estaciones de AEMET", "Récords diarios de calor en lo que va de año" if regla == "G1" else mayuscula(UNIDAD[regla]),
                                                          nomb, e["nombre"], UNIDAD[regla], pie), encoding="utf-8")
         provs[e["slug"]] = {"provincia": e["nombre"], "territorio": e["prov"], "slug": e["slug"], "ent": p["ent"], "puntos": 0,
                             "texto": {"titular": p["titular"], "subtitulo": p["frase"], "entradilla": p["frase"], "cuerpo": [], "claves": [p["frase"]]},
                             "cifras": ([{"n": f"{c2['calor']} a {c2['frio']}", "l": "récords diarios de calor y de frío", "tono": "calor"}, {"n": str(c2["serie_anios"]), "l": f"años de serie, desde {ref['estaciones'][p['ent']]['serie'][1]}", "tono": "otros"}]
-                                       if regla == "G1" and (c2 := p["cifra"]) else [{"n": str(e["v"]), "l": UNIDAD[regla], "tono": "calor"}]),
+                                       if regla == "G1" and (c2 := p["cifra"]) else [{"n": n1(e["v"]) if isinstance(e["v"], (int, float)) else str(e["v"]), "l": UNIDAD[regla], "tono": "calor"}]),
                             "grafico": {"titulo": f"{e['nombre']} entre las estaciones de AEMET", "leyenda": [], "pie": pie, "svg": f"prensa/noticias/graficos/{gs}.svg", "png": None, "ancho": 760,
                                         "alto": 130 + 30 * min(10, len(ests)), "csv": None},
                             "hechos": [{"id": f"{regla.lower()}_est", "dice": p["frase"], "fuente": "AEMET, series diarias validadas"}]}
@@ -457,15 +467,22 @@ def historia_nacional(raiz: Path, nac: dict, piezas: list, ref: dict, datos_hast
         entradilla = (nac["frase"].rstrip(".").split(". ")[0] + ".") + " " + seg[0].upper() + seg[1:]
     n_hechos = [{"id": f"{regla.lower()}_{i}", "dice": f"{d['n']} {d['t']}", "fuente": "AEMET, series diarias validadas", **({"matiz": True} if d.get("matiz") else {})} for i, d in enumerate(desarrollo)]
     n_hechos.insert(0, {"id": f"{regla.lower()}_ppal", "dice": nac["frase"], "fuente": "AEMET, series diarias validadas"})
-    cita = f"«{nac['titular']} (hasta el {hasta}, dato provisional)», según el observatorio de calentamientoglobal.es, con datos de AEMET."
+    cita = (f"«{nac['titular']} ({periodo_txt})», según el observatorio de calentamientoglobal.es, con datos de AEMET." if cerrado else
+            f"«{nac['titular']} (hasta el {hasta}, dato provisional)», según el observatorio de calentamientoglobal.es, con datos de AEMET.")
+    limites = [("Son años cerrados: la comparación se revisa al cerrar cada año, cuando entra uno más en el periodo reciente."
+                if (cerrado and "provisional" in x.lower()) else x) for x in nac["limites"]]
+    criterios = ["solo estaciones con al menos 30 años previos", "series diarias validadas de AEMET",
+                 "años cerrados: se revisa al cerrar el año" if cerrado else "dato provisional hasta cierre de año", "sin medias de España: la cifra nacional suma estaciones"]
     h = {"id": hid, "tipo": f"cambio_{regla.lower()}", "fecha": fecha, "kicker": "El cambio, en una cifra", "tono": "calor", "puntos": 0, "seccion": "planeta",
-         "provisional": True, "ambito_txt": "España", "hechos": n_hechos, "cifras": cifras, "desarrollo": desarrollo, "cita": cita, "frase_citar": cita,
+         "provisional": not cerrado, "ambito_txt": "España", "hechos": n_hechos, "cifras": cifras, "desarrollo": desarrollo, "cita": cita, "frase_citar": cita,
          "fuentes": "AEMET, series diarias validadas (archivo del observatorio)", "metodo": metodo,
-         "criterios": ["solo estaciones con al menos 30 años previos", "series diarias validadas de AEMET", "dato provisional hasta cierre de año", "sin medias de España: la cifra nacional suma estaciones"], "limites": list(nac["limites"]),
-         "pagina": "https://calentamientoglobal.es/prensa/", "tabla": {"cabecera": cab, "tonos": tonos, "filas": filas, "nota": f"{UNIDAD[regla].capitalize()}. «Años» es la longitud de la serie de cada estación." if regla == "G1" else ""},
+         "criterios": criterios, "limites": limites,
+         "pagina": "https://calentamientoglobal.es/prensa/", "tabla": {"cabecera": cab, "tonos": tonos, "filas": filas, "nota": f"{mayuscula(UNIDAD[regla])}. «Años» es la longitud de la serie de cada estación." if regla == "G1" else ""},
          "provincias": provs, "grafico": grafico, "generador": "ficha_cambio",
          "texto": {"titular": nac["titular"], "subtitulo": entradilla, "entradilla": entradilla, "cuerpo": [], "claves": [nac["frase"]]},
          "redaccion": {"modo": "plantilla", "verificado": True, "rechazos": [], "errores_plantilla": []}, "actualizada": f"{datos_hasta}T00:00:00Z"}
+    if cerrado:
+        h.update({"periodo": periodo_txt, "revision": "al cerrar el año", "dato_hasta": None})
     hp = raiz / "docs" / "prensa" / "noticias" / "historias"
     hp.mkdir(parents=True, exist_ok=True)
     (hp / f"{hid}.json").write_text(json.dumps(h, ensure_ascii=False, indent=1), encoding="utf-8")

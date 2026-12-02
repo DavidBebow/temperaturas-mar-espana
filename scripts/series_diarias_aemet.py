@@ -15,7 +15,7 @@ Dónde lo deja: archivo/aemet_diario/<indicativo>.csv.gz (fecha, tmax, tmin, tme
 semestres hay, cuáles fallaron, cuándo se refrescó).
 
 Es reanudable: cada pasada sigue donde lo dejó la anterior y se para sola antes de `SERIES_TOPE_MIN` minutos.
-Cuando una estación está completa, solo se refrescan sus dos últimos semestres (una vez por semana).
+Cuando una estación está completa, se refresca a diario su semestre en curso (y el anterior, los primeros 45 días del semestre).
 Sin dependencias: solo la biblioteca estándar.
 """
 from __future__ import annotations
@@ -43,7 +43,10 @@ TOPE_MIN = float(os.environ.get("SERIES_TOPE_MIN", "300"))
 PAUSA = float(os.environ.get("SERIES_PAUSA", "1.3"))      # entre peticiones: el API comparte cupo con otros flujos
 ANIO_MIN = 1920
 DESDE_MAX = 1960                                          # estaciones con tabla de extremos desde este año o antes
-REFRESCO_DIAS = 7
+REFRESCO_DIAS = 1                                         # 1-12-2026: antes 7. Cada estación completa se refresca a diario (la sala de
+#   prensa necesita el último dato validado: con 7 días, una estación podía ir hasta 7 días por detrás de lo que AEMET ya tenía publicado)
+REFRESCO_SEMESTRE_ANTERIOR_DIAS = 45                      # los primeros 45 días de un semestre también se repasa el anterior (el dato de
+#   AEMET llega con retraso); después, solo el semestre en curso: la mitad de peticiones que antes por pasada
 # Capitales que usan heladas.py y balance_mensual.py y no están en la lista de ciudad ni en el inventario de extremos:
 # Ávila, Segovia, Ourense y Lugo.
 EXTRA = ["2444", "2465", "1690A", "1518A"]
@@ -190,7 +193,8 @@ def main():
             ult = e.get("refrescado")
             if ult and (hoy - date.fromisoformat(ult)).days < REFRESCO_DIAS:
                 continue
-            pendientes = semestres[:2]
+            ini_sem = date(hoy.year, 1 if hoy.month <= 6 else 7, 1)
+            pendientes = semestres[:2] if (hoy - ini_sem).days < REFRESCO_SEMESTRE_ANTERIOR_DIAS else semestres[:1]
         else:
             pendientes = [s for s in semestres if f"{s[0]}-{s[1]}" not in hechos] + semestres[:1]
         filas = leer_csv(ide)
