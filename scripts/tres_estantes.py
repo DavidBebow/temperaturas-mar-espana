@@ -364,7 +364,7 @@ def _casilla_mar(espana: dict, hoy: date) -> dict | None:
             "fuente": c.get("fuente", "NOAA OISST v2.1")}
 
 
-def bloque_hoy(hoy: date, espana: dict, viene: dict, hoy_json: dict, pool: list[dict], estado_te: dict) -> dict:
+def bloque_hoy(hoy: date, espana: dict, viene: dict, hoy_json: dict, pool: list[dict], estado_te: dict, raiz: Path | None = None) -> dict:
     """Franja de 3 o 4 casillas y, si hay una pieza Excepcional, la pieza que abre la página. La casilla que abre se elige con la regla de variedad."""
     casillas = [c for c in (_casilla_prevision(viene, hoy), _casilla_extremos(espana), _casilla_lluvia(hoy_json, espana, hoy), _casilla_mar(espana, hoy)) if c]
     if len(casillas) < 3:                      # relleno: reserva de embalses y avisos, que nunca faltan
@@ -381,6 +381,15 @@ def bloque_hoy(hoy: date, espana: dict, viene: dict, hoy_json: dict, pool: list[
         m, c = exc[0]
         abre = tarjeta(c, hoy)
         abre.update({"sello": "excepcional", "sello_texto": "Excepcional", "motivo": m, "grande": True, "provisional": (c.get("rasgos") or {}).get("calidad") != "validado"})
+    # 2-12-2026: casilla nueva, siempre la primera (sale de docs/huella/index.json); sin sello Excepcional por sí sola. La franja sigue en 4 casillas:
+    # la de huella y las 3 primeras de las de siempre, ordenadas con la regla de variedad.
+    huella_cas = None
+    if raiz is not None:
+        try:
+            import huella_parte as HP
+            huella_cas = HP.casilla_espana(raiz, hoy)
+        except Exception as e:  # noqa: BLE001
+            print(f"hoy (huella): {type(e).__name__}: {e}", file=sys.stderr)
     # la regla de variedad decide qué casilla va primera
     bloq = bloqueadas(estado_te, "hoy", hoy)
     orden = list(casillas)
@@ -395,6 +404,9 @@ def bloque_hoy(hoy: date, espana: dict, viene: dict, hoy_json: dict, pool: list[
             regla["motivo"] = "las familias de las casillas ya abrieron la franja en los últimos siete días"
         orden.remove(cab)
         orden.insert(0, cab)
+    if huella_cas:
+        regla["casilla_fija"] = huella_cas["id"]
+        orden = [huella_cas] + [c for c in orden if c["id"] != huella_cas["id"]]
     fechas = [c["fecha_dato"] for c in orden if c.get("fecha_dato")] + ([abre["dato_hasta"]] if abre and abre.get("dato_hasta") else [])
     return {"dato_hasta": max(fechas) if fechas else None, "abre": abre, "casillas": orden[:4], "regla_variedad": regla,
             "texto_provisional": "provisional = sin validar por el organismo que publica el dato"}
@@ -633,6 +645,11 @@ def bloque_tu_provincia(hoy: date, raiz: Path, provs: dict, fichas: dict, cands:
             print(f"tu_provincia {slug} (sequía/embalses): {type(e).__name__}: {e}", file=sys.stderr)
         gens = gen_cod.get(cod, [])
         piezas += PF.piezas_generaciones(gens)
+        try:                          # 2-12-2026: piezas de huella (solo entran por la regla añadida de elegir)
+            import huella_parte as HP
+            piezas += [p for p in (HP.pieza_huella_dia(PF, raiz, slug, nombre, hoy), HP.pieza_huella_30(PF, raiz, slug, nombre, hoy)) if p]
+        except Exception as e:  # noqa: BLE001
+            print(f"tu_provincia {slug} (huella): {type(e).__name__}: {e}", file=sys.stderr)
         # una clave por pieza (si dos fuentes dan la misma, se queda la primera)
         vistas, uniq = set(), []
         for p in piezas:
@@ -669,7 +686,16 @@ def bloque_tu_provincia(hoy: date, raiz: Path, provs: dict, fichas: dict, cands:
                      "es_noticia": bool(tit.get("es_noticia")) and not tit.get("respaldo"), "respaldo": bool(tit.get("respaldo")),
                      "eleccion": tit.get("motivo", ""), "rango": tit.get("rango"), "novedad": tit.get("novedad"),
                      "dias_titular": PF.dias_titulando(previo, slug, tit["clave"], hoy), "cambia_respecto_a_ayer": (ayer_tit.get(slug) or {}).get("clave") != tit["clave"]})
+        try:                          # dato fijo de ayer: va aunque el titular sea otro
+            import huella_parte as HP
+            item["clima_ayer"] = HP.clima_ayer(raiz, slug, hoy)
+        except Exception as e:  # noqa: BLE001
+            item["clima_ayer"] = {"fecha": None, "sin_dato": True, "error": f"{type(e).__name__}: {str(e)[:100]}"}
+        if tit.get("origen") == "huella_parte":
+            item["ficha"] = tit.get("ficha")
+            item["huella"] = True
         item.update({"regla": None, "estacion": None, "antes": None, "ahora": None, "indicador": None})   # claves de siempre, vacías si no es de generaciones
+        item.update({"periodo": None, "revision": None})        # 2-12-2026: siempre presentes (antes solo con titular de generaciones), nulas si no lo es
         if g:
             item.update({"regla": g["regla"], "estacion": g.get("estacion"), "antes": g["antes"], "ahora": g["ahora"], "indicador": g["indicador"],
                          "periodo": g["periodo"], "revision": g["revision"], "dato_hasta": None})
@@ -696,9 +722,11 @@ def bloque_tu_provincia(hoy: date, raiz: Path, provs: dict, fichas: dict, cands:
     fechas = [v["dato_hasta"] for v in out.values() if v.get("dato_hasta")]
     return {"dato_hasta": max(fechas) if fechas else gen.get("datos_hasta"), "n": len(out), "con_generaciones": n_gen, "sin_estacion": n_sin_serie,
             "sin_cambio_suficiente": n_sin_cambio, "minimos": {"valor": MIN_PROV, "diferencia": MIN_PROV},
-            "eleccion": {"version": PF.VERSION, "regla": "lo más reciente que sea noticia; a igualdad de fecha, más rango; máximo 3 días seguidos con la misma cifra",
+            "eleccion": {"version": PF.VERSION, "regla": "lo más reciente que sea noticia; a igualdad de fecha, más rango; máximo 3 días seguidos con la misma cifra; si el titular tiene el dato de más de 3 días y la huella de ayer o de los últimos 30 días es noticia, titula la huella",
                          "noticias": sum(1 for v in out.values() if v["es_noticia"]), "respaldo": sum(1 for v in out.values() if v["respaldo"]),
-                         "cambian_respecto_a_ayer": cambian, "sin_nada_fresco_7_dias": sin_fresco, "sin_estacion_de_referencia": sin_estacion_ref},
+                         "cambian_respecto_a_ayer": cambian, "sin_nada_fresco_7_dias": sin_fresco, "sin_estacion_de_referencia": sin_estacion_ref,
+                         "titulan_huella": sum(1 for v in out.values() if v.get("huella")),
+                         "con_clima_ayer_de_ayer": sum(1 for v in out.values() if (v.get("clima_ayer") or {}).get("es_de_ayer"))},
             "por_slug": out}
 
 
@@ -816,13 +844,14 @@ def construir(hoy: date, raiz: Path, cands: list[dict], espana: dict, viene: dic
     # hoy
     abre_id = None
     try:
-        h = bloque_hoy(hoy, espana, viene, hoy_json or {}, pool, te)
+        h = bloque_hoy(hoy, espana, viene, hoy_json or {}, pool, te, raiz)
         bloques["hoy"] = h
         if h.get("abre"):
             abre_id = h["abre"]["id"]
             anotar(te, hoy, "hoy", h["abre"]["familia"], abre_id, True)
         elif h.get("casillas"):
-            anotar(te, hoy, "hoy", h["casillas"][0]["familia"], h["casillas"][0]["id"], False)
+            cab = next((c for c in h["casillas"] if c.get("familia") != "huella"), h["casillas"][0])
+            anotar(te, hoy, "hoy", cab["familia"], cab["id"], False)
     except Exception as e:  # noqa: BLE001
         avisos.append(f"hoy: {type(e).__name__}: {str(e)[:140]}")
 

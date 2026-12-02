@@ -46,6 +46,7 @@ import portada_bloques as B  # noqa: E402
 VERSION = 2
 VIDA_NOTICIA = 10            # días: un dato más viejo no titula
 CIERRE_VENTANA = 15          # días después del cierre de mes o estación en que su balance sigue siendo noticia
+HUELLA_VIEJO_DIAS = 3         # el titular con el dato de más de 3 días cede el puesto a una pieza de huella que sea noticia
 CADUCA_SEGUIDOS = 3          # una pieza con la misma cifra no titula más de 3 días seguidos
 MAX_ALTERNATIVAS = 5
 HIST_DIAS = 30
@@ -62,7 +63,7 @@ FOCOS_MIN = 25
 
 # rango editorial: desempata cuando dos noticias tienen el mismo dato_hasta
 RANGO = {"emergencia": 100, "record": 90, "cierre": 85, "exclusiva": 80, "racha": 72, "mes": 68, "estacion": 66, "marco": 64, "lluvia": 60,
-         "sequia": 56, "embalses": 52, "pluviometros": 48, "mar": 46, "prevision": 44, "focos": 30, "generaciones": 20, "comparacion": 18,
+         "sequia": 56, "huella_dia": 78, "huella_30": 70, "embalses": 52, "pluviometros": 48, "mar": 46, "prevision": 44, "focos": 30, "generaciones": 20, "comparacion": 18,
          "efemeride": 10, "reanalisis": 8, "otro": 5}
 
 MESES = M.MESES
@@ -158,7 +159,7 @@ def rigor(p: dict) -> tuple[bool, str]:
     t = f"{p.get('titular', '')} {p.get('entradilla', '')}"
     if PROHIBIDO.search(t):
         return False, "expresión prohibida por la regla de rigor"
-    if REANALISIS.search(t + " " + str(p.get("fuente") or "")) and RECORDISH.search(p.get("titular", "")):
+    if not p.get("no_record") and REANALISIS.search(t + " " + str(p.get("fuente") or "")) and RECORDISH.search(p.get("titular", "")):
         return False, "reanálisis presentado como récord"
     return True, ""
 
@@ -447,7 +448,8 @@ def piezas_sequia_embalses(raiz: Path, slug: str, nombre: str, hay_historia_emba
     hue = B.leer_json(raiz / "docs" / "huella" / f"{slug}.json")
     media = ((((hue or {}).get("hoy") or {}).get("mes") or {}) or {}).get("media") if hue else None
     if isinstance(media, dict) and (media.get("PR") or 0) >= 1.5:
-        out.append(pieza(clave="huella", origen="huella", tipo="huella", titular=f"{hue.get('capital', nombre)}: según el reanálisis ERA5, el mes en curso es {n1(media['PR'])} veces más probable que en 1961-1990",
+        out.append(pieza(clave="huella", origen="huella", tipo="huella", titular=(f"{hue.get('capital', nombre)}: según el reanálisis ERA5, un mes así ocurría una vez cada {num_es(media['T_antes'], 0) if media['T_antes'] >= 10 else n1(media['T_antes'])} años en 1961-1990 y ahora una vez cada {num_es(media['T_ahora'], 0) if media['T_ahora'] >= 10 else n1(media['T_ahora'])}"
+                                  if media.get("T_antes") and media.get("T_ahora") else f"{hue.get('capital', nombre)}: según el reanálisis ERA5, el mes en curso es más frecuente que en 1961-1990"),
                          entradilla=media.get("frase", ""), dato_hasta=hue.get("fecha_dato"), es_noticia=False, motivo="reanálisis: contexto, no titula",
                          rango=RANGO["reanalisis"], cifra=cifra_hash(media.get("PR")), fuente=hue.get("fuente", "Reanálisis ERA5"), enlace=f"/prensa/{slug}/"))
     return out
@@ -684,6 +686,8 @@ def elegir(slug: str, piezas: list[dict], hoy: date, st: dict, usados: set, usos
             info["caducadas"].append(p["clave"])
             continue
         validas.append(p)
+    # 2-12-2026: las piezas de huella (huella_dia, huella_30) no compiten en la elección normal: solo entran por la regla añadida de abajo
+    validas = [p for p in validas if not p.get("solo_regla")]
     noticias = sorted([p for p in validas if p["es_noticia"] and p["titular"] not in usados], key=lambda p: orden(p, usos), reverse=True)
     if noticias:
         tit = noticias[0]
@@ -702,6 +706,21 @@ def elegir(slug: str, piezas: list[dict], hoy: date, st: dict, usados: set, usos
             tit = todas[0] if todas else None
         if tit:
             tit["respaldo"] = True
+    # regla añadida (2-12-2026): si la pieza que iba a titular tiene el dato de hace más de 3 días (o no tiene fecha) y hay una huella_dia o una
+    # huella_30 que es noticia, titula la de huella (primero la del día). Si ninguna es noticia, se queda lo que había.
+    info["huella"] = None
+    if tit is not None:
+        dh_t = _d(tit.get("dato_hasta"))
+        viejo = dh_t is None or (hoy - dh_t).days > HUELLA_VIEJO_DIAS
+        hu = [p for p in piezas if p.get("solo_regla") and p.get("es_noticia") and not p.get("fuera") and p["titular"] not in usados
+              and seguidos(dias, slug, p["clave"], p["cifra"], hoy) < CADUCA_SEGUIDOS]
+        hu.sort(key=lambda p: (p["tipo"] == "huella_dia", _d(p.get("dato_hasta")) or date(1900, 1, 1)), reverse=True)
+        if viejo and hu:
+            info["huella"] = {"sustituye": tit.get("clave"), "dato_hasta_anterior": tit.get("dato_hasta")}
+            tit = hu[0]
+            tit["respaldo"] = False
+        elif hu:
+            info["huella"] = {"sustituye": None, "motivo": f"el titular tiene el dato de hace {(hoy - dh_t).days} días (3 o menos): se queda"}
     resto = [p for p in piezas if p is not tit and not p.get("fuera")]
     resto.sort(key=lambda p: (1 if p["es_noticia"] and not p.get("caducada") else 0,) + orden(p), reverse=True)
     return tit, resto, info
@@ -713,6 +732,8 @@ def publica(p: dict, hoy: date) -> dict:
          "enlace": p.get("enlace"), "es_noticia": bool(p["es_noticia"]) and not p.get("caducada"), "motivo": p.get("motivo", ""), "novedad": p.get("novedad")}
     if p.get("caducada"):
         o["motivo"] = (o["motivo"] + "; " if o["motivo"] else "") + f"ya tituló {CADUCA_SEGUIDOS} días seguidos con la misma cifra"
+    if p.get("ficha"):
+        o["ficha"] = p["ficha"]
     if p.get("origen") == "generaciones":
         o["periodo"] = p["gen"].get("periodo")
         o["revision"] = "al cerrar el año"

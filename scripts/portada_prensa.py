@@ -621,6 +621,11 @@ def generar(hoy: date, raiz: Path = RAIZ, escribir: bool = True, hall: dict | No
             pass
         escribir_json(raiz / "docs" / "prensa" / "portada.json", salida, indent=1)
         escribir_json(raiz / "docs" / "prensa" / "mesa_emitidos.json", est, indent=1)
+        try:                         # 2-12-2026: CSV de los últimos 30 días de cada capital (ficha de huella_dia y huella_30)
+            import huella_parte as HP
+            HP.escribir_csv(raiz)
+        except Exception as e:       # noqa: BLE001
+            print(f"csv de huella: {type(e).__name__}: {e}", file=sys.stderr)
         try:                         # 1-12-2026: las fichas que se escriben aquí (generaciones, mesa) también entran en el archivo de noticias
             import archivo_noticias as AN
             AN.actualizar(raiz, hoy)
