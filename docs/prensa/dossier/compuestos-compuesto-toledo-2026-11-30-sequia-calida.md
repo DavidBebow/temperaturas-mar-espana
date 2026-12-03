@@ -1,6 +1,6 @@
-# Sequía cálida en Toledo: sequía moderada y 2,3 °C más que lo normal en noviembre de 2026
+# Sequía cálida en Toledo: sequía moderada y 2,2 °C más que lo normal en noviembre de 2026
 
-**Dato:** Toledo está en «sequía moderada» en el Monitor de sequía (SPI-12 de 0,3) y la media de noviembre de 2026 es de 12,5 °C, 2,3 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
+**Dato:** Toledo está en «sequía moderada» en el Monitor de sequía (SPI-12 de 0,3) y la media de noviembre de 2026 es de 12,4 °C, 2,2 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Toledo  
 **Citabilidad:** media · **Exclusivo:** sí

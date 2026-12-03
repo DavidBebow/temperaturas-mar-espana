@@ -25,6 +25,7 @@
 - SPI calculado por calentamientoglobal.es, no es el índice oficial de MITECO
 - Sequía meteorológica medida en la capital: no equivale a la situación hidrológica de la cuenca.
 - La estación mide un punto; la provincia puede tener otra lluvia.
+- COMPROBAR: coherencia: dice «hoy» con un dato anterior a ayer
 
 ## Enlaces
 - Página: https://calentamientoglobal.es/sequia/
