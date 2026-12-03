@@ -1,13 +1,13 @@
 {
- "generado": "2026-12-02",
+ "generado": "2026-12-03",
  "niveles": {
   "0": {
    "texto": "Normal",
-   "n": 35
+   "n": 36
   },
   "1": {
    "texto": "Vigilancia",
-   "n": 4
+   "n": 2
   },
   "2": {
    "texto": "Sequía moderada",
@@ -23,17 +23,17 @@
   },
   "5": {
    "texto": "Sin dato",
-   "n": 1
+   "n": 2
   }
  },
  "n_provincias": 52,
- "n_con_semaforo": 51,
+ "n_con_semaforo": 50,
  "n_en_sequia": 12,
  "top10_secas": [
   {
    "slug": "alava",
    "provincia": "Álava",
-   "spi12": -0.99,
+   "spi12": -1.03,
    "nivel": 4,
    "provisional": true,
    "url": "https://calentamientoglobal.es/sequia/alava/"
@@ -49,7 +49,7 @@
   {
    "slug": "teruel",
    "provincia": "Teruel",
-   "spi12": -0.97,
+   "spi12": -0.98,
    "nivel": 3,
    "provisional": true,
    "url": "https://calentamientoglobal.es/sequia/teruel/"
@@ -65,7 +65,7 @@
   {
    "slug": "cantabria",
    "provincia": "Cantabria",
-   "spi12": -0.17,
+   "spi12": -0.2,
    "nivel": 3,
    "provisional": true,
    "url": "https://calentamientoglobal.es/sequia/cantabria/"
@@ -79,20 +79,20 @@
    "url": "https://calentamientoglobal.es/sequia/almeria/"
   },
   {
+   "slug": "avila",
+   "provincia": "Ávila",
+   "spi12": -0.03,
+   "nivel": 0,
+   "provisional": true,
+   "url": "https://calentamientoglobal.es/sequia/avila/"
+  },
+  {
    "slug": "melilla",
    "provincia": "Melilla",
    "spi12": -0.03,
    "nivel": 2,
    "provisional": true,
    "url": "https://calentamientoglobal.es/sequia/melilla/"
-  },
-  {
-   "slug": "avila",
-   "provincia": "Ávila",
-   "spi12": -0.02,
-   "nivel": 0,
-   "provisional": true,
-   "url": "https://calentamientoglobal.es/sequia/avila/"
   },
   {
    "slug": "huelva",
@@ -139,7 +139,7 @@
   {
    "slug": "ceuta",
    "provincia": "Ceuta",
-   "spi12": 1.41,
+   "spi12": 1.4,
    "nivel": 0,
    "provisional": true,
    "url": "https://calentamientoglobal.es/sequia/ceuta/"
@@ -155,12 +155,12 @@
  ],
  "hidro_nacional": {
   "inicio": "2026-10-01",
-  "hasta": "2026-12-01",
-  "mm": 138.7,
-  "normal_mm": 124.5,
+  "hasta": "2026-12-02",
+  "mm": 140.4,
+  "normal_mm": 127.0,
   "pct": 111,
-  "deficit_mm": 14.2,
-  "superficie_cubierta_pct": 98
+  "deficit_mm": 13.4,
+  "superficie_cubierta_pct": 96
  },
  "capitales_30_dias": {
   "n": 0,
@@ -168,9 +168,9 @@
  },
  "embalses": {
   "pct": 58.5,
-  "pct_hace_1a": 53.8,
-  "pct_media_10a": 46.2,
-  "boletin": "2026-11-24"
+  "pct_hace_1a": 54.0,
+  "pct_media_10a": 46.5,
+  "boletin": "2026-12-01"
  },
  "sin_dato": [
   {
@@ -181,11 +181,19 @@
     "2026-06"
    ],
    "motivo": "AEMET no publica la lluvia de algún día de 2026-05, 2026-06; sin el mes completo no se calcula el SPI que lo incluye (los huecos no se rellenan)"
+  },
+  {
+   "slug": "granada",
+   "provincia": "Granada",
+   "huecos": [
+    "2026-11"
+   ],
+   "motivo": "AEMET no publica la lluvia de algún día de 2026-11; sin el mes completo no se calcula el SPI que lo incluye (los huecos no se rellenan)"
   }
  ],
  "periodo_referencia": "1991-2020",
  "regla_semaforo": "Nivel 0 (normal o húmedo): SPI a 3, 6 y 12 meses por encima de −1 y ninguno igual o inferior a −0,7. Nivel 1 (vigilancia): alguna de las tres escalas entre −0,7 y −1, o SPI a 3 meses igual o inferior a −1 con los de 6 y 12 meses por encima de −0,7 (un mes seco, no una sequía). Niveles 2 (sequía moderada), 3 (severa) y 4 (extrema) según el peor de los SPI a 6 y 12 meses, que son los que miden sequía y no un mes malo: igual o inferior a −1, −1,5 y −2. Nivel 5: sin serie suficiente para calcular el SPI.",
  "fuente": "AEMET (precipitación) · MITECO (embalses) · ECMWF, DWD, Météo-France y NOAA (previsión, vía Open-Meteo) · cálculo de calentamientoglobal.es",
  "licencia": "CC BY 4.0",
- "nota": "A 2 de diciembre de 2026, el Monitor de sequía de calentamientoglobal.es sitúa a 12 de las 51 provincias con semáforo en sequía meteorológica: 7 en nivel moderado, 3 severo y 2 extremo. Otras 4 están en vigilancia y 35 en situación normal. Las de SPI a 12 meses más bajo son Álava, Gipuzkoa y Teruel. Del 1 de octubre al 1 de diciembre de 2026, la lluvia media ponderada por superficie es de 138,7 mm, el 111 % de lo normal 1991-2020. Los embalses de España están al 58,5 % (MITECO). 0 capitales llevan 30 días o más sin lluvia significativa (1 mm o más). Método: SPI a 3, 6 y 12 meses sobre la precipitación oficial de AEMET en la capital (ERA5 donde no hay serie larga), gamma ajustada a 1991-2020. Los últimos días son provisionales hasta que AEMET los valida."
+ "nota": "A 3 de diciembre de 2026, el Monitor de sequía de calentamientoglobal.es sitúa a 12 de las 50 provincias con semáforo en sequía meteorológica: 7 en nivel moderado, 3 severo y 2 extremo. Otras 2 están en vigilancia y 36 en situación normal. Las de SPI a 12 meses más bajo son Álava, Gipuzkoa y Teruel. Del 1 de octubre al 2 de diciembre de 2026, la lluvia media ponderada por superficie es de 140,4 mm, el 111 % de lo normal 1991-2020. Los embalses de España están al 58,5 % (MITECO). 0 capitales llevan 30 días o más sin lluvia significativa (1 mm o más). Método: SPI a 3, 6 y 12 meses sobre la precipitación oficial de AEMET en la capital (ERA5 donde no hay serie larga), gamma ajustada a 1991-2020. Los últimos días son provisionales hasta que AEMET los valida."
 }
