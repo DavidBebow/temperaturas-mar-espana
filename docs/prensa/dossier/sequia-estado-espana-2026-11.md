@@ -1,6 +1,6 @@
-# 5 de las 51 provincias con semáforo están en sequía severa o extrema a cierre de noviembre (2 en extrema)
+# 5 de las 50 provincias con semáforo están en sequía severa o extrema a cierre de noviembre (2 en extrema)
 
-**Dato:** Gipuzkoa SPI-6 −2,45 · 62 % · embalses 62.1 %; Álava SPI-6 −2,23 · 75 % · embalses 53.8 %; Albacete SPI-6 −1,76 · 55 % · embalses 54.2 %; Cantabria SPI-6 −1,65 · 78 % · embalses 50.3 %; Teruel SPI-6 −1,57 · 88 % · embalses 48.8 %  
+**Dato:** Gipuzkoa SPI-6 −2,45 · 61 % · embalses 65.5 %; Álava SPI-6 −2,32 · 72 % · embalses 53.8 %; Albacete SPI-6 −1,76 · 54 % · embalses 53.9 %; Cantabria SPI-6 −1,71 · 74 % · embalses 50.4 %; Teruel SPI-6 −1,58 · 87 % · embalses 48.8 %  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** nacional · **Territorio:** España  
 **Citabilidad:** media · **Exclusivo:** sí
@@ -13,11 +13,11 @@
 
 | Territorio | Dato | Dossier local |
 |---|---|---|
-| Álava | Nivel 4 (Sequía extrema); SPI-3 −1,02, SPI-6 −2,23, SPI-12 −0,99. | [sequia-estado-alava-2026-11-4](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/sequia-estado-alava-2026-11-4.md) |
+| Álava | Nivel 4 (Sequía extrema); SPI-3 −1,11, SPI-6 −2,32, SPI-12 −1,03. | [sequia-estado-alava-2026-11-4](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/sequia-estado-alava-2026-11-4.md) |
 | Albacete | Nivel 3 (Sequía severa); SPI-3 −1,21, SPI-6 −1,76, SPI-12 −0,27. | [sequia-estado-albacete-2026-11-3](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/sequia-estado-albacete-2026-11-3.md) |
 | Gipuzkoa | Nivel 4 (Sequía extrema); SPI-3 −1,48, SPI-6 −2,45, SPI-12 −0,98. | [sequia-estado-gipuzkoa-2026-11-4](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/sequia-estado-gipuzkoa-2026-11-4.md) |
-| Cantabria | Nivel 3 (Sequía severa); SPI-3 −1,02, SPI-6 −1,65, SPI-12 −0,17. | [sequia-estado-cantabria-2026-11-3](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/sequia-estado-cantabria-2026-11-3.md) |
-| Teruel | Nivel 3 (Sequía severa); SPI-3 −0,15, SPI-6 −1,57, SPI-12 −0,97. | [sequia-estado-teruel-2026-11-3](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/sequia-estado-teruel-2026-11-3.md) |
+| Cantabria | Nivel 3 (Sequía severa); SPI-3 −1,09, SPI-6 −1,71, SPI-12 −0,20. | [sequia-estado-cantabria-2026-11-3](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/sequia-estado-cantabria-2026-11-3.md) |
+| Teruel | Nivel 3 (Sequía severa); SPI-3 −0,16, SPI-6 −1,58, SPI-12 −0,98. | [sequia-estado-teruel-2026-11-3](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/sequia-estado-teruel-2026-11-3.md) |
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es

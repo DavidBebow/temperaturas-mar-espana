@@ -1,6 +1,6 @@
-# Sequía cálida en Álava: sequía extrema y 2,6 °C más que lo normal en noviembre de 2026
+# Sequía cálida en Álava: sequía extrema y 2,7 °C más que lo normal en noviembre de 2026
 
-**Dato:** Álava está en «sequía extrema» en el Monitor de sequía (SPI-12 de -1,0) y la media de noviembre de 2026 es de 11,1 °C, 2,6 °C por encima de la media de ese mes en 1996-2025; es 6,9 veces más probable que en 1961-1990 (intervalo 1,3-150).  
+**Dato:** Álava está en «sequía extrema» en el Monitor de sequía (SPI-12 de -1,0) y la media de noviembre de 2026 es de 11,2 °C, 2,7 °C por encima de la media de ese mes en 1996-2025; es 7,1 veces más probable que en 1961-1990 (intervalo 1,3-169).  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Álava  
 **Citabilidad:** media · **Exclusivo:** sí

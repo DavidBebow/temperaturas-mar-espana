@@ -1,13 +1,13 @@
-# Álava está en sequía extrema a cierre de noviembre: SPI a 6 meses de −2,23, el 75 % de la lluvia normal del año hidrológico
+# Álava está en sequía extrema a cierre de noviembre: SPI a 6 meses de −2,32, el 72 % de la lluvia normal del año hidrológico
 
-**Dato:** Nivel 4 (Sequía extrema); SPI-3 −1,02, SPI-6 −2,23, SPI-12 −0,99.  
+**Dato:** Nivel 4 (Sequía extrema); SPI-3 −1,11, SPI-6 −2,32, SPI-12 −1,03.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Álava  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Lluvia desde el 1 de octubre en Vitoria: 127.5 mm.
-- Días sin lluvia de 1 mm en la capital: 2.
+- Lluvia desde el 1 de octubre en Vitoria: 122.8 mm.
+- Días sin lluvia de 1 mm en la capital: 7.
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es
