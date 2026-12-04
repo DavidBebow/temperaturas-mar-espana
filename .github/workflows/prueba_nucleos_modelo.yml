@@ -26,7 +26,7 @@ on:
         required: true
         default: '2026-10-14'
       modo:
-        description: 'archivo, diario o sondeo'
+        description: 'archivo, diario, sondeo o icon_web (prueba ICON de modelos_municipios 1.2.0, no publica)'
         required: true
         default: 'diario'
 
@@ -50,6 +50,14 @@ jobs:
           token: ${{ secrets.SCRIPTS_TOKEN }}
           path: privado
 
+      - name: Mapa de municipios (solo para icon_web)
+        if: github.event.inputs.modo == 'icon_web'
+        uses: actions/checkout@v4
+        with:
+          path: publico
+          sparse-checkout: docs/municipios_mapa.json
+          sparse-checkout-cone-mode: false
+
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
@@ -58,7 +66,30 @@ jobs:
       - name: Instalar librerías GRIB
         run: pip install --quiet eccodes numpy
 
+      - name: Probar ICON de modelos_municipios 1.2.0 (no publica)
+        if: github.event.inputs.modo == 'icon_web'
+        env:
+          CG_MAPA: publico/docs/municipios_mapa.json
+          CG_NORMALES: /no/existe.json
+          CG_SALIDA: ${{ runner.temp }}/modelos_prueba
+          CG_TMP: ${{ runner.temp }}/modelos_tmp
+          CG_MODELOS: icon
+        run: |
+          python privado/pruebas/modelos_municipios_1_2_0.py
+          python - <<'PY'
+          import json, os
+          d = os.environ["CG_SALIDA"]
+          for prov, ines in (("30", ("30024", "30030", "30016")), ("46", ("46017",)), ("38", ("38038",)), ("35", ("35016",))):
+              p = os.path.join(d, prov + ".json")
+              if not os.path.exists(p):
+                  print("sin", p); continue
+              m = json.load(open(p))["municipios"]
+              for i in ines:
+                  print(prov, i, json.dumps(m.get(i, {}).get("icon"))[:220])
+          PY
+
       - name: Ejecutar prueba
+        if: github.event.inputs.modo != 'icon_web'
         env:
           CG_MODO: ${{ github.event.inputs.modo || 'diario' }}
           CG_DESDE: ${{ github.event.inputs.desde }}
