@@ -1,19 +1,18 @@
-# Lo que va de otoño de 2026 es el más cálido registrado en 10 capitales con serie de AEMET de 40 años o más; en Valencia, desde 1944
+# El otoño de 2026, el más cálido registrado en 9 capitales con serie de AEMET de 40 años o más; en Zamora, desde 1931
 
-En 10 de las 22 capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, lo que va de otoño de 2026 es el más cálido de su serie. La más larga es la de València (83 años, desde 1944): 26,16 °C frente a 26,11 en 2014. Dato validado de AEMET hasta el 29 de noviembre; el periodo no ha terminado. Capitales: Valencia, Salamanca, Soria, Sevilla, Almería, Melilla, Ourense, Toledo, Ávila y Huelva.
+En 9 de las 24 capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, el otoño de 2026 es el más cálido de su serie. La más larga es la de Zamora (94 años, desde 1931): 22,40 °C frente a 22,00 en 2017. Dato validado de AEMET hasta el 30 de noviembre. Capitales: Zamora, Valencia, Salamanca, Soria, Sevilla, Badajoz, Almería, Ávila y Huelva.
 
 | Lugar | Valor | Referencia |
 |---|---|---|
-| Valencia | 26.16 °C | 26.1133 |
-| Salamanca | 22.52 °C | 22.19 |
-| Soria | 21 °C | 20.66 |
-| Sevilla | 29.68 °C | 29.0967 |
-| Almería | 26.72 °C | 26.2322 |
-| Melilla | 25.86 °C | 25.7711 |
-| Ourense | 25.32 °C | 24.4711 |
-| Toledo | 26.09 °C | 25.2567 |
-| Ávila | 20.42 °C | 19.7833 |
-| Huelva | 28.46 °C | 27.7389 |
+| Zamora | 22.4 °C | 21.9978 |
+| Valencia | 26.09 °C | 26.0242 |
+| Salamanca | 22.4 °C | 22.1055 |
+| Soria | 20.9 °C | 20.622 |
+| Sevilla | 29.56 °C | 28.9505 |
+| Badajoz | 27.46 °C | 27.3967 |
+| Almería | 26.56 °C | 26.1571 |
+| Ávila | 20.42 °C | 19.5978 |
+| Huelva | 28.46 °C | 27.6198 |
 
 ## Fuente y método
 
