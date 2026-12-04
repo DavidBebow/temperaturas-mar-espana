@@ -6,9 +6,15 @@ name: Prueba nucleos - previsión por punto (no publica)
 # contra lo medido por AEMET, si el «gradiente del día» del modelo mejora la
 # previsión en los pueblos de montaña. NO escribe nada en docs/ ni en la web:
 # los ficheros van al repo PRIVADO clima-scripts, en datos/pruebas/nucleos/.
-# Solo se lanza a mano.
+# Fase A (modo archivo) se lanza a mano. Fase B (modo diario): dos veces al
+# dia hasta el 19-12-2026; despues el script no hace nada y hay que quitar el
+# schedule.
 
 on:
+  schedule:
+    # 11:17 UTC lee la pasada de las 00 UTC; 23:17 UTC, la de las 12 UTC
+    # (ECMWF a 0,1 grados sale unas 2 h despues que el de 0,25).
+    - cron: '17 11,23 * * *'
   workflow_dispatch:
     inputs:
       desde:
@@ -20,9 +26,9 @@ on:
         required: true
         default: '2026-10-14'
       modo:
-        description: 'archivo o sondeo (sondeo: solo mira qué copia de ECMWF responde)'
+        description: 'archivo, diario o sondeo'
         required: true
-        default: 'archivo'
+        default: 'diario'
 
 concurrency:
   group: prueba-nucleos
@@ -31,7 +37,7 @@ concurrency:
 jobs:
   prueba:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 90
     permissions:
       contents: read
     env:
@@ -54,11 +60,13 @@ jobs:
 
       - name: Ejecutar prueba
         env:
-          CG_MODO: ${{ github.event.inputs.modo }}
+          CG_MODO: ${{ github.event.inputs.modo || 'diario' }}
           CG_DESDE: ${{ github.event.inputs.desde }}
           CG_HASTA: ${{ github.event.inputs.hasta }}
           CG_SALIDA: privado/datos/pruebas/nucleos
           CG_TMP: ${{ runner.temp }}/nucleos
+          CG_FIN: '2026-12-19'
+          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY }}
         run: python privado/prueba_nucleos_modelo.py
 
       - name: Guardar en el repo privado
@@ -73,6 +81,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Sin cambios."
           else
-            git commit -m "Prueba nucleos: campos de ECMWF $(date -u +%F)"
+            git commit -m "Prueba nucleos: $(date -u +%F\ %H:%M) UTC"
             for i in 1 2 3; do git pull --rebase && git push && break; sleep $((i*5)); done
           fi
