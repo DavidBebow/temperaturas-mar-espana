@@ -1,6 +1,6 @@
-# Sequía cálida en Gipuzkoa: sequía extrema y 1,8 °C más que lo normal en noviembre de 2026
+# Sequía cálida en Gipuzkoa: sequía extrema y 1,7 °C más que lo normal en noviembre de 2026
 
-**Dato:** Gipuzkoa está en «sequía extrema» en el Monitor de sequía (SPI-12 de -1,0) y la media de noviembre de 2026 es de 13,4 °C, 1,8 °C por encima de la media de ese mes en 1996-2025; es 2,5 veces más probable que en 1961-1990 (intervalo 1,0-11).  
+**Dato:** Gipuzkoa está en «sequía extrema» en el Monitor de sequía (SPI-12 de -1,0) y la media de noviembre de 2026 es de 13,3 °C, 1,7 °C por encima de la media de ese mes en 1996-2025; es 2,4 veces más probable que en 1961-1990 (intervalo 1,0-10).  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Gipuzkoa  
 **Citabilidad:** alta · **Exclusivo:** sí
