@@ -1,6 +1,6 @@
 # Poca nieve y embalses bajos en Navarra: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 43 % de lo normal a la fecha y los embalses están al 31,3 %, 18,6 puntos por debajo de su media de 10 años (49,9 %).  
+**Dato:** La nieve acumulada este invierno es el 41 % de lo normal a la fecha y los embalses están al 31,3 %, 18,6 puntos por debajo de su media de 10 años (49,9 %).  
 **Fecha del dato:** 1 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Navarra  
 **Citabilidad:** media · **Exclusivo:** sí
