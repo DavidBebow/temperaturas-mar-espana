@@ -205,10 +205,16 @@ div.vr{min-height:56px}
 .avf[aria-checked="true"] .sw{background:#34c759}.avf[aria-checked="true"] .sw:after{transform:translateX(20px)}
 .avf[disabled]{opacity:.45;cursor:default}
 .avid{margin-top:12px;font:500 11.5px/1.4 ui-monospace,Menlo,monospace;color:var(--tinta2);word-break:break-all}
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--card);border:1px solid var(--linea);box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:60;transform:translateY(-70px);opacity:0;pointer-events:none;will-change:transform}
+.ptr svg{width:22px;height:22px;display:block}
+.ptr.suelta{transition:transform .25s ease,opacity .25s ease}
+.ptr.gira svg{animation:ptrg .8s linear infinite}
+@keyframes ptrg{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="ptr" class="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#e8663a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></div>
 <div id="err"></div>
 <!--PUEBLOS:INICIO-->
 <script>
@@ -227,7 +233,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.6.3";
+var VERSION="2.6.5";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -263,7 +269,10 @@ function pedaniasSigue(){
   else{var q=document.getElementById("q");if(q&&q.value)buscar(q.value)}
 }
 setTimeout(pedaniasSigue,300);
-function nativo(m){try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cg){window.webkit.messageHandlers.cg.postMessage(m);return true}}catch(e){}return false}
+function nativo(m){try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cg){window.webkit.messageHandlers.cg.postMessage(m);return true}if(window.CGAndroid&&window.CGAndroid.postMessage){window.CGAndroid.postMessage(JSON.stringify(m));return true}}catch(e){}return false}
+// Qué ofrece la app de Android (versión del puente y si ya tiene avisos). iOS tiene avisos desde la compilación 3.
+function capAndroid(){try{return JSON.parse(window.CGAndroid.capacidades())||{}}catch(e){return{}}}
+function puedeAvisos(){var p=plataforma();return p==="ios"||(p==="android"&&!!capAndroid().avisos)}
 function plataforma(){try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cg)return"ios";if(window.CGAndroid)return"android"}catch(e){}return""}
 function medir(e,k){
   var pl=plataforma();if(!pl)return;
@@ -525,13 +534,13 @@ var PUSH={permiso:"",token:"",entorno:"",error:"",esperando:false};
 function avOn(k){return ls(k==="man"?"cg_av_man":"cg_av_aem")==="1"}
 function casaAv(){var ine=ls("cg_ine")||"",pi=ls("cg_pue")||ine;return{ine:ine,pi:pi,n:ls("cg_puen")||ls("cg_nom")||"",prov:(pi||ine).slice(0,2)}}
 function bloqueAvisos(){
-  var c=casaAv(),app=plataforma()==="ios",sin=!c.ine,den=PUSH.permiso==="denegado",h,nom=esc(c.n||"tu pueblo"),pr=esc(PROVN[c.prov]||"tu provincia");
+  var c=casaAv(),app=puedeAvisos(),sin=!c.ine,den=PUSH.permiso==="denegado",h,nom=esc(c.n||"tu pueblo"),pr=esc(PROVN[c.prov]||"tu provincia");
   h='<div class="c" id="avisos"><div class="k">Avisos</div>';
   h+='<div class="s">Llegan a tu pueblo de casa, <b>'+nom+'</b>, aunque estés mirando otro.</div>';
   function fila(k,t,d){var on=avOn(k);return'<button type="button" class="avf" role="switch" data-av="'+k+'" aria-checked="'+(on?"true":"false")+'"'+((sin||!app)?" disabled":"")+'><span class="avt"><b>'+t+'</b><small>'+d+'</small></span><span class="sw" aria-hidden="true"></span></button>'}
   h+=fila("man","Aviso de la mañana","Si hoy hará más calor o más frío de lo normal en "+nom+". Entre semana a las 8:30 y el fin de semana a las 10:00. Solo si hay dato de hoy de AEMET; si no, ese día no llega.");
   h+=fila("aem","Avisos naranja y rojo de AEMET","Cuando AEMET anuncie un aviso naranja o rojo en la provincia de "+pr+". Uno por episodio; otro solo si sube a rojo.");
-  if(!app)h+='<div class="aviso">Los avisos solo funcionan en la app instalada en el móvil.</div>';
+  if(!app)h+='<div class="aviso">'+(plataforma()==="android"?'Los avisos llegarán a Android en una próxima versión de la app.':'Los avisos solo funcionan en la app instalada en el móvil.')+'</div>';
   else if(sin)h+='<div class="aviso">Elige primero tu pueblo para poder activar los avisos.</div>';
   else if(den&&(avOn("man")||avOn("aem")))h+='<div class="aviso">Tienes las notificaciones desactivadas para esta app, así que no te llegará ningún aviso.</div><div style="margin-top:12px"><button type="button" class="btn" data-a="ajustes">Abrir Ajustes</button></div>';
   else if(PUSH.esperando)h+='<div class="s">Activando…</div>';
@@ -541,7 +550,7 @@ function bloqueAvisos(){
   return h+'</div>';
 }
 function avToggle(k){
-  var c=casaAv();if(!c.ine||plataforma()!=="ios")return;
+  var c=casaAv();if(!c.ine||!puedeAvisos())return;
   var on=!avOn(k);ls(k==="man"?"cg_av_man":"cg_av_aem",on?"1":"0");
   medir("aviso",(on?"alta_":"baja_")+(k==="man"?"manana":"aemet"));
   if(on&&PUSH.permiso!=="denegado"&&!PUSH.token){
@@ -562,7 +571,7 @@ function pushSincronizar(){
   var ant=ls("cg_push_tok");if(PUSH.token&&ant&&ant!==PUSH.token)ls("cg_push_ant",ant);
   if(PUSH.token){ls("cg_push_tok",PUSH.token);if(PUSH.entorno)ls("cg_push_ent",PUSH.entorno)}
   var c=casaAv(),vale=PUSH.permiso!=="denegado",
-      b={token:tok,plataforma:"ios",entorno:PUSH.entorno||ls("cg_push_ent")||"",ine:c.ine,prov:c.prov,nom:c.n,manana:(vale&&avOn("man"))?1:0,aemet:(vale&&avOn("aem"))?1:0};
+      b={token:tok,plataforma:plataforma()||"ios",entorno:PUSH.entorno||ls("cg_push_ent")||"",ine:c.ine,prov:c.prov,nom:c.n,manana:(vale&&avOn("man"))?1:0,aemet:(vale&&avOn("aem"))?1:0};
   var viejo=ls("cg_push_ant");if(viejo)b.anterior=viejo;
   var firma=JSON.stringify(b);if(firma===ls("cg_push_env"))return;
   b.v=VERSION;ls("cg_push_env",firma);   // se marca al salir; si falla, se desmarca y se reintenta en el siguiente arranque
@@ -578,6 +587,15 @@ window.cgAbrirAviso=function(p){
   if(ST.casa&&ST.ine){var cs=ST.casa;ST.vis=2;elegir(cs.m,"recordado",cs.p,cs.d)}
   var t=p.pestana==="mapa"?"mapa":"hoy";if(t==="mapa"){ST.capa="avisos";ST.sel=null}
   if(ST.tab===t){ST.det=null;pintar();window.scrollTo(0,0)}else irA(t);
+};
+// Botón atrás de Android: true si la página lo ha resuelto; false para que la app se cierre.
+window.cgAtras=function(){
+  if(ST.eligiendo&&ST.ine){ST.eligiendo=false;ST.msg="";pintar();return true}   // buscador de pueblo abierto
+  if(ST.det){ST.det=null;pintar();window.scrollTo(0,0);return true}            // detalle abierto
+  if(ST.tab==="mapa"&&ST.sel){ST.sel=null;pintar();return true}               // municipio marcado en el mapa
+  if(ST.casa){var cs=ST.casa;ST.vis=2;elegir(cs.m,"recordado",cs.p,cs.d);return true}   // de visita: vuelta a casa
+  if(ST.tab!=="hoy"){irA("hoy");return true}
+  return false;
 };
 function irA(t){
   if(t===ST.tab){window.scrollTo(0,0);return}
@@ -1380,20 +1398,20 @@ document.addEventListener("click",function(ev){
   else if(a==="ajustes")nativo({t:"ajustes"});
   else if(a==="atras"){ST.det=null;pintar();window.scrollTo(0,0)}
 });
-// Primero los que empiezan por lo escrito, luego los que lo contienen; en cada grupo, municipios y después pedanías, de más a menos poblado.
+// Primero los que empiezan por lo escrito (también el segundo nombre tras la barra: «Donostia/San Sebastián»), luego los que lo contienen; en cada grupo, municipios y después pedanías, de más a menos poblado.
 function buscar(v){
   var t=norm(v).trim(),el=document.getElementById("res");
   if(t.length<2){ST.res=[];if(el)el.innerHTML="";return}
   var o=[],L=[PU,PE],i,s,pass,j;
   for(pass=0;pass<2;pass++)for(s=0;s<2;s++){var A=L[s];
-    for(i=0;i<A.length&&o.length<6;i++){j=A[i].k.indexOf(t);if(pass===0?j===0:j>0)o.push(A[i])}}
+    for(i=0;i<A.length&&o.length<6;i++){j=A[i].k.indexOf(t);if(j<0)continue;var ini=j===0||A[i].k.indexOf("/"+t)>=0;if(pass===0?ini:!ini)o.push(A[i])}}
   ST.res=o;if(el)el.innerHTML=filasRes();
 }
 // Buscador del mapa: mismos pueblos y pedanías; al elegir, el mapa se acerca y lo marca.
 function buscarMapa(v){
   var t=norm(v).trim(),el=document.getElementById("resm"),o=[],L=[PU,PE],i,g,pass,j,r="";
   if(t.length>=2)for(pass=0;pass<2;pass++)for(g=0;g<2;g++){var A=L[g];
-    for(i=0;i<A.length&&o.length<5;i++){j=A[i].k.indexOf(t);if(pass===0?j===0:j>0)o.push(A[i])}}
+    for(i=0;i<A.length&&o.length<5;i++){j=A[i].k.indexOf(t);if(j<0)continue;var ini=j===0||A[i].k.indexOf("/"+t)>=0;if(pass===0?ini:!ini)o.push(A[i])}}
   ST.resm=o;
   for(i=0;i<o.length;i++){var m=o[i];r+='<button type="button" data-mb="'+i+'"><span>'+esc(m.n)+'</span><span>'+esc((m.e&&PI[m.ine]?PI[m.ine].n+" · ":"")+(PROVN[m.ine.slice(0,2)]||""))+'</span></button>'}
   if(el)el.innerHTML=r;
@@ -1408,6 +1426,39 @@ document.addEventListener("change",function(ev){
   var s=ev.target,w=s&&s.getAttribute?s.getAttribute("data-cmp"):null;if(!w)return;
   var o=w==="a"?"b":"a",prev=ST.cmp[w];ST.cmp[w]=s.value;if(ST.cmp[o]===s.value)ST.cmp[o]=prev;pintar();
 });
+// Tirar hacia abajo para actualizar: solo en la portada (Hoy), con la página arriba del todo.
+var PT=null,PTB=false;
+function ptrPon(y,suelta){
+  var e=document.getElementById("ptr");if(!e)return;
+  if(suelta)e.classList.add("suelta");else e.classList.remove("suelta");
+  e.style.transform="translateY("+(y-70)+"px)";e.style.opacity=y>0?Math.min(1,y/40):0;
+  if(!PTB&&e.firstChild)e.firstChild.style.transform="rotate("+Math.round(y*3)+"deg)";
+}
+function ptrVale(ev){
+  var o=ev.target;
+  return !!ST.ine&&!ST.eligiendo&&ST.tab==="hoy"&&!ST.det&&!PTB&&ev.touches.length===1&&(window.pageYOffset||0)<=0&&!(o&&o.closest&&o.closest("svg.mapa,input,select,textarea"));
+}
+function ptrActualizar(){
+  PTB=true;var e=document.getElementById("ptr"),t0=Date.now();
+  if(e){if(e.firstChild)e.firstChild.style.transform="";e.classList.add("gira")}
+  ptrPon(64,1);medir("actualizar","hoy");cargarDatos();
+  var iv=setInterval(function(){
+    var dt=Date.now()-t0;if((ST.cargando||dt<700)&&dt<12000)return;
+    clearInterval(iv);if(e)e.classList.remove("gira");ptrPon(0,1);PTB=false;
+  },120);
+}
+document.addEventListener("touchstart",function(ev){PT=ptrVale(ev)?{x:ev.touches[0].clientX,y:ev.touches[0].clientY,d:0,on:0}:null},{passive:true});
+document.addEventListener("touchmove",function(ev){
+  if(!PT)return;
+  if(ev.touches.length!==1||(window.pageYOffset||0)>0){PT=null;ptrPon(0,1);return}
+  var dx=ev.touches[0].clientX-PT.x,dy=ev.touches[0].clientY-PT.y;
+  if(!PT.on){if(Math.abs(dx)>8&&Math.abs(dx)>dy){PT=null;return}if(dy<8)return;PT.on=1}
+  if(ev.cancelable)ev.preventDefault();
+  PT.d=Math.min(110,Math.max(0,dy)*.5);ptrPon(PT.d,0);
+},{passive:false});
+function ptrFin(){if(!PT)return;var d=PT.d,on=PT.on;PT=null;if(!on)return;if(d>=64)ptrActualizar();else ptrPon(0,1)}
+document.addEventListener("touchend",ptrFin,{passive:true});
+document.addEventListener("touchcancel",ptrFin,{passive:true});
 document.addEventListener("visibilitychange",function(){
   if(document.visibilityState==="visible"&&ST.ine&&(!ST.d||Date.now()-new Date(ST.d.generado).getTime()>30*60*1000))cargarDatos();
 });
@@ -1416,7 +1467,7 @@ if(ST.ine){var pi=ls("cg_pue"),pn=ls("cg_puen");ST.pue=(pi&&pn)?{ine:pi,n:pn,e:l
 if(ST.ine)guardarPueblo();
 pintar();
 try{nativo({t:"lista",v:VERSION})}catch(e){}   // avisa a la app de que la interfaz ha arrancado
-if(plataforma()==="ios"&&(avOn("man")||avOn("aem")||ls("cg_push_tok")))nativo({t:"push_estado"});   // no pregunta nada: solo informa y renueva el identificador
+if(puedeAvisos()&&(avOn("man")||avOn("aem")||ls("cg_push_tok")))nativo({t:"push_estado"});   // no pregunta nada: solo informa y renueva el identificador
 medir("abrir",VERSION);medirActivo();
 if(ST.ine){medirUna("muni",ST.ine);medirUna("metodo","recordado");cargarDatos()}
 </script>
