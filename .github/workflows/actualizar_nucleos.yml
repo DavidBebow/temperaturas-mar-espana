@@ -1,0 +1,87 @@
+name: Actualizar previsión por núcleo
+# Va en el repo PUBLICO (temperaturas-mar-espana): .github/workflows/
+#
+# Previsión propia de cada núcleo de población de la app (pedanías y municipios
+# sin datos propios): diferencia de máxima y mínima de cada día respecto a su
+# municipio de referencia, con ECMWF 0,25° llevado a la altitud de cada punto.
+# Escribe docs/nucleos/<prov>.json. El script vive en clima-scripts (privado).
+#
+# De momento SOLO A MANO. "en_seco = si" (por defecto) calcula y enseña los
+# casos de prueba en el registro, pero no escribe ni publica nada.
+
+on:
+  workflow_dispatch:
+    inputs:
+      en_seco:
+        description: 'si = solo prueba, no publica; no = publica docs/nucleos'
+        required: true
+        default: 'si'
+      casos:
+        description: 'Códigos de núcleo para enseñar en el registro'
+        required: false
+        default: '30024350000,30016190400,38052000400,38032000300,49085000600,02075000000'
+
+concurrency:
+  group: nucleos-prevision
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Descargar repo publico (este)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/nucleos
+          sparse-checkout-cone-mode: false
+
+      - name: Descargar scripts privados (clima-scripts)
+        uses: actions/checkout@v4
+        with:
+          repository: DavidBebow/clima-scripts
+          token: ${{ secrets.SCRIPTS_TOKEN }}
+          path: privado
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar librerias GRIB
+        run: pip install --quiet eccodes numpy
+
+      - name: Ejecutar script
+        env:
+          CG_NUCLEOS: privado/datos/nucleos/nucleos.csv.gz
+          CG_REFERENCIAS: privado/datos/nucleos/referencias.csv
+          CG_SALIDA: ${{ github.event.inputs.en_seco == 'no' && 'docs/nucleos' || format('{0}/nucleos_seco', runner.temp) }}
+          CG_TMP: ${{ runner.temp }}/nucleos_tmp
+          CG_CASOS: ${{ github.event.inputs.casos }}
+        run: |
+          python privado/nucleos_prevision.py
+          echo "Tamaño por provincia (bytes, sin comprimir):"
+          ls -l "$CG_SALIDA" | awk '{print $5, $9}' | sort -n | tail -5
+          du -sb "$CG_SALIDA"
+
+      - name: Publicar cambios
+        if: github.event.inputs.en_seco == 'no'
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git pull --rebase --autostash
+          git add docs/nucleos
+          if git diff --staged --quiet; then
+            echo "Sin cambios."
+          else
+            git commit -m "Previsión por núcleo: $(date -u +%Y-%m-%d\ %H:%M) UTC"
+            for i in 1 2 3 4 5; do
+              git push && break
+              git pull --rebase --autostash -X theirs origin main || { git rebase --abort; true; }
+              sleep $((i*5))
+            done
+          fi
