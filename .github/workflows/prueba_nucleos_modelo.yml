@@ -19,6 +19,10 @@ on:
         description: 'Última pasada (AAAA-MM-DD)'
         required: true
         default: '2026-10-14'
+      modo:
+        description: 'archivo o sondeo (sondeo: solo mira qué copia de ECMWF responde)'
+        required: true
+        default: 'archivo'
 
 concurrency:
   group: prueba-nucleos
@@ -50,7 +54,7 @@ jobs:
 
       - name: Ejecutar prueba
         env:
-          CG_MODO: archivo
+          CG_MODO: ${{ github.event.inputs.modo }}
           CG_DESDE: ${{ github.event.inputs.desde }}
           CG_HASTA: ${{ github.event.inputs.hasta }}
           CG_SALIDA: privado/datos/pruebas/nucleos
