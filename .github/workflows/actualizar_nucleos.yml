@@ -6,13 +6,13 @@ name: Actualizar previsión por núcleo
 # municipio de referencia, con ECMWF 0,25° llevado a la altitud de cada punto.
 # Escribe docs/nucleos/<prov>.json. El script vive en clima-scripts (privado).
 #
-# Dos pasadas al dia (08:40 y 20:40 UTC, cuando ya esta la pasada de 00 o 12 UTC
-# de ECMWF) que publican. A mano, "en_seco = si" calcula y ensena los casos de
+# Una pasada al dia (08:40 UTC, cuando ya esta la pasada de las 00 UTC de ECMWF,
+# la unica que cubre el dia de hoy entero) que publica. A mano, "en_seco = si" calcula y ensena los casos de
 # prueba en el registro sin escribir ni publicar nada.
 
 on:
   schedule:
-    - cron: '40 8,20 * * *'
+    - cron: '40 8 * * *'
   workflow_dispatch:
     inputs:
       en_seco:
