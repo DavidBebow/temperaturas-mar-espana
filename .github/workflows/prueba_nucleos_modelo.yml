@@ -1,0 +1,74 @@
+name: Prueba nucleos - previsión por punto (no publica)
+# Va en el repo PUBLICO (temperaturas-mar-espana): .github/workflows/
+#
+# Bloque 1 de la previsión por núcleo de población: guarda los campos de
+# máxima y mínima de un modelo (y la altitud que da al terreno) para comprobar,
+# contra lo medido por AEMET, si el «gradiente del día» del modelo mejora la
+# previsión en los pueblos de montaña. NO escribe nada en docs/ ni en la web:
+# los ficheros van al repo PRIVADO clima-scripts, en datos/pruebas/nucleos/.
+# Solo se lanza a mano.
+
+on:
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: 'Primera pasada (AAAA-MM-DD)'
+        required: true
+        default: '2026-09-01'
+      hasta:
+        description: 'Última pasada (AAAA-MM-DD)'
+        required: true
+        default: '2026-10-14'
+
+concurrency:
+  group: prueba-nucleos
+  cancel-in-progress: false
+
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    permissions:
+      contents: read
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Descargar scripts privados (clima-scripts)
+        uses: actions/checkout@v4
+        with:
+          repository: DavidBebow/clima-scripts
+          token: ${{ secrets.SCRIPTS_TOKEN }}
+          path: privado
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar librerías GRIB
+        run: pip install --quiet eccodes numpy
+
+      - name: Ejecutar prueba
+        env:
+          CG_MODO: archivo
+          CG_DESDE: ${{ github.event.inputs.desde }}
+          CG_HASTA: ${{ github.event.inputs.hasta }}
+          CG_SALIDA: privado/datos/pruebas/nucleos
+          CG_TMP: ${{ runner.temp }}/nucleos
+        run: python privado/prueba_nucleos_modelo.py
+
+      - name: Guardar en el repo privado
+        # Siempre: si se corta a medias, se guarda lo hecho y la siguiente
+        # ejecución sigue donde lo dejó.
+        if: always()
+        run: |
+          cd privado
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          [ -d datos/pruebas/nucleos ] && git add datos/pruebas/nucleos || true
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+          else
+            git commit -m "Prueba nucleos: campos de ECMWF $(date -u +%F)"
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep $((i*5)); done
+          fi
