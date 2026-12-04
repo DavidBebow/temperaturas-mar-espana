@@ -1,6 +1,6 @@
-# Sequía cálida en Teruel: sequía severa y 3,0 °C más que lo normal en noviembre de 2026
+# Sequía cálida en Teruel: sequía severa y 3,1 °C más que lo normal en noviembre de 2026
 
-**Dato:** Teruel está en «sequía severa» en el Monitor de sequía (SPI-12 de -1,0) y la media de noviembre de 2026 es de 10,5 °C, 3,0 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
+**Dato:** Teruel está en «sequía severa» en el Monitor de sequía (SPI-12 de -1,0) y la media de noviembre de 2026 es de 10,6 °C, 3,1 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Teruel  
 **Citabilidad:** media · **Exclusivo:** sí

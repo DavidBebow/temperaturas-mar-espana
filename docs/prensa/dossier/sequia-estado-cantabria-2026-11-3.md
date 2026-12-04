@@ -1,13 +1,13 @@
-# Cantabria está en sequía severa a cierre de noviembre: SPI a 6 meses de −1,71, el 74 % de la lluvia normal del año hidrológico
+# Cantabria está en sequía severa a cierre de noviembre: SPI a 6 meses de −1,72, el 73 % de la lluvia normal del año hidrológico
 
-**Dato:** Nivel 3 (Sequía severa); SPI-3 −1,09, SPI-6 −1,71, SPI-12 −0,20.  
+**Dato:** Nivel 3 (Sequía severa); SPI-3 −1,10, SPI-6 −1,72, SPI-12 −0,21.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Cantabria  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Lluvia desde el 1 de octubre en Santander: 201.5 mm.
-- Días sin lluvia de 1 mm en la capital: 3.
+- Lluvia desde el 1 de octubre en Santander: 200.6 mm.
+- Días sin lluvia de 1 mm en la capital: 4.
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es

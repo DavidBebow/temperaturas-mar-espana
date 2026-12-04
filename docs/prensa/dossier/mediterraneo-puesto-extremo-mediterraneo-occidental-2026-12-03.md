@@ -1,12 +1,12 @@
-# El Mediterráneo español tuvo uno de sus dos 28 de noviembre más cálidos desde 1981: 19 °C, 1,5 °C por encima de lo normal
+# El Mediterráneo español tuvo uno de sus dos 3 de diciembre más cálidos desde 1981: 19 °C, 1,9 °C por encima de lo normal
 
-**Dato:** 19,03 °C · dato preliminar de NOAA: queda a 0,09 °C del de 2024 (19,13 °C), menos de lo que puede corregirse, así que no se puede decir cuál es más alto · normal 1991-2020 17,51 °C (+1,52)  
-**Fecha del dato:** 28 de noviembre de 2026  
+**Dato:** 18,97 °C · dato preliminar de NOAA: queda a 0,06 °C del de 2024 (18,91 °C), menos de lo que puede corregirse, así que no se puede decir cuál es más alto · normal 1991-2020 17,08 °C (+1,89)  
+**Fecha del dato:** 3 de diciembre de 2026  
 **Ámbito:** nacional · **Territorio:** Mediterráneo occidental  
 **Citabilidad:** alta · **Exclusivo:** sí
 
 ## Contexto
-- Al menos 88 días de 2026 han sido récord para su fecha en la serie desde 1981; otro día supera el récord por un margen que no se puede certificar (dato preliminar o hueco en la fuente).
+- Al menos 90 días de 2026 han sido récord para su fecha en la serie desde 1981; otros 3 días lo superan por un margen que no se puede certificar (dato preliminar o hueco en la fuente).
 - Máximo absoluto de la serie: 29,01 °C el 14 de agosto de 2026.
 - 19 °C es lo normal en esta zona para un 13 de noviembre (media 1991-2020).
 
@@ -21,8 +21,8 @@
 
 ## Enlaces
 - Página: https://calentamientoglobal.es/dana/
-- Serie (CSV): https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/mediterraneo-puesto-extremo-mediterraneo-occidental-2026-11-28.csv
-- Gráfico: https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/mediterraneo-puesto-extremo-mediterraneo-occidental-2026-11-28.png
+- Serie (CSV): https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/mediterraneo-puesto-extremo-mediterraneo-occidental-2026-12-03.csv
+- Gráfico: https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/mediterraneo-puesto-extremo-mediterraneo-occidental-2026-12-03.png
 
 ## Atribución
 Observatorio climático de calentamientoglobal.es, a partir de NOAA OISST v2.1 (ERDDAP) · media de la caja 36,5-41,5° N, 1,5° O-5° E. Cálculo propio reutilizable con CC BY 4.0 citando a CalentamientoGlobal.es; los datos de origen conservan la licencia de su organismo.

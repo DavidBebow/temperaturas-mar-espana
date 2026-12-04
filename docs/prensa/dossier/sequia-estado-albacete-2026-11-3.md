@@ -1,13 +1,13 @@
-# Albacete está en sequía severa a cierre de noviembre: SPI a 6 meses de −1,76, el 54 % de la lluvia normal del año hidrológico
+# Albacete está en sequía severa a cierre de noviembre: SPI a 6 meses de −1,97, el 44 % de la lluvia normal del año hidrológico
 
-**Dato:** Nivel 3 (Sequía severa); SPI-3 −1,21, SPI-6 −1,76, SPI-12 −0,27.  
+**Dato:** Nivel 3 (Sequía severa); SPI-3 −1,47, SPI-6 −1,97, SPI-12 −0,36.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Albacete  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Lluvia desde el 1 de octubre en Albacete: 40.9 mm.
-- Días sin lluvia de 1 mm en la capital: 7.
+- Lluvia desde el 1 de octubre en Albacete: 33.2 mm.
+- Días sin lluvia de 1 mm en la capital: 15.
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es

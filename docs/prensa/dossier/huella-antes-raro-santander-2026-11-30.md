@@ -1,6 +1,6 @@
-# Santander cerró noviembre de 2026 con 14,8 °C de media: un mes que en 1961-1990 ocurría una vez cada 62 años y ahora es 4,4 veces más probable
+# Santander cerró noviembre de 2026 con 14,7 °C de media: un mes que en 1961-1990 ocurría una vez cada 60 años y ahora es 4,4 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 62 años en 1961-1990 y ahora una vez cada 14 años: es 4,4 veces más probable (intervalo 1,5-40). Serie: serie diaria de la celda de Santander del reanálisis ERA5.  
+**Dato:** Un mes así ocurría una vez cada 60 años en 1961-1990 y ahora una vez cada 14 años: es 4,4 veces más probable (intervalo 1,5-40). Serie: serie diaria de la celda de Santander del reanálisis ERA5.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Santander  
 **Citabilidad:** media · **Exclusivo:** sí

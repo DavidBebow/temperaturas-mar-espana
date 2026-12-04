@@ -1,6 +1,6 @@
 # Sequía cálida en Albacete: sequía severa y 2,3 °C más que lo normal en noviembre de 2026
 
-**Dato:** Albacete está en «sequía severa» en el Monitor de sequía (SPI-12 de -0,3) y la media de noviembre de 2026 es de 11,8 °C, 2,3 °C por encima de la media de ese mes en 1996-2025; es 4,8 veces más probable que en 1961-1990 (intervalo 1,5-23).  
+**Dato:** Albacete está en «sequía severa» en el Monitor de sequía (SPI-12 de -0,4) y la media de noviembre de 2026 es de 11,8 °C, 2,3 °C por encima de la media de ese mes en 1996-2025; es 4,8 veces más probable que en 1961-1990 (intervalo 1,5-23).  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Albacete  
 **Citabilidad:** alta · **Exclusivo:** sí
