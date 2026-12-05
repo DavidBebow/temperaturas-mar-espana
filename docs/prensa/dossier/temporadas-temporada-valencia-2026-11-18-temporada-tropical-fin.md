@@ -1,6 +1,6 @@
 # Valencia: 2026 bate el récord de su serie: última noche tropical el 18 de noviembre, frente al 7 de noviembre del anterior
 
-**Dato:** 2026 bate el récord de su serie: última noche tropical el 18 de noviembre, frente al 7 de noviembre del anterior, con datos validados de AEMET hasta el 30 de noviembre de 2026 (serie desde 1961; temporada cerrada).  
+**Dato:** 2026 bate el récord de su serie: última noche tropical el 18 de noviembre, frente al 7 de noviembre del anterior, con datos validados de AEMET hasta el 1 de diciembre de 2026 (serie desde 1961; temporada cerrada).  
 **Fecha del dato:** 18 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Valencia  
 **Citabilidad:** alta · **Exclusivo:** sí
