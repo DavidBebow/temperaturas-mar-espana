@@ -213,6 +213,39 @@ div.vr{min-height:56px}
 .ptr.suelta{transition:transform .25s ease,opacity .25s ease}
 .ptr.gira svg{animation:ptrg .8s linear infinite}
 @keyframes ptrg{to{transform:rotate(360deg)}}
+/* 2.7.0: «Ayer, cerrado», la diana y el marcador */
+.ayc{margin-top:12px;padding:20px;border-radius:28px;color:#fff}
+.ayh{display:flex;justify-content:space-between;align-items:center;gap:10px;font:500 12px/1 var(--ff)}
+.ayh b{font:700 12px/1 var(--ff);letter-spacing:.6px}
+.ayg{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}
+.ayn{font:800 104px/.9 var(--fr);font-size:min(25vw,104px);letter-spacing:-.05em;white-space:nowrap}
+.ayo{font-size:.45em;letter-spacing:0;vertical-align:.9em}
+.ayv{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-bottom:6px;text-align:right}
+.ayv b{font:800 34px/1 var(--fr);white-space:nowrap}
+.ayv span{font:600 12px/1.2 var(--ff)}
+.ayk{font:800 22px/1.2 var(--fr);margin-top:10px;letter-spacing:-.2px}
+.ays{font:500 12.5px/1.4 var(--ff);margin-top:6px}
+.ayt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.ayt>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-radius:16px}
+.ayt span{font:600 12px/1 var(--ff)}
+.ayt b{font:800 20px/1 var(--fr);white-space:nowrap}
+.ayr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ayr b{font:700 12px/1.2 var(--ff);letter-spacing:.6px;color:#ff9a5c}
+.ayr span{font:500 12px/1.2 var(--ff);color:var(--tinta2);text-align:right}
+.ayd .gr{margin-top:8px}
+.ayb{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin-top:12px;padding:0 16px;border:0;border-radius:16px;background:#222d3a;font:700 14px/1 var(--ff)}
+.ayb span{color:#ff9a5c;font-weight:700}
+.aybig{display:flex;align-items:flex-end;gap:12px}
+.aybig>b{font:800 84px/.85 var(--fr);letter-spacing:-.05em}
+.aybig span{display:block;font:600 12.5px/1.3 var(--ff);color:var(--tinta2);margin-top:4px}
+.aymm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:12px}
+.aymm>div{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.aymm small{font:700 10px/1 var(--ff);color:#dfe5ec}
+.aymm svg{width:100%;max-width:60px;height:auto}
+.aymm b{font:800 16px/1 var(--fr)}
+.aymm em{font:500 10.5px/1 var(--ff);font-style:normal;color:var(--tinta2)}
+.ayx{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ayx span{font:500 12px/1.3 var(--ff);color:var(--tinta2);text-align:right}
 /* Pantalla ancha (iPhone Duo abierto, tabletas): pestañas a un lado y la portada en dos columnas. */
 @media (min-width:760px){
 body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
@@ -263,7 +296,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.6.10";
+var VERSION="2.7.0";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -452,6 +485,7 @@ function nucRevisa(ine){
 function cargarDatos(){
   if(!ST.ine)return;
   if(ST.net&&ST.net.ah&&!ST.net.ah.p)ST.net.ah.t=0;
+  ["ay","ayh"].forEach(function(k){var e=ST.net[k+ST.ine.slice(0,2)];if(e&&!e.p)e.t=0});   // 2.7.0: ayer cerrado y su histórico
   ST.cargando=true;pintar();
   var ine=ST.ine;
   // Avisos de AEMET de toda España (se renuevan cada media hora); nos quedamos con los de la provincia.
@@ -562,7 +596,7 @@ function tarjetaModelos(){
   for(i=lo;i<=hi;i+=((hi-lo)>8?2:1))g+='<text x="'+X(i).toFixed(0)+'" y="58" text-anchor="middle" fill="#a8b4c2" font-size="11">'+i+'°</text>';
   g+='</svg><div class="leg">';
   for(i=0;i<v.length;i++)g+='<span><i style="background:'+modN(v[i].k)[2]+'"></i>'+modN(v[i].k)[1]+' '+nc(v[i].tx)+'°</span>';
-  return'<div class="c"><div class="sub">¿Te puedes fiar de la previsión?</div><div class="k">'+tit+'</div>'+g+'</div><div class="s">'+nc(r.d)+'° entre el más frío y el más cálido: <b>confianza '+confianza(r.d)+'</b>.'+(errVigente()?' A un día vista, el que menos falló este otoño en España fue AEMET: '+nc(ERRMOD.v.aemet)+'° de error medio.':'')+'</div><button type="button" class="lk" data-t="prevision">Ver la semana modelo a modelo ›</button></div>';
+  return'<div class="c"><div class="sub">¿Te puedes fiar de la previsión?</div><div class="k">'+tit+'</div>'+g+'</div><div class="s">'+nc(r.d)+'° entre el más frío y el más cálido: <b>confianza '+confianza(r.d)+'</b>.'+fiarFrase()+'</div><button type="button" class="lk" data-t="prevision">Ver la semana modelo a modelo ›</button></div>';
 }
 function serieFecha(){var p=bloque(modulo("temperatura"),"prevision_hoy"),r=p&&p.rango,q=r&&r.serie;if(!p||p.tx==null||!q||q.length<10)return null;return{p:p,r:r,s:q}}
 function extremos(q){var mx=q[0],mn=q[0];for(var i=1;i<q.length;i++){if(q[i][1]>mx[1])mx=q[i];if(q[i][1]<mn[1])mn=q[i]}return{mx:mx,mn:mn}}
@@ -1036,7 +1070,7 @@ function detalleNieve(){
   }
   return h+'<div class="fuente" style="padding:0 4px">'+esc(n.f.fuente||"")+' Actualizado '+esc(horaDia(n.f.generado))+'. Orientación a partir de modelos meteorológicos: no sustituye al parte de la estación ni a tu criterio sobre el terreno.</div>';
 }
-function detalle(){if(ST.det==="nucleo")return detalleNucleo();return ST.det==="niebla"?detalleNiebla():ST.det==="nieve"?detalleNieve():""}
+function detalle(){if(ST.det==="nucleo")return detalleNucleo();if(ST.det==="aciertos")return detalleAciertos();return ST.det==="niebla"?detalleNiebla():ST.det==="nieve"?detalleNieve():""}
 // ---- Titulares ----
 var PROVSLUGS=(function(){var o={},k,a=[];for(k in PROV)if(!o[PROV[k]]){o[PROV[k]]=1;a.push(PROV[k])}return a})();
 function txtHtml(h){var t=document.createElement("textarea");t.innerHTML=String(h==null?"":h);return t.value}
@@ -1497,6 +1531,184 @@ function selector(){
     '<input id="q" type="search" placeholder="O busca tu municipio" aria-label="Buscar municipio" autocomplete="off" autocorrect="off">'+
     '<div class="res" id="res">'+r+'</div>'+(ST.msg?'<div class="s">'+esc(ST.msg)+'</div>':'')+'</div>';
 }
+// ---- 2.7.0: «Ayer, cerrado», la diana de los modelos y el marcador del año ----
+// Datos: https://bebowagencia.github.io/cg-ahora/ayer/<prov>.json (ayer.py, cada madrugada antes de las 8:00) y,
+// solo al abrir el histórico, ayer/hist/<prov>.json. Décimas de grado. Si el fichero no es de ayer, no sale nada.
+// En un pueblo con estimación propia todo es de su municipio de referencia (ST.ine) y se dice «medido en …».
+var AYERJ="https://bebowagencia.github.io/cg-ahora/ayer/";
+function ayerISO(){return sumaDias(hoyISO(),-1)}
+function ayerJ(){if(!ST.ine)return null;var pc=ST.ine.slice(0,2);pideJ("ay"+pc,AYERJ+pc+".json",30*6e4);var j=dj("ay"+pc);return j&&j.m&&j.f===ayerISO()?j:null}
+function ayerDe(){var j=ayerJ(),m=j&&j.m[ST.ine],e=m&&j.est&&j.est[m.e];if(!e||e.tx==null||e.tn==null)return null;return{j:j,m:m,e:e}}
+function t10(v){return v==null?null:v/10}
+function medidoEn(m,e){return"Medido en "+esc(m.en||"la estación de AEMET")+" · AEMET, "+(e.q==="v"?"dato validado":e.q==="a"?"serie diaria":"dato provisional")}
+var AYC={cal:["#b0381a","#8f2a10","#ffe1d4"],fri:["#1f4e8c","#173c6d","#d8e7ff"],nor:["#2b3a4b","#223040","#c9d2dc"]};
+// El titular lo decide el dato: entre las tres primeras o las tres últimas para esa fecha → ese; si no, uno llano.
+function ayerPuesto(a){
+  var e=a.e,c=[],nor=a.m.nor||[],an=function(v){var n=v==="tx"?nor[0]:nor[1];return n==null?0:Math.abs((v==="tx"?e.tx:e.tn)-n)};
+  var mete=function(p,i,v,alto){if(p&&p[i]<=3)c.push({r:p[i],de:p[2],desde:p[3],emp:p[4],v:v,alto:alto,an:an(v)})};
+  mete(e.px,0,"tx",1);mete(e.px,1,"tx",0);mete(e.pn,0,"tn",1);mete(e.pn,1,"tn",0);
+  c.sort(function(x,y){return x.r-y.r||y.an-x.an});return c[0]||null;
+}
+function tarjetaAyer(){
+  var a=ayerDe();if(!a)return"";
+  var e=a.e,m=a.m,nor=m.nor||[null,null],f=ayerISO(),dia=fechaCorta(f),P=ayerPuesto(a);
+  var dx=nor[0]!=null?(e.tx-nor[0])/10:null,dn=nor[1]!=null?(e.tn-nor[1])/10:null;
+  var v=P?P.v:(dn!=null&&Math.abs(dn)>=1.5&&(dx==null||Math.abs(dn)>Math.abs(dx))?"tn":"tx"),an=v==="tx"?dx:dn,
+      cl=an==null?"nor":an>=1.5?"cal":an<=-1.5?"fri":"nor",C=AYC[cl],val=v==="tx"?e.tx:e.tn,
+      tile=function(t,x){return'<div style="background:'+C[1]+'"><span>'+t+'</span><b>'+x+'</b></div>'},grande,tit,sub="";
+  if(P){
+    grande='<div class="ayn">'+P.r+'.<span class="ayo">ª</span></div><div class="ayv"><b>'+nc(t10(val))+'°</b><span style="color:'+C[2]+'">de '+(v==="tx"?"máxima":"mínima")+'</span></div>';
+    tit=(v==="tx"?(P.alto?"máxima más alta":"máxima más baja"):(P.alto?"noche más templada":"noche más fría"))+" para un "+esc(dia);
+    sub=P.de+" años con datos, desde "+P.desde+(P.emp?" · empatada con "+(P.emp===1?"otro año":P.emp+" años más"):"");
+  }else{
+    grande='<div class="ayn">'+nc(t10(val))+'°</div>'+(an!=null?'<div class="ayv"><b>'+sg(an)+'°</b><span style="color:'+C[2]+'">'+(Math.abs(an)<1.5?"lo normal":an>0?"sobre lo normal":"bajo lo normal")+'</span></div>':'');
+    tit=an==null?"Lo que se midió ayer":Math.abs(an)<1.5?"Un día dentro de lo normal para un "+esc(dia)
+      :v==="tx"?(an>0?"La máxima subió "+nc(Math.abs(an))+"° por encima de lo normal":"La máxima se quedó "+nc(Math.abs(an))+"° por debajo de lo normal")
+      :(an>0?"La noche fue "+nc(Math.abs(an))+"° más templada de lo normal":"La noche fue "+nc(Math.abs(an))+"° más fría de lo normal");
+    var pq=v==="tx"?e.px:e.pn;if(pq)sub=(v==="tx"?"Máxima":"Mínima")+": "+(pq[0]<=pq[1]?pq[0]+".ª más alta":pq[1]+".ª más baja")+" de "+pq[2]+" años para esta fecha, desde "+pq[3];
+  }
+  var g='<div class="ayt">'+(v==="tx"?tile("Mínima",nc(t10(e.tn))+"°"):tile("Máxima",nc(t10(e.tx))+"°"))+(m.ll!=null?tile("Lluvia",nc(m.ll)+" mm"):"")+'</div>';
+  return'<div class="ayc" style="background:'+C[0]+'"><div class="ayh" style="color:'+C[2]+'"><b>AYER, CERRADO</b><span>'+esc(fechaLarga(f).replace(",",""))+'</span></div><div class="ayg">'+grande+'</div><div class="ayk">'+tit+'</div>'+(sub?'<div class="ays" style="color:'+C[2]+'">'+sub+'</div>':'')+g+'<div class="ays" style="color:'+C[2]+';margin-top:10px">'+medidoEn(m,e)+'</div></div>';
+}
+// Diana: el centro es lo medido; derecha = dio más calor de día; arriba = dio la noche más cálida.
+function dianaPuntos(m,e){
+  var o=[],i;for(i=0;i<MODS.length;i++){var k=MODS[i][0],p=m.p&&m.p[k];if(!p||p[0]==null||p[1]==null)continue;
+    var ex=(p[0]-e.tx)/10,en=(p[1]-e.tn)/10;o.push({k:k,ex:ex,en:en,d:Math.sqrt(ex*ex+en*en)})}
+  return o;
+}
+// Coloca el nombre de cada modelo junto a su punto sin pisar otros puntos ni otros nombres.
+// Si no cabe, devuelve null y la diana lleva una leyenda debajo.
+function etiquetas(L,D,X){
+  var cajas=(X||[]).slice(),i,k,ok=true;
+  var choca=function(c){var q;for(q=0;q<cajas.length;q++){var o=cajas[q];if(c.x0<o.x1&&c.x1>o.x0&&c.y0<o.y1&&c.y1>o.y0)return true}
+    for(q=0;q<D.length;q++){var d=D[q];if(d.i===c.i)continue;var nx=Math.max(c.x0,Math.min(d.x,c.x1)),ny=Math.max(c.y0,Math.min(d.y,c.y1));if(Math.hypot(nx-d.x,ny-d.y)<d.r+1)return true}
+    return c.x0<2||c.x1>320};
+  for(i=0;i<L.length;i++){var l=L[i],w=l.t.length*6.6,op=[[13,4,"start"],[-13,4,"end"],[13,-9,"start"],[-13,-9,"end"],[13,17,"start"],[-13,17,"end"],[0,-15,"middle"],[0,24,"middle"]],hecho=false;
+    for(k=0;k<op.length&&!hecho;k++){var x=l.px+op[k][0],y=l.py+op[k][1],an=op[k][2],x0=an==="start"?x:an==="end"?x-w:x-w/2,c={x0:x0,x1:x0+w,y0:y-10,y1:y+2,i:l.i};
+      if(!choca(c)){cajas.push(c);l.x=x;l.y=y;l.an=an;hecho=true}}
+    if(!hecho)ok=false}
+  return ok?L:null;
+}
+function svgDiana(pts,o){
+  var W=322,H=o.h,cx=161,cy=o.cy,R=o.R,S=R/o.max,i,s='<svg class="gr" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+o.aria+'">';
+  for(i=4;i>=1;i--)s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R*i/4).toFixed(1)+'" fill="#1b2430" fill-opacity="'+[1,.7,.5,.35][i-1]+'" stroke="#2f3b4a"/>';
+  for(i=1;i<=4;i++)s+='<text x="'+(cx+3)+'" y="'+(cy-R*i/4+(o.arriba?-2:12)).toFixed(1)+'" fill="#a8b4c2" font-size="10">'+nc(o.max*i/4)+'°</text>';
+  s+='<line x1="'+(cx-R)+'" y1="'+cy+'" x2="'+(cx+R)+'" y2="'+cy+'" stroke="#2f3b4a"/><line x1="'+cx+'" y1="'+(cy-R)+'" x2="'+cx+'" y2="'+(cy+R)+'" stroke="#2f3b4a"/>';
+  var pos=function(ex,en){var d=Math.sqrt(ex*ex+en*en),f=d>o.max?o.max/d:1;return{x:cx+ex*f*S,y:cy-en*f*S,fuera:d>o.max}};
+  if(o.nube)for(i=0;i<o.nube.length;i++){var q=o.nube[i],z=pos(q.ex,q.en);s+='<circle cx="'+z.x.toFixed(1)+'" cy="'+z.y.toFixed(1)+'" r="3.5" fill="'+modN(q.k)[2]+'" fill-opacity=".5"/>'}
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(o.nube?4:5)+'" fill="#fff"/>';
+  var L=[],D=[];
+  for(i=0;i<pts.length;i++){var p=pts[i],z2=pos(p.ex,p.en),col=modN(p.k)[2];
+    if(z2.fuera){var ux=(z2.x-cx)/R,uy=(z2.y-cy)/R;s+='<line x1="'+(z2.x+ux*10).toFixed(1)+'" y1="'+(z2.y+uy*10).toFixed(1)+'" x2="'+(z2.x+ux*18).toFixed(1)+'" y2="'+(z2.y+uy*18).toFixed(1)+'" stroke="'+col+'" stroke-width="3" stroke-linecap="round"/>'}
+    s+='<circle cx="'+z2.x.toFixed(1)+'" cy="'+z2.y.toFixed(1)+'" r="9" fill="'+col+'" stroke="'+(o.nube?"#fff":"#141b24")+'" stroke-width="'+(o.nube?2.5:2)+'"'+(z2.fuera?' stroke-dasharray="3 2"':'')+'/>';
+    L.push({i:i,px:z2.x,py:z2.y,t:modN(p.k)[1]+(z2.fuera?" "+nc(p.d)+"° ›":"")});D.push({i:i,x:z2.x,y:z2.y,r:9})}
+  var E=etiquetas(L,D,[{x0:cx-R,x1:cx-R+70,y0:H-21,y1:H},{x0:cx+R-140,x1:cx+R,y0:H-21,y1:H}]);
+  if(E)for(i=0;i<E.length;i++)s+='<text x="'+E[i].x.toFixed(1)+'" y="'+E[i].y.toFixed(1)+'" text-anchor="'+E[i].an+'" fill="#fff" font-size="11" font-weight="700">'+E[i].t+'</text>';
+  s+='<text x="'+(cx+R)+'" y="'+(H-8)+'" text-anchor="end" fill="#a8b4c2" font-size="11">se pasó de calor de día →</text><text x="'+(cx-R)+'" y="'+(H-8)+'" fill="#a8b4c2" font-size="11">↑ de noche</text>';
+  s+='</svg>';
+  if(!E){s+='<div class="leg">';for(i=0;i<pts.length;i++)s+='<span><i style="background:'+modN(pts[i].k)[2]+'"></i>'+modN(pts[i].k)[1]+(o.nube?'':' '+nc(pts[i].d)+'°')+'</span>';s+='</div>'}
+  return s;
+}
+function lista2(n){return n.length<2?n[0]:n.slice(0,-1).join(", ")+" y "+n[n.length-1]}
+function tarjetaDiana(){
+  var a=ayerDe();if(!a)return"";var pts=dianaPuntos(a.m,a.e);if(pts.length<2)return"";
+  pts.sort(function(x,y){return x.d-y.d});
+  var b=pts[0],nb=[],i;for(i=0;i<pts.length;i++)if(pts[i].d-b.d<.05)nb.push(modN(pts[i].k)[1]);
+  var tit=b.d>2?"Ninguno se acercó: el que menos falló, "+modN(b.k)[1]+", se fue "+nc(b.d)+"°":nb.length>1?lista2(nb)+", los que más cerca dieron":nb[0]+", el que más cerca dio";
+  var nd=a.m.nd||0;
+  return'<div class="c ayd"><div class="ayr"><b>¿QUIÉN ACERTÓ AYER?</b><span>máxima y mínima</span></div><div class="k" style="margin-top:12px">'+esc(tit)+'</div>'
+    +svgDiana(pts,{h:318,cy:150,R:124,max:2,arriba:1,aria:"Diana: cada modelo, a la distancia de su fallo en la máxima y la mínima de ayer"})
+    +'<div class="s" style="margin-top:6px">El centro es lo que pasó. Cuanto más lejos, más falló.'+(pts.length<MODS.length?' Sin dato de ayer: '+lista2(MODS.filter(function(x){return!pts.some(function(p){return p.k===x[0]})}).map(function(x){return x[1]}))+'.':'')+'</div>'
+    +'<button type="button" class="ayb" data-det="aciertos">Ver el histórico de aciertos<span>'+(nd?nd+(nd===1?" día":" días")+" ›":"›")+'</span></button></div>';
+}
+// ¿Te puedes fiar de la previsión?: la frase sale de los mismos datos que la diana (30 días, este pueblo).
+function fiarFrase(){
+  var a=ayerDe(),r=a&&a.m.r30,b=null,k;if(!r)return"";
+  for(k in r)if(r[k][0]>=7&&(!b||r[k][1]<b[1]))b=[k,r[k][1],r[k][0]];
+  if(!b)return"";
+  return' '+(b[2]>=25?"En los últimos 30 días":"En los "+b[2]+" días que llevamos")+', aquí el que menos falló a un día vista fue '+modN(b[0])[1]+': se quedó de media a '+nc(b[1]/10)+'° de lo medido.';
+}
+// El marcador de la temporada: una calle por año (o por invierno), cada una hasta la misma fecha.
+var MARC={helada:["día de helada","días de helada","#6cb6ff"],noche5:["noche de menos de 5°","noches de menos de 5°","#6cb6ff"],calor35:["día de 35° o más","días de 35° o más","#ff3d2e"],calor30:["día de 30° o más","días de 30° o más","#ff3d2e"],calor25:["día de 25° o más","días de 25° o más","#ff3d2e"]};
+function etTemp(a,inv){return inv?a+"-"+String(a+1).slice(2):String(a)}
+function tarjetaMarcador(){
+  var a=ayerDe(),M=a&&a.e.marc;if(!M||!M.a||M.hasta!==ayerISO()||!MARC[M.c])return"";
+  var inv=M.temp==="invierno",T=MARC[M.c],act=M.a[M.a.length-1],n=act[1],col=T[2],lc=inv?"#6cb6ff":"#ff9a5c",cs=inv?"inviernos":"años",
+      dia=fechaCorta(ayerISO()),rec=M.rec,i,sub;
+  var md=M.med_fecha,mdt=md%1?"entre "+Math.floor(md)+" y "+Math.ceil(md):String(md);
+  if(M.puesto===1&&!M.empates)sub="récord de "+M.de+" "+cs+" · el anterior, "+rec[1]+" ("+etTemp(rec[0],inv)+")";
+  else if(M.puesto===1)sub="iguala el récord de "+M.de+" "+cs+" ("+etTemp(rec[0],inv)+")";
+  else if(M.puesto<=3)sub="va "+M.puesto+".º de "+M.de+" "+cs;
+  else if(M.menos<=3&&md>=3)sub="de los "+M.de+" "+cs+", entre los 3 que menos llevan";
+  else sub="lo normal a esta fecha, "+mdt;
+  var mx=1;for(i=0;i<M.a.length;i++)mx=Math.max(mx,M.a[i][1]);
+  var paso=[1,2,5,10,20,50,100].filter(function(p){return mx/p<=5})[0]||100,top=Math.ceil(mx/paso)*paso,G=inv?58:44,X=function(v){return G+10+v/top*(276-G)},RW=24,Hs=M.a.length*RW+22;
+  var s='<svg class="gr" viewBox="0 0 322 '+Hs+'" role="img" aria-label="Una calle por '+(inv?"invierno":"año")+': cada punto, en los '+T[1]+' que llevaba a '+esc(dia)+'">';
+  for(var v=0;v<=top;v+=paso)s+='<line x1="'+X(v).toFixed(1)+'" y1="0" x2="'+X(v).toFixed(1)+'" y2="'+(Hs-22)+'" stroke="#222c38"/><text x="'+X(v).toFixed(1)+'" y="'+(Hs-4)+'" text-anchor="middle" fill="#a8b4c2" font-size="10">'+v+'</text>';
+  for(i=0;i<M.a.length;i++){var y=i*RW+12,c=M.a[i],yo=i===M.a.length-1,xr=X(c[1]);
+    s+='<text x="0" y="'+(y+4)+'" fill="'+(yo?"#fff":"#a8b4c2")+'" font-size="'+(yo?12.5:11)+'" font-weight="700">'+etTemp(c[0],inv)+'</text>';
+    s+=yo?'<line x1="'+(G+10)+'" y1="'+y+'" x2="'+xr.toFixed(1)+'" y2="'+y+'" stroke="'+lc+'" stroke-width="6" stroke-linecap="round"/><circle cx="'+xr.toFixed(1)+'" cy="'+y+'" r="9" fill="'+lc+'"/><text x="'+(xr+15).toFixed(1)+'" y="'+(y+6)+'" fill="'+lc+'" font-size="17" font-weight="800">'+c[1]+'</text>'
+         :'<line x1="'+(G+10)+'" y1="'+y+'" x2="'+xr.toFixed(1)+'" y2="'+y+'" stroke="#3a4757" stroke-width="3" stroke-linecap="round"/><circle cx="'+xr.toFixed(1)+'" cy="'+y+'" r="5" fill="'+(c===rec||c[0]===rec[0]?"#dfe5ec":"#a8b4c2")+'"/><text x="'+(xr+11).toFixed(1)+'" y="'+(y+4)+'" fill="#dfe5ec" font-size="11" font-weight="700">'+c[1]+'</text>'}
+  s+='</svg>';
+  var viejo=M.a.length>1&&M.a[0][0]===rec[0]&&M.a.length>=12;
+  return'<div class="aym"><div class="ayr" style="margin:14px 2px 0"><b>EL MARCADOR '+(inv?"DEL INVIERNO":"DE "+act[0])+'</b><span>'+(inv?etTemp(act[0],1)+" · ":"")+'año contra año</span></div>'
+    +'<div class="c" style="margin-top:10px"><div class="aybig"><b style="color:'+col+'">'+n+'</b><div><div class="k">'+(n===1?T[0]:T[1])+'</div><span>'+esc(sub)+'</span></div></div>'+s
+    +'<div class="s">Una calle por '+(inv?"invierno":"año")+': hasta dónde había llegado cada uno un '+esc(dia)+'. El punto de '+etTemp(act[0],inv)+' avanza con cada '+T[0]+'. '+M.de+' '+cs+' con datos desde '+etTemp(M.desde,inv)+(M.de>M.a.length?'; aquí, los '+(M.a.length-(viejo?2:1))+' últimos'+(viejo?' y el del récord':''):'')+'.</div>'
+    +'<div class="fuente">'+medidoEn(a.m,a.e)+'.</div></div></div>';
+}
+function bloquesAyer(){return tarjetaAyer()+tarjetaDiana()+tarjetaMarcador()}
+// ---- Pantalla «Histórico de aciertos» (ST.det="aciertos") ----
+var PERS=[["30","30 días"],["90","90 días"],["todo","Todo"]];
+function histJ(){var pc=ST.ine.slice(0,2);pideJ("ayh"+pc,AYERJ+"hist/"+pc+".json",60*6e4);return dj("ayh"+pc)}
+function aciertos(h,ine,per){
+  var m=h&&h.m&&h.m[ine],e=m&&h.est&&h.est[m.e];if(!m||!e)return null;
+  var fin=Math.min(h.dias-1,difDias(h.d0,ayerISO()));while(fin>=0&&(e.x[fin]==null||e.n[fin]==null))fin--;if(fin<0)return null;
+  var ini=per==="todo"?0:Math.max(0,fin-(+per)+1),o={ini:sumaDias(h.d0,ini),fin:sumaDias(h.d0,fin),dias:0,mod:[],nube:[]},usa={},i,k;
+  for(k=0;k<MODS.length;k++){var mk=MODS[k][0],s=m[mk];if(!s)continue;var px=[],sx=0,sn=0,sd=0;
+    for(i=ini;i<=fin;i++){var a=s[0][i],b=s[1][i],x=e.x[i],n=e.n[i];if(a==null||b==null||x==null||n==null)continue;
+      var ex=a-x,en=b-n;px.push({k:mk,ex:ex/10,en:en/10});sx+=ex;sn+=en;sd+=Math.sqrt(ex*ex+en*en);usa[i]=1}
+    if(px.length){var L=px.length;o.mod.push({k:mk,n:L,ex:Math.round(sx/L)/10,en:Math.round(sn/L)/10,dm:Math.round(sd/L)/10,px:px});o.nube=o.nube.concat(px)}}
+  for(k in usa)o.dias++;o.mod.sort(function(a,b){return a.dm-b.dm});return o;
+}
+function titularAciertos(A){
+  var M=A.mod.filter(function(x){return x.n>=5}),n=M.length,c=function(f){return M.filter(f).length},casi=n>=4?n-1:n;if(n<2)return null;
+  if(c(function(x){return x.en>=.5})>=casi)return(c(function(x){return x.en>=.5})===n?"Todos":"Casi todos")+" fallan hacia arriba: dan noches más cálidas de lo que son";
+  if(c(function(x){return x.en<=-.5})>=casi)return(c(function(x){return x.en<=-.5})===n?"Todos":"Casi todos")+" fallan hacia abajo: dan noches más frías de lo que son";
+  if(c(function(x){return x.ex<=-.5})>=casi)return(c(function(x){return x.ex<=-.5})===n?"Todos":"Casi todos")+" se quedan cortos de día: dan máximas más frescas de lo que son";
+  if(c(function(x){return x.ex>=.5})>=casi)return(c(function(x){return x.ex>=.5})===n?"Todos":"Casi todos")+" se pasan de día: dan máximas más cálidas de lo que son";
+  if(M[1].dm-M[0].dm>=.2)return modN(M[0].k)[1]+", el que menos falla";
+  return"Ninguno destaca: fallan parecido";
+}
+function notaAciertos(A){
+  var M=A.mod.filter(function(x){return x.n>=5});if(M.length<2)return"";
+  var cen=M.slice().sort(function(a,b){return Math.hypot(a.ex,a.en)-Math.hypot(b.ex,b.en)})[0],out=M.slice().sort(function(a,b){return Math.hypot(b.ex,b.en)-Math.hypot(a.ex,a.en)})[0],t=" "+modN(cen.k)[1]+" es el más centrado";
+  var hb=Math.hypot(out.ex,out.en);
+  if(out!==cen&&hb>=1.5){var hor=Math.abs(out.ex)>Math.abs(out.en),v=hor?out.ex:out.en;
+    t+="; "+modN(out.k)[1]+" se va "+(hb<2&&hb>=1.75?"casi 2°":nc(Math.abs(v))+"°")+" "+(hor?(v>0?"a la derecha (días más cálidos)":"a la izquierda (días más frescos)"):(v>0?"arriba (noches más cálidas)":"abajo (noches más frías)"))}
+  return t+".";
+}
+function miniDiana(m){
+  var s='<svg viewBox="0 0 60 60" width="60" height="60" role="img" aria-label="Diana de '+modN(m.k)[1]+'"><circle cx="30" cy="30" r="28" fill="#1b2430" stroke="#2f3b4a"/><circle cx="30" cy="30" r="14" fill="none" stroke="#2f3b4a"/><line x1="2" y1="30" x2="58" y2="30" stroke="#2f3b4a"/><line x1="30" y1="2" x2="30" y2="58" stroke="#2f3b4a"/>',i;
+  for(i=0;i<m.px.length;i++){var p=m.px[i],d=Math.hypot(p.ex,p.en),f=d>2?2/d:1;s+='<circle cx="'+(30+p.ex*f*14).toFixed(1)+'" cy="'+(30-p.en*f*14).toFixed(1)+'" r="2.4" fill="'+modN(m.k)[2]+'"/>'}
+  return s+'</svg>';
+}
+function rangoFechas(a,b){var x=fechaCorta(a),y=fechaCorta(b),ma=x.split(" de ").pop(),mb=y.split(" de ").pop();return ma===mb?x.split(" de ")[0]+"–"+y:x+" – "+y}
+function detalleAciertos(){
+  var per=ST.per||"30",nom=esc(ST.pue&&(ST.pue.e||ST.pue.ine!==ST.ine)?ST.pue.n:((ST.d&&ST.d.nombre)||ST.nom)),h=histJ(),A=h?aciertos(h,ST.ine,per):null,i;
+  var o='<div class="ayx"><button type="button" class="btn atras" data-a="atras" style="margin:0">'+ICO_ATRAS+'Hoy</button><span>'+nom+(A?' · '+rangoFechas(A.ini,A.fin):'')+'</span></div><div class="pueblo" style="margin:14px 0 12px">El histórico de aciertos</div><div class="chips">';
+  for(i=0;i<PERS.length;i++)o+='<button type="button" class="chip'+(PERS[i][0]===per?' on':'')+'" data-per="'+PERS[i][0]+'">'+PERS[i][1]+'</button>';
+  o+='</div>';
+  if(!h)return o+'<div class="c"><div class="s" style="margin:0">'+(cargando("ayh"+ST.ine.slice(0,2))?"Cargando el histórico…":"No he podido cargar el histórico. Prueba otra vez en un rato.")+'</div></div>';
+  if(!A||!A.mod.length)return o+'<div class="c"><div class="k">Aún no hay histórico de aciertos aquí</div><div class="s">Falta lo medido o la previsión guardada para este municipio.</div></div>';
+  var poco=A.dias<7,tit=poco?"Todavía estamos reuniendo días":titularAciertos(A),pts=A.mod.map(function(x){return{k:x.k,ex:x.ex,en:x.en,d:Math.hypot(x.ex,x.en)}});
+  o+='<div class="c"><div class="ayr"><b>LA DIANA DE '+A.dias+(A.dias===1?' DÍA':' DÍAS')+'</b><span>previsión a un día</span></div>'+(tit?'<div class="k" style="margin-top:12px">'+esc(tit)+'</div>':'')
+    +svgDiana(pts,{h:360,cy:165,R:144,max:4,nube:A.nube,aria:"Diana de "+A.dias+" días: cada punto pequeño es el fallo de un modelo un día; el grande, su media"})
+    +'<div class="s" style="margin-top:6px">Un punto pequeño por modelo y día; el grande es la media de cada uno.'+(poco?' Con '+A.dias+(A.dias===1?' día':' días')+' no se pueden sacar conclusiones.':notaAciertos(A))+'</div></div>';
+  o+='<div class="c"><div class="ayr"><b>MODELO A MODELO</b><span>distancia media al centro</span></div><div class="aymm">';
+  for(i=0;i<A.mod.length;i++){var m=A.mod[i];o+='<div><small>'+modN(m.k)[1]+'</small>'+miniDiana(m)+'<b>'+nc(m.dm)+'°</b><em>'+m.n+(m.n===1?' día':' días')+'</em></div>'}
+  o+='</div></div><div class="fuente" style="text-align:center">Previsión que daba cada modelo la tarde anterior, frente a lo medido por AEMET en '+esc((ayerDe()&&ayerDe().m.en)||"su estación")+'. Los últimos días son provisionales hasta que AEMET los valida.</div>';
+  return o;
+}
 function pintar(){
   var app=document.getElementById("app"),h;
   if(!ST.ine||ST.eligiendo)h=selector();
@@ -1512,7 +1724,7 @@ function pintar(){
     h='<div class="barra"><div><div class="pueblo">'+esc(nom)+'</div>'+(otro?(nucOk()?'<div class="datosde" style="color:var(--tinta2);font-weight:500">Estimación'+(nuc().prov?' provisional':'')+' · <button type="button" data-det="nucleo" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">cómo se calcula</button></div>':'<div class="datosde">Datos de '+esc(dn)+', a '+kmTxt(ST.dist)+'</div>'):'')+'<div class="fecha">'+esc(fechaLarga(d&&d.fecha_local?d.fecha_local:hoyISO()))+'</div></div><div style="display:flex;gap:8px;flex:none"><button type="button" class="btn rd" data-t="tu" aria-label="Mis pueblos, comparar y fuentes">'+ICO_TU+'</button><button type="button" class="btn" data-a="cambiar">Cambiar</button></div></div>';
     if(ST.cargando&&!d)h+='<div class="c" style="margin-top:0"><div class="s" style="margin:0">Cargando los datos de hoy…</div></div>';
     else if(!d)h+='<div class="c" style="margin-top:0"><div class="k">'+esc(ST.fallo||"Sin datos.")+'</div><div style="margin-top:14px"><button type="button" class="btn" data-a="reint">Reintentar</button></div></div>';
-    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+heroe()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
+    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+heroe()+bloquesAyer()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
   }
   var q=document.getElementById("q"),foco=q&&document.activeElement===q,val=q?q.value:"";
   app.setAttribute("data-vista",(!ST.ine||ST.eligiendo)?"":(ST.tab==="hoy"?(ST.det?"detalle":"hoy"):ST.tab));   // la usa el CSS de pantalla ancha
@@ -1520,7 +1732,8 @@ function pintar(){
   if(foco){var q2=document.getElementById("q");if(q2){q2.value=val;q2.focus()}}
 }
 document.addEventListener("click",function(ev){
-  var b=ev.target.closest?ev.target.closest("[data-a],[data-el],[data-web],[data-url],[data-t],[data-g],[data-qg],[data-vn],[data-det],[data-tf],[data-capa],[data-llp],[data-mb],[data-mapa],[data-av]"):null;if(!b)return;
+  var b=ev.target.closest?ev.target.closest("[data-a],[data-el],[data-web],[data-url],[data-t],[data-g],[data-qg],[data-vn],[data-det],[data-tf],[data-capa],[data-llp],[data-mb],[data-mapa],[data-av],[data-per]"):null;if(!b)return;
+  if(b.hasAttribute("data-per")){ST.per=b.getAttribute("data-per");medir("aciertos",ST.per==="todo"?"todo":"p"+ST.per);pintar();return}
   if(b.hasAttribute("data-av")){if(!b.disabled)avToggle(b.getAttribute("data-av"));return}
   if(b.hasAttribute("data-url")){ev.preventDefault();var w=b.getAttribute("data-url"),seg=(w.replace(WEB,"").split("/")[1]||"portada").slice(0,60);medir("salida",seg);w+=(w.indexOf("?")<0?"?":"&")+"utm_source=app&utm_medium="+(plataforma()||"web");if(!nativo({t:"abrir",url:w}))location.href=w;return}
   if(b.hasAttribute("data-web")){ev.preventDefault();var ruta=b.getAttribute("data-web"),u=WEB+ruta+"?utm_source=app&utm_medium="+(plataforma()||"web");medir("salida",(ruta.split("/")[1]||"portada").slice(0,60));if(!nativo({t:"abrir",url:u}))location.href=u;return}
