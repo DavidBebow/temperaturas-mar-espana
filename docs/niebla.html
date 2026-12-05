@@ -19,6 +19,7 @@ html,body{margin:0;height:100%;background:#0a0806;color:#f3ede6;font-family:"DM 
 #frase{font-size:14px;font-weight:500;margin:0 0 8px}
 .fte{display:flex;justify-content:space-between;gap:8px;color:#b9aea3;font-size:12px}
 .fte b{color:#f3ede6;font-weight:500}.fte .mal{color:#ff8a5c}
+#viejo{display:none;margin:0 0 8px;padding:7px 9px;border-radius:8px;background:rgba(255,90,31,.14);border:1px solid rgba(255,90,31,.45);color:#ffb08f;font-size:12.5px;font-weight:500}
 #aviso{margin:9px 0 0;font-size:11.5px;color:#b9aea3;border-top:1px solid #2a221c;padding-top:8px}
 #capas{top:14px;right:14px}
 #capas label{display:block;padding:2px 0;cursor:pointer}
@@ -46,6 +47,7 @@ html,body{margin:0;height:100%;background:#0a0806;color:#f3ede6;font-family:"DM 
     <div class="eye">Observatorio climático</div>
     <h1>Niebla en España, en directo</h1>
     <p id="frase">Cargando los datos de suelo…</p>
+    <p id="viejo"></p>
     <div id="fuentes"></div>
     <p id="aviso">Fuentes: EUMETSAT, DGT, AEMET y partes de aeropuerto. La DGT no incluye Cataluña ni País Vasco</p>
   </div>
@@ -80,6 +82,7 @@ html,body{margin:0;height:100%;background:#0a0806;color:#f3ede6;font-family:"DM 
 <script>
 (function(){
 var DATOS='https://davidbebow.github.io/temperaturas-mar-espana/niebla/niebla.json';
+var SILUETA='https://davidbebow.github.io/temperaturas-mar-espana/niebla/espana.geojson';
 var GEO=['https://raw.githubusercontent.com/codeforgermany/click_that_hood/main/public/data/spain-provinces.geojson'];
 var WMS='https://view.eumetsat.int/geoserver/wms';
 var TZ='Europe/Madrid';
@@ -101,10 +104,16 @@ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_D
 map.createPane('prov').style.zIndex=200;
 map.createPane('sat').style.zIndex=250;
 map.createPane('ref').style.zIndex=350;map.getPane('ref').style.pointerEvents='none';
+map.createPane('silueta').style.zIndex=360;map.getPane('silueta').style.pointerEvents='none';
 map.createPane('tramos').style.zIndex=450;
 map.createPane('puntos').style.zIndex=460;
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{pane:'ref'}).addTo(map);
 L.tileLayer.wms(WMS,{layers:'osmgray:ne_10m_admin_1_states_provinces_lines',format:'image/png',transparent:true,pane:'ref',opacity:.5}).addTo(map);
+/* silueta de España: borde claro con ribete oscuro, siempre por encima del satélite */
+fetch(SILUETA).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(g){
+  L.geoJSON(g,{pane:'silueta',interactive:false,style:{color:'#0a0806',weight:5,opacity:.55,fill:false,lineJoin:'round'}}).addTo(map);
+  L.geoJSON(g,{pane:'silueta',interactive:false,style:{color:'#ffffff',weight:2,opacity:.95,fill:false,lineJoin:'round'}}).addTo(map);
+}).catch(function(){});
 
 /* ---------------- satélite ---------------- */
 var cargando=0;
@@ -163,7 +172,8 @@ function pintaProv(){
 document.getElementById('vprov').onchange=function(e){if(!capaProv)return;e.target.checked?capaProv.addTo(map):map.removeLayer(capaProv)};
 (function carga(i){
   if(i>=GEO.length)return;
-  fetch(GEO[i]).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(g){provGeo=g;pintaProv()}).catch(function(){carga(i+1)});
+  fetch(GEO[i]).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(g){provGeo=g;pintaProv();
+    L.geoJSON(g,{pane:'silueta',interactive:false,style:{color:'#ffffff',weight:.7,opacity:.4,fill:false}}).addTo(map).bringToBack()}).catch(function(){carga(i+1)});
 })(0);
 
 /* ---------------- datos de suelo ---------------- */
@@ -173,7 +183,17 @@ function fuenteTxt(nombre,f){
   if(!f||!f.ok)return '<div class="fte"><span>'+nombre+'</span><b class="mal">sin datos ahora</b></div>';
   var d=horaIso(f.corte);return '<div class="fte"><span>'+nombre+'</span><b>'+(d?hm(d):'sin hora')+'</b></div>';
 }
+function hace(min){var h=Math.floor(min/60),m=Math.round(min%60);return h?(h+' h'+(m?' '+m+' min':'')):(m+' min')}
+function antiguedad(){
+  var el=document.getElementById('viejo'),g=horaIso(ultimo&&ultimo.generado);if(!g){el.style.display='none';return}
+  var min=(Date.now()-g.getTime())/60000,viejo=min>75;
+  el.style.display=viejo?'block':'none';
+  if(viejo)el.textContent='Datos de suelo de hace '+hace(min)+' (de las '+hm(g)+'). La niebla puede haber cambiado desde entonces; el satélite sí es reciente.';
+  var op=min>180?.35:1;[map.getPane('tramos'),map.getPane('puntos')].forEach(function(p){p.style.opacity=op});
+}
+var ultimo=null;
 function pinta(d){
+  ultimo=d;antiguedad();
   document.getElementById('frase').textContent=d.frase||'';
   var f=d.fuentes||{};
   document.getElementById('fuentes').innerHTML=
@@ -202,6 +222,7 @@ function cargaDatos(){
 }
 cargaDatos();
 setInterval(function(){cargaDatos();refrescaSat()},300000);
+setInterval(antiguedad,60000);
 
 /* móvil: paneles plegados */
 if(window.matchMedia('(max-width:640px)').matches){document.querySelectorAll('.panel').forEach(function(p){p.removeAttribute('open')})}

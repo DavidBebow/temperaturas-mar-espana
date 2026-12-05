@@ -51,7 +51,7 @@ AEMET_VIS_A_M = 1000.0           # vis viene en km (confirmado: rango 0,1-30 en 
 MAX_EDAD_MIN = 90                # observaciones más viejas no cuentan
 UMBRAL_NIEBLA_M = 1000
 UMBRAL_BRUMA_M = 5000
-KEEPALIVE_MIN = 150              # sin cambios, se reescribe igualmente pasado este tiempo (el vigilante caduca a las 3 h)
+KEEPALIVE_MIN = 20               # sin cambios, se reescribe igualmente pasado este tiempo: la hora del widget es la de la última comprobación
 MESES = NP.MESES
 
 # slug, nombre, nombre en el GeoJSON (50 provincias + Ceuta y Melilla)
