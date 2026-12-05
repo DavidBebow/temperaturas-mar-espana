@@ -20,6 +20,10 @@ html,body{margin:0;height:100%;background:#0a0806;color:#f3ede6;font-family:"DM 
 .fte{display:flex;justify-content:space-between;gap:8px;color:#b9aea3;font-size:12px}
 .fte b{color:#f3ede6;font-weight:500}.fte .mal{color:#ff8a5c}
 #viejo{display:none;margin:0 0 8px;padding:7px 9px;border-radius:8px;background:rgba(255,90,31,.14);border:1px solid rgba(255,90,31,.45);color:#ffb08f;font-size:12.5px;font-weight:500}
+#dest{margin:0 0 9px;border-top:1px solid #2a221c;padding-top:8px}
+#dest .d{margin:0 0 6px;font-size:12.5px;color:#f3ede6}
+#dest .d span{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#b9aea3;font-weight:700}
+#dest a{color:#ff8a5c;text-decoration:none;cursor:pointer;border-bottom:1px dotted #ff8a5c}
 #aviso{margin:9px 0 0;font-size:11.5px;color:#b9aea3;border-top:1px solid #2a221c;padding-top:8px}
 #capas{top:14px;right:14px}
 #capas label{display:block;padding:2px 0;cursor:pointer}
@@ -48,6 +52,7 @@ html,body{margin:0;height:100%;background:#0a0806;color:#f3ede6;font-family:"DM 
     <h1>Niebla en España, en directo</h1>
     <p id="frase">Cargando los datos de suelo…</p>
     <p id="viejo"></p>
+    <div id="dest"></div>
     <div id="fuentes"></div>
     <p id="aviso">Fuentes: EUMETSAT, DGT, AEMET y partes de aeropuerto. La DGT no incluye Cataluña ni País Vasco</p>
   </div>
@@ -196,6 +201,22 @@ function antiguedad(){
   var op=min>180?.35:1;[map.getPane('tramos'),map.getPane('puntos')].forEach(function(p){p.style.opacity=op});
 }
 var ultimo=null;
+/* lo más destacado: provincias con más tramos, tramo más largo y menor visibilidad medida */
+function km(x){return (Math.round(x*10)/10).toString().replace('.',',')+' km'}
+function destacado(d){
+  var el=document.getElementById('dest'),h='',tr=d.tramos||[],pu=d.puntos||[],cuenta={},saltos=[];
+  tr.forEach(function(t){if(t.provincia)cuenta[t.provincia]=(cuenta[t.provincia]||0)+1});
+  var top=Object.keys(cuenta).sort(function(a,b){return cuenta[b]-cuenta[a]||a.localeCompare(b,'es')}).slice(0,3);
+  if(top.length)h+='<p class="d"><span>Dónde hay más niebla en carretera</span>'+top.map(function(n){return esc(n)+' ('+cuenta[n]+(cuenta[n]===1?' tramo':' tramos')+')'}).join(', ')+'</p>';
+  var largo=null,lon=0;tr.forEach(function(t){if(t.pk_ini==null||t.pk_fin==null)return;var k=Math.abs(t.pk_fin-t.pk_ini);if(k>lon){lon=k;largo=t}});
+  if(largo&&lon>=1){h+='<p class="d"><span>Tramo más largo</span><a data-i="'+saltos.length+'">'+esc(largo.carretera||'Carretera')+': '+km(lon)+'</a>, del km '+esc(largo.pk_ini)+' al '+esc(largo.pk_fin)+(largo.municipio||largo.provincia?' ('+esc([largo.municipio,largo.provincia].filter(function(x,i,a){return x&&a.indexOf(x)===i}).join(', '))+')':'')+'</p>';
+    saltos.push(largo.lat2!=null?[[largo.lat1,largo.lon1],[largo.lat2,largo.lon2]]:[[largo.lat1,largo.lon1],[largo.lat1,largo.lon1]])}
+  var peor=null;pu.forEach(function(p){if(p.vis_m==null||p.lat==null||p.clase==='despejado')return;if(!peor||p.vis_m<peor.vis_m)peor=p});
+  if(peor&&peor.vis_m<1000){h+='<p class="d"><span>Menor visibilidad medida</span><a data-i="'+saltos.length+'">'+vistxt(peor.vis_m)+' en '+esc(peor.nombre)+'</a> ('+(peor.tipo==='aeropuerto'?'aeropuerto':'estación de AEMET')+', '+esc(peor.hora)+')</p>';
+    saltos.push([[peor.lat,peor.lon],[peor.lat,peor.lon]])}
+  el.innerHTML=h;el.style.display=h?'block':'none';
+  el.querySelectorAll('a').forEach(function(a){a.onclick=function(){map.flyToBounds(L.latLngBounds(saltos[+a.dataset.i]).pad(.6),{maxZoom:9,duration:.8})}});
+}
 function pinta(d){
   ultimo=d;antiguedad();
   document.getElementById('frase').textContent=d.frase||'';
@@ -203,6 +224,7 @@ function pinta(d){
   document.getElementById('fuentes').innerHTML=
     fuenteTxt('Tramos de la DGT',f.dgt)+fuenteTxt('Aeropuertos (METAR)',f.metar)+fuenteTxt('Estaciones de AEMET',f.aemet)+
     '<div class="fte"><span>Satélite EUMETSAT</span><b>'+hm(fecha)+'</b></div>';
+  destacado(d);
   estadoProv=d.provincias||{};pintaProv();
   gTramos.clearLayers();gPuntos.clearLayers();
   (d.tramos||[]).forEach(function(t){
