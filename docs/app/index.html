@@ -296,7 +296,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.7.0";
+var VERSION="2.7.1";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -745,7 +745,7 @@ function pushSincronizar(){
   var ant=ls("cg_push_tok");if(PUSH.token&&ant&&ant!==PUSH.token)ls("cg_push_ant",ant);
   if(PUSH.token){ls("cg_push_tok",PUSH.token);if(PUSH.entorno)ls("cg_push_ent",PUSH.entorno)}
   var c=casaAv(),vale=PUSH.permiso!=="denegado",
-      b={token:tok,plataforma:plataforma()||"ios",entorno:PUSH.entorno||ls("cg_push_ent")||"",ine:c.ine,prov:c.prov,nom:c.n,manana:(vale&&avOn("man"))?1:0,aemet:(vale&&avOn("aem"))?1:0};
+      b={token:tok,plataforma:plataforma()||"ios",entorno:PUSH.entorno||ls("cg_push_ent")||"",ine:c.ine,pi:c.pi,prov:c.prov,nom:c.n,manana:(vale&&avOn("man"))?1:0,aemet:(vale&&avOn("aem"))?1:0};
   var viejo=ls("cg_push_ant");if(viejo)b.anterior=viejo;
   var firma=JSON.stringify(b);if(firma===ls("cg_push_env"))return;
   b.v=VERSION;ls("cg_push_env",firma);   // se marca al salir; si falla, se desmarca y se reintenta en el siguiente arranque
@@ -1276,19 +1276,21 @@ function mzZoom(f,cx,cy){
   mzLim();
 }
 function mzDist(t){return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)}
+// 2.7.1: con dos dedos se amplía y se mueve a la vez. Punto del mapa que hay bajo el centro de los dos dedos.
+function mzAncla(t,rc){var mx=(t[0].clientX+t[1].clientX)/2,my=(t[0].clientY+t[1].clientY)/2;return{x:MZ.x+(mx-rc.left)/rc.width*MW/MZ.k,y:MZ.y+(my-rc.top)/rc.height*MH/MZ.k}}
 document.addEventListener("touchstart",function(ev){
   var sv=ev.target&&ev.target.closest?ev.target.closest("svg.mapa"):null;if(!sv){MG=null;return}
   var t=ev.touches;
-  if(t.length>=2)MG={s:sv,d:mzDist(t),k:MZ.k,mov:1};
+  if(t.length>=2){var a0=mzAncla(t,sv.getBoundingClientRect());MG={s:sv,d:mzDist(t),k:MZ.k,ax:a0.x,ay:a0.y,mov:1}}
   else MG={s:sv,x:t[0].clientX,y:t[0].clientY,ox:MZ.x,oy:MZ.y,mov:0};
 },{passive:true});
 document.addEventListener("touchmove",function(ev){
   if(!MG)return;var t=ev.touches,rc=MG.s.getBoundingClientRect();
   if(t.length>=2){
-    ev.preventDefault();var d=mzDist(t);if(!MG.d){MG.d=d;MG.k=MZ.k}
-    var mx=(t[0].clientX+t[1].clientX)/2,my=(t[0].clientY+t[1].clientY)/2,
-        cx=MZ.x+(mx-rc.left)/rc.width*MW/MZ.k,cy=MZ.y+(my-rc.top)/rc.height*MH/MZ.k;
-    mzZoom(MG.k*d/MG.d/MZ.k,cx,cy);MG.mov=1;MG.s.setAttribute("viewBox",mzVB());
+    ev.preventDefault();var d=mzDist(t);if(!MG.d||MG.ax==null){var a1=mzAncla(t,rc);MG.d=d||1;MG.k=MZ.k;MG.ax=a1.x;MG.ay=a1.y}
+    var mx=(t[0].clientX+t[1].clientX)/2,my=(t[0].clientY+t[1].clientY)/2,k1=Math.max(1,Math.min(14,MG.k*d/MG.d));
+    MZ.k=k1;MZ.x=MG.ax-(mx-rc.left)/rc.width*MW/k1;MZ.y=MG.ay-(my-rc.top)/rc.height*MH/k1;mzLim();
+    MG.mov=1;MG.s.setAttribute("viewBox",mzVB());
   }else if(t.length===1&&MZ.k>1&&MG.x!=null){
     var dx=t[0].clientX-MG.x,dy=t[0].clientY-MG.y;if(!MG.mov&&Math.hypot(dx,dy)<6)return;
     ev.preventDefault();MG.mov=1;MZ.x=MG.ox-dx/rc.width*MW/MZ.k;MZ.y=MG.oy-dy/rc.height*MH/MZ.k;mzLim();MG.s.setAttribute("viewBox",mzVB());
@@ -1297,7 +1299,7 @@ document.addEventListener("touchmove",function(ev){
 document.addEventListener("touchend",function(ev){
   if(!MG)return;
   if(ev.touches.length===0){var mov=MG.mov;MG=null;if(mov){MZT=Date.now();pintar()}}
-  else if(ev.touches.length===1){var t=ev.touches[0];MG.x=t.clientX;MG.y=t.clientY;MG.ox=MZ.x;MG.oy=MZ.y;MG.d=0}
+  else if(ev.touches.length===1){var t=ev.touches[0];MG.x=t.clientX;MG.y=t.clientY;MG.ox=MZ.x;MG.oy=MZ.y;MG.d=0;MG.ax=null}
 },{passive:true});
 
 function dibujaMapa(r){
