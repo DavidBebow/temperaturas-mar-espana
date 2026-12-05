@@ -62,6 +62,9 @@ button{font-family:inherit;color:inherit}
 .cua small{display:block;font:600 12px/1 var(--ff)}
 .cua em{display:block;margin-top:4px;font:500 11px/1.2 var(--ff);font-style:normal;color:rgba(255,255,255,.88)}
 .cua b{font:800 19px/1 var(--fr);white-space:nowrap}
+.dato p.ahof{margin-top:6px;font:600 12.5px/1.35 var(--ff);color:rgba(255,255,255,.85)}
+.dif span i{display:block;font-style:normal}
+.cua.c5>div:last-child:nth-child(odd){grid-column:1/-1}
 .hrs{display:grid;padding:6px 12px 0;text-align:center}
 .hrs b{display:block;font:800 15px/1 var(--fr)}
 .hrs span{display:block;margin-top:5px;font:500 11px/1 var(--ff);color:var(--tinta2)}
@@ -235,7 +238,7 @@ body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px
 #app[data-vista="mapa"]>.chips.sc{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0}
 #app[data-vista="mapa"]>.c{margin-top:14px}
 #app[data-vista="titulares"]>:not(.tabs),#app[data-vista="detalle"]>:not(.tabs){max-width:680px;margin-left:auto;margin-right:auto}
-#app[data-vista="detalle"]>.atras{display:flex;width:fit-content;margin-left:max(0px,calc((100% - 680px)/2))}
+#app[data-vista="detalle"]>.atras,#app[data-vista="detalle"]>button.lk:first-child{display:flex;width:fit-content;margin-left:max(0px,calc((100% - 680px)/2))}
 }
 </style>
 </head>
@@ -260,12 +263,13 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.6.8";
+var VERSION="2.6.10";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
 var AVISOS="https://davidbebow.github.io/temperaturas-mar-espana/avisos.json";
 var BASEJ="https://davidbebow.github.io/temperaturas-mar-espana/";
+var AHORA="https://bebowagencia.github.io/cg-ahora/ahora.json";
 var EXTRA=BASEJ+"lluvia_extra/",LLNAC=BASEJ+"lluvias_municipios.json",NIEBLAJ=BASEJ+"niebla/niebla.json",NIEVEJ=BASEJ+"nieve/fichas.json",EMBJ=BASEJ+"embalses_nacional.json";
 var ST={tab:"hoy",net:{},det:null,tf:"mia",capa:"avisos",sel:null,cmp:{a:"",b:"",c:{},p:{}},ine:"",nom:"",pue:null,dist:0,met:"",d:null,prov:null,ficha:null,medidos:{},off:false,fallo:"",mapa:null,msg:"",res:[],eligiendo:false,cargando:false};
 window.onerror=function(m,f,l){try{document.getElementById("err").textContent="Error: "+m+" ("+l+")"}catch(e){}};
@@ -447,6 +451,7 @@ function nucRevisa(ine){
 }
 function cargarDatos(){
   if(!ST.ine)return;
+  if(ST.net&&ST.net.ah&&!ST.net.ah.p)ST.net.ah.t=0;
   ST.cargando=true;pintar();
   var ine=ST.ine;
   // Avisos de AEMET de toda España (se renuevan cada media hora); nos quedamos con los de la provincia.
@@ -498,6 +503,49 @@ function modDia(f){
 function rangoM(v){var lo=1e9,hi=-1e9,a=null,b=null;for(var i=0;i<v.length;i++){if(v[i].tx<lo){lo=v[i].tx;a=v[i]}if(v[i].tx>hi){hi=v[i].tx;b=v[i]}}return{lo:lo,hi:hi,d:hi-lo,frio:a,calido:b}}
 function confianza(d){return d<=2?"alta":d<=4?"media":"baja"}
 function errVigente(){return hoyISO()<=ERRMOD.hasta}
+// 2.6.10: la temperatura de ahora, en grande, con su diferencia frente a lo normal a esta hora.
+// Sale de un fichero aparte: la última medida de cada estación de AEMET, cada media hora. Si esa medida tiene
+// más de 2 h y media, o no llega, se usa la prevista para esta hora, y se dice.
+// En un pueblo con estimación propia se le suma la diferencia del pueblo, igual que en las horas del día.
+function nucHora(tv,ms,u){
+  if(!u)return tv;
+  var hd=new Date(ms),q=nucDia(hd.getFullYear()+'-'+p2(hd.getMonth()+1)+'-'+p2(hd.getDate()),u);if(!q)return null;
+  var hr=hd.getHours(),w=hr<6?Math.max(0,1-(hr+9)/15):hr<=15?(hr-6)/9:1-(hr-15)/15;
+  return tv+q.n+(q.x-q.n)*w;
+}
+// La prevista por AEMET para la hora de «ms» (con la diferencia del pueblo, si la tiene).
+function prevHora(u,ms){
+  var x=pre(),hh=x&&x.m.h;if(!hh||!hh.t||!hh.ini||edadH(hh.elab)>30)return null;
+  var m=/^(\d+)-(\d+)-(\d+)T(\d+)/.exec(hh.ini);if(!m)return null;
+  var t0=new Date(+m[1],+m[2]-1,+m[3],+m[4]).getTime(),i=Math.floor((ms-t0)/36e5),v;
+  if(i<0||i>=hh.t.length||hh.t[i]==null||(v=nucHora(hh.t[i],t0+i*36e5,u))==null)return null;
+  return{v:v,ms:t0+i*36e5,h:(+m[4]+i)%24};
+}
+function ahoraT(){
+  if(!ST.ine||!ST.d)return null;
+  var u=nucOk(),dn=(ST.d&&ST.d.nombre)||ST.nom||"",v;
+  pideJ("ah",AHORA,10*6e4);
+  var j=dj("ah"),e=j&&j.m&&j.m[ST.ine],tb=j&&j.base?new Date(j.base).getTime():0;
+  if(e&&tb&&typeof e[0]==="number"){
+    var ms=tb-(e[1]||0)*36e5,ed=(Date.now()-ms)/36e5;
+    if(ed>-0.5&&ed<=2.5&&(v=nucHora(e[0],ms,u))!=null){
+      var hora=new Date(ms).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}),o=bloque(modulo("temperatura"),"observado_hoy"),en=(o&&o.estacion)||"";
+      return u?{v:Math.round(v),ms:ms,pv:prevHora(u,ms),txt:"Estimación de las "+hora+"."}
+              :{v:e[0],ms:ms,pv:prevHora(u,ms),txt:"Medido a las "+hora+(en?" en "+en:"")+"."};
+    }
+  }
+  var pv=prevHora(u,Date.now());if(!pv)return null;
+  return{v:Math.round(pv.v),ms:pv.ms,pv:pv,txt:(u?"Estimación":"Previsión")+" para las "+pv.h+" h."};
+}
+// Lo normal a esta hora: la máxima y la mínima normales del día, repartidas con la forma del día de hoy
+// (dónde cae la previsión de esta hora entre la mínima y la máxima previstas). Sin previsión por horas, con la silueta del dibujo.
+function normalAhora(p,a){
+  if(p.nx==null||p.nn==null||p.tx==null||p.tn==null)return null;
+  var f=null;
+  if(a.pv&&p.tx-p.tn>=2)f=Math.max(-0.25,Math.min(1.1,(a.pv.v-p.tn)/(p.tx-p.tn)));
+  if(f==null){var d=new Date(a.ms),hr=d.getHours()+d.getMinutes()/60,x=hr<7?4:hr<=15?(hr-7)/8*215:Math.min(346,215+(hr-15)/8*135),T=[[[0,0],[90,0],[150,1],[215,1]],[[215,1],[270,1],[310,.46],[350,.23]]];f=enCurva(x<=215?T[0]:T[1],x)[1]}
+  return p.nn+(p.nx-p.nn)*f;
+}
 function horasHoy(){
   var x=pre(),hh=x&&x.m.h;if(!hh||!hh.t||!hh.ini||edadH(hh.elab)>30)return"";
   var m=/^(\d+)-(\d+)-(\d+)T(\d+)/.exec(hh.ini);if(!m)return"";
@@ -1322,23 +1370,26 @@ function heroe(){
   }
   var r=p.rango||null,dx=p.dtx,ab=Math.abs(dx),cl=dx>=1.5?"cal":dx<=-1.5?"fri":"nor",dia=fechaCorta(d.fecha_local||hoyISO());
   var tit=cl==="cal"?"Más calor del que toca":cl==="fri"?"Más frío del que toca":"Lo normal para la fecha";
-  var nu=nucOk(),dn0=d.nombre||ST.nom,nomH=nu?ST.pue.n+", a "+nu.alt+" m,":dn0,enR=nu?" en "+esc(dn0):"";
+  var nu=nucOk(),dn0=d.nombre||ST.nom,nomH=nu?ST.pue.n:dn0,enR=nu?" en "+esc(dn0):"";
   var fr="Máxima de "+nc(p.tx)+"° y mínima de "+nc(p.tn)+"°. Un "+esc(dia)+" normal en "+esc(nomH)+" se queda en "+nc(p.nx)+"°.";
   if(Math.abs(p.dtn)>=1.5&&Math.abs(p.dtn)>ab)fr+=" La mínima se aparta más: "+sg(p.dtn)+"° respecto a su normal.";
   var a=preDia(d.fecha_local||hoyISO()),xx=pre(),cielo=a&&a.c&&xx?(xx.cielos[a.c]||""):"",
       caja=function(t,sub,v){return'<div><span><small>'+t+'</small><em>'+sub+'</em></span><b>'+v+'</b></div>'},
-      g='<div class="cua">'+caja("Mínima","normal "+nc(p.nn)+"°",nc(p.tn)+"°");
+      A=ahoraT(),nh=A?normalAhora(p,A):null,da=A&&nh!=null?A.v-nh:null,
+      g=da!=null?'<div class="cua c5">'+caja("Máxima",sg(p.dtx)+"° frente a lo normal",nc(p.tx)+"°")+caja("Mínima",sg(p.dtn)+"° frente a lo normal",nc(p.tn)+"°")
+                :'<div class="cua">'+caja("Mínima","normal "+nc(p.nn)+"°",nc(p.tn)+"°");
   if(a){
     if(a.pp!=null)g+=caja("Lluvia","probabilidad"+enR,a.pp+" %");
     if(a.vv!=null)g+=caja("Viento",(a.vd==="C"?"en calma":"km/h"+(a.vd?", del "+esc(a.vd):""))+enR,a.vv);
     if(a.hr&&a.hr.length===2)g+=caja("Humedad","mín. y máx.",Math.min(a.hr[0],a.hr[1])+"–"+Math.max(a.hr[0],a.hr[1])+" %");
-  }else g+=caja("Máxima","normal "+nc(p.nx)+"°",nc(p.tx)+"°");
+  }else if(da==null)g+=caja("Máxima","normal "+nc(p.nx)+"°",nc(p.tx)+"°");
   g+='</div>';
-  var sol=/^1[127]/.test(String(a&&a.c||"")),
-      h='<div class="dato '+cl+'">'+(cielo?'<div class="cielo">'+(sol?ICO_SOL:ICO_NUBE)+esc(cielo)+'</div>':'<div class="eti">La máxima de hoy, frente a lo normal</div>')+'<div class="dos2"><div class="num">'+nc(p.tx)+'°</div><div class="dif"><b>'+sg(dx)+'°</b><span>'+(dx>=0?"sobre lo normal":"bajo lo normal")+'</span></div></div><h1>'+tit+'</h1><p>'+fr+'</p>'+g+'</div>';
+  var sol=/^1[127]/.test(String(a&&a.c||"")),clA=da==null?"":da>=1.5?"cal":da<=-1.5?"fri":"nor",
+      h=da!=null?'<div class="dato '+clA+'">'+(cielo?'<div class="cielo">'+(sol?ICO_SOL:ICO_NUBE)+esc(cielo)+' · ahora</div>':'<div class="eti">La temperatura de ahora, frente a lo normal</div>')+'<div class="dos2"><div class="num">'+nc(A.v)+'°</div><div class="dif"><b>'+sg(da)+'°</b><span>'+(da>=0?"sobre lo normal":"bajo lo normal")+'<i>a esta hora</i></span></div></div><h1>'+(clA==="cal"?"Más calor del que toca a esta hora":clA==="fri"?"Más frío del que toca a esta hora":"Lo normal a esta hora")+'</h1><p class="ahof">'+esc(A.txt)+'</p><p>'+fr+'</p>'+g+'</div>'
+        :'<div class="dato '+cl+'">'+(cielo?'<div class="cielo">'+(sol?ICO_SOL:ICO_NUBE)+esc(cielo)+'</div>':'<div class="eti">La máxima de hoy, frente a lo normal</div>')+'<div class="dos2"><div class="num">'+nc(p.tx)+'°</div><div class="dif"><b>'+sg(dx)+'°</b><span>'+(dx>=0?"sobre lo normal":"bajo lo normal")+'</span></div></div><h1>'+tit+'</h1><p>'+fr+'</p>'+g+'</div>';
   h+='<div class="heroe" style="margin-top:12px"><div class="txt" style="padding-bottom:0"><div class="k">El día, hora a hora</div></div>'+paisaje(p)+horasHoy();
   h+=medidoHoy()+'<p class="pie" style="padding-top:10px">La silueta gris es un '+esc(fechaCorta(d.fecha_local||hoyISO()))+' normal; la línea, el de hoy.'+'</p></div>';
-  return h+'<div class="fuente" style="padding:0 4px">'+(nu?'Temperaturas estimadas para '+esc(ST.pue.n)+' ('+nu.alt+' m) a partir de la previsión de AEMET para '+esc(dn0)+' y del modelo europeo ECMWF, por calentamientoglobal.es; error típico en torno a 1,5 °C. ':'')+'Previsión de AEMET elaborada el '+esc(cuando(p.elaborada))+'. Normal: '+esc(String(p.normal||"").replace(/(\d)\.(\d)/g,"$1,$2"))+'. Las curvas son orientativas: unen la mínima y la máxima.</div>'+avisos(d);
+  return h+'<div class="fuente" style="padding:0 4px">'+(nu?'Temperaturas estimadas para '+esc(ST.pue.n)+' ('+nu.alt+' m) a partir de la previsión de AEMET para '+esc(dn0)+' y del modelo europeo ECMWF, por calentamientoglobal.es; error típico en torno a 1,5 °C. ':'')+'Previsión de AEMET elaborada el '+esc(cuando(p.elaborada))+'. Normal: '+esc(String(p.normal||"").replace(/(\d)\.(\d)/g,"$1,$2"))+'. Las curvas son orientativas: unen la mínima y la máxima.'+(da!=null?' Lo normal a esta hora es una estimación: reparte la máxima y la mínima normales del día según la forma del día de hoy.':'')+'</div>'+avisos(d);
 }
 function horaDia(iso){try{var d=new Date(iso),h=d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}),hoy=new Date(),man=new Date(Date.now()+864e5);
   if(d.toDateString()===hoy.toDateString())return"hoy a las "+h;if(d.toDateString()===new Date(Date.now()-864e5).toDateString())return"ayer a las "+h;if(d.toDateString()===man.toDateString())return"mañana a las "+h;
@@ -1458,7 +1509,7 @@ function pintar(){
   else if(ST.det)h=detalle();
   else{
     var d=ST.d,dn=(d&&d.nombre)||ST.nom||"",otro=!!(ST.pue&&(ST.pue.e||ST.pue.ine!==ST.ine)),nom=otro?ST.pue.n:dn;
-    h='<div class="barra"><div><div class="pueblo">'+esc(nom)+'</div>'+(otro?(nucOk()?'<div class="datosde">Estimación'+(nuc().prov?' provisional':'')+' para '+nuc().alt+' m, a partir de '+esc(dn)+' ('+kmTxt(ST.dist)+') · <button type="button" data-det="nucleo" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">cómo se calcula</button></div>':'<div class="datosde">Datos de '+esc(dn)+', a '+kmTxt(ST.dist)+'</div>'):'')+'<div class="fecha">'+esc(fechaLarga(d&&d.fecha_local?d.fecha_local:hoyISO()))+'</div></div><div style="display:flex;gap:8px;flex:none"><button type="button" class="btn rd" data-t="tu" aria-label="Mis pueblos, comparar y fuentes">'+ICO_TU+'</button><button type="button" class="btn" data-a="cambiar">Cambiar</button></div></div>';
+    h='<div class="barra"><div><div class="pueblo">'+esc(nom)+'</div>'+(otro?(nucOk()?'<div class="datosde" style="color:var(--tinta2);font-weight:500">Estimación'+(nuc().prov?' provisional':'')+' · <button type="button" data-det="nucleo" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">cómo se calcula</button></div>':'<div class="datosde">Datos de '+esc(dn)+', a '+kmTxt(ST.dist)+'</div>'):'')+'<div class="fecha">'+esc(fechaLarga(d&&d.fecha_local?d.fecha_local:hoyISO()))+'</div></div><div style="display:flex;gap:8px;flex:none"><button type="button" class="btn rd" data-t="tu" aria-label="Mis pueblos, comparar y fuentes">'+ICO_TU+'</button><button type="button" class="btn" data-a="cambiar">Cambiar</button></div></div>';
     if(ST.cargando&&!d)h+='<div class="c" style="margin-top:0"><div class="s" style="margin:0">Cargando los datos de hoy…</div></div>';
     else if(!d)h+='<div class="c" style="margin-top:0"><div class="k">'+esc(ST.fallo||"Sin datos.")+'</div><div style="margin-top:14px"><button type="button" class="btn" data-a="reint">Reintentar</button></div></div>';
     else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+heroe()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
