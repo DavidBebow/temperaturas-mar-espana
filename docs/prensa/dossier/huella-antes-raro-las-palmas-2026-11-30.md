@@ -1,6 +1,6 @@
-# Las Palmas cerró noviembre de 2026 con 22,3 °C de media: un mes que en 1961-1990 ocurría una vez cada 576 años y ahora es 140 veces más probable
+# Las Palmas cerró noviembre de 2026 con 22,3 °C de media: un mes que en 1961-1990 ocurría una vez cada 558 años y ahora es 137 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 576 años en 1961-1990 y ahora una vez cada 4,1 años: es 140 veces más probable (intervalo 27-más de 1.000). Serie: serie mensual de la estación de AEMET de aeropuerto de Gran Canaria.  
+**Dato:** Un mes así ocurría una vez cada 558 años en 1961-1990 y ahora una vez cada 4,1 años: es 137 veces más probable (intervalo 27-más de 1.000). Serie: serie mensual de la estación de AEMET de aeropuerto de Gran Canaria.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Las Palmas  
 **Citabilidad:** alta · **Exclusivo:** sí

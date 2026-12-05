@@ -1,6 +1,6 @@
 # Sequía cálida en Cantabria: sequía severa y 2,1 °C más que lo normal en noviembre de 2026
 
-**Dato:** Cantabria está en «sequía severa» en el Monitor de sequía (SPI-12 de -0,2) y la media de noviembre de 2026 es de 14,7 °C, 2,1 °C por encima de la media de ese mes en 1996-2025; es 4,4 veces más probable que en 1961-1990 (intervalo 1,5-40).  
+**Dato:** Cantabria está en «sequía severa» en el Monitor de sequía (SPI-12 de -0,2) y la media de noviembre de 2026 es de 14,7 °C, 2,1 °C por encima de la media de ese mes en 1996-2025; es 4,2 veces más probable que en 1961-1990 (intervalo 1,5-37).  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Cantabria  
 **Citabilidad:** media · **Exclusivo:** sí
