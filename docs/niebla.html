@@ -67,14 +67,16 @@ html,body{margin:0;height:100%;background:#0a0806;color:#f3ede6;font-family:"DM 
   <summary>Leyenda</summary>
   <div>
     <div><i class="sat"></i>Niebla o estrato bajo (satélite, capa de noche)</div>
-    <div><i class="l" style="background:#ff5a1f"></i>Tramo con niebla (DGT)</div>
-    <div><i style="background:#CC2200"></i>Punto con visibilidad &lt; 1 km o niebla</div>
-    <div><i style="background:#c98a2b"></i>Visibilidad de 1 a 5 km o bruma</div>
-    <div><i style="background:#5b6b78"></i>Sin niebla</div>
+    <div><i class="l" style="background:#ff5a1f"></i>Tramo con niebla (DGT, sin medida de visibilidad)</div>
+    <div style="color:#b9aea3;margin-top:3px">Visibilidad medida en aeropuertos y estaciones:</div>
+    <div><i style="background:#6d0b3a;box-shadow:0 0 0 2px #fff;width:13px;height:13px"></i>Niebla densa: menos de 200 m</div>
+    <div><i style="background:#e0261c;width:12px;height:12px"></i>Niebla espesa: de 200 a 500 m</div>
+    <div><i style="background:#ff8a1f"></i>Niebla: de 500 m a 1 km</div>
+    <div><i style="background:#f2c14e;width:9px;height:9px"></i>Bruma: de 1 a 5 km</div>
+    <div><i style="background:#5b6b78;width:7px;height:7px"></i>Sin niebla</div>
     <div><i class="r" style="background:rgba(255,90,31,.45)"></i>Provincia con niebla
       <i class="r" style="background:rgba(201,138,43,.4);margin-left:8px"></i>bruma
       <i class="r" style="background:rgba(120,120,130,.25);margin-left:8px"></i>sin dato</div>
-    <div style="color:#b9aea3">Círculo grande: aeropuerto · pequeño: estación de AEMET</div>
   </div>
 </details>
 <div id="sathora"><span id="sathtxt">Satélite: cargando…</span> <span id="cargando"></span></div>
@@ -178,7 +180,9 @@ document.getElementById('vprov').onchange=function(e){if(!capaProv)return;e.targ
 
 /* ---------------- datos de suelo ---------------- */
 var gTramos=L.layerGroup().addTo(map),gPuntos=L.layerGroup().addTo(map);
-function colorPunto(c){return c==='niebla'?'#CC2200':c==='bruma'?'#c98a2b':'#5b6b78'}
+/* intensidad por visibilidad medida: densa < 200 m, espesa 200-500 m, niebla 500-1.000 m, bruma 1-5 km */
+var NIVEL=[{t:'Niebla densa',c:'#6d0b3a',r:11,b:'#ffffff',w:2.5},{t:'Niebla espesa',c:'#e0261c',r:9,b:'#0a0806',w:1.5},{t:'Niebla',c:'#ff8a1f',r:7.5,b:'#0a0806',w:1.5},{t:'Bruma',c:'#f2c14e',r:6,b:'#0a0806',w:1.5},{t:'Sin niebla',c:'#5b6b78',r:4,b:'#0a0806',w:1.5}];
+function nivel(p){var v=p.vis_m;if(p.clase==='despejado')return 4;if(p.clase==='bruma')return 3;if(v==null)return 2;return v<200?0:v<500?1:2}
 function fuenteTxt(nombre,f){
   if(!f||!f.ok)return '<div class="fte"><span>'+nombre+'</span><b class="mal">sin datos ahora</b></div>';
   var d=horaIso(f.corte);return '<div class="fte"><span>'+nombre+'</span><b>'+(d?hm(d):'sin hora')+'</b></div>';
@@ -209,11 +213,11 @@ function pinta(d){
       L.circleMarker([t.lat1,t.lon1],{pane:'tramos',radius:6,color:'#0a0806',weight:1.5,fillColor:'#ff5a1f',fillOpacity:.95}).addTo(gTramos).bindPopup(pop);
     }
   });
-  (d.puntos||[]).forEach(function(p){
+  (d.puntos||[]).slice().sort(function(a,b){return nivel(b)-nivel(a)}).forEach(function(p){
     if(p.lat==null||p.lon==null)return;
-    var aero=p.tipo==='aeropuerto',h=p.clase!=='despejado';
-    L.circleMarker([p.lat,p.lon],{pane:'puntos',radius:aero?(h?8:6):(h?6:3.5),color:'#0a0806',weight:1.5,fillColor:colorPunto(p.clase),fillOpacity:.95}).addTo(gPuntos)
-      .bindPopup('<b>'+(aero?'Aeropuerto de ':'Estación de AEMET: ')+esc(p.nombre)+'</b><br>Visibilidad: '+vistxt(p.vis_m)+(p.wx?' · '+esc(p.wx):'')+'<br>Observación de las '+esc(p.hora)+' · Fuente: '+(aero?'METAR':'AEMET'));
+    var aero=p.tipo==='aeropuerto',n=NIVEL[nivel(p)];
+    L.circleMarker([p.lat,p.lon],{pane:'puntos',radius:n.r+(aero?1.5:0),color:n.b,weight:n.w,fillColor:n.c,fillOpacity:.95}).addTo(gPuntos)
+      .bindPopup('<b>'+(aero?'Aeropuerto de ':'Estación de AEMET: ')+esc(p.nombre)+'</b><br>'+n.t+' · visibilidad: '+vistxt(p.vis_m)+(p.wx?' · '+esc(p.wx):'')+'<br>Observación de las '+esc(p.hora)+' · Fuente: '+(aero?'METAR':'AEMET'));
   });
 }
 function cargaDatos(){
