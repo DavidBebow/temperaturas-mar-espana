@@ -1,6 +1,6 @@
 # Sequía cálida en Melilla: sequía moderada y 2,4 °C más que lo normal en noviembre de 2026
 
-**Dato:** Melilla está en «sequía moderada» en el Monitor de sequía (SPI-12 de -0,0) y la media de noviembre de 2026 es de 19,3 °C, 2,4 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
+**Dato:** Melilla está en «sequía moderada» en el Monitor de sequía (SPI-12 de -0,1) y la media de noviembre de 2026 es de 19,3 °C, 2,4 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Melilla  
 **Citabilidad:** media · **Exclusivo:** sí
