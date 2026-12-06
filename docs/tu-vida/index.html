@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El calor a lo largo de tu vida · calentamientoglobal.es</title>
+<meta name="description" content="Di tu año de nacimiento y tu capital y mira cómo han cambiado los días de más de 32 °C, las noches tropicales y las heladas a lo largo de tu vida, con datos diarios de AEMET.">
+<link rel="canonical" href="https://calentamientoglobal.es/tu-vida/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<!-- «El calor a lo largo de tu vida» · widget v1.0.0 · 6-12-2026 · lee docs/tu-vida/<slug>.json (scripts/tu_vida.py) -->
+<style>
+:root{--bg:#0f1419;--card:#1a222c;--line:#2c3846;--tx:#f2f0ea;--tx2:#c9d4df;--tx3:#9fb3c8;--acc:#ff8a3d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{padding:0}
+.w{max-width:1120px;margin:0 auto;padding:28px 22px 30px;display:flex;flex-direction:column;gap:22px}
+h2,h3,.sg{font-family:"Space Grotesk",Inter,sans-serif}
+.eb{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx3)}
+h2.t{margin:4px 0 0;font-size:34px;line-height:1.1}
+h3{margin:0;font-size:20px;line-height:1.25}
+.sub{color:var(--tx3);font-size:14px;margin:0}
+.card{background:var(--card);border-radius:16px;padding:18px}
+.ctl{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:end}
+.ctl label{display:block;font-size:14px;color:var(--tx2);margin-bottom:6px}
+.anio{font-family:"Space Grotesk";font-size:26px;font-weight:700;color:var(--tx)}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+select{width:100%;min-height:48px;border-radius:12px;border:1px solid #3a4756;background:#111a22;color:var(--tx);font:600 16px Inter,sans-serif;padding:0 12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{flex:1;min-width:120px;min-height:46px;border-radius:12px;border:1px solid #3a4756;background:transparent;color:var(--tx);font:600 15px Inter,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--tx);color:#14100c;border-color:var(--tx)}
+.hero{border-radius:20px;padding:22px 24px;color:#14100c;display:flex;flex-direction:column;gap:6px;transition:background .3s}
+.hero.frio{color:#08131d}
+.hero .lab{font-size:15px;font-weight:600}
+.big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;font-family:"Space Grotesk";font-weight:700}
+.big .a{font-size:48px;opacity:.72}.big .f{font-size:30px}.big .b{font-size:96px;line-height:1}
+.hero p{margin:0;font-size:16px;line-height:1.45;font-weight:500;max-width:760px}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+.fr{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.fila{display:flex;align-items:center;gap:8px;height:8px}
+.fila .l{width:104px;flex:none;font-size:10.5px;color:var(--tx3);white-space:nowrap;text-align:right}
+.fila .bar{height:8px;border-radius:4px;min-width:3px}
+.fila .bar.hueco{background:repeating-linear-gradient(90deg,#3a4756 0 3px,transparent 3px 6px);width:40px}
+.fila .bar.curso{outline:1px dashed #f2f0ea;outline-offset:1px}
+.fila .v{font-size:10.5px;color:var(--tx2)}
+.fila:hover .l,.fila:hover .v{color:var(--tx)}
+.dato{font-size:14px;color:var(--tx2);margin:12px 0 0}
+.dato strong{color:var(--tx)}
+.gen{display:flex;align-items:center;gap:10px;margin-top:10px}
+.gen .who{width:128px;flex:none;font-size:13.5px;color:var(--tx2)}
+.gen .gb{height:24px;border-radius:6px;min-width:4px}
+.gen .gv{font-family:"Space Grotesk";font-weight:700;font-size:18px}
+.nota{font-size:13px;color:var(--tx3);margin:10px 0 0}
+.btn{min-height:46px;border-radius:12px;border:1px solid #3a4756;background:transparent;color:var(--tx);font:600 15px Inter,sans-serif;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--tx2)}
+.btn.pri{background:var(--tx);color:#14100c;border-color:var(--tx);min-height:54px;font-size:16px;width:100%}
+.reu{display:flex;gap:8px;flex-wrap:wrap}
+.caja{display:none;margin-top:12px}
+.caja.on{display:block}
+.caja textarea{width:100%;min-height:96px;background:#111a22;color:var(--tx);border:1px solid #3a4756;border-radius:10px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px}
+.ok{font-size:13px;color:#8fe3a0;margin-left:8px}
+.met{font-size:12.5px;line-height:1.6;color:var(--tx3)}
+.met p{margin:0 0 8px}
+.met a{color:#f2c14e}
+#tarjeta-zona{display:none;margin-top:14px;text-align:center}
+#tarjeta-zona.on{display:block}
+#tarjeta-zona img{max-width:100%;width:420px;border-radius:12px;border:1px solid var(--line)}
+.acc{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.err{padding:30px;text-align:center;color:var(--tx2)}
+.pie-embed{position:fixed;left:0;right:0;bottom:0;height:34px;background:rgba(15,20,25,.95);border-top:1px solid var(--line);font-size:12.5px;color:var(--tx2);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;white-space:nowrap;overflow:hidden}
+.pie-embed a{color:#f2c14e;font-weight:600}
+@media (max-width:760px){
+ .w{padding:22px 16px 26px;gap:18px}
+ h2.t{font-size:28px}
+ .ctl,.cols{grid-template-columns:1fr}
+ .big .a{font-size:38px}.big .b{font-size:76px}
+ .fila .l{width:86px}
+ .tab{min-width:0;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="w" id="app">
+ <header>
+  <div class="eb">Observatorio climático · calentamientoglobal.es</div>
+  <h2 class="t">El calor a lo largo de tu vida</h2>
+  <p class="sub" id="entradilla">Dinos cuándo naciste y tu capital: te contamos cómo han cambiado el calor y el frío desde entonces, año a año, con los datos diarios de AEMET.</p>
+ </header>
+
+ <section class="card ctl" aria-label="Tu año y tu capital">
+  <div>
+   <label for="anio">Naciste en <span class="anio" id="anio-v">1975</span></label>
+   <input id="anio" type="range" min="1920" max="2006" step="1" value="1975" aria-describedby="anio-ayuda">
+   <div class="nota" id="anio-ayuda" style="margin:2px 0 0"></div>
+  </div>
+  <div>
+   <label for="capital">y tu capital es</label>
+   <select id="capital"></select>
+  </div>
+ </section>
+
+ <div class="tabs" role="tablist" aria-label="Qué medir">
+  <button class="tab" role="tab" data-m="calor" aria-selected="true">Calor</button>
+  <button class="tab" role="tab" data-m="noches" aria-selected="false">Noches</button>
+  <button class="tab" role="tab" data-m="heladas" aria-selected="false">Heladas</button>
+ </div>
+
+ <section class="hero" id="hero" aria-live="polite">
+  <div class="lab" id="h-lab">Días al año de más de 32 °C</div>
+  <div class="big" id="h-big"><span class="a" id="h-a">—</span><span class="f">→</span><span class="b" id="h-b">—</span></div>
+  <p id="h-frase"></p>
+ </section>
+
+ <div class="cols">
+  <section class="card">
+   <h3>Una franja por cada año de tu vida</h3>
+   <p class="sub" id="fr-ayuda">Cuanto más larga y más roja, más días de calor tuvo ese año.</p>
+   <div class="fr" id="franjas" role="img"></div>
+   <p class="dato" id="resumen"></p>
+  </section>
+  <div style="display:flex;flex-direction:column;gap:22px">
+   <section class="card">
+    <h3>La infancia de tres generaciones</h3>
+    <p class="sub" id="gen-ayuda">Media al año en los diez primeros años de vida.</p>
+    <div id="gens"></div>
+    <p class="nota" id="gen-nota"></p>
+   </section>
+   <section class="card">
+    <button class="btn pri" id="compartir" type="button">Compartir mi tarjeta</button>
+    <div id="tarjeta-zona">
+     <img id="tarjeta-img" alt="">
+     <div class="acc">
+      <a class="btn" id="t-descargar" download>Descargar imagen</a>
+      <a class="btn" id="t-whatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+     </div>
+    </div>
+   </section>
+   <section class="card">
+    <h3 style="font-size:16px;margin-bottom:10px">Reutilizar estos datos</h3>
+    <div class="reu">
+     <a class="btn" id="r-csv" download>Descargar CSV</a>
+     <button class="btn" type="button" id="r-ins">Insertar</button>
+     <button class="btn" type="button" id="r-cit">Citar</button>
+    </div>
+    <div class="caja" id="c-ins"><textarea id="t-ins" readonly aria-label="Código para insertar"></textarea><button class="btn" type="button" data-copia="t-ins">Copiar código</button><span class="ok" hidden>Copiado</span></div>
+    <div class="caja" id="c-cit"><textarea id="t-cit" readonly aria-label="Cita"></textarea><button class="btn" type="button" data-copia="t-cit">Copiar cita</button><span class="ok" hidden>Copiado</span></div>
+    <p class="nota">Licencia CC BY 4.0: puedes usarlos citando a calentamientoglobal.es.</p>
+   </section>
+  </div>
+ </div>
+
+ <section class="met" id="metodo">
+  <h3 style="font-size:15px;color:var(--tx2);margin-bottom:8px">Fuente, método y límites</h3>
+  <p id="m-fuente"></p>
+  <p><b>Qué se cuenta.</b> Días de más de 32 °C: máxima de más de 32,0 °C. Noches tropicales: mínima de 20,0 °C o más. Heladas: mínima de 0,0 °C o menos, por año natural (en <a href="https://calentamientoglobal.es/heladas/" target="_top">/heladas/</a> se cuentan por invierno, de julio a junio, así que las cifras de un año y de un invierno no coinciden). Son las mismas definiciones y la misma estación que usan las páginas de cada provincia.</p>
+  <p><b>Cómo se compara.</b> «Infancia» es la media de los diez primeros años con dato desde que naciste (o desde que empieza la serie). «Hoy» es la media de los diez últimos años cerrados. El año en curso se pinta aparte y no entra en ninguna media.</p>
+  <p><b>Límites.</b> Es una estación, en una ciudad: no es la media de la provincia. Su emplazamiento (aeropuerto, centro urbano, costa) y la isla de calor de la ciudad influyen en las cifras. Un año con menos de 350 días con dato se deja como hueco y no se rellena.</p>
+ </section>
+</div>
+<canvas id="lienzo" width="1080" height="1440" hidden></canvas>
+<script>
+(function(){
+'use strict';
+var BASE='https://davidbebow.github.io/temperaturas-mar-espana/tu-vida/';
+var WEB='https://calentamientoglobal.es/tu-vida/';
+var GA4='G-9NCKRTBW58';
+var Q=new URLSearchParams(location.search);
+var EMBED=Q.get('embed')==='1';
+var $=function(i){return document.getElementById(i);};
+var IDX=null,D=null,cache={};
+var st={c:(Q.get('c')||'madrid').toLowerCase(),n:parseInt(Q.get('n'),10)||1975,m:Q.get('m')||'calor'};
+if(['calor','noches','heladas'].indexOf(st.m)<0)st.m='calor';
+var MED={
+ calor:{lab:'Días al año de más de 32 °C',uni:['día','días'],corto:'días de más de 32 °C',calido:true,ayuda:'Cuanto más larga y más roja, más días de calor tuvo ese año.',tit:'Mi vida en anillos de calor',rec:'Tu año con más días de calor'},
+ noches:{lab:'Noches tropicales al año (mínima de 20 °C o más)',uni:['noche','noches'],corto:'noches tropicales',calido:true,ayuda:'Cuanto más larga y más roja, más noches tropicales tuvo ese año.',tit:'Mi vida en anillos de noches tropicales',rec:'Tu año con más noches tropicales'},
+ heladas:{lab:'Heladas al año (mínima de 0 °C o menos)',uni:['helada','heladas'],corto:'heladas',calido:false,ayuda:'Cuanto más larga y más azul, más heladas tuvo ese año.',tit:'Mi vida en anillos de heladas',rec:'Tu año con más heladas'}
+};
+var MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function dec(x){return (Math.round(x*10)/10).toFixed(1).replace('.',',');}
+function pl(n,m){return n===1?MED[m].uni[0]:MED[m].uni[1];}
+function fechaLarga(iso){var p=iso.split('-');return parseInt(p[2],10)+' de '+MESES[parseInt(p[1],10)-1];}
+// Paleta: azul → amarillo → rojo (cálido); para heladas, rojo suave → amarillo → azul (más heladas, más azul).
+function mezcla(t,stops){t=Math.max(0,Math.min(1,t));var n=stops.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i,a=stops[i],b=stops[i+1];return 'rgb('+a.map(function(x,k){return Math.round(x+(b[k]-x)*f);}).join(',')+')';}
+var CAL=[[59,130,196],[242,193,78],[228,87,46]],FRI=[[205,210,214],[140,190,230],[40,110,200]];
+function col(v,mx,m,mn){mn=mn||0;return mezcla(mx>mn?(v-mn)/(mx-mn):0,MED[m].calido?CAL:FRI);}
+function heroBg(m,t){return MED[m].calido?mezcla(0.45+0.55*t,CAL):mezcla(0.4+0.6*t,[[200,225,245],[130,190,235],[90,160,230]]);}
+function media(a){var s=0;a.forEach(function(x){s+=x;});return s/a.length;}
+
+// ---------- cálculo (misma lógica que scripts/tu_vida.py · comparar) ----------
+function serieDe(d,m){var k=d.columnas.indexOf(m),s={};d.serie.forEach(function(f){s[f[0]]=f[k];});return s;}
+function primerosDiez(s,desde,hasta){var o=[];for(var y=desde;y<=hasta&&o.length<10;y++)if(s[y]!=null)o.push(y);return o;}
+function calcula(d,m,nac){
+ var M=d.medidas[m];if(!M||!M.inicio)return null;
+ var s=serieDe(d,m),ini=M.inicio,desde=Math.max(nac,ini);
+ var inf=primerosDiez(s,desde,d.cierre);
+ var hoy=[];for(var y=d.periodo_hoy[0];y<=d.periodo_hoy[1];y++)if(s[y]!=null)hoy.push(y);
+ if(inf.length<7||hoy.length<7)return {sinDatos:true,desde:desde,ini:ini};
+ var mi=media(inf.map(function(y){return s[y];})),mh=media(hoy.map(function(y){return s[y];}));
+ var vida=[];for(y=desde;y<=d.cierre;y++)if(s[y]!=null)vida.push(y);
+ var rec=vida[0];vida.forEach(function(y){if(s[y]>=s[rec])rec=y;});
+ var tot=0;vida.forEach(function(y){tot+=s[y];});
+ var mx=0;Object.keys(s).forEach(function(k){if(s[k]!=null&&s[k]>mx)mx=s[k];});
+ var mn=mx;Object.keys(s).forEach(function(k){if(s[k]!=null&&s[k]<mn)mn=s[k];});
+ var ec=d.en_curso&&d.en_curso[m]!=null?d.en_curso:null;if(ec&&ec[m]>mx)mx=ec[m];
+ return {s:s,ini:ini,desde:desde,inf:inf,mi:mi,mh:mh,a:Math.round(mi),b:Math.round(mh),cambio:Math.round(mh)-Math.round(mi),
+   casi:mi<1&&mh<1,rec:rec,recV:s[rec],tot:tot,nVida:vida.length,mx:mx,mn:mn,ec:ec};
+}
+function infanciaDe(d,m,nac){var M=d.medidas[m];if(!M||!M.inicio)return null;var s=serieDe(d,m),ys=primerosDiez(s,Math.max(nac,M.inicio),d.cierre);if(ys.length<7)return null;return {v:Math.round(media(ys.map(function(y){return s[y];}))),ys:ys};}
+
+// ---------- textos ----------
+function fraseCambio(k,m){
+ if(k.casi)return 'Aquí casi no hay: menos de '+(m==='calor'?'un día':m==='noches'?'una noche tropical':'una helada')+' al año de media, entonces y ahora.';
+ var c=k.cambio,a=Math.abs(c);
+ if(c===0)return 'Igual que en tu infancia.';
+ var t='Son '+a+' '+pl(a,m)+(c>0?' más':' menos');
+ if(a>=7&&m!=='heladas')t+=': '+dec(a/7)+' semanas';
+ return t+'.';
+}
+function textoHero(d,k,m,nac){
+ var p0=k.inf[0],p1=k.inf[k.inf.length-1],h0=d.periodo_hoy[0],h1=d.periodo_hoy[1];
+ var arr=nac<k.ini?'Desde '+k.ini+', cuando tenías '+(k.ini-nac)+' años, y en los diez años siguientes con dato ('+p0+'-'+p1+')':'En tus diez primeros años ('+p0+'-'+p1+')';
+ if(k.casi)return 'En '+d.ciudad+', menos de '+(m==='calor'?'un día':m==='noches'?'una noche tropical':'una helada')+' al año de media, tanto en '+p0+'-'+p1+' como en '+h0+'-'+h1+'.';
+ return arr+', '+k.a+' '+pl(k.a,m)+' de media en '+d.ciudad+'. En los diez últimos ('+h0+'-'+h1+'), '+k.b+'. '+fraseCambio(k,m);
+}
+
+// ---------- pintar ----------
+function pinta(){
+ var d=D,m=st.m,nac=st.n,M=MED[m];
+ $('anio-v').textContent=nac;$('anio').value=nac;
+ document.querySelectorAll('.tab').forEach(function(b){b.setAttribute('aria-selected',b.dataset.m===m?'true':'false');});
+ var k=calcula(d,m,nac);
+ var ini=d.medidas[m]&&d.medidas[m].inicio;
+ $('anio-ayuda').textContent=nac<ini?'La serie de '+d.ciudad+' empieza en '+ini+': contamos desde entonces.':'';
+ $('h-lab').textContent=M.lab;$('fr-ayuda').textContent=M.ayuda;
+ var hero=$('hero');hero.classList.toggle('frio',!M.calido);
+ if(!k||k.sinDatos){$('h-a').textContent='—';$('h-b').textContent='—';$('h-frase').textContent='No hay años con dato suficientes para esta medida en '+d.ciudad+'.';$('franjas').innerHTML='';$('resumen').textContent='';$('gens').innerHTML='';$('gen-nota').textContent='';hero.style.background='#c9d4df';return;}
+ hero.style.background=heroBg(m,k.mx?Math.min(1,k.mh/k.mx):0);
+ if(k.casi){$('h-a').textContent='Aquí casi no hay';$('h-a').style.opacity=1;$('h-b').textContent='';hero.querySelector('.f').style.display='none';}
+ else{$('h-a').textContent=k.a;$('h-a').style.opacity='';$('h-b').textContent=k.b;hero.querySelector('.f').style.display='';}
+ $('h-frase').textContent=textoHero(d,k,m,nac);
+ // franjas
+ var fr=$('franjas'),h='',W=fr.clientWidth?fr.clientWidth-150:300;if(W<120)W=120;
+ for(var y=k.desde;y<=d.cierre;y++){
+  var edad=y-nac,lab='';
+  if(y===nac)lab=y+' · naces';else if(y===k.desde&&nac<k.ini)lab=y+' · '+edad+' años';else if(edad%10===0)lab=y+' · '+edad+' años';
+  var v=k.s[y];
+  if(v==null)h+='<div class="fila" title="'+y+': sin dato"><span class="l">'+lab+'</span><span class="bar hueco"></span><span class="v">'+(lab?'sin dato':'')+'</span></div>';
+  else h+='<div class="fila" title="'+y+': '+v+' '+pl(v,m)+'"><span class="l">'+lab+'</span><span class="bar" style="width:'+Math.max(3,Math.round(v/k.mx*W))+'px;background:'+col(v,k.mx,m,k.mn)+'"></span><span class="v">'+(lab||y===k.rec?v:'')+'</span></div>';
+ }
+ if(k.ec){var e=k.ec[m];h+='<div class="fila" style="margin-top:8px" title="'+k.ec.anio+' hasta el '+fechaLarga(k.ec.hasta)+': '+e+'"><span class="l">'+k.ec.anio+' · hasta hoy</span><span class="bar curso" style="width:'+Math.max(3,Math.round(e/k.mx*W))+'px;background:'+col(e,k.mx,m,k.mn)+'"></span><span class="v">'+e+'</span></div>';}
+ fr.innerHTML=h;
+ fr.setAttribute('aria-label','Franjas de '+M.corto+' en '+d.ciudad+' de '+k.desde+' a '+d.cierre);
+ var r=M.rec+': <strong>'+k.rec+'</strong>, con '+k.recV+'. En toda tu vida llevas <strong>'+fmt(k.tot)+'</strong> '+M.corto+' (en '+k.nVida+' años con dato';
+ var hu=0;for(y=k.desde;y<=d.cierre;y++)if(k.s[y]==null)hu++;
+ r+=hu?'; '+hu+' '+(hu===1?'año no tiene':'años no tienen')+' dato suficiente).':').';
+ if(k.ec)r+=' '+k.ec.anio+', hasta el '+fechaLarga(k.ec.hasta)+', lleva '+k.ec[m]+(k.ec[m]>k.recV?': ya más que cualquier año anterior de tu vida.':'.');
+ $('resumen').innerHTML=r;
+ // generaciones
+ var g1=Math.max(1961,k.ini),gen=[['Nacidos en '+g1,infanciaDe(d,m,g1),g1],['Tú ('+nac+')',{v:k.a,ys:k.inf},nac],['Nacidos en 2010',infanciaDe(d,m,2010),2010]];
+ var gm=1;gen.forEach(function(g){if(g[1]&&g[1].v>gm)gm=g[1].v;});
+ $('gens').innerHTML=gen.map(function(g){if(!g[1])return '<div class="gen"><span class="who">'+g[0]+'</span><span class="nota" style="margin:0">sin datos suficientes</span></div>';return '<div class="gen"><span class="who">'+g[0]+'</span><span class="gb" style="width:'+Math.max(4,Math.round(g[1].v/gm*170))+'px;background:'+col(g[1].v,gm,m)+'"></span><span class="gv">'+g[1].v+'</span></div>';}).join('');
+ var nota='',g=gen[0][1];
+ if(g&&nac>g1){
+  var masCalor=M.calido?k.a<g.v:k.a>g.v;
+  if(masCalor)nota='Tu infancia tuvo '+(M.calido?'menos ':'más ')+M.corto+' que la de los nacidos en '+g1+': aquí, los años '+k.inf[0]+'-'+k.inf[k.inf.length-1]+' fueron más '+(M.calido?'frescos':'fríos')+' que los de '+g.ys[0]+'-'+g.ys[g.ys.length-1]+'. Un año suelto o una década sube y baja; el cambio se ve al comparar con hoy.';
+ }
+ $('gen-nota').textContent=nota;
+ // reutilizar
+ $('r-csv').href=BASE+d.slug+'.csv';$('r-csv').setAttribute('download','tu-vida-'+d.slug+'.csv');
+ var url=enlace();
+ $('t-ins').value='<iframe src="'+BASE+'?c='+d.slug+'&n='+nac+'&m='+m+'&embed=1" width="100%" height="1500" style="border:0" loading="lazy" title="El calor a lo largo de tu vida en '+d.ciudad+' · calentamientoglobal.es"></iframe><p style="font:13px/1.4 sans-serif;margin:6px 0 0">Gráfico: <a href="'+url+'">El calor a lo largo de tu vida en '+d.ciudad+' · CalentamientoGlobal.es</a> · datos AEMET · CC BY 4.0</p>';
+ $('t-cit').value='CalentamientoGlobal.es ('+new Date().getFullYear()+'). El calor a lo largo de tu vida: '+d.ciudad+', con datos diarios de AEMET (estación '+d.estacion.nombre+'). '+url+' · consultado el '+new Date().toLocaleDateString('es-ES')+' · CC BY 4.0';
+ $('m-fuente').innerHTML='<b>Fuente.</b> AEMET, valores climatológicos diarios validados de la estación <b>'+d.estacion.nombre+'</b> ('+d.estacion.indicativo+')'+(d.estacion.tipo==='referencia'?', estación de referencia de '+d.provincia+' (la de la propia ciudad no tiene serie larga)':'')+', desde '+ini+'. Cálculo de calentamientoglobal.es. Datos hasta '+d.cierre+(d.en_curso?' y, aparte, '+d.en_curso.anio+' hasta el '+fechaLarga(d.en_curso.hasta):'')+'.';
+ $('tarjeta-zona').classList.remove('on');
+ avisaPadre();alto();
+}
+function enlace(){return WEB+'?c='+st.c+'&n='+st.n+'&m='+st.m;}
+
+// ---------- tarjeta (canvas 1080×1440, 3:4) ----------
+function tarjeta(){
+ var d=D,m=st.m,M=MED[m],k=calcula(d,m,st.n);if(!k||k.sinDatos)return;
+ var cv=$('lienzo'),x=cv.getContext('2d'),W=1080,H=1440;
+ x.fillStyle='#0f1419';x.fillRect(0,0,W,H);
+ x.fillStyle='#f2f0ea';x.font='700 52px "Space Grotesk"';x.textBaseline='alphabetic';
+ x.fillText(M.tit,64,110);
+ x.fillStyle='#9fb3c8';x.font='500 30px Inter';x.fillText(d.ciudad+' · nací en '+st.n,64,158);
+ // anillos: del centro (año de nacimiento o inicio) al borde (último año cerrado)
+ var ys=[];for(var y=k.desde;y<=d.cierre;y++)ys.push(y);
+ var cx=W/2,cy=640,R=400,r0=24,t=(R-r0)/ys.length;
+ ys.forEach(function(y,i){var v=k.s[y];x.beginPath();x.arc(cx,cy,r0+(i+.5)*t,0,Math.PI*2);x.lineWidth=t*0.86;x.strokeStyle=v==null?'#2c3846':col(v,k.mx,m,k.mn);x.stroke();});
+ x.fillStyle='#9fb3c8';x.font='400 24px Inter';x.textAlign='center';
+ x.fillText('El centro es '+(st.n<k.ini?k.ini+' (empieza la serie)':'el año en que nací')+'; el borde, '+d.cierre+'.',cx,cy+R+52);
+ x.textAlign='left';
+ // dato
+ var big=k.casi?'Aquí casi no hay':k.a+' → '+k.b;
+ x.fillStyle=M.calido?'#ff8a3d':'#7fc3f5';x.font='700 '+(k.casi?92:128)+'px "Space Grotesk"';x.fillText(big,64,1210);
+ x.fillStyle='#f2f0ea';x.font='500 32px Inter';
+ var fr={calor:'días al año de más de 32 °C',noches:'noches tropicales al año',heladas:'heladas al año'}[m]+': de mi infancia a hoy. '+(k.casi?'':fraseCambio(k,m));
+ parte(x,fr,64,1268,W-128,42);
+ x.fillStyle='#c9d4df';x.font='600 28px Inter';x.fillText('Haz la tuya en calentamientoglobal.es',64,1396);
+ x.textAlign='right';x.fillStyle='#9fb3c8';x.font='400 24px Inter';x.fillText('Datos: AEMET',W-64,1396);x.textAlign='left';
+ return cv;
+}
+function parte(x,t,X,Y,w,lh){var ps=t.split(' '),l='';ps.forEach(function(p){var z=l?l+' '+p:p;if(x.measureText(z).width>w&&l){x.fillText(l,X,Y);Y+=lh;l=p;}else l=z;});if(l)x.fillText(l,X,Y);}
+function compartir(){
+ var fuentes=document.fonts?Promise.all([document.fonts.load('700 52px "Space Grotesk"'),document.fonts.load('500 30px Inter'),document.fonts.load('600 28px Inter')]):Promise.resolve();
+ fuentes.catch(function(){}).then(function(){
+  var cv=tarjeta();if(!cv)return;
+  var nombre='mi-vida-'+st.m+'-'+D.slug+'-'+st.n+'.png',k=calcula(D,st.m,st.n);
+  var texto=MED[st.m].tit.replace('Mi vida en anillos de','Mi vida en '+D.ciudad+':')+' '+(k.casi?'':k.a+' → '+k.b+' '+MED[st.m].corto+' al año, de mi infancia a hoy.')+' Haz la tuya: '+enlace();
+  evento('tarjeta','png');
+  cv.toBlob(function(b){
+   var f=null;try{f=new File([b],nombre,{type:'image/png'});}catch(e){}
+   if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+    navigator.share({files:[f],title:'El calor a lo largo de tu vida',text:texto}).catch(function(){muestra(b,nombre,texto);});
+   }else muestra(b,nombre,texto);
+  },'image/png');
+ });
+}
+function muestra(b,nombre,texto){
+ var u=URL.createObjectURL(b);$('tarjeta-img').src=u;$('tarjeta-img').alt='Tarjeta: '+texto;
+ $('t-descargar').href=u;$('t-descargar').setAttribute('download',nombre);
+ $('t-whatsapp').href='https://wa.me/?text='+encodeURIComponent(texto);
+ $('tarjeta-zona').classList.add('on');alto();
+}
+
+// ---------- eventos (GA4) ----------
+var PADRE='';try{PADRE=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:(document.referrer?new URL(document.referrer).origin:'');}catch(e){}
+var ENCASA=/^https:\/\/(www\.)?calentamientoglobal\.es$/.test(PADRE);
+var gtagListo=false;
+function evento(accion,formato){
+ var msg={cg:'reutilizar',accion:accion,herramienta:'tu-vida',formato:formato||'',pagina:WEB,capital:st.c,medida:st.m};
+ try{if(parent!==window)parent.postMessage(msg,'*');}catch(e){}
+ if(!ENCASA){
+  if(!gtagListo){gtagListo=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+   gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+   gtag('js',new Date());gtag('config',GA4,{send_page_view:false,page_location:WEB,page_title:'El calor a lo largo de tu vida',storage:'none'});
+   var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA4;document.head.appendChild(s);}
+  var N={descarga:'descarga_datos',insertar:'insertar_copiado',citar:'cita_copiada',tarjeta:'tarjeta_generada'};
+  gtag('event',N[accion]||accion,{herramienta:'tu-vida',formato:formato||'',pagina_herramienta:WEB,sitio_externo:PADRE?PADRE.replace(/^https?:\/\//,''):'directo'});
+ }
+}
+function avisaPadre(){try{if(parent!==window)parent.postMessage({cgTuVida:{c:st.c,n:st.n,m:st.m}},'*');}catch(e){}}
+var tAlto=0;function alto(){clearTimeout(tAlto);tAlto=setTimeout(function(){try{if(parent!==window)parent.postMessage({cgTuVidaAltura:document.documentElement.scrollHeight},'*');}catch(e){}},60);}
+
+// ---------- carga ----------
+function carga(slug){
+ if(cache[slug])return Promise.resolve(cache[slug]);
+ return fetch(slug+'.json?v='+(IDX&&IDX.generado||'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){cache[slug]=d;return d;});
+}
+function elige(slug){
+ var ok=IDX.capitales.some(function(c){return c.slug===slug;});if(!ok)slug='madrid';
+ st.c=slug;$('capital').value=slug;
+ return carga(slug).then(function(d){D=d;var mx=d.nacimiento_max||2006;$('anio').max=mx;if(st.n>mx)st.n=mx;if(st.n<1920)st.n=1920;pinta();});
+}
+fetch('index.json?v='+Date.now().toString().slice(0,-5)).then(function(r){return r.json();}).then(function(ix){
+ IDX=ix;
+ $('capital').innerHTML=ix.capitales.map(function(c){return '<option value="'+c.slug+'">'+c.ciudad+(c.ciudad!==c.provincia&&c.provincia.indexOf(c.ciudad)<0?' ('+c.provincia+')':'')+'</option>';}).join('');
+ return elige(st.c);
+}).catch(function(){$('app').innerHTML='<div class="err">No se han podido cargar los datos. Vuelve a intentarlo en un momento.</div>';});
+
+$('anio').addEventListener('input',function(e){st.n=parseInt(e.target.value,10);if(D)pinta();});
+$('capital').addEventListener('change',function(e){elige(e.target.value);});
+document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){st.m=b.dataset.m;pinta();});});
+$('compartir').addEventListener('click',compartir);
+$('t-descargar').addEventListener('click',function(){evento('descarga','png');});
+$('r-csv').addEventListener('click',function(){evento('descarga','csv');});
+$('r-ins').addEventListener('click',function(){$('c-ins').classList.toggle('on');$('c-cit').classList.remove('on');alto();});
+$('r-cit').addEventListener('click',function(){$('c-cit').classList.toggle('on');$('c-ins').classList.remove('on');alto();});
+document.querySelectorAll('[data-copia]').forEach(function(b){b.addEventListener('click',function(){
+ var t=$(b.dataset.copia),ok=b.nextElementSibling,hecho=function(){ok.hidden=false;setTimeout(function(){ok.hidden=true;},2000);};
+ evento(b.dataset.copia==='t-ins'?'insertar':'citar');
+ if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(hecho,function(){t.select();document.execCommand('copy');hecho();});else{t.select();document.execCommand('copy');hecho();}
+});});
+var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(D)pinta();},150);});
+if(EMBED&&!ENCASA){var p=document.createElement('div');p.className='pie-embed';p.innerHTML='Fuente: calentamientoglobal.es · datos AEMET · CC BY 4.0 · <a target="_top" id="pie-a" href="'+WEB+'">Ver en calentamientoglobal.es ↗</a>';document.body.appendChild(p);document.body.style.paddingBottom='34px';
+ setInterval(function(){$('pie-a').href=enlace();},1000);}
+})();
+</script>
+</body>
+</html>
