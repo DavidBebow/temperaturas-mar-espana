@@ -288,7 +288,7 @@ def main():
         capitales.append({"slug": slug, "ciudad": d["ciudad"], "provincia": d["provincia"],
                           "estacion": d["estacion"]["nombre"], "indicativo": d["estacion"]["indicativo"],
                           "tipo": d["estacion"]["tipo"], "y0": d["y0"], "y1": d["y1"], "inicio": d["inicio"],
-                          "incompletos": d["incompletos"], "kb": round(len(texto.encode()) / 1024),
+                          "incompletos": d["incompletos"], "resumen": d["resumen"], "hasta": d["hasta"], "kb": round(len(texto.encode()) / 1024),
                           "tn_aparte": aparte})
         log(f"{slug:24} {d['estacion']['indicativo']:6} {d['y0']}-{d['y1']} {len(texto.encode()) // 1024:4d} KB "
             f"incompletos tx {d['incompletos']['tx']}")
@@ -298,16 +298,8 @@ def main():
            "cierre": TV.CIERRE, "periodo_hoy": [TV.HOY_DESDE, TV.CIERRE], "min_dias": TV.MIN_DIAS,
            "modos": MODOS, "fuente": FUENTE, "licencia": LICENCIA, "pagina": PAGINA,
            "capitales": capitales, "excluidas": excluidas}
-    viejo = SALIDA / "index.json"
-    if viejo.exists():
-        a = json.loads(viejo.read_text(encoding="utf-8"))
-        a.pop("generado", None)
-        b = dict(idx)
-        b.pop("generado", None)
-        if a == b:
-            idx = None
-    if idx:
-        viejo.write_text(json.dumps(idx, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    # index.json se reescribe en cada pasada (su «generado» es lo que vigila docs/salud/herramientas.json)
+    (SALIDA / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     log(f"{len(capitales)} capitales, {len(excluidas)} excluidas")
 
 

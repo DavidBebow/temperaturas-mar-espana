@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El paisaje del calor · calentamientoglobal.es</title>
+<meta name="description" content="La temperatura de cada día de tu capital convertida en un terreno que se gira con el dedo: una franja por año, con datos diarios de AEMET.">
+<!-- El paisaje del calor · pieza v1.0.0 · 6-12-2026 · datos: docs/paisaje/<slug>.json (scripts/paisaje.py) · three.js r128 en vendor/ -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#0f1419;--panel:#1a222c;--texto:#f2f0ea;--suave:#9fb3c8;--calor:#ff8a3d;--frio:#7fc3f5;--linea:#3a4756;--display:'Space Grotesk',system-ui,sans-serif;--cuerpo:Inter,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fondo);color:var(--texto);font-family:var(--cuerpo);-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{max-width:1100px;margin:0 auto;padding:0 0 18px}
+header{padding:14px 16px 8px;display:flex;flex-direction:column;gap:8px}
+h1{margin:0;font-family:var(--display);font-size:clamp(22px,4.6vw,34px);line-height:1.1;text-wrap:balance}
+.selc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.selc label{font-size:14px;color:var(--suave)}
+select{min-height:44px;padding:0 36px 0 12px;border-radius:12px;border:1px solid var(--linea);background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239fb3c8' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--texto);font:600 16px var(--cuerpo);-webkit-appearance:none;appearance:none;max-width:100%}
+#entrada{margin:0;font-size:14.5px;line-height:1.5;color:var(--suave);max-width:70ch}
+#escena{position:relative;height:clamp(280px,64vh,620px);background:#0b0f13;overflow:hidden}
+@media (orientation:landscape) and (max-height:500px){#escena{height:calc(100vh - 40px)}header{padding-top:8px}}
+#escena canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#fija{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#fija img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.92}
+#explorar{position:relative;min-height:56px;padding:0 26px;border-radius:999px;border:0;background:var(--texto);color:#14100c;font:700 17px var(--display);cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#explorar[disabled]{opacity:.75;cursor:progress}
+#sonda{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);background:rgba(15,20,25,.86);border:1px solid var(--linea);border-radius:10px;padding:6px 10px;font-size:13.5px;font-variant-numeric:tabular-nums;pointer-events:none;display:none}
+#sonda b{font-family:var(--display);font-size:17px;color:var(--calor)}
+.frio #sonda b{color:var(--frio)}
+#leyenda{position:absolute;right:10px;bottom:10px;white-space:nowrap;font-size:11.5px;color:var(--suave);background:rgba(15,20,25,.8);border-radius:8px;padding:5px 8px;pointer-events:none;display:none;max-width:60%}
+#leyenda i{display:inline-block;width:70px;height:8px;border-radius:4px;vertical-align:middle;margin:0 5px;background:linear-gradient(90deg,#2f6fb0,#f2c14e,#e4572e)}
+.mandos{padding:12px 16px 0;display:flex;flex-direction:column;gap:10px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--panel);padding:4px;border-radius:14px}
+.modos button{border:0;min-height:44px;border-radius:10px;background:transparent;color:var(--suave);font:600 15px var(--cuerpo);cursor:pointer}
+.modos button[aria-pressed="true"]{background:var(--texto);color:#14100c}
+button.b{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--linea);background:transparent;color:var(--texto);font:600 14px var(--cuerpo);cursor:pointer}
+button.b[aria-pressed="true"]{background:#2a3644;border-color:#6b7d90}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--calor);outline-offset:2px}
+.anio{display:flex;align-items:center;gap:10px}
+.anio label{font-size:14px;color:var(--suave)}
+#anio{flex:1;min-width:140px;height:44px;accent-color:var(--calor)}
+#anioTxt{font:700 18px var(--display);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+#ficha{font-size:15.5px;line-height:1.5;font-variant-numeric:tabular-nums;min-height:3em}
+#ficha b{font-family:var(--display);font-size:20px}
+#ficha .inc{color:#f2c14e}
+#resumen{font-size:15px;line-height:1.55;background:var(--panel);border-radius:14px;padding:12px 14px;margin:0}
+#resumen strong{font-family:var(--display);font-size:22px;color:var(--calor)}
+.frio #resumen strong{color:var(--frio)}
+.oculto{display:none!important}
+.compartir{display:flex;flex-wrap:wrap;gap:8px}
+.compartir .b{flex:1 1 160px}
+#ok{font-size:13px;color:#8fd19e;min-height:1em}
+details{border-top:1px solid var(--linea);padding:10px 0}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px;display:flex;align-items:center}
+.reut{display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.reut a.b{display:inline-flex;align-items:center;text-decoration:none;color:var(--texto)}
+textarea{width:100%;min-height:86px;border-radius:10px;border:1px solid var(--linea);background:#0b0f13;color:var(--texto);font:13px/1.4 ui-monospace,Menlo,monospace;padding:8px}
+.metodo{font-size:13px;line-height:1.55;color:var(--suave)}
+.metodo p{margin:6px 0}
+.pie-embed{position:fixed;left:0;right:0;bottom:0;background:var(--panel);font-size:12px;padding:8px 12px;color:var(--suave)}
+.pie-embed a{color:var(--texto)}
+.err{padding:30px 16px;color:var(--suave)}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<h1 id="titulo">El paisaje del calor</h1>
+<div class="selc"><label for="capital">Capital</label><select id="capital" aria-label="Elige capital"></select></div>
+<p id="entrada"></p>
+</header>
+<div id="escena" role="img" aria-label="Terreno con la temperatura de cada día, un año por franja">
+ <div id="fija"><img id="fijaImg" alt="" decoding="async"><button id="explorar" type="button">Explorar en 3D</button></div>
+ <div id="sonda" aria-hidden="true">Toca el terreno para leer un día</div>
+ <div id="leyenda" aria-hidden="true"></div>
+</div>
+<div class="mandos">
+ <div class="modos" role="group" aria-label="Qué se mide">
+  <button type="button" data-m="calor" aria-pressed="true">Calor</button>
+  <button type="button" data-m="noches" aria-pressed="false">Noches</button>
+  <button type="button" data-m="heladas" aria-pressed="false">Heladas</button>
+ </div>
+ <div class="fila" id="vistas" role="group" aria-label="Vista del terreno">
+  <button type="button" class="b" id="bPlano" aria-pressed="true">Plano de 32 °C</button>
+  <button type="button" class="b" data-v="perspectiva" aria-pressed="true">En perspectiva</button>
+  <button type="button" class="b" data-v="frente" aria-pressed="false">De frente</button>
+  <button type="button" class="b" data-v="arriba" aria-pressed="false">Desde arriba</button>
+ </div>
+ <div class="anio"><label for="anio">Año</label><input id="anio" type="range" min="1900" max="2100" step="1" value="2000"><span id="anioTxt" aria-hidden="true"></span></div>
+ <div id="ficha" aria-live="polite"></div>
+ <p id="resumen"></p>
+ <div class="compartir">
+  <button type="button" class="b" id="bEnlace">Compartir esta vista</button>
+  <button type="button" class="b" id="bImagen">Guardar imagen</button>
+ </div>
+ <div id="ok" role="status"></div>
+ <details id="reutilizar"><summary>Datos · Insertar · Citar</summary>
+  <div class="reut">
+   <a class="b" id="rCsv" href="#" download>Descargar CSV diario (máxima y mínima de cada día)</a>
+   <label for="tIns" style="font-size:13px;color:var(--suave)">Código para insertar esta vista</label>
+   <textarea id="tIns" readonly></textarea><button type="button" class="b" data-copia="tIns">Copiar código</button>
+   <label for="tCit" style="font-size:13px;color:var(--suave)">Cita</label>
+   <textarea id="tCit" readonly></textarea><button type="button" class="b" data-copia="tCit">Copiar cita</button>
+  </div>
+ </details>
+ <details><summary>Método y límites</summary><div class="metodo" id="metodo"></div></details>
+</div>
+</div>
+<canvas id="lienzo" class="oculto" width="1200" height="900"></canvas>
+<script>
+(function(){
+'use strict';
+var BASE='https://davidbebow.github.io/temperaturas-mar-espana/paisaje/';
+var WEB='https://calentamientoglobal.es/paisaje-del-calor/';
+var TUVIDA='https://calentamientoglobal.es/tu-vida/';
+var GA4='G-9NCKRTBW58';
+var $=function(i){return document.getElementById(i);};
+var Q=new URLSearchParams(location.search);
+var MODOS={
+ calor:{serie:'tx',plano:32,lo:8,inv:false,cmin:12,cmax:40,nombre:'Calor',que:'máxima',titulo:'temperatura máxima',frase:'días de más de 32 °C',col:'calor'},
+ noches:{serie:'tn',plano:20,lo:-6,inv:false,cmin:-2,cmax:26,nombre:'Noches',que:'mínima',titulo:'temperatura mínima',frase:'noches tropicales',col:'noches'},
+ heladas:{serie:'tn',plano:0,hi:24,inv:true,cmin:-2,cmax:26,nombre:'Heladas',que:'mínima',titulo:'temperatura mínima',frase:'heladas',col:'heladas'}
+};
+var VISTAS={perspectiva:[-120,95,170],frente:[0,34,215],arriba:[0,290,1]};
+var st={c:(Q.get('c')||'madrid').replace(/[^a-z-]/g,''),m:MODOS[Q.get('m')]?Q.get('m'):'calor',a:parseInt(Q.get('a'),10)||0,v:VISTAS[Q.get('v')]?Q.get('v'):'perspectiva'};
+var EMBED=Q.get('embed')==='1',VER=Q.get('ver')==='1';
+var IDX=null,D=null,cache={},abierto=false,R3=null,R2=null,planoVisible=true;
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],LM=[31,29,31,30,31,30,31,31,30,31,30,31],ND=366,W=150,K=1.15;
+var QUIETO=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fecha(d){var m=0;while(d>=LM[m]){d-=LM[m];m++;}return (d+1)+' '+MES[m];}
+function num(v){return String(v).replace('.',',');}
+function fmt(v){return (v/10).toFixed(1).replace('.',',')+' °C';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function capIdx(s){for(var i=0;i<IDX.capitales.length;i++)if(IDX.capitales[i].slug===s)return IDX.capitales[i];return null;}
+function rampa(t,M){var st0=[[47,111,176],[242,193,78],[228,87,46]],u=Math.max(0,Math.min(1,(t-M.cmin)/(M.cmax-M.cmin))),i=u<.5?0:1,f=u<.5?u*2:(u-.5)*2;return st0[i].map(function(x,k){return (x+(st0[i+1][k]-x)*f)/255;});}
+function alto(t,M){return Math.max(0,(M.inv?(M.hi-t):(t-M.lo))*K);}
+function serie(){return D[MODOS[st.m].serie];}
+function filaAnio(a){var c=D.columnas_anios,f=D.anios[a-D.y0];if(!f)return null;var o={};c.forEach(function(k,i){o[k]=f[i];});return o;}
+
+// media de 7 días solo con días con dato (≥4 de 7); si no, null (gris y plano)
+function suaviza(X){return X.map(function(f){var o=new Array(ND);for(var d=0;d<ND;d++){var s=0,n=0;for(var k=-3;k<=3;k++){var j=d+k;if(j<0||j>=ND)continue;var v=f[j];if(v!=null){s+=v;n++;}}o[d]=n>=4?s/n/10:null;}return o;});}
+
+// ---------- textos ----------
+function textos(){
+ var M=MODOS[st.m],c=capIdx(st.c),d=D||c;
+ document.body.classList.toggle('frio',st.m==='heladas');
+ $('titulo').textContent='El paisaje del calor de '+c.ciudad;
+ var y0=c.y0,y1=c.y1;
+ $('entrada').textContent='Cada franja es un año, de '+y0+' al fondo a '+y1+' delante; de izquierda a derecha, de enero a diciembre. '+(M.inv?'En «Heladas» el terreno está del revés: cuanto más fría la noche, más alto. Lo que asoma por encima del plano de 0 °C son las rachas de heladas.':'La altura y el color son la '+M.titulo+' de cada día; lo que asoma por encima del plano de '+M.plano+' °C '+(st.m==='calor'?'son los días que lo superan.':'son las rachas de noches tropicales.'))+' Arrastra con un dedo para girarlo, pellizca para acercarte y toca un punto para leer el día.';
+ $('bPlano').textContent='Plano de '+M.plano+' °C';
+ var r=c.resumen&&c.resumen[st.m];
+ if(!r){$('resumen').textContent='No hay años completos suficientes para comparar '+M.frase+' en '+c.ciudad+'.';}
+ else if(r.casi_no_hay){$('resumen').innerHTML='En '+esc(c.ciudad)+' casi no hay '+M.frase+': menos de uno al año de media tanto en '+r.anios_primeros[0]+'-'+r.anios_primeros[1]+' como en '+r.periodo_hoy[0]+'-'+r.periodo_hoy[1]+'.';}
+ else{
+  var dif=r.cambio,cam=dif===0?'Igual que entonces.':(Math.abs(dif)+' '+(dif>0?'más':'menos')+' al año.');
+  $('resumen').innerHTML='<strong>'+r.primeros+' → '+r.hoy+'</strong> '+M.frase+' al año. De '+r.anios_primeros[0]+' a '+r.anios_primeros[1]+' hubo de media '+r.primeros+'; en '+r.periodo_hoy[0]+'-'+r.periodo_hoy[1]+(r.anios_hoy<10?' ('+r.anios_hoy+' años con datos completos)':'')+', '+r.hoy+'. '+cam+' Las medias solo cuentan años con al menos 350 días de dato.';
+ }
+ var tipo=c.tipo==='referencia'?' Es la estación de referencia de '+esc(c.provincia)+': la de la propia ciudad no tiene serie larga.':'';
+ var inc=(c.incompletos[M.serie]||[]);
+ $('metodo').innerHTML='<p><b>Fuente.</b> AEMET, valores climatológicos diarios validados de la estación <b>'+esc(c.estacion)+'</b> ('+esc(c.indicativo)+'), de '+y0+' a '+y1+'.'+tipo+' El termómetro llega hasta donde llega; antes no se rellena nada.</p>'+
+  '<p><b>Una ciudad, no la provincia.</b> La estación mide un punto: su emplazamiento (aeropuerto, centro urbano, costa) y la isla de calor de la ciudad influyen en las cifras.</p>'+
+  '<p><b>Años incompletos.</b> Un año con menos de 350 días de dato se pinta, pero va marcado y no entra en las medias. Los días sin dato salen en gris y planos.'+(inc.length?' Aquí, con la '+M.que+': '+inc.join(', ')+'.':'')+'</p>'+
+  '<p><b>Altura y dato.</b> La altura del terreno es la media de 7 días; el dato que lees al tocar es el del día. Definición: '+esc(IDX.modos[st.m].definicion)+' Son las mismas cifras que <a href="'+TUVIDA+'?c='+st.c+'&amp;m='+st.m+'" target="_top" style="color:inherit">El calor a lo largo de tu vida</a>.</p>'+
+  '<p>Datos: CC BY 4.0 · cálculo de calentamientoglobal.es.</p>';
+ $('rCsv').href=BASE+st.c+'.csv';$('rCsv').setAttribute('download','paisaje-'+st.c+'.csv');
+ var u=enlace();
+ $('tIns').value='<iframe src="'+BASE+'?c='+st.c+'&m='+st.m+'&v='+st.v+'&a='+st.a+'&embed=1" width="100%" height="1150" style="border:0" loading="lazy" title="El paisaje del calor de '+c.ciudad+' · calentamientoglobal.es"></iframe><p style="font:13px/1.4 sans-serif;margin:6px 0 0">Gráfico: <a href="'+u+'">El paisaje del calor de '+c.ciudad+' · CalentamientoGlobal.es</a> · datos AEMET · CC BY 4.0</p>';
+ $('tCit').value='CalentamientoGlobal.es ('+new Date().getFullYear()+'). El paisaje del calor: '+c.ciudad+', con datos diarios de AEMET (estación '+c.estacion+', '+y0+'-'+y1+'). '+u+' · consultado el '+new Date().toLocaleDateString('es-ES')+' · CC BY 4.0';
+ $('escena').setAttribute('aria-label','Terreno con la '+M.titulo+' diaria de '+c.ciudad+', un año por franja, de '+y0+' a '+y1+'. Los datos de cada año están en la ficha de debajo.');
+ if(D)ficha();else $('ficha').textContent='Pulsa «Explorar en 3D» para leer cada año.';
+ alto2();
+}
+function ficha(){
+ var M=MODOS[st.m],f=filaAnio(st.a);$('anioTxt').textContent=st.a;
+ if(!f||(M.serie==='tx'?f.dias_maxima:f.dias_minima)===0){$('ficha').innerHTML='<b>'+st.a+'</b> · sin datos';return;}
+ var n=M.serie==='tx'?f.dias_maxima:f.dias_minima,h;
+ if(st.m==='calor')h=f.calor+' días de más de 32 °C · máxima del año '+fmt(f.max_tx)+' el '+fecha(f.dia_max_tx);
+ else if(st.m==='noches')h=f.noches+' noches tropicales · la mínima más alta, '+fmt(f.max_tn)+' el '+fecha(f.dia_max_tn);
+ else h=f.heladas+' heladas · la mínima más baja, '+fmt(f.min_tn)+' el '+fecha(f.dia_min_tn);
+ $('ficha').innerHTML='<b>'+st.a+'</b> · '+h+(n<D.min_dias?' · <span class="inc">año incompleto: '+n+' días con dato, no entra en las medias</span>':'');
+}
+function enlace(){return WEB+'?c='+st.c+'&m='+st.m+'&a='+st.a+'&v='+st.v+'&ver=1';}
+function anioPorDefecto(){var M=MODOS[st.m];for(var y=D.y1;y>=D.y0;y--){var f=filaAnio(y);if(f&&(M.serie==='tx'?f.dias_maxima:f.dias_minima)>=D.min_dias)return y;}return D.y1;}
+
+// ---------- eventos (GA4) ----------
+var PADRE='';try{PADRE=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:(document.referrer?new URL(document.referrer).origin:'');}catch(e){}
+var ENCASA=/^https:\/\/(www\.)?calentamientoglobal\.es$/.test(PADRE);
+var gtagListo=false;
+function evento(accion,formato){
+ var msg={cg:'reutilizar',accion:accion,herramienta:'paisaje',formato:formato||'',pagina:WEB,capital:st.c,medida:st.m};
+ try{if(parent!==window)parent.postMessage(msg,'*');}catch(e){}
+ if(ENCASA)return;
+ if(!gtagListo){gtagListo=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+  gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  gtag('js',new Date());gtag('config',GA4,{send_page_view:false,page_location:WEB,page_title:'El paisaje del calor',storage:'none'});
+  var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA4;document.head.appendChild(s);}
+ var N={abrir:'paisaje_3d_abierto',modo:'paisaje_modo',imagen:'paisaje_imagen_guardada',descarga:'descarga_datos',insertar:'insertar_copiado',citar:'cita_copiada',enlace:'paisaje_enlace_compartido'};
+ gtag('event',N[accion]||accion,{herramienta:'paisaje',formato:formato||'',capital:st.c,medida:st.m,pagina_herramienta:WEB,sitio_externo:PADRE?PADRE.replace(/^https?:\/\//,''):'directo'});
+}
+var tAlto=0;function alto2(){clearTimeout(tAlto);tAlto=setTimeout(function(){try{if(parent!==window){var h=Math.ceil($('app').getBoundingClientRect().height)+(EMBED&&!ENCASA?44:8);parent.postMessage({cgIframeH:h,cgPaisajeAltura:h},'*');}}catch(e){}},80);}
+function avisaPadre(){try{if(parent!==window)parent.postMessage({cgPaisaje:{c:st.c,m:st.m,a:st.a,v:st.v}},'*');}catch(e){}}
+function urlAlDia(){try{history.replaceState(null,'','?c='+st.c+'&m='+st.m+'&a='+st.a+'&v='+st.v+(abierto?'&ver=1':'')+(EMBED?'&embed=1':''));}catch(e){}avisaPadre();}
+
+// ---------- carga ----------
+function carga(slug){
+ if(cache[slug])return Promise.resolve(cache[slug]);
+ var v='?v='+encodeURIComponent(IDX.generado||'');
+ return fetch(slug+'.json'+v).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
+  if(d.tn_aparte&&!d.tn)return fetch(d.tn_aparte+v).then(function(r){return r.json();}).then(function(t){d.tn=t.tn;return d;});
+  return d;}).then(function(d){cache[slug]=d;return d;});
+}
+function script(src){return new Promise(function(ok,ko){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s);});}
+var threeListo=null;
+function cargaThree(){if(!threeListo)threeListo=script('vendor/three-r128.min.js').then(function(){return script('vendor/OrbitControls-r128.js');});return threeListo;}
+function hayWebGL(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')));}catch(e){return false;}}
+
+function abrir(){
+ if(abierto)return;
+ var b=$('explorar');b.disabled=true;b.textContent='Cargando…';
+ var gl=hayWebGL();
+ Promise.all([carga(st.c),gl?cargaThree().then(function(){return true;},function(){return false;}):Promise.resolve(false)]).then(function(r){
+  D=r[0];abierto=true;
+  if(!st.a||st.a<D.y0||st.a>D.y1)st.a=anioPorDefecto();
+  prepAnio();$('fija').classList.add('oculto');$('sonda').style.display='block';$('leyenda').style.display='block';
+  if(r[1]){try{monta3D();}catch(e){R3=null;}}
+  if(!R3){monta2D();$('leyenda').style.bottom='30px';}
+  pinta();evento('abrir',R3?'3d':'2d');urlAlDia();
+ }).catch(function(){b.disabled=false;b.textContent='Explorar en 3D';$('ok').textContent='No se han podido cargar los datos. Vuelve a intentarlo.';});
+}
+function prepAnio(){var r=$('anio');r.min=D.y0;r.max=D.y1;r.value=st.a;}
+function pinta(){textos();if(R3)R3.pinta();else if(R2)R2.pinta();leyenda();}
+function leyenda(){var M=MODOS[st.m];$('leyenda').innerHTML=M.cmin+'<i></i>'+M.cmax+' °C · gris, sin dato';}
+
+// ---------- 3D ----------
+function monta3D(){
+ var T=THREE,cont=$('escena'),sonda=$('sonda');
+ var renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:false});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setClearColor(0x0f1419);
+ renderer.domElement.setAttribute('tabindex','-1');
+ cont.insertBefore(renderer.domElement,cont.firstChild);
+ var scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,1,2000);
+ scene.add(new T.AmbientLight(0xffffff,.72));var sol=new T.DirectionalLight(0xffffff,.55);sol.position.set(-80,160,120);scene.add(sol);
+ var suelo=new T.GridHelper(340,34,0x2a3440,0x1d2630);suelo.position.y=-.5;scene.add(suelo);
+ var ctl=new T.OrbitControls(cam,renderer.domElement);ctl.enableDamping=true;ctl.target.set(0,14,0);ctl.minDistance=50;ctl.maxDistance=700;ctl.maxPolarAngle=Math.PI/2-.02;ctl.enablePan=false;
+ ctl.autoRotate=!QUIETO;ctl.autoRotateSpeed=.5;
+ var terreno=null,geo=null,plano=null,rotulos=new T.Group(),rotPlano=null,linea=null,lg=null,NY=0,DP=0,FE=1,S=null,slugMontado='',sucio=true;
+ scene.add(rotulos);
+ function rotulo(txt,x,y,z,e,grupo){var c=document.createElement('canvas');c.width=256;c.height=64;var k=c.getContext('2d');k.font='600 34px Inter, sans-serif';k.fillStyle='#c9d4df';k.textAlign='center';k.textBaseline='middle';k.fillText(txt,128,32);var s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(e*4,e,1);s.position.set(x,y,z);(grupo||scene).add(s);return s;}
+ function limpia(o){if(!o)return;scene.remove(o);if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}}
+ function monta(){
+  limpia(terreno);limpia(plano);limpia(linea);
+  rotulos.children.slice().forEach(function(s){rotulos.remove(s);s.material.map.dispose();s.material.dispose();});
+  NY=D.y1-D.y0+1;DP=Math.max(96,Math.min(190,NY*1.85));FE=.55+.45*DP/96;
+  var pos=new Float32Array(NY*ND*3),col=new Float32Array(NY*ND*3),idx=[];
+  for(var y=0;y<NY;y++)for(var d=0;d<ND;d++){var i=(y*ND+d)*3;pos[i]=(d/(ND-1)-.5)*W;pos[i+2]=(y/(NY-1)-.5)*DP;}
+  for(y=0;y<NY-1;y++)for(d=0;d<ND-1;d++){var a=y*ND+d,b=a+1,c=a+ND,e=c+1;idx.push(a,c,b,b,c,e);}
+  geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('color',new T.BufferAttribute(col,3));geo.setIndex(idx);
+  terreno=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));scene.add(terreno);
+  plano=new T.Mesh(new T.PlaneGeometry(W+6,DP+6),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide}));plano.rotation.x=-Math.PI/2;plano.visible=planoVisible;scene.add(plano);
+  var ac=0;LM.forEach(function(n,m){rotulo(MES[m],((ac+n/2)/(ND-1)-.5)*W,1,DP/2+8,6.5,rotulos);ac+=n;});
+  var paso=NY>60?10:5;for(var an=Math.ceil(D.y0/paso)*paso;an<=D.y1;an+=paso)rotulo(''+an,W/2+13,1,((an-D.y0)/(NY-1)-.5)*DP,6.5,rotulos);
+  lg=new T.BufferGeometry();lg.setAttribute('position',new T.BufferAttribute(new Float32Array(ND*3),3));
+  linea=new T.Line(lg,new T.LineBasicMaterial({color:0xffffff}));scene.add(linea);
+  slugMontado=D.slug;vista(st.v,true);
+ }
+ function relieve(){
+  var M=MODOS[st.m];S=suaviza(D[M.serie]);
+  var p=geo.attributes.position.array,c=geo.attributes.color.array;
+  for(var y=0;y<NY;y++)for(var d=0;d<ND;d++){var i=(y*ND+d)*3,t=S[y][d];
+   if(t==null){p[i+1]=0;c[i]=.29;c[i+1]=.33;c[i+2]=.38;}
+   else{p[i+1]=alto(t,M);var k=rampa(t,M);c[i]=k[0];c[i+1]=k[1];c[i+2]=k[2];}}
+  geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();
+  plano.position.y=alto(M.plano,M);
+  if(rotPlano){scene.remove(rotPlano);rotPlano.material.map.dispose();rotPlano.material.dispose();}
+  rotPlano=rotulo(M.plano+' °C',-W/2-11,plano.position.y,DP/2,5);rotPlano.visible=planoVisible;
+  ctl.target.set(0,M.inv?18:14,0);marca();
+ }
+ function marca(){var y=st.a-D.y0,p=lg.attributes.position.array,M=MODOS[st.m];for(var d=0;d<ND;d++){var t=S[y]&&S[y][d];p[d*3]=(d/(ND-1)-.5)*W;p[d*3+1]=(t==null?0:alto(t,M))+.5;p[d*3+2]=(y/(NY-1)-.5)*DP;}lg.attributes.position.needsUpdate=true;sucio=true;}
+ function vista(id,sinParar){var v=VISTAS[id],e=cont.clientWidth<600?1.12:1;cam.position.set(v[0]*e*FE,v[1]*e*FE,v[2]*e*FE);ctl.update();sucio=true;}
+ function talla(){var w=cont.clientWidth,h=cont.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();sucio=true;}
+ new ResizeObserver(talla).observe(cont);talla();
+ var rayo=new T.Raycaster(),pt=new T.Vector2(),abajo=null;
+ function lee(ev,elige){var r=renderer.domElement.getBoundingClientRect();pt.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);rayo.setFromCamera(pt,cam);var h=rayo.intersectObject(terreno)[0];if(!h)return;
+  var d=Math.max(0,Math.min(ND-1,Math.round((h.point.x/W+.5)*(ND-1)))),y=Math.max(0,Math.min(NY-1,Math.round((h.point.z/DP+.5)*(NY-1)))),v=D[MODOS[st.m].serie][y][d];
+  sonda.innerHTML=fecha(d)+' de '+(D.y0+y)+' · '+MODOS[st.m].que+' <b>'+(v==null?'sin dato':fmt(v))+'</b>';
+  if(elige)ponAnio(D.y0+y);}
+ renderer.domElement.addEventListener('pointerdown',function(e){abajo=[e.clientX,e.clientY];ctl.autoRotate=false;});
+ renderer.domElement.addEventListener('pointerup',function(e){if(abajo&&Math.hypot(e.clientX-abajo[0],e.clientY-abajo[1])<6)lee(e,true);abajo=null;});
+ renderer.domElement.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'&&!e.buttons)lee(e,false);});
+ ctl.addEventListener('change',function(){sucio=true;});
+ var visible=true;try{new IntersectionObserver(function(es){visible=es[0].isIntersecting;}).observe(cont);}catch(e){}
+ (function bucle(){requestAnimationFrame(bucle);if(!visible||document.hidden)return;var cambia=ctl.update();if(ctl.autoRotate||cambia||sucio){renderer.render(scene,cam);sucio=false;}})();
+ R3={
+  pinta:function(){if(slugMontado!==D.slug)monta();relieve();sucio=true;},
+  marca:marca,vista:function(id){ctl.autoRotate=false;vista(id);},
+  plano:function(v){plano.visible=v;if(rotPlano)rotPlano.visible=v;sucio=true;},
+  foto:function(){renderer.render(scene,cam);return renderer.domElement;},
+  quieto:function(){ctl.autoRotate=false;}
+ };
+}
+
+// ---------- 2D (sin WebGL): mapa año × día, como «desde arriba» ----------
+function monta2D(){
+ var cont=$('escena'),cv=document.createElement('canvas'),x=cv.getContext('2d'),sonda=$('sonda');
+ cv.setAttribute('aria-hidden','true');cont.insertBefore(cv,cont.firstChild);
+ var img=null;
+ ['bPlano'].concat([].slice.call(document.querySelectorAll('[data-v]')).map(function(b){return b;})).forEach(function(b){var e=typeof b==='string'?$(b):b;e.classList.add('oculto');});
+ function dibuja(){
+  var w=cont.clientWidth,h=cont.clientHeight,dp=Math.min(window.devicePixelRatio||1,2);cv.width=w*dp;cv.height=h*dp;
+  var M=MODOS[st.m],X=D[M.serie],NY=X.length,im=new ImageData(ND,NY);
+  for(var y=0;y<NY;y++)for(var d=0;d<ND;d++){var v=X[y][d],i=(y*ND+d)*4,c=v==null?[.29,.33,.38]:rampa(v/10,M);im.data[i]=c[0]*255;im.data[i+1]=c[1]*255;im.data[i+2]=c[2]*255;im.data[i+3]=255;}
+  var t=document.createElement('canvas');t.width=ND;t.height=NY;t.getContext('2d').putImageData(im,0,0);img=t;
+  x.setTransform(dp,0,0,dp,0,0);x.fillStyle='#0f1419';x.fillRect(0,0,w,h);x.imageSmoothingEnabled=false;
+  var L=34,Tp=8,Bt=22;x.drawImage(t,L,Tp,w-L-8,h-Tp-Bt);
+  var yy=Tp+(st.a-D.y0+.5)*(h-Tp-Bt)/NY;x.strokeStyle='#fff';x.lineWidth=1.5;x.strokeRect(L-1,yy-Math.max(1,(h-Tp-Bt)/NY/2)-1,w-L-6,Math.max(2,(h-Tp-Bt)/NY)+2);
+  x.fillStyle='#9fb3c8';x.font='11px Inter, sans-serif';x.textAlign='right';x.textBaseline='middle';
+  var paso=NY>60?10:5;for(var a=Math.ceil(D.y0/paso)*paso;a<=D.y1;a+=paso)x.fillText(a,L-4,Tp+(a-D.y0+.5)*(h-Tp-Bt)/NY);
+  x.textAlign='center';var ac=0;LM.forEach(function(n,m){x.fillText(MES[m],L+(ac+n/2)/ND*(w-L-8),h-Bt/2);ac+=n;});
+  geom={L:L,Tp:Tp,w:w-L-8,h:h-Tp-Bt,NY:NY};
+ }
+ var geom=null;
+ cv.style.touchAction='manipulation';
+ cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),px=e.clientX-r.left-geom.L,py=e.clientY-r.top-geom.Tp;if(px<0||py<0||px>geom.w||py>geom.h)return;
+  var d=Math.min(ND-1,Math.floor(px/geom.w*ND)),y=Math.min(geom.NY-1,Math.floor(py/geom.h*geom.NY)),v=D[MODOS[st.m].serie][y][d];
+  sonda.innerHTML=fecha(d)+' de '+(D.y0+y)+' · '+MODOS[st.m].que+' <b>'+(v==null?'sin dato':fmt(v))+'</b>';ponAnio(D.y0+y);});
+ new ResizeObserver(function(){if(D)dibuja();}).observe(cont);
+ sonda.textContent='Vista plana: cada fila es un año y cada columna un día. Toca para leer.';
+ R2={pinta:dibuja,foto:function(){return cv;}};
+}
+
+// ---------- mandos ----------
+function ponAnio(a){st.a=a;$('anio').value=a;ficha();if(R3)R3.marca();else if(R2)R2.pinta();urlAlDia();}
+$('anio').addEventListener('input',function(e){if(!D)return;ponAnio(parseInt(e.target.value,10));});
+document.querySelectorAll('.modos button').forEach(function(b){b.addEventListener('click',function(){
+ if(st.m===b.dataset.m)return;st.m=b.dataset.m;
+ document.querySelectorAll('.modos button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+ if(D){pinta();evento('modo',st.m);}else textos();urlAlDia();});});
+document.querySelectorAll('[data-v]').forEach(function(b){b.addEventListener('click',function(){
+ st.v=b.dataset.v;document.querySelectorAll('[data-v]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+ if(R3)R3.vista(st.v);else abrir();urlAlDia();});});
+$('bPlano').addEventListener('click',function(){planoVisible=!planoVisible;this.setAttribute('aria-pressed',planoVisible?'true':'false');if(R3)R3.plano(planoVisible);});
+$('explorar').addEventListener('click',abrir);
+$('capital').addEventListener('change',function(e){
+ st.c=e.target.value;var c=capIdx(st.c);$('fijaImg').src='img/'+st.c+'.jpg?v='+encodeURIComponent(IDX.generado||'');$('fijaImg').alt='Imagen fija del paisaje del calor de '+c.ciudad;
+ if(!abierto){st.a=0;textos();urlAlDia();return;}
+ carga(st.c).then(function(d){D=d;st.a=anioPorDefecto();prepAnio();pinta();urlAlDia();});
+});
+function aviso(t){$('ok').textContent=t;setTimeout(function(){$('ok').textContent='';},2600);}
+$('bEnlace').addEventListener('click',function(){
+ var u=enlace(),c=capIdx(st.c),t='El paisaje del calor de '+c.ciudad+': '+MODOS[st.m].frase+', '+(c.y0)+'-'+(c.y1)+'.';
+ evento('enlace');
+ if(navigator.share){navigator.share({title:'El paisaje del calor de '+c.ciudad,text:t,url:u}).catch(function(){});return;}
+ copia(u,function(){aviso('Enlace copiado: abre esta misma vista.');});
+});
+function copia(t,ok){if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){viejo(t);ok();});else{viejo(t);ok();}}
+function viejo(t){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();}
+document.querySelectorAll('[data-copia]').forEach(function(b){b.addEventListener('click',function(){evento(b.dataset.copia==='tIns'?'insertar':'citar');copia($(b.dataset.copia).value,function(){aviso('Copiado');});});});
+$('rCsv').addEventListener('click',function(){evento('descarga','csv');});
+$('reutilizar').addEventListener('toggle',alto2);
+document.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',alto2);});
+
+// ---------- guardar imagen ----------
+$('bImagen').addEventListener('click',function(){
+ if(!abierto){abrir();aviso('Primero se abre el paisaje; vuelve a pulsar «Guardar imagen».');return;}
+ var fuentes=document.fonts?Promise.all([document.fonts.load('700 40px "Space Grotesk"'),document.fonts.load('500 22px Inter')]):Promise.resolve();
+ fuentes.catch(function(){}).then(function(){
+  var src=R3?R3.foto():R2.foto(),c=capIdx(st.c),M=MODOS[st.m],cv=$('lienzo'),x=cv.getContext('2d');
+  var Wc=1200,ih=Math.round(Wc*src.height/src.width),H=ih+200;cv.width=Wc;cv.height=H;
+  x.fillStyle='#0f1419';x.fillRect(0,0,Wc,H);x.drawImage(src,0,120,Wc,ih);
+  x.fillStyle='#f2f0ea';x.font='700 40px "Space Grotesk", sans-serif';x.textBaseline='alphabetic';x.fillText('El paisaje del calor de '+c.ciudad,40,62);
+  x.fillStyle='#9fb3c8';x.font='500 22px Inter, sans-serif';
+  var r=c.resumen&&c.resumen[st.m];
+  x.fillText(M.nombre+' · '+M.titulo+' de cada día, '+c.y0+'-'+c.y1+' · línea blanca: '+st.a+(r&&!r.casi_no_hay?' · '+M.frase+' al año: '+r.primeros+' → '+r.hoy:''),40,100);
+  x.fillText('Fuente: AEMET, estación '+c.estacion+' ('+c.indicativo+')',40,H-36);
+  x.textAlign='right';x.fillStyle='#f2f0ea';x.font='700 26px "Space Grotesk", sans-serif';x.fillText('calentamientoglobal.es',Wc-40,H-34);x.textAlign='left';
+  evento('imagen','png');
+  cv.toBlob(function(b){
+   var nombre='paisaje-'+st.c+'-'+st.m+'-'+st.a+'.png',f=null;try{f=new File([b],nombre,{type:'image/png'});}catch(e){}
+   if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'El paisaje del calor de '+c.ciudad,text:enlace()}).catch(function(){baja(b,nombre);});}
+   else baja(b,nombre);
+  },'image/png');
+ });
+});
+function baja(b,nombre){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);aviso('Imagen guardada');}
+
+// ---------- arranque ----------
+if(ENCASA){$('titulo').classList.add('oculto');}
+if(EMBED&&!ENCASA){var p=document.createElement('div');p.className='pie-embed';p.innerHTML='Fuente: calentamientoglobal.es · datos AEMET · CC BY 4.0 · <a target="_top" id="pieA" href="'+WEB+'">Ver en calentamientoglobal.es ↗</a>';document.body.appendChild(p);document.body.style.paddingBottom='40px';setInterval(function(){$('pieA').href=enlace();},1500);}
+document.querySelectorAll('.modos button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.m===st.m?'true':'false');});
+document.querySelectorAll('[data-v]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.v===st.v?'true':'false');});
+fetch('index.json?v='+Date.now().toString().slice(0,-5)).then(function(r){return r.json();}).then(function(ix){
+ IDX=ix;if(!capIdx(st.c))st.c='madrid';
+ $('capital').innerHTML=ix.capitales.map(function(c){return '<option value="'+c.slug+'">'+esc(c.ciudad)+(c.tipo==='referencia'?' *':'')+'</option>';}).join('');
+ $('capital').value=st.c;var c=capIdx(st.c);
+ $('fijaImg').src='img/'+st.c+'.jpg?v='+encodeURIComponent(ix.generado||'');$('fijaImg').alt='Imagen fija del paisaje del calor de '+c.ciudad;
+ textos();
+ if(VER)abrir();
+}).catch(function(){$('app').innerHTML='<div class="err">No se han podido cargar los datos. Vuelve a intentarlo en un momento.</div>';});
+window.addEventListener('load',alto2);
+})();
+</script>
+</body>
+</html>
