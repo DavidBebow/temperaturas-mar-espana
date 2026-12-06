@@ -1,11 +1,11 @@
 {
- "generado": "2026-12-05T18:29:36+00:00",
- "duracion_s": 2.17,
+ "generado": "2026-12-06T00:39:30+00:00",
+ "duracion_s": 2.6,
  "comprobaciones": [
   {
    "id": "clave",
    "descripcion": "Misma clave (indicador+territorio+periodo+corte), mismo valor en todos los JSON",
-   "evaluadas": 128,
+   "evaluadas": 120,
    "fallos": 0
   },
   {
@@ -23,17 +23,37 @@
   {
    "id": "hoy",
    "descripcion": "Ningún bloque «hoy» con fecha_dato anterior a ayer",
-   "evaluadas": 101,
+   "evaluadas": 99,
    "fallos": 0
   },
   {
    "id": "niveles",
    "descripcion": "Las listas por nivel solo contienen elementos de su nivel",
-   "evaluadas": 0,
-   "fallos": 0
+   "evaluadas": 1,
+   "fallos": 1
   }
  ],
- "n_fallos": 0,
- "fallos": [],
+ "n_fallos": 1,
+ "fallos": [
+  {
+   "comprobacion": "niveles",
+   "clave": "Avisos amarillos de AEMET",
+   "valores": [
+    {
+     "ruta": "https://calentamientoglobal.es/el-tiempo/",
+     "valor": "Ciudad Real: #f2c94c"
+    },
+    {
+     "ruta": "https://calentamientoglobal.es/el-tiempo/",
+     "valor": "Toledo: #f2c94c"
+    },
+    {
+     "ruta": "https://calentamientoglobal.es/el-tiempo/",
+     "valor": "Valencia: #f2c94c"
+    }
+   ],
+   "detalle": "«Avisos amarillos de AEMET» contiene elementos de otro nivel"
+  }
+ ],
  "bloqueados": []
 }
