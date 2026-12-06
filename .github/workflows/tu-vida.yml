@@ -1,0 +1,60 @@
+name: El calor a lo largo de tu vida
+
+# «El calor a lo largo de tu vida» (scripts/tu_vida.py · v1.0.0 · 6-12-2026): días de más de 32 °C, noches tropicales
+# y heladas de cada capital, año a año, con la serie diaria validada de AEMET (archivo/aemet_diario). Sin claves ni
+# APIs: solo lee el archivo. Mensual (día 3, 08:20 UTC, con el mes anterior ya en el archivo) y a mano con «Run workflow».
+# Escribe docs/tu-vida/ (JSON y CSV por capital, index.json, municipios.json).
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "20 8 3 * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tu-vida
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  tu-vida:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Calcular
+        run: python scripts/tu_vida.py
+
+      - name: Probar
+        run: python scripts/tests/test_tu_vida.py
+
+      - name: Guardar
+        if: success()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A docs/tu-vida
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git commit -m "tu-vida: datos por capital $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase --autostash && git push && exit 0
+            echo "Push rechazado (intento $i), reintento en $((i*5)) s"
+            sleep $((i*5))
+          done
+          echo "No se pudo publicar tras 6 intentos"
+          exit 1
