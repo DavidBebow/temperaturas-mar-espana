@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://calentamientoglobal.es/tu-vida/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<!-- «El calor a lo largo de tu vida» · widget v1.0.1 · 6-12-2026 · lee docs/tu-vida/<slug>.json (scripts/tu_vida.py) -->
+<!-- «El calor a lo largo de tu vida» · widget v1.0.2 · 6-12-2026 · lee docs/tu-vida/<slug>.json (scripts/tu_vida.py) -->
 <style>
 :root{--bg:#0f1419;--card:#1a222c;--line:#2c3846;--tx:#f2f0ea;--tx2:#c9d4df;--tx3:#9fb3c8;--acc:#ff8a3d}
 *{box-sizing:border-box}
@@ -328,6 +328,7 @@ function muestra(b,nombre,texto){
 // ---------- eventos (GA4) ----------
 var PADRE='';try{PADRE=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:(document.referrer?new URL(document.referrer).origin:'');}catch(e){}
 var ENCASA=/^https:\/\/(www\.)?calentamientoglobal\.es$/.test(PADRE);
+if(ENCASA){var hd=document.querySelector('header');if(hd)hd.style.display='none';}
 var gtagListo=false;
 function evento(accion,formato){
  var msg={cg:'reutilizar',accion:accion,herramienta:'tu-vida',formato:formato||'',pagina:WEB,capital:st.c,medida:st.m};
