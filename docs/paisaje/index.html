@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>El paisaje del calor · calentamientoglobal.es</title>
 <meta name="description" content="La temperatura de cada día de tu capital convertida en un terreno que se gira con el dedo: una franja por año, con datos diarios de AEMET.">
-<!-- El paisaje del calor · pieza v1.0.0 · 6-12-2026 · datos: docs/paisaje/<slug>.json (scripts/paisaje.py) · three.js r128 en vendor/ -->
+<!-- El paisaje del calor · pieza v1.0.1 · 6-12-2026 · datos: docs/paisaje/<slug>.json (scripts/paisaje.py) · three.js r128 en vendor/ -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -389,6 +389,10 @@ $('bImagen').addEventListener('click',function(){
 function baja(b,nombre){var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);aviso('Imagen guardada');}
 
 // ---------- arranque ----------
+// Dentro de un iframe que ajusta su alto al contenido, «vh» sería el alto del propio iframe y crecería sin fin:
+// allí el alto del terreno sale de la pantalla del dispositivo.
+function altoEscena(){if(parent===window)return;var ap=window.matchMedia&&matchMedia('(orientation: landscape)').matches,sw=screen.width||390,sh=screen.height||800,h=ap?Math.min(sw,sh):Math.max(sw,sh);$('escena').style.height=Math.round(Math.max(280,Math.min(620,h*(ap?.78:.58))))+'px';alto2();}
+altoEscena();window.addEventListener('orientationchange',function(){setTimeout(altoEscena,250);});
 if(ENCASA){$('titulo').classList.add('oculto');}
 if(EMBED&&!ENCASA){var p=document.createElement('div');p.className='pie-embed';p.innerHTML='Fuente: calentamientoglobal.es · datos AEMET · CC BY 4.0 · <a target="_top" id="pieA" href="'+WEB+'">Ver en calentamientoglobal.es ↗</a>';document.body.appendChild(p);document.body.style.paddingBottom='40px';setInterval(function(){$('pieA').href=enlace();},1500);}
 document.querySelectorAll('.modos button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.m===st.m?'true':'false');});
