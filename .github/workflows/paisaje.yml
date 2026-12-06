@@ -1,0 +1,62 @@
+name: El paisaje del calor
+
+# «El paisaje del calor» (scripts/paisaje.py · v1.0.0 · 6-12-2026): máximas y mínimas diarias de cada capital para el
+# terreno 3D de docs/paisaje/, con su imagen fija y su CSV. Misma fuente y reglas que «El calor a lo largo de tu vida»
+# (archivo/aemet_diario). Sin claves ni APIs. Mensual (día 3, 08:40 UTC, tras tu-vida) y a mano con «Run workflow».
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "40 8 3 * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paisaje
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  paisaje:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar numpy y matplotlib (para la imagen fija)
+        run: pip install --quiet numpy matplotlib
+
+      - name: Calcular
+        run: python scripts/paisaje.py
+
+      - name: Probar
+        run: python scripts/tests/test_paisaje.py
+
+      - name: Guardar
+        if: success()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A docs/paisaje
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git commit -m "paisaje: datos por capital $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase --autostash && git push && exit 0
+            echo "Push rechazado (intento $i), reintento en $((i*5)) s"
+            sleep $((i*5))
+          done
+          echo "No se pudo publicar tras 6 intentos"
+          exit 1
