@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://calentamientoglobal.es/tu-vida/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<!-- «El calor a lo largo de tu vida» · widget v1.0.4 · 6-12-2026 · lee docs/tu-vida/<slug>.json (scripts/tu_vida.py) -->
+<!-- «El calor a lo largo de tu vida» · widget v1.0.5 · 6-12-2026 · lee docs/tu-vida/<slug>.json (scripts/tu_vida.py) -->
 <style>
 :root{--bg:#0f1419;--card:#1a222c;--line:#2c3846;--tx:#f2f0ea;--tx2:#c9d4df;--tx3:#9fb3c8;--acc:#ff8a3d}
 *{box-sizing:border-box}
@@ -131,8 +131,9 @@ select{width:100%;min-height:48px;border-radius:12px;border:1px solid #3a4756;ba
      <img id="tarjeta-img" alt="">
      <div class="acc">
       <a class="btn" id="t-descargar" download>Descargar imagen</a>
-      <a class="btn" id="t-whatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <a class="btn" id="t-whatsapp" target="_blank" rel="noopener">Enviar el enlace por WhatsApp</a>
      </div>
+     <p class="nota" id="t-ayuda">Este navegador no deja compartir la imagen directamente: descárgala y adjúntala en WhatsApp, o envía el enlace.</p>
     </div>
    </section>
    <section class="card">
@@ -270,7 +271,7 @@ function pinta(){
  // reutilizar
  $('r-csv').href=BASE+d.slug+'.csv';$('r-csv').setAttribute('download','tu-vida-'+d.slug+'.csv');
  var url=enlace();
- $('t-ins').value='<iframe src="'+BASE+'?c='+d.slug+'&n='+nac+'&m='+m+'&embed=1" width="100%" height="1500" style="border:0" loading="lazy" title="El calor a lo largo de tu vida en '+d.ciudad+' · calentamientoglobal.es"></iframe><p style="font:13px/1.4 sans-serif;margin:6px 0 0">Gráfico: <a href="'+url+'">El calor a lo largo de tu vida en '+d.ciudad+' · CalentamientoGlobal.es</a> · datos AEMET · CC BY 4.0</p>';
+ $('t-ins').value='<iframe src="'+BASE+'?c='+d.slug+'&n='+nac+'&m='+m+'&embed=1" width="100%" height="1500" style="border:0" loading="lazy" allow="web-share" title="El calor a lo largo de tu vida en '+d.ciudad+' · calentamientoglobal.es"></iframe><p style="font:13px/1.4 sans-serif;margin:6px 0 0">Gráfico: <a href="'+url+'">El calor a lo largo de tu vida en '+d.ciudad+' · CalentamientoGlobal.es</a> · datos AEMET · CC BY 4.0</p>';
  $('t-cit').value='CalentamientoGlobal.es ('+new Date().getFullYear()+'). El calor a lo largo de tu vida: '+d.ciudad+', con datos diarios de AEMET (estación '+d.estacion.nombre+'). '+url+' · consultado el '+new Date().toLocaleDateString('es-ES')+' · CC BY 4.0';
  $('m-fuente').innerHTML='<b>Fuente.</b> AEMET, valores climatológicos diarios validados de la estación <b>'+d.estacion.nombre+'</b> ('+d.estacion.indicativo+')'+(d.estacion.tipo==='referencia'?', estación de referencia de '+d.provincia+' (la de la propia ciudad no tiene serie larga)':'')+', desde '+ini+'. Cálculo de calentamientoglobal.es. Datos hasta '+d.cierre+(d.en_curso?' y, aparte, '+d.en_curso.anio+' hasta el '+fechaLarga(d.en_curso.hasta):'')+'.';
  alto();
@@ -313,7 +314,7 @@ function compartir(){
   cv.toBlob(function(b){
    var f=null;try{f=new File([b],nombre,{type:'image/png'});}catch(e){}
    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
-    navigator.share({files:[f],title:'El calor a lo largo de tu vida',text:texto}).catch(function(){muestra(b,nombre,texto);});
+    navigator.share({files:[f],title:'El calor a lo largo de tu vida',text:texto}).catch(function(err){if(!err||err.name!=='AbortError')muestra(b,nombre,texto);});
    }else muestra(b,nombre,texto);
   },'image/png');
  });
