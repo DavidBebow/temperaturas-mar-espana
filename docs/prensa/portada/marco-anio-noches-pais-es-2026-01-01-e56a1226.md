@@ -43,4 +43,4 @@ AEMET valida con retraso; cada capital frente a su propia serie (no es un promed
 
 ## Cómo citar
 
-Observatorio climático de calentamientoglobal.es, con datos de AEMET (series diarias validadas) y cálculo propio. Licencia CC BY 4.0. https://calentamientoglobal.es/prensa/ Consultado el 5 de diciembre de 2026.
+Observatorio climático de calentamientoglobal.es, con datos de AEMET (series diarias validadas) y cálculo propio. Licencia CC BY 4.0. https://calentamientoglobal.es/prensa/ Consultado el 6 de diciembre de 2026.
