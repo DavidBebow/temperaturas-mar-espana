@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://calentamientoglobal.es/tu-vida/">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<!-- «El calor a lo largo de tu vida» · widget v1.0.2 · 6-12-2026 · lee docs/tu-vida/<slug>.json (scripts/tu_vida.py) -->
+<!-- «El calor a lo largo de tu vida» · widget v1.0.3 · 6-12-2026 · lee docs/tu-vida/<slug>.json (scripts/tu_vida.py) -->
 <style>
 :root{--bg:#0f1419;--card:#1a222c;--line:#2c3846;--tx:#f2f0ea;--tx2:#c9d4df;--tx3:#9fb3c8;--acc:#ff8a3d}
 *{box-sizing:border-box}
@@ -168,6 +168,7 @@ var Q=new URLSearchParams(location.search);
 var EMBED=Q.get('embed')==='1';
 var $=function(i){return document.getElementById(i);};
 var IDX=null,D=null,cache={};
+var FUENTES=document.fonts?Promise.all([document.fonts.load('700 52px "Space Grotesk"'),document.fonts.load('500 30px Inter'),document.fonts.load('600 28px Inter')]).catch(function(){}):null;
 var st={c:(Q.get('c')||'madrid').toLowerCase(),n:parseInt(Q.get('n'),10)||1975,m:Q.get('m')||'calor'};
 if(['calor','noches','heladas'].indexOf(st.m)<0)st.m='calor';
 var MED={
@@ -272,7 +273,6 @@ function pinta(){
  $('t-ins').value='<iframe src="'+BASE+'?c='+d.slug+'&n='+nac+'&m='+m+'&embed=1" width="100%" height="1500" style="border:0" loading="lazy" title="El calor a lo largo de tu vida en '+d.ciudad+' · calentamientoglobal.es"></iframe><p style="font:13px/1.4 sans-serif;margin:6px 0 0">Gráfico: <a href="'+url+'">El calor a lo largo de tu vida en '+d.ciudad+' · CalentamientoGlobal.es</a> · datos AEMET · CC BY 4.0</p>';
  $('t-cit').value='CalentamientoGlobal.es ('+new Date().getFullYear()+'). El calor a lo largo de tu vida: '+d.ciudad+', con datos diarios de AEMET (estación '+d.estacion.nombre+'). '+url+' · consultado el '+new Date().toLocaleDateString('es-ES')+' · CC BY 4.0';
  $('m-fuente').innerHTML='<b>Fuente.</b> AEMET, valores climatológicos diarios validados de la estación <b>'+d.estacion.nombre+'</b> ('+d.estacion.indicativo+')'+(d.estacion.tipo==='referencia'?', estación de referencia de '+d.provincia+' (la de la propia ciudad no tiene serie larga)':'')+', desde '+ini+'. Cálculo de calentamientoglobal.es. Datos hasta '+d.cierre+(d.en_curso?' y, aparte, '+d.en_curso.anio+' hasta el '+fechaLarga(d.en_curso.hasta):'')+'.';
- $('tarjeta-zona').classList.remove('on');
  avisaPadre();alto();
 }
 function enlace(){return WEB+'?c='+st.c+'&n='+st.n+'&m='+st.m;}
@@ -304,7 +304,7 @@ function tarjeta(){
 }
 function parte(x,t,X,Y,w,lh){var ps=t.split(' '),l='';ps.forEach(function(p){var z=l?l+' '+p:p;if(x.measureText(z).width>w&&l){x.fillText(l,X,Y);Y+=lh;l=p;}else l=z;});if(l)x.fillText(l,X,Y);}
 function compartir(){
- var fuentes=document.fonts?Promise.all([document.fonts.load('700 52px "Space Grotesk"'),document.fonts.load('500 30px Inter'),document.fonts.load('600 28px Inter')]):Promise.resolve();
+ var fuentes=FUENTES||Promise.resolve();
  fuentes.catch(function(){}).then(function(){
   var cv=tarjeta();if(!cv)return;
   var nombre='mi-vida-'+st.m+'-'+D.slug+'-'+st.n+'.png',k=calcula(D,st.m,st.n);
@@ -322,7 +322,7 @@ function muestra(b,nombre,texto){
  var u=URL.createObjectURL(b);$('tarjeta-img').src=u;$('tarjeta-img').alt='Tarjeta: '+texto;
  $('t-descargar').href=u;$('t-descargar').setAttribute('download',nombre);
  $('t-whatsapp').href='https://wa.me/?text='+encodeURIComponent(texto);
- $('tarjeta-zona').classList.add('on');alto();
+ $('tarjeta-zona').classList.add('on');alto();setTimeout(function(){try{$('tarjeta-zona').scrollIntoView({block:'nearest'});}catch(e){}},80);
 }
 
 // ---------- eventos (GA4) ----------
@@ -361,9 +361,10 @@ fetch('index.json?v='+Date.now().toString().slice(0,-5)).then(function(r){return
  return elige(st.c);
 }).catch(function(){$('app').innerHTML='<div class="err">No se han podido cargar los datos. Vuelve a intentarlo en un momento.</div>';});
 
-$('anio').addEventListener('input',function(e){st.n=parseInt(e.target.value,10);if(D)pinta();});
-$('capital').addEventListener('change',function(e){elige(e.target.value);});
-document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){st.m=b.dataset.m;pinta();});});
+function cambia(){$('tarjeta-zona').classList.remove('on');if(D)pinta();}
+$('anio').addEventListener('input',function(e){st.n=parseInt(e.target.value,10);cambia();});
+$('capital').addEventListener('change',function(e){$('tarjeta-zona').classList.remove('on');elige(e.target.value);});
+document.querySelectorAll('.tab').forEach(function(b){b.addEventListener('click',function(){st.m=b.dataset.m;cambia();});});
 $('compartir').addEventListener('click',compartir);
 $('t-descargar').addEventListener('click',function(){evento('descarga','png');});
 $('r-csv').addEventListener('click',function(){evento('descarga','csv');});
@@ -374,7 +375,7 @@ document.querySelectorAll('[data-copia]').forEach(function(b){b.addEventListener
  evento(b.dataset.copia==='t-ins'?'insertar':'citar');
  if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(hecho,function(){t.select();document.execCommand('copy');hecho();});else{t.select();document.execCommand('copy');hecho();}
 });});
-var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(D)pinta();},150);});
+var rz=0,anchoPrev=window.innerWidth;window.addEventListener('resize',function(){if(window.innerWidth===anchoPrev)return;anchoPrev=window.innerWidth;clearTimeout(rz);rz=setTimeout(function(){if(D)pinta();},150);});
 if(EMBED&&!ENCASA){var p=document.createElement('div');p.className='pie-embed';p.innerHTML='Fuente: calentamientoglobal.es · datos AEMET · CC BY 4.0 · <a target="_top" id="pie-a" href="'+WEB+'">Ver en calentamientoglobal.es ↗</a>';document.body.appendChild(p);document.body.style.paddingBottom='34px';
  setInterval(function(){$('pie-a').href=enlace();},1000);}
 })();
