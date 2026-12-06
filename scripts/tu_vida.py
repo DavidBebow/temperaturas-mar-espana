@@ -261,6 +261,13 @@ def municipios() -> dict:
             "provincias": prov, "municipios": mun}
 
 
+def gancho(n: dict | None) -> dict | None:
+    """Lo que necesita el bloque «tu capital» de los municipios (plugin cg-tu-vida) para un nacido en 1975."""
+    if not n:
+        return None
+    return {k: n[k] for k in ("desde", "anios_infancia", "infancia", "hoy", "cambio", "casi_no_hay")}
+
+
 def main():
     SALIDA.mkdir(parents=True, exist_ok=True)
     capitales, excluidas = [], []
@@ -280,8 +287,7 @@ def main():
                           "tipo": d["estacion"]["tipo"],
                           "inicio": {m: v.get("inicio") for m, v in d["medidas"].items()},
                           "disponible": {m: v.get("disponible", False) for m, v in d["medidas"].items()},
-                          "nacido_1975": {m: (v.get("nacido_1975") or {}).get("infancia") for m, v in d["medidas"].items()} |
-                                         {f"{m}_hoy": (v.get("nacido_1975") or {}).get("hoy") for m, v in d["medidas"].items()}})
+                          "nacido_1975": {m: gancho(v.get("nacido_1975")) for m, v in d["medidas"].items()}})
         log(f"{slug:24} {d['estacion']['indicativo']:6} " + " ".join(
             f"{m}:{v.get('inicio')}" for m, v in d["medidas"].items()))
     capitales.sort(key=lambda c: unicodedata.normalize("NFD", c["ciudad"]).encode("ascii", "ignore").decode())
