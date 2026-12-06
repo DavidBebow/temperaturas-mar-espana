@@ -1,6 +1,6 @@
-# Vitoria cerró noviembre de 2026 con 11,1 °C de media: un mes que en 1961-1990 ocurría una vez cada 136 años y ahora es 6,9 veces más probable
+# Vitoria cerró noviembre de 2026 con 11,1 °C de media: un mes que en 1961-1990 ocurría una vez cada 142 años y ahora es 7,0 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 136 años en 1961-1990 y ahora una vez cada 20 años: es 6,9 veces más probable (intervalo 1,3-149). Serie: serie diaria de la celda de Vitoria del reanálisis ERA5.  
+**Dato:** Un mes así ocurría una vez cada 142 años en 1961-1990 y ahora una vez cada 20 años: es 7,0 veces más probable (intervalo 1,3-157). Serie: serie diaria de la celda de Vitoria del reanálisis ERA5.  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** provincial · **Territorio:** Vitoria  
 **Citabilidad:** media · **Exclusivo:** sí
@@ -14,7 +14,7 @@
 - **Método:** Compara la probabilidad del valor observado en el clima de 1961-1990 y en el de 1996-2025 de la misma serie (ventana de ±15 días, ajuste normal y GEV en la cola, intervalo del 90 % por remuestreo de años); el índice sale del cociente de probabilidad con los umbrales 1,5 · 2 · 3 · 4 · 5.
 
 ## Límites (decirlos antes de que los descubran)
-- La rareza compara dos climas observados (1961-1990 y 1996-2025) de la misma serie; no atribuye este día a una causa. Intervalo del 90 % por remuestreo de años: 1,3-149.
+- La rareza compara dos climas observados (1961-1990 y 1996-2025) de la misma serie; no atribuye este día a una causa. Intervalo del 90 % por remuestreo de años: 1,3-157.
 - Todavía no es récord ni percentil extremo de la serie: la noticia es lo que ha cambiado, no el valor.
 - Reanálisis ERA5 en una celda de ~25 km, no la estación oficial: la cifra oficial puede diferir; ERA5 anterior a 1979 es una retroextensión preliminar.
 
