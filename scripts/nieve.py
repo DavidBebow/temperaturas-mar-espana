@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nieve en España · calentamientoglobal.es  (v1.8.0: «¿Subo este fin de semana?» en Sierra Nevada)
+"""Nieve en España · calentamientoglobal.es  (v1.9.0: la nieve se estima a la altitud de cada punto, no a la de la celda del modelo)
 
 Qué hace
   Vigila la nieve en España con tres fuentes abiertas y gratuitas y con ellas escribe la página /nieve/ y una página
@@ -27,6 +27,7 @@ Salidas
   docs/nieve/aludes.json                            peligro de aludes: nivel de los boletines de AEMET vigentes (scripts/nieve_aludes.py)
   archivo/nieve/aludes_hist.csv                     una línea por boletín y emisión nueva (fecha, boletín, nivel máximo)
   archivo/nieve/aludes_crudo/                       texto de cada boletín (y respuesta de OpenData) cada vez que cambia
+  archivo/nieve/nieve_altitud.csv                   nieve nueva estimada a la altitud de cada punto, día a día (v1.9.0)
   docs/nieve/finde.json                             «¿Subo este fin de semana?» por macizo activado (scripts/nieve_finde.py)
   docs/nieve/og/<macizo>.png                        imagen de Open Graph de 1200×630 (Pillow), la que sirve el snippet de compartir
 
@@ -41,6 +42,13 @@ Modos
 
 Definiciones
   nieve caída         centímetros de nieve nueva (Open-Meteo pasa el agua equivalente a nieve con 7 cm por cada 10 mm)
+  nieve a la altitud  los modelos calculan la nieve a la altitud de su celda, que en la montaña queda cientos de metros
+                      por debajo de la cumbre: con la cota en 1.600 m dan 0 cm en un punto de 1.800 m. Desde la v1.9.0,
+                      en la previsión y en los últimos días, cada hora con precipitación en la que el punto queda en la
+                      cota de nieve o por encima cuenta como nieve (7 cm por cada 10 mm) y se toma el mayor de los dos
+                      valores (el del modelo y este). La mediana de los modelos de cada día pasado se guarda en
+                      archivo/nieve/nieve_altitud.csv y manda sobre ERA5 cuando ERA5 da menos (solo esta temporada y
+                      las siguientes: la serie histórica sigue siendo ERA5, homogénea)
   día de nieve        día con 1 cm o más de nieve caída
   espesor             máximo del día del espesor de nieve en el suelo
   temporada AAAA-AA   del 1 de agosto de AAAA al 31 de julio siguiente; cuenta si tiene el 95 % de los días
@@ -78,7 +86,7 @@ import nieve_puertos  # noqa: E402  (lector de las incidencias de la DGT)
 import nieve_aludes  # noqa: E402  (lector de los boletines de peligro de aludes de AEMET)
 import nieve_finde  # noqa: E402  (¿Subo este fin de semana?: veredicto por perfil de los macizos activados)
 
-VERSION = "1.8.0"
+VERSION = "1.9.0"
 RAIZ = Path(os.environ.get("CG_RAIZ") or Path(__file__).resolve().parent.parent)
 ARCHIVO = RAIZ / "archivo" / "nieve"
 ERA = ARCHIVO / "era5land"
@@ -87,6 +95,8 @@ SAT_HIST = ARCHIVO / "satelite_historico.csv"     # inviernos pasados (lo escrib
 CELDAS = ARCHIVO / "ims_celdas.json"
 GEOJSON = ARCHIVO / "provincias.geojson"
 CACHE_PREV = ARCHIVO / "prevision.json"
+ALTITUD_CSV = ARCHIVO / "nieve_altitud.csv"   # nieve nueva a la altitud del punto: fecha,punto,cm (solo días con nieve)
+CM_POR_MM = 0.7                               # la misma razón que usa Open-Meteo: 7 cm de nieve por cada 10 mm de agua
 SALIDA = RAIZ / "docs" / "nieve"
 PUBLICADO = SALIDA / "publicado.json"
 PUERTOS_JSON = SALIDA / "puertos.json"
@@ -614,14 +624,18 @@ def descargar_prevision() -> dict:
         if isinstance(r, dict):
             r = [r]
         for x, res in zip(trozo, r):
-            out["puntos"][x["id"]] = recortar_prevision(res)
+            out["puntos"][x["id"]] = recortar_prevision(res, x["alt"])
         time.sleep(15)   # cada lote pesa unas 120 peticiones: así no se pasa de 600 por minuto
     log(f"Previsión: {len(out['puntos'])} de {len(PUNTOS)} puntos")
     return out
 
 
-def recortar_prevision(res: dict) -> dict:
-    """De la respuesta de Open-Meteo, lo que hace falta por modelo y día: nieve, lluvia, máx, mín, cota y espesor."""
+def recortar_prevision(res: dict, alt: float | None = None) -> dict:
+    """De la respuesta de Open-Meteo, lo que hace falta por modelo y día: nieve, lluvia, máx, mín, cota y espesor.
+
+    «n» es la nieve nueva a la altitud del punto (alt): el mayor entre lo que da el modelo para su celda («nm») y la
+    precipitación de las horas en las que el punto queda en la cota de nieve o por encima, pasada a nieve.
+    """
     dd, hh = res.get("daily") or {}, res.get("hourly") or {}
     dias = dd.get("time") or []
     hts = hh.get("time") or []
@@ -636,19 +650,25 @@ def recortar_prevision(res: dict) -> dict:
         t8 = hh.get(f"temperature_850hPa_{mid}") or [None] * len(hts)
         hp = hh.get(f"precipitation_{mid}") or [None] * len(hts)
         sd = hh.get(f"snow_depth_{mid}") or [None] * len(hts)
-        cota, esp = {}, {}
+        cota, esp, na = {}, {}, {}
         for t, a, b, c, e in zip(hts, fl, t8, hp, sd):
             f = t[:10]
             if e is not None:
                 esp[f] = max(esp.get(f, 0.0), e * 100)
-            if c is None or c < 0.2:
+            if c is None or c <= 0:
                 continue
             iso = a if a is not None else (None if b is None else 1500 + 154 * b)
             if iso is None:
                 continue
+            if alt is not None and alt >= iso - 300:
+                na[f] = na.get(f, 0.0) + c * CM_POR_MM
+            if c < 0.2:
+                continue
             cota[f] = min(cota.get(f, 99999), iso - 300)
+        nm = [None if v is None else round(v, 1) for v in sf]
         out["m"][mid] = {
-            "n": [None if v is None else round(v, 1) for v in sf],
+            "n": [v if f not in na else round(max(v or 0.0, na[f]), 1) for f, v in zip(dias, nm)],
+            "nm": nm,
             "ll": [None if v is None else round(v, 1) for v in pr],
             "tx": [None if v is None else round(v, 1) for v in tx],
             "tn": [None if v is None else round(v, 1) for v in tn],
@@ -656,9 +676,48 @@ def recortar_prevision(res: dict) -> dict:
             "cota": [None if f not in cota else max(0, int(round(cota[f] / 100.0) * 100)) for f in dias],
             "esp": [None if f not in esp else round(esp[f], 1) for f in dias],
         }
-        if all(v is None for v in out["m"][mid]["n"]):
+        if all(v is None for v in nm):
             del out["m"][mid]
     return out
+
+
+def alt_leer() -> dict:
+    """{punto: {fecha: cm}}: nieve nueva estimada a la altitud del punto en los días pasados (solo días con nieve)."""
+    out = {}
+    if not ALTITUD_CSV.exists():
+        return out
+    with open(ALTITUD_CSV, encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            try:
+                out.setdefault(row["punto"], {})[row["fecha"]] = float(row["cm"])
+            except (KeyError, ValueError):
+                continue
+    return out
+
+
+def alt_actualizar(prev: dict) -> None:
+    """Guarda, de cada día ya pasado que trae la previsión (los 10 últimos y hoy), la mediana de los modelos de la nieve
+    a la altitud del punto. Lo último que dicen los modelos de un día sustituye a lo anterior; lo más viejo no se toca."""
+    datos = alt_leer()
+    n = 0
+    for pid, pv in (prev.get("puntos") or {}).items():
+        mio = datos.setdefault(pid, {})
+        for j, f in enumerate(pv.get("dias") or []):
+            if date.fromisoformat(f) > HOY:
+                continue
+            vs = [m["n"][j] for m in pv["m"].values() if j < len(m["n"]) and m["n"][j] is not None]
+            if not vs:
+                continue
+            v = round(st.median(vs), 1)
+            if v >= 0.1:
+                mio[f] = v
+                n += 1
+            else:
+                mio.pop(f, None)
+    filas = ["fecha,punto,cm"] + [f"{f},{pid},{v}" for pid in sorted(datos) for f, v in sorted(datos[pid].items())]
+    filas.sort(key=lambda z: (z != "fecha,punto,cm", z))
+    escribir(ALTITUD_CSV, "\n".join(filas) + "\n")
+    log(f"Nieve a la altitud del punto: {n} días con nieve en la ventana de la previsión")
 
 
 # --------------------------------------------------------------------------------------------------------- satélite
@@ -1009,6 +1068,9 @@ def acumulado(ns: list) -> list:
     return out
 
 
+ALTITUD = {}                      # {punto: {fecha: cm}}; lo rellena construir()
+
+
 def calcular_punto(p: dict, prev: dict) -> dict:
     serie = era_leer(p["id"])
     ts = series_temporada(serie)
@@ -1124,6 +1186,7 @@ def calcular_punto(p: dict, prev: dict) -> dict:
     es = list(t["e"][:ihoy + 1])
     ultimo_era = max((i for i, v in enumerate(ns) if v is not None), default=None)
     pv = (prev.get("puntos") or {}).get(p["id"])
+    est = ALTITUD.get(p["id"]) or {}     # nieve a la altitud del punto (mediana de los modelos), día a día
     provisional_desde = None
     if pv and "ecmwf_ifs025" in pv["m"]:
         m = pv["m"]["ecmwf_ifs025"]
@@ -1133,13 +1196,24 @@ def calcular_punto(p: dict, prev: dict) -> dict:
                 continue
             i = indice(d)
             if ns[i] is None and v is not None:
-                ns[i] = v
+                ns[i] = est.get(f, 0.0) if ALTITUD else v
                 provisional_desde = min(provisional_desde or f, f)
             if e is not None and (es[i] is None or i > (ultimo_era or -1)):
                 es[i] = e
+    # ERA5 calcula la nieve a la altitud de su celda (31 km): en la cumbre se queda corto. Donde la estimación a la
+    # altitud del punto da más, manda ella (solo en la temporada en curso; la serie histórica no se toca).
+    alt_dias = 0
+    for f, v in est.items():
+        d = date.fromisoformat(f)
+        if d > HOY or temporada_de(d) != ya:
+            continue
+        i = indice(d)
+        if i < len(ns) and v >= (ns[i] or 0.0):
+            ns[i] = v
+            alt_dias += 1     # días en los que la cifra es la estimación a la altitud del punto
     o = {"desde": date(ya, 8, 1).isoformat(), "hasta": HOY.isoformat(),
          "era_hasta": None if ultimo_era is None else fecha_de_indice_temp(ya, ultimo_era).isoformat(),
-         "provisional_desde": provisional_desde}
+         "provisional_desde": provisional_desde, "alt_dias": alt_dias}
     nn = [v or 0.0 for v in ns]
     o["acum"] = round(sum(nn), 1)
     o["serie"] = acumulado(nn)
@@ -2272,7 +2346,8 @@ def html_prov(px: dict) -> str:
         'agosto al 31 de julio, y «un año normal» es la media de 1991-92 a 2020-21. Los últimos días, que ERA5 tarda '
         'una semana en publicar, se completan con el análisis del ECMWF y se dan como provisionales. La superficie nevada '
         'es la del producto diario IMS de la NOAA (4 km), y la previsión, la de los modelos ECMWF, ICON, ARPEGE y GFS, que '
-        'se actualiza dos veces al día; la cota de nieve se estima 300 m por debajo de la isoterma de 0 °C. Las temporadas '
+        'se actualiza dos veces al día; la cota de nieve se estima 300 m por debajo de la isoterma de 0 °C. '
+        'Los modelos calculan la nieve a la altitud de su celda, que en la montaña queda por debajo de la cumbre: en la previsión y en los últimos días (desde diciembre de 2026) la estimamos a la altitud del punto, contando como nieve la precipitación de las horas en que el punto queda en la cota de nieve o por encima. Las temporadas '
         f'se pueden <a href="{PAGES}/nieve/{esc(px["slug"])}.csv">descargar en CSV</a> (CC BY 4.0, citando a '
         'calentamientoglobal.es y a Copernicus).</p>'
         f'<p>Sigue con <a href="/nieve/">la nieve en toda España</a>, <a href="/heladas/">las heladas</a>, '
@@ -2301,6 +2376,9 @@ def ssr_prov(px: dict, sat: dict) -> str:
         p.append(f"<li>Primera nevada: <b>aún no</b> (normal: {esc(dia_mes(mo['clima']['primera']))})</li>")
     if o.get("ultima") and o.get("ultima") != o.get("primera"):
         p.append(f"<li>Última nevada: <b>{esc(fd(o['ultima'], False))}</b></li>")
+    if o.get("alt_dias"):
+        p.append(f"<li>Nieve estimada a {esc(entero(mo['alt']))} m, la altitud de {esc(mo['nombre'])}: es una estimación "
+                 "de modelo, no una medición, y el satélite puede tardar unos días en verla</li>")
     sv = (sat.get("hoy") or {}).get(px["slug"])
     if sv is not None:
         sn = (sat.get("normal") or {}).get(px["slug"])
@@ -2424,7 +2502,8 @@ def resumen_macizos(xs: list, sat: dict) -> list:
         if not ps:
             continue
         con_esp = [x for x in ps if x["temporada"].get("esp") is not None]
-        top = max(con_esp, key=lambda x: x["temporada"]["esp"]) if con_esp else None
+        top = max(con_esp, key=lambda x: (x["temporada"]["esp"], x["temporada"].get("ult7") or 0)) if con_esp else None
+        u7 = max(ps, key=lambda x: x["temporada"].get("ult7") or 0)
         acs = [x["temporada"]["acum"] for x in ps]
         nos = [x["temporada"].get("normal") for x in ps if x["temporada"].get("normal") is not None]
         p7 = max(ps, key=lambda x: x["prevision"].get("total7") or 0)
@@ -2433,6 +2512,7 @@ def resumen_macizos(xs: list, sat: dict) -> list:
                                                      "normal": top["temporada"].get("esp_normal")},
                     "acum_media": round(st.mean(acs), 1), "normal_media": round(st.mean(nos), 1) if len(nos) == len(ps) else None,
                     "prev7": {"cm": p7["prevision"].get("total7") or 0, "donde": p7["nombre"]},
+                    "ult7": {"cm": u7["temporada"].get("ult7") or 0, "donde": u7["nombre"]},
                     "sat": (sat.get("hoy") or {}).get("m_" + m), "sat_normal": (sat.get("normal") or {}).get("m_" + m)})
     return out
 
@@ -2847,6 +2927,17 @@ def ssr_hub(pxs: list, xs: list, sat: dict, macs: list) -> str:
             lugares.append((pv["total7"], x))
     lugares.sort(key=lambda z: -z[0])
     p.append('<div class="cgnv-prev">')
+    caida = sorted([(x["temporada"].get("ult7") or 0, x) for x in xs if (x["temporada"].get("ult7") or 0) >= UMBRAL_DIA],
+                   key=lambda z: -z[0])
+    if caida:
+        p.append(f'<h2 class="cgnv-panel-h2">¿Dónde ha nevado? Los últimos 7 días</h2><p class="cgnv-psub">Nieve nueva en '
+                 f'{len(caida)} de los {len(xs)} puntos vigilados, estimada a la altitud de cada uno (modelo, no medición). '
+                 'Los de más nieve:</p><ul class="cgnv-chips">')
+        for v, x in caida[:14]:
+            u = x["temporada"].get("ultima")
+            p.append(f'<li class="cgnv-chip-n"><a href="/nieve/{esc(x["prov"])}/">{esc(x["nombre"])}</a> <b>{esc(cm(v))}</b>'
+                     + (f" · última, el {esc(fd(u, False))}" if u else "") + "</li>")
+        p.append("</ul>")
     if lugares:
         p.append(f"<h2 class=\"cgnv-panel-h2\">¿Dónde va a nevar? Los próximos 7 días</h2><p class=\"cgnv-psub\">Nieve nueva prevista en {len(lugares)}"
                  f" de los {len(xs)} puntos vigilados (mediana de los cuatro modelos). Los de más nieve:</p>"
@@ -2885,6 +2976,9 @@ def ssr_hub(pxs: list, xs: list, sat: dict, macs: list) -> str:
                     if m["normal_media"] is not None else "") + "</dd>")
         if m["sat"] is not None:
             p.append(f"<dt>Nevado hoy (satélite)</dt><dd>{esc(pct(m['sat']))}</dd>")
+        if m["ult7"]["cm"] >= UMBRAL_DIA:
+            p.append(f"<dt>Últimos 7 días</dt><dd>{esc(cm(m['ult7']['cm']))} <span style=\"color:#8fa9bd;font-weight:400\">"
+                     f"en {esc(m['ult7']['donde'])}</span></dd>")
         p.append(f"<dt>Próximos 7 días</dt><dd>{esc(cm(m['prev7']['cm']))}</dd></dl>"
                  f'<p class="cgnv-mac-a"><a href="{url}">Ver {esc(MACIZO_PAG[m["id"]]["corto"])} →</a> · '
                  f'<a href="{PAGES}/nieve/ficha.html?m={m["id"]}">Ficha para compartir</a></p></div>')
@@ -3106,7 +3200,7 @@ def html_macizo(m: dict, xs: list, pxs: list) -> str:
                'ERA5 de Copernicus (ECMWF) y el espesor, de ERA5-Land, día a día desde 1971; los últimos días, del análisis del ECMWF. La parte '
                'nevada del macizo es la del producto IMS de la NOAA (4 km) en un radio de unos 16 km alrededor de cada '
                'punto. La previsión es la mediana de ECMWF, ICON, ARPEGE y GFS; la cota de nieve, 300 m por debajo de la '
-               'isoterma de 0 °C. Datos en <a href="' + PAGES + '/nieve/fichas.json">JSON</a> (CC BY 4.0).</p>'
+               'isoterma de 0 °C. Los modelos calculan la nieve a la altitud de su celda, que en la montaña queda por debajo de la cumbre: en la previsión y en los últimos días (desde diciembre de 2026) la estimamos a la altitud del punto, contando como nieve la precipitación de las horas en que el punto queda en la cota de nieve o por encima. Datos en <a href="' + PAGES + '/nieve/fichas.json">JSON</a> (CC BY 4.0).</p>'
                + metodo_fd + '<p>Sigue con <a href="/nieve/">la nieve en toda España</a>' + "".join(
                    f', <a href="/nieve/{esc(sl)}/">la nieve en {esc(pr)}</a>' for sl, pr in provs) + ' o '
                '<a href="/heladas/">las heladas</a>.</p></div>')
@@ -3136,10 +3230,15 @@ def ssr_macizo(m: dict, xs: list, sat: dict) -> str:
             cab = ("Sin nieve", "ni el satélite la ve en el macizo ni ha caído nieve nueva esta semana; espesor del modelo bajo 1 cm")
         p.append(f'<p class="cgnv-hoy-v"><b>{esc(cab[0])}</b><span>{esc(cab[1])}</span></p><ul>')
     else:
-        p.append(f'<p class="cgnv-hoy-v"><b>{esc(cm(e["cm"]) if hay else "Sin nieve")}</b><span>'
-                 + (f'de nieve en el suelo en {esc(e["donde"])}, lo más alto que vigilamos' + (" (estimación del modelo)" if act else "")
-                    if hay else "en el suelo en ninguno de sus puntos, según el modelo")
-                 + "</span></p><ul>")
+        u7 = m.get("ult7") or {"cm": 0}
+        if not hay and u7["cm"] >= UMBRAL_DIA:
+            p.append(f'<p class="cgnv-hoy-v"><b>{esc(cm(u7["cm"]))}</b><span>de nieve nueva en los últimos 7 días en '
+                     f'{esc(u7["donde"])}, estimada a su altitud; el modelo no da espesor en el suelo</span></p><ul>')
+        else:
+            p.append(f'<p class="cgnv-hoy-v"><b>{esc(cm(e["cm"]) if hay else "Sin nieve")}</b><span>'
+                     + (f'de nieve en el suelo en {esc(e["donde"])}, lo más alto que vigilamos' + (" (estimación del modelo)" if act else "")
+                        if hay else "en el suelo en ninguno de sus puntos, según el modelo")
+                     + "</span></p><ul>")
     if hay and e.get("normal") is not None:
         p.append(f"<li>Lo normal en esta fecha allí: <b>{esc(cm(e['normal']))}</b></li>")
     p.append(f"<li>Nieve caída esta temporada (media del macizo): <b>{esc(cm(m['acum_media']))}</b>"
@@ -3677,6 +3776,8 @@ def simular() -> None:
 # ---------------------------------------------------------------------------------------------------------- principal
 def construir() -> tuple:
     prev = leer_json(CACHE_PREV, {})
+    ALTITUD.clear()
+    ALTITUD.update(alt_leer())
     xs = [calcular_punto(p, prev) for p in PUNTOS]
     xi = {x["id"]: x for x in xs}
     pxs = []
@@ -3724,6 +3825,7 @@ def main() -> None:
         prev = descargar_prevision()
         if len(prev["puntos"]) >= 0.8 * len(PUNTOS):
             escribir(CACHE_PREV, json.dumps(prev, separators=(",", ":")))
+            alt_actualizar(prev)
         else:
             log("Previsión incompleta: se mantiene la anterior")
     pxs, xs, sat, macs = construir()
