@@ -1,0 +1,60 @@
+name: Las estaciones de tu capital
+
+# «Las estaciones de tu capital» (scripts/estaciones_anio.py · v1.0.0 · 7-12-2026): cuánto se han movido las cuatro
+# estaciones térmicas del año en cada capital, con la serie diaria validada de AEMET (archivo/aemet_diario). Sin claves
+# ni APIs. Mensual (día 3, 08:35 UTC); en enero el periodo reciente avanza un año solo. A mano con «Run workflow».
+# Escribe docs/estaciones-anio/ (JSON y CSV por capital, index.json).
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "35 8 3 * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: estaciones-anio
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  estaciones-anio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Calcular
+        run: python scripts/estaciones_anio.py
+
+      - name: Probar
+        run: python scripts/tests/test_estaciones_anio.py
+
+      - name: Guardar
+        if: success()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A docs/estaciones-anio
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git commit -m "estaciones-anio: datos por capital $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase --autostash && git push && exit 0
+            echo "Push rechazado (intento $i), reintento en $((i*5)) s"
+            sleep $((i*5))
+          done
+          echo "No se pudo publicar tras 6 intentos"
+          exit 1

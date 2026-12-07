@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Las estaciones de tu capital · calentamientoglobal.es</title>
+<meta name="description" content="Cuánto se han movido el verano, el invierno, la primavera y el otoño en tu capital de provincia, con el termómetro de AEMET.">
+<!-- «Las estaciones de tu capital» · widget v1.0.0 · 7-12-2026 · datos: docs/estaciones-anio/*.json (scripts/estaciones_anio.py) -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbf8f4;--card:#fff;--line:#ece3d9;--ink:#1f1a17;--tx2:#4a423c;--mut:#6b625b;--ember:#cc4416;--link:#a8380f;
+ --ver:#cc4416;--inv:#2f6fb5;--pri:#d9b26a;--pri-t:#8a6a22;--oto:#8f5a24}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:1120px;margin:0 auto;padding:28px 18px 34px;display:flex;flex-direction:column;gap:32px}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;margin:0;letter-spacing:-.01em}
+a{color:var(--link)}
+.ey{font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--link)}
+header.top{display:flex;flex-direction:column;gap:12px}
+#titular{font-size:40px;line-height:1.12;font-weight:700;max-width:880px}
+#entradilla{margin:0;font-size:18.5px;line-height:1.5;color:var(--tx2);max-width:800px}
+.sel{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.sel label{font-size:14px;color:var(--tx2)}
+.sel select{font:15px Inter,sans-serif;padding:0 14px;min-height:44px;border:1px solid #d9cbbd;border-radius:10px;background:#fff;color:var(--ink)}
+.sel .est{font-size:13px;color:var(--mut)}
+.aviso{display:none;gap:10px;align-items:flex-start;background:#fff4e5;border:1px solid #f0d3a8;border-radius:12px;padding:12px 14px;max-width:800px}
+.aviso.on{display:flex}
+.aviso p{margin:0;font-size:14px;line-height:1.5;color:#5c3d0c}
+.main{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}
+figure.rueda{margin:0;flex:1 1 400px;display:flex;flex-direction:column;align-items:center;gap:12px}
+figure.rueda svg{width:100%;max-width:470px;height:auto}
+.ley{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center}
+.ley span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--tx2)}
+.ley i{width:11px;height:11px;border-radius:3px;display:inline-block}
+figcaption{font-size:13px;color:var(--mut);text-align:center;max-width:440px}
+.tarjetas{flex:1 1 440px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tj{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.tj .cab{display:flex;align-items:center;gap:9px}
+.tj .cab i{width:12px;height:12px;border-radius:3px}
+.tj .cab b{font-family:Poppins,sans-serif;font-weight:600;font-size:17px}
+.tj .cab em{margin-left:auto;font-style:normal;font-family:Poppins,sans-serif;font-weight:700;font-size:18px;white-space:nowrap}
+.tj .fe{font-size:14px;color:var(--tx2);line-height:1.5}
+.tj .nt{font-size:13px;color:var(--mut)}
+.caja{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+.clas-cab{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.clas-cab h2{font-size:22px}
+.clas-cab p{margin:4px 0 0;font-size:15px;color:var(--tx2)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;cursor:pointer;background:#fff;color:var(--tx2);border:1px solid #d9cbbd}
+.tabs button[aria-selected="true"]{color:#fff}
+.filas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;row-gap:7px}
+.fila{display:grid;grid-template-columns:178px minmax(0,1fr) 96px;align-items:center;gap:12px;border:0;background:none;padding:2px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:26px}
+.fila span.n{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fila.yo span.n{font-weight:700}
+.fila .b{height:12px;background:#f1e8de;border-radius:6px}
+.fila .b i{display:block;height:12px;border-radius:6px}
+.fila span.v{font-family:Poppins,sans-serif;font-weight:600;font-size:14px;text-align:right}
+.nota-clas{margin:14px 0 0;font-size:13px;color:var(--mut)}
+.reu{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.reu h2{font-size:18px;margin-right:8px}
+.reu a,.reu button{font:600 14px Inter,sans-serif;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:10px;border:1px solid #d9cbbd;background:#fff;color:var(--ink);text-decoration:none;cursor:pointer}
+.cp{display:none;margin-top:12px}.cp.on{display:block}
+.cp textarea{width:100%;min-height:96px;font:13px/1.45 ui-monospace,Menlo,monospace;border:1px solid #d9cbbd;border-radius:10px;padding:10px;background:#fff;color:var(--ink)}
+.cp button{margin-top:8px;font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #d9cbbd;background:#fff;cursor:pointer}
+.cp .ok{font-size:13px;color:#2f7a3a;margin-left:8px}
+.met{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.met h2{font-size:18px;margin-bottom:6px}
+.met p,.met li{font-size:14px;line-height:1.6;color:var(--tx2);margin:0 0 6px}
+.met ul{margin:0;padding-left:18px}
+.err{padding:30px;text-align:center;color:var(--tx2)}
+.pie-embed{position:fixed;left:0;right:0;bottom:0;height:34px;background:rgba(251,248,244,.97);border-top:1px solid var(--line);font-size:12.5px;color:var(--tx2);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;white-space:nowrap;overflow:hidden}
+@media (max-width:760px){
+ #app{padding:20px 14px 28px;gap:26px}
+ #titular{font-size:28px}
+ #entradilla{font-size:16.5px}
+ .tarjetas{grid-template-columns:minmax(0,1fr)}
+ .filas{grid-template-columns:minmax(0,1fr)}
+ .fila{grid-template-columns:118px minmax(0,1fr) 92px}
+ .met{grid-template-columns:minmax(0,1fr)}
+ .caja{padding:18px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+ <div class="ey">Las estaciones de tu capital</div>
+ <h1 id="titular">Cargando…</h1>
+ <p id="entradilla"></p>
+ <div class="sel">
+  <label for="capital">Elige tu capital</label>
+  <select id="capital"></select>
+  <span class="est" id="est"></span>
+ </div>
+ <div class="aviso" id="aviso" role="note">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a5a12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+  <p id="aviso-t"></p>
+ </div>
+</header>
+
+<section class="main">
+ <figure class="rueda">
+  <div id="rueda" style="width:100%;display:flex;justify-content:center"></div>
+  <div class="ley"><span><i style="background:var(--inv)"></i>Invierno</span><span><i style="background:var(--pri)"></i>Primavera</span><span><i style="background:var(--ver)"></i>Verano</span><span><i style="background:var(--oto)"></i>Otoño</span></div>
+  <figcaption id="cap-rueda"></figcaption>
+ </figure>
+ <div class="tarjetas" id="tarjetas"></div>
+</section>
+
+<section class="caja" id="clas">
+ <div class="clas-cab">
+  <div><h2>¿Y en las demás capitales?</h2><p id="clas-preg"></p></div>
+  <div class="tabs" role="tablist" aria-label="Estación del año" id="tabs"></div>
+ </div>
+ <div class="filas" id="filas"></div>
+ <p class="nota-clas" id="clas-nota"></p>
+</section>
+
+<section class="caja">
+ <div class="reu">
+  <h2>Reutilizar</h2>
+  <a id="r-csv" href="#" download>Descargar datos (CSV)</a>
+  <button type="button" id="r-ins">Insertar en tu web</button>
+  <button type="button" id="r-cit">Cómo citarlo</button>
+ </div>
+ <div class="cp" id="c-ins"><textarea id="t-ins" readonly aria-label="Código para insertar"></textarea><button type="button" data-copia="t-ins">Copiar código</button><span class="ok" hidden>Copiado</span></div>
+ <div class="cp" id="c-cit"><textarea id="t-cit" readonly aria-label="Cita"></textarea><button type="button" data-copia="t-cit">Copiar cita</button><span class="ok" hidden>Copiada</span></div>
+</section>
+
+<section class="met">
+ <div><h2>Cómo se calcula</h2><p id="m-metodo"></p><p>Primavera y otoño son lo que queda entre medias. Se compara la fecha media de cada periodo; la duración del verano es la media de la de cada año, y la del invierno sale de sus fechas medias de inicio y fin.</p></div>
+ <div><h2>De dónde salen los datos</h2><p id="m-fuente"></p>
+  <ul>
+   <li>Es una estación, no la provincia entera: su emplazamiento (aeropuerto, ciudad, costa) influye en las cifras.</li>
+   <li>Los años sin datos suficientes se dejan fuera; no se rellenan.</li>
+   <li>La media de 31 días suaviza los episodios cortos: una ola de calor de una semana en mayo no adelanta por sí sola el verano.</li>
+  </ul></div>
+</section>
+</div>
+<script>
+(function(){
+'use strict';
+var BASE='https://davidbebow.github.io/temperaturas-mar-espana/estaciones-anio/';
+var WEB='https://calentamientoglobal.es/estaciones-del-ano/';
+var GA4='G-9NCKRTBW58';
+var Q=new URLSearchParams(location.search);
+var EMBED=Q.get('embed')==='1';
+var $=function(i){return document.getElementById(i);};
+var IDX=null,D=null,cache={};
+var st={c:(Q.get('c')||'madrid').toLowerCase(),t:'verano'};
+var COL={invierno:'#2f6fb5',primavera:'#d9b26a',verano:'#cc4416',otono:'#8f5a24'};
+var TXT={invierno:'#2f6fb5',primavera:'#8a6a22',verano:'#cc4416',otono:'#8f5a24'};
+var NOM={verano:'Verano',invierno:'Invierno',primavera:'Primavera',otono:'Otoño'};
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function signo(n){return n>0?'+'+n:(n<0?'−'+Math.abs(n):'0');}
+function dias(n){n=Math.abs(n);return n+(n===1?' día':' días');}
+function per(p){return p[0]+'-'+p[1];}
+
+// ---------- rueda ----------
+function pt(c,r,doy){var a=(doy/365*360-90)*Math.PI/180;return [c+r*Math.cos(a),c+r*Math.sin(a)];}
+function arco(c,r0,r1,a,b){
+ a=((a%365)+365)%365;b=((b%365)+365)%365;if(b<a)b+=365;
+ var g=(b-a)/365*360>180?1:0,p0=pt(c,r1,a),p1=pt(c,r1,b),p2=pt(c,r0,b),p3=pt(c,r0,a);
+ return 'M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+' A'+r1+' '+r1+' 0 '+g+' 1 '+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' L'+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+' A'+r0+' '+r0+' 0 '+g+' 0 '+p3[0].toFixed(1)+' '+p3[1].toFixed(1)+'Z';
+}
+function anillo(c,r0,r1,f){
+ var s=[['invierno',f.ii,f.if],['primavera',f.if,f.vi],['verano',f.vi,f.vf],['otono',f.vf,f.ii]];
+ return s.map(function(x){return '<path d="'+arco(c,r0,r1,x[1],x[2])+'" fill="'+COL[x[0]]+'" stroke="#fff" stroke-width="2"></path>';}).join('');
+}
+function rueda(d){
+ var e=d.estaciones,S=460,c=S/2,R=c-30;
+ var f=function(k){return {vi:e.verano.inicio[k],vf:e.verano.fin[k],ii:e.invierno.inicio[k],if:e.invierno.fin[k]};};
+ var h='<svg viewBox="0 0 '+S+' '+S+'" role="img" aria-label="Rueda del año de '+esc(d.ciudad)+': anillo exterior '+per(d.periodos.antes)+', anillo interior '+per(d.periodos.ahora)+'">';
+ h+=anillo(c,R-38,R,f('antes'))+anillo(c,R-84,R-46,f('ahora'));
+ for(var m=0;m<12;m++){var doy=Math.round(new Date(Date.UTC(2001,m,1))/864e5-new Date(Date.UTC(2001,0,1))/864e5);
+  var a=pt(c,R+2,doy),b=pt(c,R+10,doy),t=pt(c,R+20,doy+15);
+  h+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="#9a8f86" stroke-width="1"></line>';
+  h+='<text x="'+t[0].toFixed(1)+'" y="'+t[1].toFixed(1)+'" font-size="12" fill="#6b625b" text-anchor="middle" dominant-baseline="middle" font-family="Inter,sans-serif">'+MES[m]+'</text>';}
+ h+='<text x="'+c+'" y="'+(c-8)+'" font-size="13" fill="#6b625b" text-anchor="middle" font-family="Inter,sans-serif">fuera: '+per(d.periodos.antes)+'</text>';
+ h+='<text x="'+c+'" y="'+(c+13)+'" font-size="13" fill="#6b625b" text-anchor="middle" font-family="Inter,sans-serif">dentro: '+per(d.periodos.ahora)+'</text></svg>';
+ return h;
+}
+
+// ---------- textos ----------
+function frIni(n){return n<0?dias(n)+' antes':(n>0?dias(n)+' después':'el mismo día');}
+function titular(d){
+ var v=d.estaciones.verano.duracion.cambio,p=per(d.periodos.antes);
+ if(v>0)return 'En '+d.ciudad+', el verano dura hoy '+dias(v)+' más que en '+p;
+ if(v<0)return 'En '+d.ciudad+', el verano dura hoy '+dias(v)+' menos que en '+p;
+ return 'En '+d.ciudad+', el verano dura hoy lo mismo que en '+p;
+}
+function entradilla(d){
+ var e=d.estaciones,o=[];
+ o.push('Empieza '+frIni(e.verano.inicio.cambio)+' y acaba '+frIni(e.verano.fin.cambio)+'.');
+ var i=e.invierno.duracion.cambio;
+ o.push(i<0?'El invierno se ha encogido '+dias(i)+'.':(i>0?'El invierno dura '+dias(i)+' más.':'El invierno dura lo mismo.'));
+ var pd=e.primavera.duracion.cambio,od=e.otono.duracion.cambio;
+ if(Math.abs(pd)<=5&&Math.abs(od)<=5)o.push('Primavera y otoño duran casi lo mismo: se han desplazado.');
+ return o.join(' ');
+}
+function tarjeta(k,d){
+ var e=d.estaciones[k],dc=e.duracion.cambio,nota;
+ if(k==='verano')nota='empieza '+frIni(e.inicio.cambio)+' y acaba '+frIni(e.fin.cambio);
+ else if(k==='invierno')nota='empieza '+frIni(e.inicio.cambio)+' y acaba '+frIni(e.fin.cambio);
+ else if(Math.abs(dc)<=5)nota='dura casi lo mismo, pero llega '+frIni(e.inicio.cambio);
+ else nota='llega '+frIni(e.inicio.cambio)+' y se va '+frIni(e.fin.cambio);
+ var big=(k==='primavera'||k==='otono')&&Math.abs(dc)<=5?(e.inicio.cambio<0?dias(e.inicio.cambio)+' antes':(e.inicio.cambio>0?dias(e.inicio.cambio)+' después':'igual')):signo(dc)+(Math.abs(dc)===1?' día':' días');
+ return '<div class="tj"><div class="cab"><i style="background:'+COL[k]+'"></i><b>'+NOM[k]+'</b><em style="color:'+TXT[k]+'">'+big+'</em></div>'+
+  '<div class="fe">Antes ('+per(d.periodos.antes)+'): '+e.inicio.antes_txt+' – '+e.fin.antes_txt+'<br>Ahora ('+per(d.periodos.ahora)+'): <strong>'+e.inicio.ahora_txt+' – '+e.fin.ahora_txt+'</strong></div>'+
+  '<div class="nt">'+Math.round(e.duracion.antes)+' → '+Math.round(e.duracion.ahora)+' días · '+nota+'</div></div>';
+}
+
+// ---------- clasificación ----------
+var PREG={verano:'Días que ha ganado el verano',invierno:'Días que ha perdido el invierno',primavera:'Cuántos días antes llega la primavera',otono:'Cuántos días después llega el otoño'};
+function valTxt(t,v){
+ if(t==='verano'||t==='invierno')return signo(v)+' días';
+ return Math.abs(v)+(v<=0?' antes':' después');
+}
+function clasif(){
+ var ls=IDX.capitales.filter(function(c){return c.tipo==='larga';}).map(function(c){return {slug:c.slug,ciudad:c.ciudad,v:c[st.t]};});
+ ls.sort(function(a,b){return Math.abs(b.v)-Math.abs(a.v)||a.ciudad.localeCompare(b.ciudad,'es');});
+ var mx=Math.max.apply(null,ls.map(function(x){return Math.abs(x.v);}))||1,claro={verano:'#e0a07f',invierno:'#8fb2dc',primavera:'#e6cc96',otono:'#c49a6c'}[st.t];
+ $('clas-preg').textContent=PREG[st.t]+', '+per(IDX.capitales.filter(function(c){return c.tipo==='larga';})[0].periodos.antes)+' frente a '+per(IDX.capitales.filter(function(c){return c.tipo==='larga';})[0].periodos.ahora)+'.';
+ $('tabs').innerHTML=['verano','invierno','primavera','otono'].map(function(t){var on=t===st.t;return '<button type="button" role="tab" data-t="'+t+'" aria-selected="'+on+'"'+(on?' style="background:'+TXT[t]+';border-color:'+TXT[t]+'"':'')+'>'+NOM[t]+'</button>';}).join('');
+ $('filas').innerHTML=ls.map(function(x){var yo=x.slug===st.c;return '<button type="button" class="fila'+(yo?' yo':'')+'" data-c="'+x.slug+'" aria-label="'+esc(x.ciudad)+': '+valTxt(st.t,x.v)+'"><span class="n">'+esc(x.ciudad)+'</span><span class="b"><i style="width:'+Math.round(Math.abs(x.v)/mx*100)+'%;background:'+(yo?TXT[st.t]:claro)+'"></i></span><span class="v" style="color:'+TXT[st.t]+'">'+valTxt(st.t,x.v)+'</span></button>';}).join('');
+ var cortas=IDX.capitales.filter(function(c){return c.tipo==='corta';}).map(function(c){return c.ciudad;});
+ var n=(D&&D.tipo==='corta')?D.ciudad+' no está en la lista porque su termómetro tiene años completos desde '+D.periodos.antes[0]+' y no se puede comparar con 1961-1990. ':'';
+ $('clas-nota').textContent=n+'Están las '+ls.length+' capitales con termómetro en 1961-1990. Con serie más corta, cada una en su página: '+cortas.join(', ')+'. Sin serie: '+IDX.excluidas.map(function(e){return e.ciudad;}).join(', ')+'. Pulsa una capital para verla.';
+ document.querySelectorAll('#tabs button').forEach(function(b){b.addEventListener('click',function(){st.t=b.dataset.t;clasif();alto();});});
+ document.querySelectorAll('#filas .fila').forEach(function(b){b.addEventListener('click',function(){elige(b.dataset.c).then(function(){avisaPadre(true);try{$('app').scrollIntoView({block:'start'});}catch(e){}});});});
+}
+
+// ---------- pintar ----------
+function pinta(){
+ var d=D;
+ $('titular').textContent=titular(d);
+ $('entradilla').textContent=entradilla(d);
+ $('est').textContent='Estación de AEMET: '+d.estacion.nombre+(d.estacion.tipo==='referencia'?' (de referencia)':'')+' · '+per(d.periodos.antes)+' frente a '+per(d.periodos.ahora);
+ if(d.tipo==='corta'){$('aviso-t').innerHTML='<strong>Serie corta.</strong> El termómetro de '+esc(d.ciudad)+' tiene años completos desde '+d.periodos.antes[0]+', así que comparamos sus primeros 15 años ('+per(d.periodos.antes)+') con los últimos 15 ('+per(d.periodos.ahora)+'). No se puede comparar con las capitales que miden desde 1961.';$('aviso').classList.add('on');}
+ else $('aviso').classList.remove('on');
+ $('rueda').innerHTML=rueda(d);
+ $('cap-rueda').textContent='El año da la vuelta como un reloj, con enero arriba. Anillo de fuera: cómo era el año en '+per(d.periodos.antes)+'. Anillo de dentro: cómo es en '+per(d.periodos.ahora)+'.';
+ $('tarjetas').innerHTML=['verano','invierno','primavera','otono'].map(function(k){return tarjeta(k,d);}).join('');
+ clasif();
+ var u=d.umbrales;
+ $('m-metodo').textContent='Son estaciones térmicas, no de calendario. En '+d.ciudad+' es «tiempo de verano» cuando la media de 31 días pasa de '+String(u.verano).replace('.',',')+' °C, lo que en '+per(d.periodos.antes)+' solo ocurría uno de cada cuatro días, y «tiempo de invierno» cuando baja de '+String(u.invierno).replace('.',',')+' °C. El verano va del primer al último día del año por encima; el invierno, del primer día por debajo desde agosto al último de la primera mitad del año siguiente.';
+ $('m-fuente').innerHTML='AEMET, valores climatológicos diarios validados de la estación <b>'+esc(d.estacion.nombre)+'</b> ('+esc(d.estacion.indicativo)+')'+(d.estacion.tipo==='referencia'?', estación de referencia de '+esc(d.provincia):'')+', con datos desde '+d.estacion.desde+' y hasta '+d.cierre+'. Cálculo de calentamientoglobal.es · CC BY 4.0.';
+ $('r-csv').href=BASE+d.slug+'.csv';$('r-csv').setAttribute('download','estaciones-'+d.slug+'.csv');
+ var url=enlace();
+ $('t-ins').value='<iframe src="'+BASE+'?c='+d.slug+'&embed=1" width="100%" height="1700" style="border:0" loading="lazy" title="Las estaciones del año en '+d.ciudad+' · calentamientoglobal.es"></iframe><p style="font:13px/1.4 sans-serif;margin:6px 0 0">Gráfico: <a href="'+url+'">Las estaciones del año en '+d.ciudad+' · CalentamientoGlobal.es</a> · datos AEMET · CC BY 4.0</p>';
+ $('t-cit').value='CalentamientoGlobal.es ('+new Date().getFullYear()+'). Las estaciones de tu capital: '+d.ciudad+', con datos diarios de AEMET (estación '+d.estacion.nombre+'). '+url+' · consultado el '+new Date().toLocaleDateString('es-ES')+' · CC BY 4.0';
+ alto();
+}
+function enlace(){return WEB+'?c='+st.c;}
+
+// ---------- eventos (GA4) y comunicación con la página ----------
+var PADRE='';try{PADRE=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:(document.referrer?new URL(document.referrer).origin:'');}catch(e){}
+var ENCASA=/^https:\/\/(www\.)?calentamientoglobal\.es$/.test(PADRE);
+if(ENCASA){var ey=document.querySelector('.ey');if(ey)ey.style.display='none';}
+var gtagListo=false;
+function evento(accion,formato){
+ var msg={cg:'reutilizar',accion:accion,herramienta:'estaciones-anio',formato:formato||'',pagina:WEB,capital:st.c};
+ try{if(parent!==window)parent.postMessage(msg,'*');}catch(e){}
+ if(!ENCASA){
+  if(!gtagListo){gtagListo=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};
+   gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+   gtag('js',new Date());gtag('config',GA4,{send_page_view:false,page_location:WEB,page_title:'Las estaciones de tu capital',storage:'none'});
+   var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA4;document.head.appendChild(s);}
+  var N={descarga:'descarga_datos',insertar:'insertar_copiado',citar:'cita_copiada'};
+  gtag('event',N[accion]||accion,{herramienta:'estaciones-anio',formato:formato||'',pagina_herramienta:WEB,sitio_externo:PADRE?PADRE.replace(/^https?:\/\//,''):'directo'});
+ }
+}
+function avisaPadre(u){try{if(parent!==window)parent.postMessage({cgEstaciones:{c:st.c,usuario:!!u}},'*');}catch(e){}}
+var tAlto=0;function alto(){clearTimeout(tAlto);tAlto=setTimeout(function(){try{if(parent!==window){var h=Math.ceil($('app').getBoundingClientRect().height)+(EMBED&&!ENCASA?40:6);parent.postMessage({cgIframeH:h},'*');}}catch(e){}},60);}
+window.addEventListener('message',function(ev){try{var m=ev.data&&ev.data.cgEstacionesElige;if(m&&IDX&&m!==st.c)elige(String(m));}catch(e){}});
+
+// ---------- carga ----------
+function carga(slug){
+ if(cache[slug])return Promise.resolve(cache[slug]);
+ return fetch(slug+'.json?v='+(IDX&&IDX.generado||'')).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){cache[slug]=d;return d;});
+}
+function elige(slug){
+ var ok=IDX.capitales.some(function(c){return c.slug===slug;});if(!ok)slug='madrid';
+ st.c=slug;$('capital').value=slug;
+ return carga(slug).then(function(d){D=d;pinta();});
+}
+fetch('index.json?v='+Date.now().toString().slice(0,-5)).then(function(r){return r.json();}).then(function(ix){
+ IDX=ix;
+ $('capital').innerHTML=ix.capitales.map(function(c){return '<option value="'+c.slug+'">'+esc(c.ciudad)+(c.ciudad!==c.provincia&&c.provincia.indexOf(c.ciudad)<0?' ('+esc(c.provincia)+')':'')+'</option>';}).join('');
+ return elige(st.c).then(function(){avisaPadre(false);});
+}).catch(function(){$('app').innerHTML='<div class="err">No se han podido cargar los datos. Vuelve a intentarlo en un momento.</div>';});
+
+$('capital').addEventListener('change',function(e){elige(e.target.value).then(function(){avisaPadre(true);});});
+$('r-csv').addEventListener('click',function(){evento('descarga','csv');});
+$('r-ins').addEventListener('click',function(){$('c-ins').classList.toggle('on');$('c-cit').classList.remove('on');alto();});
+$('r-cit').addEventListener('click',function(){$('c-cit').classList.toggle('on');$('c-ins').classList.remove('on');alto();});
+document.querySelectorAll('[data-copia]').forEach(function(b){b.addEventListener('click',function(){
+ var t=$(b.dataset.copia),ok=b.nextElementSibling,hecho=function(){ok.hidden=false;setTimeout(function(){ok.hidden=true;},2000);};
+ evento(b.dataset.copia==='t-ins'?'insertar':'citar');
+ if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(hecho,function(){t.select();document.execCommand('copy');hecho();});else{t.select();document.execCommand('copy');hecho();}
+});});
+var anchoPrev=window.innerWidth;window.addEventListener('resize',function(){if(window.innerWidth===anchoPrev)return;anchoPrev=window.innerWidth;alto();});
+if(EMBED&&!ENCASA){var p=document.createElement('div');p.className='pie-embed';p.innerHTML='Fuente: calentamientoglobal.es · datos AEMET · CC BY 4.0 · <a target="_top" id="pie-a" href="'+WEB+'">Ver en calentamientoglobal.es ↗</a>';document.body.appendChild(p);document.body.style.paddingBottom='34px';
+ setInterval(function(){$('pie-a').href=enlace();},1000);}
+})();
+</script>
+</body>
+</html>
