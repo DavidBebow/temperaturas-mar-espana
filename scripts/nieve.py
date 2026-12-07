@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Nieve en España · calentamientoglobal.es  (v1.9.0: la nieve se estima a la altitud de cada punto, no a la de la celda del modelo)
+"""Nieve en España · calentamientoglobal.es  (v2.0.0: cada página abre con la respuesta en una frase, el perfil con la cota y dos semanas de un vistazo)
 
 Qué hace
   Vigila la nieve en España con tres fuentes abiertas y gratuitas y con ellas escribe la página /nieve/ y una página
@@ -86,7 +86,7 @@ import nieve_puertos  # noqa: E402  (lector de las incidencias de la DGT)
 import nieve_aludes  # noqa: E402  (lector de los boletines de peligro de aludes de AEMET)
 import nieve_finde  # noqa: E402  (¿Subo este fin de semana?: veredicto por perfil de los macizos activados)
 
-VERSION = "1.9.0"
+VERSION = "2.0.0"
 RAIZ = Path(os.environ.get("CG_RAIZ") or Path(__file__).resolve().parent.parent)
 ARCHIVO = RAIZ / "archivo" / "nieve"
 ERA = ARCHIVO / "era5land"
@@ -1220,6 +1220,16 @@ def calcular_punto(p: dict, prev: dict) -> dict:
     o["dias"] = sum(1 for v in nn if v >= UMBRAL_DIA)
     o["ult7"] = round(sum(nn[-7:]), 1)
     o["ult1"] = round(nn[-1], 1) if nn else 0.0
+    d7 = [fecha_de_indice_temp(ya, i).isoformat() for i in range(max(0, len(nn) - 7), len(nn))]
+    o["dias7"] = [[f, round(nn[indice(date.fromisoformat(f))], 1)] for f in d7]
+    c7 = []
+    for f in d7:    # cota de nieve de cada día pasado: mediana de los modelos (solo si precipitó)
+        cs = []
+        if pv and f in pv["dias"]:
+            j = pv["dias"].index(f)
+            cs = [m["cota"][j] for m in pv["m"].values() if j < len(m.get("cota") or []) and m["cota"][j] is not None]
+        c7.append(int(st.median(cs)) // 100 * 100 if cs else None)
+    o["cota7"] = c7
     o["esp"] = next((round(v, 0) for v in reversed(es) if v is not None), None)
     o["esp_serie"] = [None if v is None else round(v, 0) for v in es]
     ult = max((i for i, v in enumerate(nn) if v >= UMBRAL_DIA), default=None)
@@ -1620,19 +1630,48 @@ font:17px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Aria
 .cgnv-svg text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .cgnv-m{display:none}
 .cgnv-panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:40px;
-grid-template-areas:"intro hoy" "pt pt" "cifras cifras" "prev prev" "graf graf";grid-template-rows:repeat(5,auto);grid-auto-rows:0;
+grid-template-areas:"intro intro" "hoy hoy" "cifras cifras" "pt pt" "prev prev" "graf graf";grid-template-rows:repeat(6,auto);grid-auto-rows:0;
 background:radial-gradient(1100px 520px at 88% -12%,#1d4a6e 0,#0c2133 58%);color:var(--p-txt);border-radius:28px;padding:40px 44px 38px}
 .cgnv-panel a{color:var(--p-cristal)}.cgnv-panel a:hover{color:#fff}
 .cgnv-intro{grid-area:intro;align-self:end}
 .cgnv-migas{font-size:14px;color:var(--p-mut);margin:0 0 16px}.cgnv-migas a{color:var(--p-mut);text-decoration:none}
 .cgnv-migas a:hover{text-decoration:underline;color:#fff}.cgnv-migas span{margin:0 6px;opacity:.6}
-.cgnv h1{font-size:50px;line-height:1.02;letter-spacing:-.025em;font-weight:760;margin:0 0 18px;color:#fff}
-.cgnv h1 span{display:block;font-size:.5em;line-height:1.15;font-weight:560;letter-spacing:-.01em;color:#9fd2f3;margin-top:8px}
+.cgnv h1{font-size:30px;line-height:1.15;letter-spacing:-.01em;font-weight:700;margin:0;color:#9fd2f3}
+.cgnv h1 span{display:block;font-size:16px;line-height:1.4;font-weight:400;letter-spacing:0;color:var(--p-mut);margin-top:4px}
 .cgnv .lede{font-size:18.5px;line-height:1.55;margin:0;color:var(--p-sub);max-width:36em}
 .cgnv-panel .cg-ssr-slot,.cgnv-panel .cgnv-dia{display:contents}
 .cg-ssr-slot{visibility:hidden;font-size:0;line-height:0}
-.cg-ssr-slot .cgnv-hoy,.cg-ssr-slot .cgnv-pt,.cg-ssr-slot .cgnv-cifras,.cg-ssr-slot .cgnv-prev,.cg-ssr-slot .cgnv-graf-p,.cg-ssr-slot .cgnv-top,.cg-ssr-slot .cgnv-macs{visibility:visible;font-size:17px;line-height:1.55}
-.cgnv-hoy{grid-area:hoy;align-self:end;background:rgba(255,255,255,.06);border:1px solid rgba(191,230,255,.16);border-radius:22px;padding:22px 24px}
+.cg-ssr-slot .cgnv-vis,.cg-ssr-slot .cgnv-hoy,.cg-ssr-slot .cgnv-pt,.cg-ssr-slot .cgnv-cifras,.cg-ssr-slot .cgnv-prev,.cg-ssr-slot .cgnv-graf-p,.cg-ssr-slot .cgnv-top,.cg-ssr-slot .cgnv-macs{visibility:visible;font-size:17px;line-height:1.55}
+.cgnv-hoy{grid-area:hoy;margin-top:16px}
+.cgnv .cgnv-hoy .cgnv-resp{font-family:"Bricolage Grotesque",-apple-system,"Segoe UI",sans-serif;font-size:44px;line-height:1.08;font-weight:760;letter-spacing:-.02em;color:#fff;margin:0 0 12px;max-width:22em}
+.cgnv .cgnv-hoy .cgnv-resp-s{font-size:19px;line-height:1.5;color:var(--p-sub);margin:0 0 22px;max-width:42em}
+.cgnv-est{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cgnv-est-c{background:var(--p-cel);border-radius:18px;padding:18px 20px}
+.cgnv-est-e{display:block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--p-mut)}
+.cgnv-est-t{display:block;font-family:"Bricolage Grotesque",-apple-system,"Segoe UI",sans-serif;font-size:28px;line-height:1.12;font-weight:760;color:#fff;margin:6px 0}
+.cgnv-est-d{display:block;font-size:15px;line-height:1.45;color:var(--p-sub)}
+.cgnv .cgnv-hoy .cgnv-sello{font-size:13.5px;line-height:1.5;color:var(--p-mut);margin:16px 0 0;max-width:none}
+.cgnv-vis{grid-area:cifras;margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.cgnv-perfil,.cgnv-tira{background:var(--p-hondo);border-radius:22px;padding:22px 24px 18px}
+.cgnv-perfil{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px 32px;align-items:center}
+.cgnv-perfil .cgnv-panel-h2,.cgnv-tira .cgnv-panel-h2{grid-column:1/-1;margin:0 0 4px}
+.cgnv-perfil-l{display:block;margin:0 0 14px}
+.cgnv-perfil-l b{display:block;font-family:"Bricolage Grotesque",-apple-system,"Segoe UI",sans-serif;font-size:21px;line-height:1.2;font-weight:720;color:#fff}
+.cgnv-perfil-l span{display:block;font-size:15.5px;line-height:1.5;color:var(--p-sub);margin-top:2px}
+.cgnv .cgnv-vis .cgnv-pie{font-size:13.5px;line-height:1.5;color:var(--p-mut);margin:10px 0 0;max-width:none}
+.cgnv .cgnv-vis .cgnv-psub{font-size:15px;line-height:1.5;color:var(--p-sub);margin:12px 0 0;max-width:none}
+.cgnv-tira-w{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cgnv-tira-g{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;min-width:640px;margin-top:8px}
+.cgnv-tira-c{display:block;text-align:center}
+.cgnv-tira-v{display:block;height:20px;font-size:13px;font-weight:700;color:var(--p-txt)}
+.cgnv-tira-b{display:flex;align-items:flex-end;height:68px;border-radius:10px;background:#11293d;overflow:hidden}
+.cgnv-tira-b span{display:block;width:100%;background:var(--p-cristal)}
+.cgnv-tira-d{display:block;font-size:13px;color:var(--p-mut);margin-top:6px}
+.cgnv-tira-hoy .cgnv-tira-b{box-shadow:inset 0 0 0 2px var(--p-brasa)}.cgnv-tira-hoy .cgnv-tira-d{color:var(--p-brasa);font-weight:700}
+.cgnv-tira-fut .cgnv-tira-b span{background:#6fb1de}
+.cgnv .cgnv-ceja{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#a33a17;margin:56px 0 0}
+.cgnv .cgnv-ceja+h2{margin-top:6px}
+.cgnv .cgnv-lede2{font-size:16px;line-height:1.6;color:var(--gris);margin:18px 0 0;max-width:70ch}
 .cgnv .cgnv-hoy h2{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;font-weight:500;letter-spacing:0;color:var(--p-mut);margin:0}
 .cgnv .cgnv-hoy-v{margin:4px 0 8px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
 .cgnv-hoy-v b{font-size:60px;line-height:1;font-weight:760;color:#fff;letter-spacing:-.02em}
@@ -1670,7 +1709,7 @@ background:radial-gradient(1100px 520px at 88% -12%,#1d4a6e 0,#0c2133 58%);color
 .cgnv-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .cgnv-chips li{background:var(--p-cel);border-radius:999px;padding:7px 14px;font-size:15px;color:var(--p-sub)}
 .cgnv-chips li b{color:#fff;font-weight:700}.cgnv-chips li.cgnv-chip-n{background:#1f4d70}
-.cgnv-panel-hub{grid-template-areas:"intro hoy" "mapa top" "prev prev" "macs macs" "graf graf";grid-template-rows:repeat(5,auto)}
+.cgnv-panel-hub{grid-template-areas:"intro intro" "hoy hoy" "mapa top" "prev prev" "macs macs" "graf graf";grid-template-rows:repeat(6,auto)}
 .cgnv-mapaw{grid-area:mapa;margin-top:30px;align-self:center}
 .cgnv-mapa a{cursor:pointer;outline:none}
 .cgnv-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--p-mut);margin-top:10px}
@@ -1758,14 +1797,15 @@ background:radial-gradient(1100px 520px at 88% -12%,#1d4a6e 0,#0c2133 58%);color
 .cgnv-mac .cgnv-dt{color:var(--p-mut)}.cgnv-mac .cgnv-dd{margin:0;text-align:right;color:#fff;font-weight:600}
 .cgnv-mac .cgnv-dl.cgnv-cerca{grid-template-columns:1fr auto auto;gap:6px 12px}
 .cgnv-cerca .cgnv-dt:first-child+.cgnv-dd,.cgnv-cerca .cgnv-dt:first-child+.cgnv-dd+.cgnv-dd{color:var(--p-mut);font-weight:400;font-size:12.5px}
-@media(max-width:860px){.cgnv-panel{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "hoy" "pt" "cifras" "prev" "graf";grid-template-rows:repeat(6,auto);padding:28px 22px 24px}
+@media(max-width:860px){.cgnv-panel{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "hoy" "cifras" "pt" "prev" "graf";grid-template-rows:repeat(6,auto);padding:28px 22px 24px}
 .cgnv-panel-hub{grid-template-areas:"intro" "hoy" "mapa" "top" "prev" "macs" "graf";grid-template-rows:repeat(7,auto)}
-.cgnv-hoy{margin-top:24px}.cgnv h1{font-size:40px}.cgnv-graf-p{grid-template-columns:1fr}.cgnv-top{margin-top:18px}}
+.cgnv h1{font-size:26px}.cgnv .cgnv-hoy .cgnv-resp{font-size:34px}.cgnv-est{grid-template-columns:minmax(0,1fr);gap:10px}.cgnv-perfil{grid-template-columns:minmax(0,1fr)}.cgnv-graf-p{grid-template-columns:1fr}.cgnv-top{margin-top:18px}}
 @media(max-width:600px){.cgnv{padding:12px 10px 4px;font-size:16.5px}
 .cgnv-graf-p .cgnv-fig{padding:14px 10px 10px}
 .cgnv-panel{padding:22px 14px 16px;border-radius:22px;background:radial-gradient(600px 400px at 90% -10%,#1d4a6e 0,#0c2133 60%)}
-.cgnv h1{font-size:31px}.cgnv .lede{font-size:17px}.cgnv h2{font-size:24px;margin-top:44px}
-.cgnv-hoy{padding:18px 18px}.cgnv-hoy-v b{font-size:46px}
+.cgnv h1{font-size:23px}.cgnv h2{font-size:24px;margin-top:44px}.cgnv .cgnv-ceja{margin-top:44px}
+.cgnv .cgnv-hoy .cgnv-resp{font-size:28px}.cgnv .cgnv-hoy .cgnv-resp-s{font-size:17px}.cgnv-est-t{font-size:23px}.cgnv-est-c{padding:14px 16px}
+.cgnv-perfil,.cgnv-tira{padding:16px 12px 14px}.cgnv-hoy-v b{font-size:46px}
 .cgnv-d{display:none}.cgnv-m{display:block}
 .cgnv-cifras{grid-template-columns:1fr 1fr;gap:10px}.cgnv-cifra{padding:14px 14px}.cgnv-cifra-n{font-size:25px}
 .cgnv-prev{padding:16px 10px 14px}.cgnv .cgnv-prev h3{font-size:17px;padding:0 4px}
@@ -2261,9 +2301,10 @@ def html_prov(px: dict) -> str:
             f"hay nieve hoy en la provincia según el satélite y cuándo llega la primera nevada.")
     out = [CSS, '<div class="cgnv">', '<div class="cgnv-panel">',
            f'<div class="cgnv-intro"><div class="cgnv-migas"><a href="/">Inicio</a><span>/</span><a href="/nieve/">Nieve</a>'
-           f'<span>/</span>{esc(prov)}</div>{h1}<p class="lede">{esc(lede)}</p></div>',
-           f'<div class="cg-ssr-slot">{ANCLA}</div>', "</div>"]
+           f'<span>/</span>{esc(prov)}</div>{h1}</div>',
+           f'<div class="cg-ssr-slot">{ANCLA}</div>', "</div>", f'<p class="cgnv-lede2">{esc(lede)}</p>']
     if cmo.get("total") is not None:
+        out.append('<p class="cgnv-ceja">El clima, no el tiempo</p>')
         out.append(f"<h2>¿Cuánto nieva en {esc(mo['nombre'])}?</h2>")
         t = (f"En una temporada normal caen unos <b>{esc(cm(cmo['total']))}</b> de nieve en {esc(mo['nombre'])}, en "
              f"{esc(entero(cmo['dias']))} días de nieve, y el suelo pasa nevado unos {esc(entero(cmo['dias_suelo']))} días. ")
@@ -2358,57 +2399,287 @@ def html_prov(px: dict) -> str:
     return "<!-- wp:html -->\n" + "\n".join(out) + "\n<!-- /wp:html -->"
 
 
+# ------------------------------------------------------ v2.0.0: la respuesta, el perfil con la cota y las dos semanas
+def _cuando(d: date) -> str:
+    k = (d - HOY).days
+    return {0: "hoy", -1: "ayer", 1: "mañana"}.get(k, f"el {dia_semana(d)} {d.day}")
+
+
+def estado_punto(x: dict) -> dict:
+    """Lo que pasa en un punto, listo para decirlo: titular, frase de previsión y las tres tarjetas (ahora, últimos 7
+    días, próximos 7 días). Los próximos 7 días empiezan mañana: hoy ya cuenta en los últimos 7."""
+    o, pv, nom = x["temporada"], x["prevision"], x["nombre"]
+    d7, c7 = o.get("dias7") or [], o.get("cota7") or []
+    nev = [(date.fromisoformat(f), v, c7[k] if k < len(c7) else None) for k, (f, v) in enumerate(d7) if v >= UMBRAL_DIA]
+    tot = round(sum(z[1] for z in nev), 1)
+    esp = o.get("esp") or 0
+    dias, cons, cotas = pv.get("dias") or [], pv.get("consenso") or [], pv.get("cota") or []
+    fut = [(date.fromisoformat(dias[j]), cons[j] or 0, cotas[j] if j < len(cotas) else None)
+           for j in range(1, min(8, len(dias), len(cons)))]
+    fnev = [z for z in fut if z[1] >= UMBRAL_DIA]
+    ftot = round(sum(z[1] for z in fnev), 1)
+    fmax = max(fnev, key=lambda z: z[1]) if fnev else None
+    reciente = bool(nev) and (HOY - nev[-1][0]).days <= 1
+    cota_ult = nev[-1][2] if nev else None
+    # titular
+    if reciente:
+        if len(nev) == 1:
+            tit = f"Ha nevado {_cuando(nev[0][0])} en {nom}: {cm(tot)}"
+        else:
+            tit = f"Ha nevado en {nom}: {cm(tot)} entre {_cuando(nev[0][0])} y {_cuando(nev[-1][0])}"
+        if cota_ult is not None and cota_ult <= x["alt"]:
+            tit += f", por encima de unos {entero(cota_ult)} m"
+        clase = "nevado"
+    elif esp >= 1:
+        tit = f"Hay nieve en {nom}: {cm(esp)} de espesor estimado"
+        clase = "suelo"
+    elif nev:
+        tit = f"Nevó en {nom} {_cuando(nev[-1][0])}: {cm(tot)} esta semana, ya sin nieve en el suelo según el modelo"
+        clase = "nevo"
+    elif fnev:
+        tit = f"Viene nieve a {nom}: {cm(ftot)} en los próximos 7 días"
+        clase = "viene"
+    else:
+        tit = f"No hay nieve en {nom} ni se espera esta semana"
+        clase = "nada"
+    # previsión, en una frase
+    if clase == "viene":
+        sub = f"El día más nevado sería {_cuando(fmax[0])}, con {cm(fmax[1])}"
+        sub += f" y la cota en torno a {entero(fmax[2])} m." if fmax[2] is not None else "."
+    elif clase == "nada":
+        sub = ""
+    elif fnev:
+        sub = f"Y viene más: {cm(ftot)} en los próximos 7 días, sobre todo {_cuando(fmax[0])}."
+    else:
+        sub = "No se espera más nieve esta semana."
+    # tarjetas
+    en = o.get("esp_normal")
+    if esp >= 1:
+        ahora = (f"{cm(esp)} en el suelo", "Espesor estimado por el modelo"
+                 + (f"; lo normal hoy, {cm(en)}." if en is not None else "."))
+    elif reciente:
+        ahora = ("Nieve reciente en lo alto", "El modelo no da espesor en el suelo: poca nieve, y solo en las cumbres.")
+    else:
+        ahora = ("Sin nieve", f"Lo normal hoy: {cm(en)} de espesor." if en is not None and en >= 1
+                 else "Como es normal en esta fecha.")
+    if nev:
+        t = "Nevó " + lista([_cuando(z[0]) for z in nev[-4:]]) + "."
+        if o.get("primera") and d7 and o["primera"] >= d7[0][0]:
+            t += " Es la primera nevada de la temporada."
+        pasado = (f"{cm(tot)} en {len(nev)} {'día' if len(nev) == 1 else 'días'}", t)
+    elif o.get("ultima"):
+        pasado = ("Sin nevadas", f"La última de la temporada, el {fd(o['ultima'], False)}.")
+    elif x["clima"].get("primera") is not None:
+        pasado = ("Sin nevadas", f"Todavía no ha nevado esta temporada; la primera suele llegar hacia el "
+                                 f"{dia_mes(x['clima']['primera'])}.")
+    else:
+        pasado = ("Sin nevadas", "Todavía no ha nevado esta temporada.")
+    if fnev:
+        t = f"El día más nevado, {_cuando(fmax[0])}, con {cm(fmax[1])}"
+        t += f"; cota en torno a {entero(fmax[2])} m." if fmax[2] is not None else "."
+        futuro = (f"{cm(ftot)} previstos", t)
+    else:
+        mods = pv.get("modelos") or {}
+        mx = max((sum(v or 0 for v in m["n"][1:8]) for m in mods.values()), default=0)
+        t = "Algún modelo apunta nieve, pero no hay acuerdo." if mx >= 2 else "Ninguno de los modelos ve nevadas."
+        tn = [v for v in (pv.get("tn") or [])[1:8] if v is not None]
+        if tn and min(tn) < 0:
+            t += f" Heladas de noche: hasta {num(min(tn)).replace('-', '−')} °C."
+        futuro = ("Sin nieve a la vista", t)
+    return {"clase": clase, "titular": tit, "sub": sub, "nev": nev, "fnev": fnev, "ftot": ftot, "tot": tot,
+            "tarjetas": [("Ahora", ) + ahora, ("Últimos 7 días", ) + pasado, ("Próximos 7 días", ) + futuro]}
+
+
+def bloque_respuesta(titular: str, sub: str, tarjetas: list, sello: str, extra: str = "") -> str:
+    """La cabecera del día: la respuesta en una frase, tres tarjetas y de dónde sale."""
+    p = [f'<div class="cgnv-hoy"><p class="cgnv-resp">{esc(titular)}.</p>']
+    if sub:
+        p.append(f'<p class="cgnv-resp-s">{esc(sub)}</p>')
+    p.append('<div class="cgnv-est">')
+    for etq, tit, txt in tarjetas:
+        p.append(f'<div class="cgnv-est-c"><span class="cgnv-est-e">{esc(etq)}</span><span class="cgnv-est-t">{esc(tit)}'
+                 f'</span><span class="cgnv-est-d">{esc(txt)}</span></div>')
+    p.append(f'</div><p class="cgnv-sello">{esc(sello)}</p>{extra}</div>')
+    return "".join(p)
+
+
+def sello_hora() -> str:
+    return f"Actualizado el {fecha_larga(AHORA.astimezone(TZ).date(), False)} a las {AHORA.astimezone(TZ):%H:%M}."
+
+
+def cota_perfil(x: dict) -> tuple:
+    """(cota, etiqueta, nevó): la del último día con nieve de la semana; si no, la del primer día con precipitación
+    prevista; si no, ninguna."""
+    o, pv = x["temporada"], x["prevision"]
+    d7, c7 = o.get("dias7") or [], o.get("cota7") or []
+    for k in range(len(d7) - 1, -1, -1):
+        if d7[k][1] >= UMBRAL_DIA and k < len(c7) and c7[k] is not None:
+            return c7[k], f"Cota de nieve {_cuando(date.fromisoformat(d7[k][0]))}", True
+    dias, cotas = pv.get("dias") or [], pv.get("cota") or []
+    for j in range(0, min(8, len(dias), len(cotas))):
+        if cotas[j] is not None and cotas[j] < 3500:
+            return cotas[j], f"Cota prevista {_cuando(date.fromisoformat(dias[j]))}", False
+    return None, "", False
+
+
+PERFIL = [(0, 0.0), (70, 0.03), (150, 0.16), (220, 0.38), (290, 0.74), (340, 1.0), (380, 0.92), (430, 0.68), (500, 0.4),
+          (570, 0.22), (640, 0.12)]
+
+
+def svg_perfil(x: dict, ca: dict | None) -> str:
+    """Esquema de la montaña con la cota de nieve: las altitudes van a escala; la forma de la sierra, no."""
+    alt = x["alt"]
+    cota, etq, nevo = cota_perfil(x)
+    pico = alt * 1.08
+    base = min(ca["alt"], 0.6 * alt) if ca else 0.55 * alt
+    techo = max(pico, (cota or 0) + 80) * 1.04
+    suelo = max(0.0, base - 0.12 * (techo - base))
+    y = lambda a: 268 - (a - suelo) / (techo - suelo) * 236
+    pts = [(px, base + f * (pico - base)) for px, f in PERFIL]
+
+    def x_de(a: float, lado: str) -> float:
+        tramo = pts[:6] if lado == "izq" else pts[5:]
+        for (x0, a0), (x1, a1) in zip(tramo, tramo[1:]):
+            if min(a0, a1) <= a <= max(a0, a1) and a0 != a1:
+                return x0 + (a - a0) / (a1 - a0) * (x1 - x0)
+        return tramo[0][0] if lado == "izq" else tramo[-1][0]
+
+    camino = "M0 300 " + " ".join(f"L{px} {y(a):.1f}" for px, a in pts) + " L640 300 Z"
+    s = ['<svg viewBox="0 0 640 300" role="img">',
+         f'<path d="{camino}" fill="#1d3f5a"/>']
+    if cota is not None:
+        yc = max(14.0, min(288.0, y(cota)))
+        if nevo and cota < pico:
+            s.append(f'<clipPath id="n"><rect x="0" y="0" width="640" height="{yc:.1f}"/></clipPath>'
+                     f'<path d="{camino}" fill="#eaf3fa" clip-path="url(#n)"/>')
+        s.append(f'<line x1="0" y1="{yc:.1f}" x2="640" y2="{yc:.1f}" stroke="#ff7a45" stroke-width="2" stroke-dasharray="7 6"/>')
+    xp, yp = x_de(alt, "der"), y(alt)
+    s.append(f'<circle cx="{xp:.1f}" cy="{yp:.1f}" r="5" fill="#0a1b2a" stroke="#fff" stroke-width="2"/>'
+             f'<text x="{xp + 12:.1f}" y="{yp + 5:.1f}" font-size="15" font-weight="700" fill="#fff">'
+             f'{esc(x["nombre"][:26])} · {esc(entero(alt))} m</text>')
+    if cota is not None:
+        izq = abs(yc - yp) < 26
+        ty = yc - 8 if yc > 30 else yc + 20
+        s.append(f'<text x="{8 if izq else 632}" y="{ty:.1f}" font-size="15" font-weight="700" fill="#ff9a70"'
+                 f'{"" if izq else " text-anchor=" + chr(34) + "end" + chr(34)}>{esc(etq)} · {esc(entero(cota))} m</text>')
+    if ca:
+        xc = x_de(ca["alt"], "izq") if ca["alt"] > base else 34
+        ycap = y(max(ca["alt"], base))
+        arriba = cota is not None and abs((yc - 8) - (ycap - 12)) < 22 and abs(yc - yp) < 26
+        s.append(f'<circle cx="{xc:.1f}" cy="{ycap:.1f}" r="5" fill="#bfe6ff"/>'
+                 f'<text x="{xc + (12 if xc < 300 else -12):.1f}" y="{ycap + (22 if arriba else -12):.1f}" font-size="15" '
+                 f'font-weight="700" fill="#e8f1f8">{esc(ca["nombre"])} · {esc(entero(ca["alt"]))} m</text>')
+    s.append("</svg>")
+    return "".join(s)
+
+
+def bloque_vis(x: dict, ca: dict | None, slug: str, extra_tira: str = "") -> str:
+    """«Dónde está la nieve» (el perfil con la cota) y «Dos semanas de un vistazo» (7 días atrás y 7 adelante)."""
+    o, pv, est = x["temporada"], x["prevision"], estado_punto(x)
+    cota, etq, nevo = cota_perfil(x)
+    p = ['<div class="cgnv-vis"><div class="cgnv-perfil"><h2 class="cgnv-panel-h2">Dónde está la nieve</h2><div>']
+    alt_txt = (f"Esquema de {x['nombre']} ({entero(x['alt'])} m)"
+               + (f" con la cota de nieve en {entero(cota)} m" if cota is not None else ", sin cota de nieve estos días")
+               + (f" y {ca['nombre']} a {entero(ca['alt'])} m" if ca else ""))
+    p.append(img_svg(f"{slug}-perfil", svg_perfil(x, ca), alt_txt))
+    p.append('<p class="cgnv-pie">Esquema: las altitudes van a escala; la forma de la sierra, no.</p></div><div>')
+    if cota is not None:
+        if nevo:
+            t = (f"Nieve: {cm(est['tot'])} esta semana a {entero(x['alt'])} m." if cota <= x["alt"]
+                 else f"Nieve solo por encima del punto que vigilamos ({entero(x['alt'])} m).")
+        else:
+            t = "Ahí nevaría si precipita, según los modelos."
+        p.append(f'<span class="cgnv-perfil-l"><b>Por encima de {esc(entero(cota))} m</b><span>{esc(t)}</span></span>')
+    else:
+        p.append('<span class="cgnv-perfil-l"><b>Sin cota de nieve</b><span>No ha precipitado esta semana ni se espera en '
+                 'los próximos días.</span></span>')
+    if ca:
+        if cota is None:
+            t = "Sin nieve."
+        elif ca["alt"] >= cota:
+            t = "Dentro de la cota de nieve."
+        else:
+            t = f"Queda {entero(cota - ca['alt'])} m por debajo de la cota: lluvia, si llueve."
+        p.append(f'<span class="cgnv-perfil-l"><b>En {esc(ca["nombre"])} ({esc(entero(ca["alt"]))} m)</b>'
+                 f'<span>{esc(t)}</span></span>')
+    p.append(f'<span class="cgnv-perfil-l"><span><a href="{url_ficha(x["id"])}">Ficha de {esc(x["nombre"])} para compartir'
+             '</a></span></span></div></div>')
+    # dos semanas
+    d7 = [(date.fromisoformat(f), v, "") for f, v in (o.get("dias7") or [])]
+    dias, cons = pv.get("dias") or [], pv.get("consenso") or []
+    fut = [(date.fromisoformat(dias[j]), cons[j] or 0, " cgnv-tira-fut") for j in range(1, min(8, len(dias), len(cons)))]
+    celdas = d7 + fut
+    tope = max([3.0] + [z[1] for z in celdas])
+    vacia = not any(z[1] >= 0.1 for z in celdas)     # dos semanas sin un copo: sobra la tira, basta la frase
+    p.append(f'<div class="cgnv-tira"><h2 class="cgnv-panel-h2">Dos semanas de un vistazo</h2><div class="cgnv-tira-w">'
+             '<div class="cgnv-tira-g">')
+    if vacia:
+        p[-1] = '<div class="cgnv-tira"><h2 class="cgnv-panel-h2">Dos semanas de un vistazo</h2><div><div>'
+    for d, v, cls in ([] if vacia else celdas):
+        hoy = " cgnv-tira-hoy" if d == HOY else ""
+        p.append(f'<span class="cgnv-tira-c{cls}{hoy}"><span class="cgnv-tira-v">{esc(num(v)) if v >= 0.1 else ""}</span>'
+                 f'<span class="cgnv-tira-b"><span style="height:{100 * v / tope:.0f}%"></span></span>'
+                 f'<span class="cgnv-tira-d">{"hoy" if d == HOY else DIAS_C[d.weekday()]} {d.day}</span></span>')
+    p.append("</div></div>")
+    if est["nev"]:
+        t = "Nevó " + lista([f"el {z[0].day} ({cm(z[1])})" for z in est["nev"]]) + "."
+    else:
+        t = "Sin nevadas en los últimos 7 días."
+    if est["fnev"]:
+        t += " Nieve prevista " + lista([f"el {z[0].day} ({cm(z[1])})" for z in est["fnev"][:4]]) + "."
+    elif fut:
+        t += f" Del {fut[0][0].day} al {fut[-1][0].day}, los modelos no ven nieve."
+    intro = ("" if vacia else f'Centímetros de nieve nueva al día en {esc(x["nombre"])} ({esc(entero(x["alt"]))} m); '
+             'en azul más oscuro, la previsión (mediana de los modelos). ')
+    p.append(f'<p class="cgnv-psub">{intro}{esc(t)} '
+             '<a href="#cgnv-modelos">Ver los cuatro modelos, día a día</a>.</p>')
+    p.append(extra_tira + "</div></div>")
+    return "".join(p)
+
+
 def ssr_prov(px: dict, sat: dict) -> str:
     mo, ca = px["monte"], px["capital"]
     o, oc = mo["temporada"], ca["temporada"]
-    p = ['<div class="cgnv-dia"><div class="cgnv-hoy">', f'<h2>Esta temporada en {esc(mo["nombre"])}</h2>',
-         f'<p class="cgnv-hoy-v"><b>{esc(cm(o["acum"]))}</b><span>de nieve caída desde el 1 de agosto</span></p>',
-         f"<p>{esc(frase_temporada(mo))}</p><ul>"]
-    if o.get("esp") is not None:
-        n = o.get("esp_normal")
-        p.append(f"<li>Espesor hoy: <b>{esc(cm(o['esp']))}</b>"
-                 + (f" (lo normal hoy: {esc(cm(n))})" if n is not None else "") + "</li>")
-    if o.get("primera"):
-        np_ = mo["clima"].get("primera")
-        p.append(f"<li>Primera nevada de la temporada: <b>{esc(fd(o['primera'], False))}</b>"
-                 + (f" (normal: {esc(dia_mes(np_))})" if np_ is not None else "") + "</li>")
-    elif mo["clima"].get("primera") is not None:
-        p.append(f"<li>Primera nevada: <b>aún no</b> (normal: {esc(dia_mes(mo['clima']['primera']))})</li>")
-    if o.get("ultima") and o.get("ultima") != o.get("primera"):
-        p.append(f"<li>Última nevada: <b>{esc(fd(o['ultima'], False))}</b></li>")
-    if o.get("alt_dias"):
-        p.append(f"<li>Nieve estimada a {esc(entero(mo['alt']))} m, la altitud de {esc(mo['nombre'])}: es una estimación "
-                 "de modelo, no una medición, y el satélite puede tardar unos días en verla</li>")
-    sv = (sat.get("hoy") or {}).get(px["slug"])
-    if sv is not None:
-        sn = (sat.get("normal") or {}).get(px["slug"])
-        p.append(f"<li>Superficie de la provincia nevada (satélite, {esc(fd(sat['fecha'], False))}): <b>{esc(pct(sv))}</b>"
-                 + (f"; lo normal, {esc(pct(sn))}" if sn is not None else "") + "</li>")
-    p.append("</ul>")
-    enl = [f'<a href="{url_ficha(mo["id"])}">Ficha de {esc(mo["nombre"])} para compartir</a>']
+    est, estc = estado_punto(mo), estado_punto(ca)
+    # la capital, en una frase
+    if estc["nev"]:
+        cap = f"En {ca['nombre']} han caído {cm(estc['tot'])} esta semana."
+    elif estc["fnev"]:
+        cap = f"En {ca['nombre']} los modelos ven nieve {_cuando(estc['fnev'][0][0])}."
+    elif est["clase"] == "nada":
+        cap = f"En {ca['nombre']}, tampoco."
+    else:
+        cap = f"En {ca['nombre']} no ha nevado ni se espera."
+    enl = []
     if mo["macizo"] in MACIZO_PAG:
         enl.append(f'<a href="/nieve/{MACIZO_PAG[mo["macizo"]]["slug"]}/">La nieve en {esc(MACIZO_PAG[mo["macizo"]]["corto"])}</a>')
     enl += [f'<a href="{url_ficha(e["id"])}">Ficha de {esc(e["nombre"])}</a>' for e in px["extras"]]
-    p.append('<p class="cgnv-enl">' + " · ".join(enl) + "</p></div>")
+    p = ['<div class="cgnv-dia">',
+         bloque_respuesta(est["titular"], (est["sub"] + " " + cap).strip(), est["tarjetas"],
+                          f"Estimación de modelo a {entero(mo['alt'])} m, la altitud de {mo['nombre']}; no es una medición. "
+                          + sello_hora(),
+                          ('<p class="cgnv-enl">' + " · ".join(enl) + "</p>") if enl else "")]
+    # la temporada, en una línea bajo las dos semanas
+    t = frase_temporada(mo)
+    if o["dias"]:
+        t += (f" Van {o['dias']} {'día' if o['dias'] == 1 else 'días'} de nieve"
+              + (f" (lo normal son {entero(mo['clima']['dias'])} al año)." if mo["clima"].get("dias") is not None else "."))
+    sv = (sat.get("hoy") or {}).get(px["slug"])
+    if sv is not None:
+        t += f" El satélite ve nevado el {pct(sv)} de la provincia ({fd(sat['fecha'], False)})."
+    p.append(bloque_vis(mo, ca, px["slug"], f'<p class="cgnv-pie">{esc(t)}</p>'))
     p.append(bloque_puertos("provincia", px["slug"], px["provincia"]))
     p.append(bloque_aludes("provincia", px["slug"], px["provincia"]))
-    # cifras
-    p.append('<div class="cgnv-cifras">')
-    p.append(cifra(cm(o["ult7"]), f"de nieve en los últimos 7 días en {mo['nombre']}"))
-    p.append(cifra(str(o["dias"]), "días de nieve esta temporada" + (f" (normal: {entero(mo['clima']['dias'])} al año)"
-                                                                      if mo["clima"].get("dias") is not None else "")))
-    p.append(cifra(cm(oc["acum"]), f"caídos en {ca['nombre']} esta temporada"))
     pv = mo["prevision"]
-    p.append(cifra(cm(pv.get("total15") or 0), "previstos a 15 días en la montaña (mediana de los modelos)"))
-    p.append("</div>")
     # previsión
-    p.append('<div class="cgnv-prev">')
+    p.append('<div class="cgnv-prev" id="cgnv-modelos">')
     p.append(f'<h2 class="cgnv-panel-h2">¿Va a nevar en {esc(ca["nombre"])}?</h2>')
     p.append(f'<p class="cgnv-psub"><b>{esc(ca["nombre"])}.</b> {esc(va_a_nevar(ca))}</p>')
     p.append(f'<p class="cgnv-psub"><b>{esc(mo["nombre"])}.</b> {esc(va_a_nevar(mo))}</p>')
     p.append(f"<h3>Previsión de nieve y cota de nieve en {esc(mo['nombre'])} ({esc(entero(mo['alt']))} m), día a día</h3>")
     p.append(f'<p class="cgnv-psub">{esc(resumen_prevision(pv, mo["nombre"]))}</p>')
-    p.append(tabla_prevision(pv, mo["nombre"]))
+    if (pv.get("max_modelo15") or 0) >= 0.5:    # la tabla, solo si algún modelo ve algo: vacía no dice nada
+        p.append(tabla_prevision(pv, mo["nombre"]))
     p.append(f'<p class="cgnv-pie">Cifras de modelo en centímetros de nieve nueva por día, con la hora de España. ECMWF llega a 15 días, GFS '
              f'a 16, ICON a 7 y ARPEGE a 4; más allá de una semana, toma la previsión como una tendencia. Actualizado el '
              f'{esc(fecha_larga(AHORA.astimezone(TZ).date(), False))} a las {AHORA.astimezone(TZ):%H:%M}.</p></div>')
@@ -2751,12 +3022,12 @@ def html_hub(pxs: list, xs: list) -> str:
     con_clima = [x for x in montes if x["clima"].get("total") is not None and x["completo"]]
     out = [CSS, '<div class="cgnv">', '<div class="cgnv-panel cgnv-panel-hub">',
            '<div class="cgnv-intro"><div class="cgnv-migas"><a href="/">Inicio</a><span>/</span>Nieve</div>'
-           '<h1>Nieve en España:<span> dónde hay nieve hoy, cota de nieve y previsión de nevadas</span></h1>'
-           '<p class="lede">El mapa de la nieve en España cada mañana, según el satélite; dónde va a nevar y a qué cota en los '
-           'próximos 15 días, según cuatro modelos; y cuánta nieve ha caído esta temporada en cada montaña y en cada capital '
-           'frente a los inviernos desde 1971.</p></div>',
+           '<h1>Nieve en España:<span> dónde hay nieve hoy, cota de nieve y previsión de nevadas</span></h1></div>',
            '<div class="cgnv-mapaw">' + svg_mapa_hub() + leyenda_mapa() + '</div>',
-           f'<div class="cg-ssr-slot">{ANCLA}</div>', "</div>"]
+           f'<div class="cg-ssr-slot">{ANCLA}</div>', "</div>",
+           '<p class="cgnv-lede2">El mapa de la nieve en España cada mañana, según el satélite; dónde va a nevar y a qué cota en los '
+           'próximos 15 días, según cuatro modelos; y cuánta nieve ha caído esta temporada en cada montaña y en cada capital '
+           'frente a los inviernos desde 1971.</p>', '<p class="cgnv-ceja">El clima, no el tiempo</p>']
     out[0] = out[0].replace("</style>", css_mapa() + "\n</style>")
     if True:   # la lista sale siempre (las provincias sin serie completa, sin cifras)
         out.append("<h2>La nieve de un año normal, provincia a provincia</h2>")
@@ -2888,24 +3159,47 @@ def bloque_cerca(xs: list) -> str:
 
 
 def ssr_hub(pxs: list, xs: list, sat: dict, macs: list) -> str:
-    p = ['<div class="cgnv-dia"><div class="cgnv-hoy"><h2>Mapa de la nieve en España hoy, según el satélite</h2>']
     hoy = sat.get("hoy") or {}
+    montes = [x for x in xs if x["tipo"] != "capital"]
+    f7 = lambda x: round(sum(v or 0 for v in (x["prevision"].get("consenso") or [])[1:8]), 1)
+    ha = sorted([x for x in montes if (x["temporada"].get("ult7") or 0) >= UMBRAL_DIA], key=lambda x: -x["temporada"]["ult7"])
+    va = sorted([x for x in montes if f7(x) >= 2], key=lambda x: -f7(x))     # 2 cm, como «¿Dónde va a nevar?»
+    tres = lambda zs, v: lista([f"{x['nombre']} ({cm(v(x))})" for x in zs[:3]])
+    if ha:
+        tit = (f"Ha nevado esta semana en {len(ha)} de las {len(montes)} montañas que vigilamos; donde más, en "
+               f"{ha[0]['nombre']} ({cm(ha[0]['temporada']['ult7'])})")
+        sub = (f"Y viene más: los modelos ven nieve en {len(va)} {'montaña' if len(va) == 1 else 'montañas'} en los próximos 7 días; donde más, en {va[0]['nombre']} "
+               f"({cm(f7(va[0]))})." if va else "No se esperan nevadas apreciables en los próximos 7 días.")
+    elif va:
+        tit = f"Semana sin nieve nueva, pero viene: {cm(f7(va[0]))} en {va[0]['nombre']} en los próximos 7 días"
+        sub = f"Los modelos ven nieve en {len(va)} de las {len(montes)} montañas que vigilamos."
+    else:
+        tit = "Semana sin nieve nueva en las montañas de España, y los modelos no ven nevadas en 7 días"
+        sub = ""
     if hoy.get("espana") is not None:
         n = (sat.get("normal") or {}).get("espana")
-        p.append(f'<p class="cgnv-hoy-v"><b>{esc(pct(hoy["espana"]))}</b><span>del territorio cubierto de nieve el '
-                 f'{esc(fd(sat["fecha"], False))}</span></p><p>Unos {esc(entero(hoy.get("espana_km2") or 0))} km²'
-                 + (f"; lo normal en esta fecha es un {esc(pct(n))} (mediana de los inviernos desde {SAT_DESDE})." if n is not None
-                    else ".") + "</p><ul>")
-        if sat.get("max_temporada") and sat["max_temporada"]["pct"] is not None:
-            mt = sat["max_temporada"]
-            p.append(f"<li>Máximo de esta temporada: <b>{esc(pct(mt['pct']))}</b>, el {esc(fd(mt['f'], False))}</li>")
-        if sat.get("max_inviernos"):
-            r = sat["max_inviernos"][0]
-            p.append(f"<li>Récord desde {SAT_DESDE}: <b>{esc(pct(r['pct']))}</b>, el {esc(fd(r['f']))}</li>")
-        p.append("</ul>")
+        ahora = (f"{pct(hoy['espana'])} de España nevada",
+                 f"Unos {entero(hoy.get('espana_km2') or 0)} km², según el satélite el {fd(sat['fecha'], False)}"
+                 + (f"; lo normal en esta fecha, {pct(n)}." if n is not None else "."))
     else:
-        p.append("<p>El dato del satélite de hoy todavía no está disponible.</p>")
-    p.append("</div>")
+        ahora = ("Sin dato del satélite", "El mapa de hoy todavía no está disponible.")
+    pasado = ((f"{len(ha)} {'montaña' if len(ha) == 1 else 'montañas'} con nieve nueva",
+               "Donde más: " + tres(ha, lambda x: x["temporada"]["ult7"]) + ".")
+              if ha else ("Sin nevadas", "En ninguna montaña ha caído 1 cm o más de nieve nueva."))
+    futuro = ((f"{len(va)} {'montaña' if len(va) == 1 else 'montañas'} con nieve prevista", "Donde más: " + tres(va, f7) + ".")
+              if va else ("Sin nieve a la vista", "Los modelos no ven nevadas apreciables."))
+    extra = []
+    if sat.get("max_temporada") and sat["max_temporada"]["pct"] is not None:
+        mt = sat["max_temporada"]
+        extra.append(f"Máximo de esta temporada: <b>{esc(pct(mt['pct']))}</b> de España nevada, el {esc(fd(mt['f'], False))}")
+    if sat.get("max_inviernos"):
+        r = sat["max_inviernos"][0]
+        extra.append(f"Récord desde {SAT_DESDE}: <b>{esc(pct(r['pct']))}</b>, el {esc(fd(r['f']))}")
+    p = ['<div class="cgnv-dia">',
+         bloque_respuesta(tit, sub, [("Ahora", ) + ahora, ("Últimos 7 días", ) + pasado, ("Próximos 7 días", ) + futuro],
+                          "Nieve nueva estimada por modelo a la altitud de cada montaña, no medida; superficie nevada, del "
+                          "satélite IMS de la NOAA. " + sello_hora(),
+                          ('<p class="cgnv-enl">' + " · ".join(extra) + "</p>") if extra else "")]
     # mapa
     vals = {px["slug"]: hoy.get(px["slug"]) for px in pxs}
     top = sorted([(v, px) for px in pxs for v in [vals[px["slug"]]] if v is not None and v >= 0.5], key=lambda z: -z[0])
@@ -2936,10 +3230,11 @@ def ssr_hub(pxs: list, xs: list, sat: dict, macs: list) -> str:
         for v, x in caida[:14]:
             u = x["temporada"].get("ultima")
             p.append(f'<li class="cgnv-chip-n"><a href="/nieve/{esc(x["prov"])}/">{esc(x["nombre"])}</a> <b>{esc(cm(v))}</b>'
-                     + (f" · última, el {esc(fd(u, False))}" if u else "") + "</li>")
+                     + (f" · última, el {esc(fd(u, False))}" if u and (HOY - date.fromisoformat(u)).days < 7 else "")
+                     + "</li>")
         p.append("</ul>")
     if lugares:
-        p.append(f"<h2 class=\"cgnv-panel-h2\">¿Dónde va a nevar? Los próximos 7 días</h2><p class=\"cgnv-psub\">Nieve nueva prevista en {len(lugares)}"
+        p.append(f"<h2 class=\"cgnv-panel-h2\" style=\"margin-top:{26 if caida else 0}px\">¿Dónde va a nevar? Los próximos 7 días</h2><p class=\"cgnv-psub\">Nieve nueva prevista en {len(lugares)}"
                  f" de los {len(xs)} puntos vigilados (mediana de los cuatro modelos). Los de más nieve:</p>"
                  '<ul class="cgnv-chips">')
         for v, x in lugares[:14]:
@@ -2949,7 +3244,7 @@ def ssr_hub(pxs: list, xs: list, sat: dict, macs: list) -> str:
                      + (f" · cota {esc(entero(min(cota)))} m" if cota else "") + "</li>")
         p.append("</ul>")
     else:
-        p.append('<h2 class="cgnv-panel-h2">¿Dónde va a nevar? Los modelos no ven nevadas apreciables en 7 días</h2>')
+        p.append(f'<h2 class="cgnv-panel-h2" style="margin-top:{26 if caida else 0}px">¿Dónde va a nevar? Los modelos no ven nevadas apreciables en 7 días</h2>')
     lejos = [(x["prevision"].get("total15") or 0) - (x["prevision"].get("total7") or 0) for x in xs]
     if max(lejos + [0]) >= 5:
         x = xs[max(range(len(xs)), key=lambda k: lejos[k])]
@@ -3135,8 +3430,9 @@ def html_macizo(m: dict, xs: list, pxs: list) -> str:
     out = [CSS.replace("</style>", nieve_finde.CSS_BLOQUE + "</style>") if act else CSS, '<div class="cgnv">',
            '<div class="cgnv-panel cgnv-panel-mac">',
            f'<div class="cgnv-intro"><div class="cgnv-migas"><a href="/">Inicio</a><span>/</span><a href="/nieve/">Nieve</a>'
-           f'<span>/</span>{esc(MACIZOS[m["id"]][0])}</div>{h1}<p class="lede">{esc(lede)}</p></div>',
-           f'<div class="cg-ssr-slot">{ANCLA}</div>', "</div>"]
+           f'<span>/</span>{esc(MACIZOS[m["id"]][0])}</div>{h1}</div>',
+           f'<div class="cg-ssr-slot">{ANCLA}</div>', "</div>", f'<p class="cgnv-lede2">{esc(lede)}</p>',
+           '<p class="cgnv-ceja">El clima, no el tiempo</p>']
     con = [x for x in ps if x["clima"].get("total") is not None]
     if con:
         out.append(f"<h2>¿Cuánto nieva en {esc(mp['corto'])}?</h2>")
@@ -3217,40 +3513,34 @@ def ssr_macizo(m: dict, xs: list, sat: dict) -> str:
     p = []
     if act:   # ¿Subo este fin de semana?, justo tras el panel de cabecera
         p.append(nieve_finde.bloque_html(FINDE.get(m["id"]), act, AHORA))
-    p += ['<div class="cgnv-dia"><div class="cgnv-hoy">', f'<h2>{esc(MACIZOS[m["id"]][0])} hoy</h2>']
-    if act and not hay:
-        # en estos macizos el «sin nieve» no se apoya solo en el modelo: también en el satélite y en la nieve nueva
-        pr = next((x for x in ps if x["id"] == act["principal"]), ps[0])
-        n7, sp = pr["temporada"].get("ult7") or 0.0, m["sat"]
-        if sp is not None and sp > nieve_finde.SAT_MIN_PCT:
-            cab = (pct(sp), "de la superficie del macizo nevada según el satélite; el modelo no da espesor en el punto vigilado")
-        elif n7 >= 1:
-            cab = (cm(n7), "de nieve nueva en los últimos 7 días según el modelo; sin espesor en el suelo")
-        else:
-            cab = ("Sin nieve", "ni el satélite la ve en el macizo ni ha caído nieve nueva esta semana; espesor del modelo bajo 1 cm")
-        p.append(f'<p class="cgnv-hoy-v"><b>{esc(cab[0])}</b><span>{esc(cab[1])}</span></p><ul>')
+    # v2.0.0: la respuesta en una frase, con el punto del macizo donde más pasa
+    if act:
+        top = next((x for x in ps if x["id"] == act["principal"]), ps[0])
     else:
-        u7 = m.get("ult7") or {"cm": 0}
-        if not hay and u7["cm"] >= UMBRAL_DIA:
-            p.append(f'<p class="cgnv-hoy-v"><b>{esc(cm(u7["cm"]))}</b><span>de nieve nueva en los últimos 7 días en '
-                     f'{esc(u7["donde"])}, estimada a su altitud; el modelo no da espesor en el suelo</span></p><ul>')
-        else:
-            p.append(f'<p class="cgnv-hoy-v"><b>{esc(cm(e["cm"]) if hay else "Sin nieve")}</b><span>'
-                     + (f'de nieve en el suelo en {esc(e["donde"])}, lo más alto que vigilamos' + (" (estimación del modelo)" if act else "")
-                        if hay else "en el suelo en ninguno de sus puntos, según el modelo")
-                     + "</span></p><ul>")
-    if hay and e.get("normal") is not None:
-        p.append(f"<li>Lo normal en esta fecha allí: <b>{esc(cm(e['normal']))}</b></li>")
-    p.append(f"<li>Nieve caída esta temporada (media del macizo): <b>{esc(cm(m['acum_media']))}</b>"
-             + (f"; normal, {esc(cm(m['normal_media']))}" if m["normal_media"] is not None else "") + "</li>")
-    if m["sat"] is not None:
-        p.append(f"<li>Superficie nevada según el satélite: <b>{esc(pct(m['sat']))}</b>"
-                 + (f"; lo normal, {esc(pct(m['sat_normal']))}" if m["sat_normal"] is not None else "") + "</li>")
-    p.append(f'</ul><p><a href="{url_ficha(macizo=m["id"])}">Descargar la ficha {esc(de(mp["corto"]))} para compartir</a></p></div>')
+        top = max(ps, key=lambda x: ((x["temporada"].get("ult7") or 0) + (x["temporada"].get("esp") or 0), x["alt"]))
+    est = estado_punto(top)
+    con7 = sum(1 for x in ps if (x["temporada"].get("ult7") or 0) >= UMBRAL_DIA)
+    sub = est["sub"]
+    if con7 and len(ps) > 1:
+        sub += f" Esta semana ha nevado en {con7} de los {len(ps)} puntos que vigilamos en {mp['corto']}."
+    tarjetas = list(est["tarjetas"])
+    if m["sat"] is not None and m["sat"] >= 0.5:
+        tarjetas[0] = ("Ahora", f"{pct(m['sat'])} del macizo nevado",
+                       "Según el satélite" + (f"; lo normal, {pct(m['sat_normal'])}." if m["sat_normal"] is not None else ".")
+                       + f" Espesor estimado en {top['nombre']}: {cm(top['temporada'].get('esp') or 0)}.")
+    p += ['<div class="cgnv-dia">',
+          bloque_respuesta(est["titular"], sub.strip(), tarjetas,
+                           f"Estimación de modelo a {entero(top['alt'])} m en {top['nombre']}; no es una medición. "
+                           + sello_hora(),
+                           f'<p class="cgnv-enl"><a href="{url_ficha(macizo=m["id"])}">Descargar la ficha '
+                           f'{esc(de(mp["corto"]))} para compartir</a></p>')]
+    t = (f"Nieve caída esta temporada (media del macizo): {cm(m['acum_media'])}"
+         + (f"; lo normal a estas alturas, {cm(m['normal_media'])}." if m["normal_media"] is not None else "."))
+    p.append(bloque_vis(top, None, "m-" + mp["slug"], f'<p class="cgnv-pie">{esc(t)}</p>'))
     p.append(bloque_puertos("macizo", m["id"], mp["corto"]))
     p.append(bloque_aludes("macizo", m["id"], mp["corto"]))
     # tabla de hoy
-    p.append('<div class="cgnv-prev"><h2 class="cgnv-panel-h2">Montaña a montaña</h2><div class="cgnv-tw">'
+    p.append('<div class="cgnv-prev" id="cgnv-modelos"><h2 class="cgnv-panel-h2">Montaña a montaña</h2><div class="cgnv-tw">'
              '<table class="cgnv-tp cgnv-tm"><thead><tr><th class="cgnv-mod">Lugar</th><th>' + ("Espesor estimado (modelo)" if act else "Espesor hoy") + '</th><th>Normal hoy</th>'
              '<th>Últimos 7 días</th><th>Próximos 7 días</th><th>Cota mañana</th><th>Ficha</th></tr></thead><tbody>')
     for x in ps:
