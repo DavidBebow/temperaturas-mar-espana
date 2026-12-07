@@ -247,6 +247,40 @@ div.vr{min-height:56px}
 .ayx{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .ayx span{font:500 12px/1.3 var(--ff);color:var(--tinta2);text-align:right}
 /* Pantalla ancha (iPhone Duo abierto, tabletas): pestañas a un lado y la portada en dos columnas. */
+
+/* 2.8.0 · «Tu vida» en Memoria */
+.tvw>.tv{margin-top:0}
+.tvnuevo{display:inline-block;padding:3px 8px;border-radius:8px;background:rgba(232,102,58,.22);color:#ffb38a;font:700 11.5px/1.3 var(--ff);letter-spacing:.6px;text-transform:uppercase}
+.tv .tvcab,.tvnov .tvcab{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tvmod{display:flex;gap:8px;margin-top:14px}
+.tvmod .chip{flex:1;padding:0 8px}
+.tvmod .chip.on{background:#f2f0ea;border-color:#f2f0ea;color:#14100c}
+.tvdato{margin-top:14px;border-radius:22px;padding:18px;color:#14100c}
+.tvdato.fri{color:#08131d}
+.tvlab{font:700 14px/1.3 var(--ff)}
+.tvnum{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font:800 44px/1 var(--fr);letter-spacing:-.03em;margin:6px 0 4px}
+.tvnum .tva{opacity:.7}.tvnum .tvf{font-size:28px}.tvnum .tvb{font-size:92px;line-height:.95}
+.tvdato p{margin:6px 0 0;font:500 15px/1.4 var(--ff)}
+.tvh3{font:800 16px/1.2 var(--fr);margin-top:18px}
+.tvfr{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.tvfi{display:flex;align-items:center;gap:8px;height:7px}
+.tvfi .l{width:86px;flex:none;font:500 10px/1 var(--ff);color:var(--tinta2);white-space:nowrap}
+.tvfi .t{flex:1;min-width:0;display:flex}
+.tvfi .b{display:block;height:7px;border-radius:3.5px}
+.tvfi .b.hueco{width:30px;background:repeating-linear-gradient(90deg,#3a4756 0 3px,transparent 3px 6px)}
+.tvfi .v{width:26px;flex:none;font:600 10px/1 var(--ff);color:#c9d4df;text-align:right}
+.tvanio{margin-top:14px;padding:12px;border-radius:16px;background:var(--pozo);display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.tvanio label{font:700 14px/1.3 var(--ff);flex:1 1 100%}
+.tvanio select{min-height:44px;min-width:150px;border-radius:12px;border:1px solid #2b3643;background:var(--card);color:#fff;font:600 16px var(--ff);padding:0 10px}
+.tvbtn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:12px}
+.tv .btn.pri{background:#f2f0ea;border-color:#f2f0ea;color:#14100c;min-height:50px;font-size:16px}
+.tvpai .btn.pri{background:#f2f0ea;border-color:#f2f0ea;color:#14100c}
+.tvpai img{display:block;width:calc(100% + 36px);margin:-18px -18px 0;aspect-ratio:1200/560;object-fit:cover;object-position:50% 70%;border-radius:24px 24px 0 0;background:#0e1217}
+.tvx{width:44px;height:44px;margin:-10px -10px -10px 0;border:0;background:none;color:var(--tinta2);font:500 24px/1 var(--ff)}
+@media (min-width:760px){
+.tvw{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:16px;align-items:start}
+.tvw>.tvpai{margin-top:0}
+}
 @media (min-width:760px){
 body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
 #app[data-vista]:not([data-vista=""]){padding-left:96px}
@@ -260,11 +294,11 @@ body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px
 #app[data-vista="prevision"],#app[data-vista="lluvia"],#app[data-vista="tu"]{column-count:2;column-gap:16px}
 #app[data-vista="prevision"]>*,#app[data-vista="lluvia"]>*,#app[data-vista="tu"]>*{break-inside:avoid;-webkit-column-break-inside:avoid}
 #app[data-vista="prevision"]>.barra,#app[data-vista="prevision"]>.volver,#app[data-vista="prevision"]>.fuente,#app[data-vista="lluvia"]>.barra,#app[data-vista="lluvia"]>.volver,#app[data-vista="tu"]>.barra,#app[data-vista="tu"]>.volver{column-span:all}
-#app[data-vista="memoria"]>.barra+.c{display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto auto 1fr;column-gap:18px;align-items:start}
-#app[data-vista="memoria"]>.barra+.c>.k{grid-column:1/-1}
-#app[data-vista="memoria"]>.barra+.c>svg{grid-column:1;grid-row:2/span 2}
-#app[data-vista="memoria"]>.barra+.c>.tres{grid-column:2;grid-row:2;grid-template-columns:minmax(0,1fr);padding:10px 0 0!important}
-#app[data-vista="memoria"]>.barra+.c>.s{grid-column:2;grid-row:3}
+#app[data-vista="memoria"]>.c.mem1{display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto auto 1fr;column-gap:18px;align-items:start}
+#app[data-vista="memoria"]>.c.mem1>.k{grid-column:1/-1}
+#app[data-vista="memoria"]>.c.mem1>svg{grid-column:1;grid-row:2/span 2}
+#app[data-vista="memoria"]>.c.mem1>.tres{grid-column:2;grid-row:2;grid-template-columns:minmax(0,1fr);padding:10px 0 0!important}
+#app[data-vista="memoria"]>.c.mem1>.s{grid-column:2;grid-row:3}
 #app[data-vista="mapa"]{display:grid;grid-template-columns:min(calc(100% - 266px),calc((100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 44px)*1.149)) minmax(0,1fr);grid-template-rows:repeat(8,auto) 1fr;column-gap:16px;align-items:start}
 #app[data-vista="mapa"]>*{grid-column:2}
 #app[data-vista="mapa"]>.mapaw{grid-column:1;grid-row:1/-1;position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px)}
@@ -296,7 +330,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.7.2";
+var VERSION="2.8.0";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -655,13 +689,218 @@ function cambioFecha(q){
   return'<div class="c"><div class="sub">Lo que ha cambiado</div><div class="linea"><b style="color:'+tono3(dif)+'">'+sg(dif)+'°</b><span class="s" style="margin:0">esta fecha, en los 10 últimos años de la serie frente a los 10 primeros</span></div><div class="s">Media de la máxima de este día: '+z[n-10][0]+'–'+z[n-1][0]+' frente a '+z[0][0]+'–'+z[9][0]+'. Es un solo día del calendario: da una pista, no una tendencia.</div></div>';
 }
 function sinDatosTab(t){return cabecera(t,subPueblo())+'<div class="c" style="margin-top:0"><div class="s" style="margin:0">'+(ST.cargando?"Cargando los datos de hoy…":esc(ST.fallo||"Sin datos."))+'</div></div>'}
+// ---- 2.8.0: «Tu vida» en Memoria (y aviso de «Nuevo» en Hoy) ----
+// Lleva a la app «El calor a lo largo de tu vida» (/tu-vida/). Mismas cifras que la web: el cálculo está copiado
+// del widget docs/tu-vida/index.html 1.0.5 (serieDe, primerosDiez, calcula, fraseCambio y los colores), sin tocarlo.
+// Datos: docs/tu-vida/municipios.json (código de provincia → capital), index.json y <capital>.json. Se piden solo al
+// abrir Memoria o al pintar el aviso de Hoy, y se guardan en el móvil. Sin datos, no se pinta nada.
+var TVB=BASEJ+"tu-vida/",TVC={},TV_NUEVO_HASTA="2027-01-15";
+var TVMED={
+  calor:{lab:"Días de más de 32 °C al año",uni:["día de más de 32 °C","días de más de 32 °C"],corto:"días de más de 32 °C",calido:true,tit:"Tu vida en días de calor",rec:"El año con más días de calor",ning:"ninguno",casi:"un día",anillos:"Mi vida en anillos de calor",tarj:"días al año de más de 32 °C"},
+  noches:{lab:"Noches tropicales al año",uni:["noche tropical","noches tropicales"],corto:"noches tropicales",calido:true,tit:"Tu vida en noches tropicales",rec:"El año con más noches tropicales",ning:"ninguna",casi:"una noche tropical",anillos:"Mi vida en anillos de noches tropicales",tarj:"noches tropicales al año"},
+  heladas:{lab:"Heladas al año",uni:["helada","heladas"],corto:"heladas",calido:false,tit:"Tu vida en heladas",rec:"El año con más heladas",ning:"ninguna",casi:"una helada",anillos:"Mi vida en anillos de heladas",tarj:"heladas al año"}
+};
+var TVMESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+// ---------- copiado del widget 1.0.5 ----------
+function tvMezcla(t,stops){t=Math.max(0,Math.min(1,t));var n=stops.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i,a=stops[i],b=stops[i+1];return'rgb('+a.map(function(x,k){return Math.round(x+(b[k]-x)*f)}).join(',')+')'}
+var TVCAL=[[59,130,196],[242,193,78],[228,87,46]],TVFRI=[[205,210,214],[140,190,230],[40,110,200]];
+function tvCol(v,mx,m,mn){mn=mn||0;return tvMezcla(mx>mn?(v-mn)/(mx-mn):0,TVMED[m].calido?TVCAL:TVFRI)}
+function tvHeroBg(m,t){return TVMED[m].calido?tvMezcla(0.45+0.55*t,TVCAL):tvMezcla(0.4+0.6*t,[[200,225,245],[130,190,235],[90,160,230]])}
+function tvMedia(a){var s=0;a.forEach(function(x){s+=x});return s/a.length}
+function tvSerieDe(d,m){var k=d.columnas.indexOf(m),s={};d.serie.forEach(function(f){s[f[0]]=f[k]});return s}
+function tvPrimerosDiez(s,desde,hasta){var o=[];for(var y=desde;y<=hasta&&o.length<10;y++)if(s[y]!=null)o.push(y);return o}
+function tvCalcula(d,m,nac){
+  var M=d.medidas[m];if(!M||!M.inicio)return null;
+  var s=tvSerieDe(d,m),ini=M.inicio,desde=Math.max(nac,ini);
+  var inf=tvPrimerosDiez(s,desde,d.cierre);
+  var hoy=[];for(var y=d.periodo_hoy[0];y<=d.periodo_hoy[1];y++)if(s[y]!=null)hoy.push(y);
+  if(inf.length<7||hoy.length<7)return{sinDatos:true,desde:desde,ini:ini};
+  var mi=tvMedia(inf.map(function(y){return s[y]})),mh=tvMedia(hoy.map(function(y){return s[y]}));
+  var vida=[];for(y=desde;y<=d.cierre;y++)if(s[y]!=null)vida.push(y);
+  var rec=vida[0];vida.forEach(function(y){if(s[y]>=s[rec])rec=y});
+  var tot=0;vida.forEach(function(y){tot+=s[y]});
+  var mx=0;Object.keys(s).forEach(function(k){if(s[k]!=null&&s[k]>mx)mx=s[k]});
+  var mn=mx;Object.keys(s).forEach(function(k){if(s[k]!=null&&s[k]<mn)mn=s[k]});
+  var ec=d.en_curso&&d.en_curso[m]!=null?d.en_curso:null;if(ec&&ec[m]>mx)mx=ec[m];
+  return{s:s,ini:ini,desde:desde,inf:inf,mi:mi,mh:mh,a:Math.round(mi),b:Math.round(mh),cambio:Math.round(mh)-Math.round(mi),
+    casi:mi<1&&mh<1,rec:rec,recV:s[rec],tot:tot,nVida:vida.length,mx:mx,mn:mn,ec:ec};
+}
+function tvPl(n,m){return n===1?TVMED[m].uni[0]:TVMED[m].uni[1]}
+function tvFraseCambio(k,m){
+  if(k.casi)return'Aquí casi no hay: menos de '+TVMED[m].casi+' al año de media, entonces y ahora.';
+  var c=k.cambio,a=Math.abs(c);
+  if(c===0)return'Igual que en tu infancia.';
+  var t='Son '+a+' '+tvPl(a,m)+(c>0?' más':' menos');
+  if(a>=7&&m!=='heladas')t+=': '+(Math.round(a/7*10)/10).toFixed(1).replace('.',',')+' semanas';
+  return t+'.';
+}
+// ---------- datos (guardados en el móvil) ----------
+function tvLee(k){if(TVC[k])return TVC[k];try{var g=JSON.parse(ls(k)||"null");if(g&&g.d){TVC[k]=g;return g}}catch(e){}return null}
+// Devuelve lo guardado (aunque sea viejo) y, si está pasado o no coincide la versión, lo pide de nuevo en segundo plano.
+function tvPide(k,url,ttl,ver,red){
+  var g=tvLee(k),e=ST.net[k],vale=g&&Date.now()-g.t<ttl&&(ver==null||g.v===ver);
+  if(!vale&&!(e&&(e.p||Date.now()-e.t<6e4))){
+    e=ST.net[k]={d:null,t:0,p:1,f:0};
+    fetch(url+"?t="+Math.floor(Date.now()/36e5),{cache:"no-store"}).then(function(r){return r.ok?r.json():Promise.reject(r.status)}).then(function(j){
+      var o={t:Date.now(),v:ver,d:red?red(j):j};TVC[k]=o;try{ls(k,JSON.stringify(o))}catch(x){}
+    }).catch(function(){e.f=1}).then(function(){e.p=0;e.t=Date.now();if(ST.ine&&!ST.eligiendo&&(ST.tab==="memoria"||(ST.tab==="hoy"&&!ST.det)))pintar()});
+  }
+  return g?g.d:null;
+}
+// La capital de la provincia del pueblo configurado. null: aún no se sabe o faltan datos. {fuera:1}: provincia sin serie.
+function tvCapital(){
+  var mu=tvPide("cg_tv_mun",TVB+"municipios.json",7*864e5,null,function(j){return{provincias:j.provincias}});
+  if(!mu||!mu.provincias)return null;
+  var pc=((ST.pue&&ST.pue.ine)||ST.ine||"").slice(0,2);
+  if(!(pc in mu.provincias))return null;
+  var slug=mu.provincias[pc];if(!slug)return{fuera:1};
+  var ix=tvPide("cg_tv_idx",TVB+"index.json",12*36e5,null,function(j){return{generado:j.generado,nacimiento_max:j.nacimiento_max,capitales:j.capitales.map(function(c){return c.slug})}});
+  if(!ix||!ix.capitales||ix.capitales.indexOf(slug)<0)return null;
+  var d=tvPide("cg_tv_c",TVB+slug+".json",12*36e5,ix.generado+"|"+slug);
+  if(!d||d.slug!==slug)return null;
+  return{d:d,ix:ix};
+}
+function tvNac(){var n=parseInt(ls("cg_tv_nac")||"",10);return n>=1900&&n<=2030?n:0}
+function tvModoTemporada(){var m=new Date().getMonth()+1;return(m>=11||m<=3)?"heladas":"calor"}
+function tvModo(){return ST.tvm||tvModoTemporada()}
+function tvAnioMax(c){return Math.min(c.d.nacimiento_max||c.ix.nacimiento_max||2006,new Date().getFullYear())}
+function tvFecha(iso){var p=String(iso).split("-");return parseInt(p[2],10)+" de "+TVMESES[parseInt(p[1],10)-1]}
+function tvEnlace(c,m,n){return WEB+"/tu-vida/?c="+c.d.slug+"&n="+n+"&m="+m}
+function tvLugar(d){return d.estacion&&d.estacion.tipo==="referencia"?"el "+d.estacion.nombre:d.ciudad}
+// ---------- la tarjeta de Memoria ----------
+function tvTarjeta(c){
+  var d=c.d,m=tvModo(),M=TVMED[m],nd=tvNac(),nac=nd||1975,mx=tvAnioMax(c);if(nac>mx)nac=mx;
+  var k=tvCalcula(d,m,nac),nuevo=hoyISO()<=TV_NUEVO_HASTA,i,y,h;
+  h='<div class="c tv"><div class="tvcab"><div class="k">'+M.tit+'</div>'+(nuevo?'<span class="tvnuevo">Nuevo</span>':'')+'</div>'+
+    '<div class="s" style="margin-top:4px">'+esc(d.ciudad)+', tu capital · '+(nd?'naciste en '+nd:'ejemplo de alguien nacido en 1975')+'</div>';
+  if(!nd||ST.tvAnio)h+=tvPideAnio(nd,mx);
+  h+='<div class="tvmod" role="group" aria-label="Qué contar">';
+  [["calor","Calor"],["noches","Noches"],["heladas","Heladas"]].forEach(function(o){h+='<button type="button" class="chip'+(o[0]===m?' on':'')+'" data-tvm="'+o[0]+'" aria-pressed="'+(o[0]===m)+'">'+o[1]+'</button>'});
+  h+='</div>';
+  if(!k||k.sinDatos)return h+'<div class="s">No hay años con dato suficientes para esta medida en '+esc(d.ciudad)+'.</div></div>';
+  var p0=k.inf[0],p1=k.inf[k.inf.length-1],h0=d.periodo_hoy[0],h1=d.periodo_hoy[1],fr;
+  if(k.casi)fr='En '+esc(d.ciudad)+', menos de '+M.casi+' al año de media, tanto en '+p0+'-'+p1+' como en '+h0+'-'+h1+'.';
+  else fr='De '+p0+' a '+p1+', '+k.a+' '+tvPl(k.a,m)+' al año de media. En los diez últimos años, '+k.b+'.';
+  h+='<div class="tvdato'+(M.calido?'':' fri')+'" style="background:'+tvHeroBg(m,k.mx?Math.min(1,k.mh/k.mx):0)+'"><div class="tvlab">'+M.lab+'</div>'+
+     (k.casi?'<div class="tvnum"><span class="tvb" style="font-size:44px">Aquí casi no hay</span></div>':'<div class="tvnum"><span class="tva">'+k.a+'</span><span class="tvf">→</span><span class="tvb">'+k.b+'</span></div>')+
+     '<p>'+fr+'</p></div>';
+  if(nac<k.ini){var ed=k.ini-nac;h+='<div class="s">El termómetro de '+esc(tvLugar(d))+' empieza en '+k.ini+', cuando '+(nd?'tenías':'tendría')+' '+ed+' '+(ed===1?'año':'años')+'. Contamos desde ahí.</div>'}
+  // una franja por año
+  h+='<div class="tvh3">Una franja por cada año</div><div class="tvfr" role="img" aria-label="'+esc(M.corto)+' en '+esc(d.ciudad)+' de '+k.desde+' a '+d.cierre+', un año por franja">';
+  for(y=k.desde;y<=d.cierre;y++){
+    var edad=y-nac,lab="",v=k.s[y];
+    if(y===nac)lab=y+' · naces';else if(y===k.desde&&nac<k.ini)lab=y+' · '+edad+' años';else if(edad%10===0)lab=y+' · '+edad+' años';
+    h+='<div class="tvfi"><span class="l">'+lab+'</span><span class="t">'+(v==null?'<span class="b hueco"></span>':'<span class="b" style="width:'+Math.max(1.5,v/k.mx*100).toFixed(1)+'%;background:'+tvCol(v,k.mx,m,k.mn)+'"></span>')+'</span><span class="v">'+(v==null?(lab?'sin dato':''):(lab||y===k.rec?v:''))+'</span></div>';
+  }
+  h+='</div>';
+  var r=M.rec+': <b>'+k.rec+'</b>, con '+k.recV+'.';
+  if(k.ec){var e=k.ec[m];r+=' En '+k.ec.anio+', hasta el '+tvFecha(k.ec.hasta)+', '+(e===0?M.ning:e)+(e>k.recV?': ya más que cualquier año anterior desde '+k.desde+'.':'.')}
+  h+='<div class="s">'+r+'</div>';
+  if(nd)h+='<button type="button" class="btn pri tvbtn" data-tva="compartir">Compartir mi tarjeta</button>'+(ST.tvAnio?'':'<button type="button" class="btn tvbtn" data-tva="anio">Cambiar el año de nacimiento</button>');
+  h+='<div class="fuente">AEMET, estación '+esc(d.estacion.nombre)+' ('+esc(d.estacion.indicativo)+')'+(d.estacion.tipo==="referencia"?', la de referencia de '+esc(d.provincia):'')+'. Infancia: los diez primeros años con dato desde que naciste; hoy: los años con dato de '+h0+'-'+h1+'. '+(m==="heladas"?'Heladas por año natural. ':'')+'El año en curso va aparte.</div>';
+  return h+'</div>';
+}
+function tvPideAnio(nd,mx){
+  var h='<div class="tvanio"><label for="tvnac">'+(nd?'¿En qué año naciste?':'Pon tu año de nacimiento')+'</label><select id="tvnac"><option value="">Elige el año</option>';
+  for(var y=mx;y>=1920;y--)h+='<option value="'+y+'"'+(y===nd?' selected':'')+'>'+y+'</option>';
+  return h+'</select><span class="fuente" style="margin:0">Se guarda solo en este móvil.</span></div>';
+}
+function tvPaisaje(c){
+  var d=c.d,m=tvModo(),ini=d.medidas.calor&&d.medidas.calor.inicio;
+  return'<div class="c tvpai"><img src="'+BASEJ+'paisaje/img/'+d.slug+'.jpg" alt="Terreno con la temperatura de cada día en '+esc(d.ciudad)+'" loading="lazy" onerror="this.style.display=\'none\'">'+
+    '<div class="k" style="margin-top:14px">El paisaje del calor de '+esc(d.ciudad)+'</div><div class="s">Cada día'+(ini?' desde '+ini:'')+', convertido en un terreno que giras con el dedo.</div>'+
+    '<button type="button" class="btn pri tvbtn" style="width:auto" data-tva="paisaje" data-url="'+WEB+'/paisaje-del-calor/?c='+d.slug+'&m='+m+'">Abrir en 3D</button><div class="fuente" style="margin-top:8px">Se abre en la web.</div></div>';
+}
+function tvMemoria(){
+  var c=tvCapital();if(!c||c.fuera)return"";
+  medirUna("tuvida","ver");
+  var a=tvAviso();if(!a.f){a.f=1;ls("cg_tv_av",JSON.stringify(a))}   // se entró en la tarjeta: el aviso de Hoy deja de salir
+  return'<div class="tvw">'+tvTarjeta(c)+tvPaisaje(c)+'</div>';
+}
+// ---------- aviso de «Nuevo» en Hoy ----------
+function tvAviso(){try{var a=JSON.parse(ls("cg_tv_av")||"null");if(a&&typeof a==="object")return a}catch(e){}return{}}
+function tvNovedad(){
+  var a=tvAviso();if(a.f)return"";
+  if(a.p&&difDias(a.p,hoyISO())>=7)return"";
+  var c=tvCapital();if(!c||c.fuera)return"";
+  var d=c.d,m=tvModoTemporada(),nd=tvNac(),nac=Math.min(nd||1975,tvAnioMax(c)),k=tvCalcula(d,m,nac),t;
+  if(!a.p){a.p=hoyISO();ls("cg_tv_av",JSON.stringify(a))}
+  medirUna("novedad","tuvida_ver");
+  if(k&&!k.sinDatos&&!k.casi&&k.a!==k.b)t='En '+esc(d.ciudad)+', tu capital, de '+k.a+' '+tvPl(k.a,m)+' al año a '+k.b;
+  else t='En '+esc(d.ciudad)+', tu capital: el calor y el frío a lo largo de tu vida';
+  var lista=m==="heladas"?"las heladas, el calor y las noches tropicales":"el calor, las noches tropicales y las heladas";
+  return'<div class="c tvnov"><div class="tvcab"><span class="tvnuevo">Nuevo</span><button type="button" class="tvx" data-tva="cerrar" aria-label="Cerrar este aviso">×</button></div>'+
+    '<div class="k" style="margin-top:6px">'+t+'</div><div class="s">'+(nd?'Mira cómo han cambiado '+lista+' desde que naciste.':'Pon tu año de nacimiento y mira cómo han cambiado '+lista+' a lo largo de tu vida.')+'</div>'+
+    '<button type="button" class="btn tvbtn" style="width:auto;background:'+(m==="heladas"?'#7fb6ea':'#f2a65a')+';border-color:transparent;color:#0b1a2a" data-tva="seguir">Ver mi vida en Memoria</button></div>';
+}
+// ---------- compartir ----------
+// iPhone: la imagen con el menú de compartir del teléfono (la vista web de iOS lo permite desde iOS 14).
+// Android (su vista web no tiene ese menú) o si falla: se abre el resultado en la web, donde sí se puede.
+function tvLienzo(c,m,nac){
+  var d=c.d,M=TVMED[m],k=tvCalcula(d,m,nac);if(!k||k.sinDatos)return null;
+  var cv=document.createElement("canvas");cv.width=1080;cv.height=1440;
+  var x=cv.getContext("2d"),W=1080,F='-apple-system,system-ui,"Segoe UI",Roboto,sans-serif';
+  x.fillStyle="#0f1419";x.fillRect(0,0,W,1440);
+  x.fillStyle="#f2f0ea";x.font="800 52px "+F;x.textBaseline="alphabetic";x.fillText(M.anillos,64,110);
+  x.fillStyle="#9fb3c8";x.font="500 30px "+F;x.fillText(d.ciudad+" · nací en "+nac,64,158);
+  var ys=[],y;for(y=k.desde;y<=d.cierre;y++)ys.push(y);
+  var cx=W/2,cy=640,R=400,r0=24,t=(R-r0)/ys.length;
+  ys.forEach(function(y,i){var v=k.s[y];x.beginPath();x.arc(cx,cy,r0+(i+.5)*t,0,Math.PI*2);x.lineWidth=t*0.86;x.strokeStyle=v==null?"#2c3846":tvCol(v,k.mx,m,k.mn);x.stroke()});
+  x.fillStyle="#9fb3c8";x.font="400 24px "+F;x.textAlign="center";
+  x.fillText("El centro es "+(nac<k.ini?k.ini+" (empieza la serie)":"el año en que nací")+"; el borde, "+d.cierre+".",cx,cy+R+52);
+  x.textAlign="left";
+  x.fillStyle=M.calido?"#ff8a3d":"#7fc3f5";x.font="800 "+(k.casi?92:128)+"px "+F;x.fillText(k.casi?"Aquí casi no hay":k.a+" → "+k.b,64,1210);
+  x.fillStyle="#f2f0ea";x.font="500 32px "+F;
+  var fr=M.tarj+": de mi infancia a hoy. "+(k.casi?"":tvFraseCambio(k,m)),ps=fr.split(" "),l="",Y=1268;
+  ps.forEach(function(p){var z=l?l+" "+p:p;if(x.measureText(z).width>W-128&&l){x.fillText(l,64,Y);Y+=42;l=p}else l=z});if(l)x.fillText(l,64,Y);
+  x.fillStyle="#c9d4df";x.font="600 28px "+F;x.fillText("Haz la tuya en calentamientoglobal.es",64,1396);
+  x.textAlign="right";x.fillStyle="#9fb3c8";x.font="400 24px "+F;x.fillText("Datos: AEMET",W-64,1396);x.textAlign="left";
+  return{cv:cv,k:k};
+}
+function tvAbrirWeb(u){medir("salida","tu-vida");u+="&utm_source=app&utm_medium="+(plataforma()||"web");if(!nativo({t:"abrir",url:u}))location.href=u}
+function tvCompartir(){
+  var c=tvCapital(),nac=tvNac();if(!c||c.fuera||!nac)return;
+  var m=tvModo(),url=tvEnlace(c,m,nac),r=null,f=null;
+  try{r=tvLienzo(c,m,nac)}catch(e){r=null}
+  if(r&&navigator.share&&navigator.canShare){
+    try{   // todo síncrono, para no perder el gesto de la persona
+      var u=r.cv.toDataURL("image/png"),b=atob(u.split(",")[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+      f=new File([a],"mi-vida-"+m+"-"+c.d.slug+"-"+nac+".png",{type:"image/png"});
+    }catch(e){f=null}
+    if(f&&navigator.canShare({files:[f]})){
+      var k=r.k,txt=TVMED[m].anillos.replace("Mi vida en anillos de","Mi vida en "+c.d.ciudad+":")+" "+(k.casi?"":k.a+" → "+k.b+" "+TVMED[m].corto+" al año, de mi infancia a hoy.")+" Haz la tuya: "+url;
+      medir("tuvida","compartir_imagen");
+      navigator.share({files:[f],title:"El calor a lo largo de tu vida",text:txt}).catch(function(err){if(!err||err.name!=="AbortError"){medir("tuvida","compartir_web");tvAbrirWeb(url)}});
+      return;
+    }
+  }
+  medir("tuvida","compartir_web");tvAbrirWeb(url);
+}
+// ---------- toques ----------
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-tvm],[data-tva]"):null;if(!b)return;
+  if(b.hasAttribute("data-tvm")){var m=b.getAttribute("data-tvm");if(m!==tvModo()){ST.tvm=m;medir("tuvida","modo_"+m);pintar()}return}
+  var a=b.getAttribute("data-tva"),av;
+  if(a==="compartir"){tvCompartir();return}
+  if(a==="anio"){ST.tvAnio=1;pintar();setTimeout(function(){var s=document.getElementById("tvnac");if(s)try{s.focus()}catch(e){}},50);return}
+  if(a==="paisaje"){medir("tuvida","paisaje");return}   // el enlace lo abre el manejador general (data-url), con su medición de salidas
+  if(a==="cerrar"){av=tvAviso();av.f=1;ls("cg_tv_av",JSON.stringify(av));medir("novedad","tuvida_cerrar");pintar();return}
+  if(a==="seguir"){av=tvAviso();av.f=1;ls("cg_tv_av",JSON.stringify(av));medir("novedad","tuvida_seguir");irA("memoria");return}
+},true);
+document.addEventListener("change",function(ev){
+  if(!ev.target||ev.target.id!=="tvnac")return;
+  var n=parseInt(ev.target.value,10);if(!n)return;
+  var antes=tvNac();ls("cg_tv_nac",String(n));ST.tvAnio=0;
+  if(n!==antes)medir("tuvida",antes?"anio_cambiado":"anio_dado");
+  pintar();
+});
 function tabMemoria(){
   var d=ST.d;if(!d)return sinDatosTab("Memoria");
-  var h=cabecera("Memoria",subPueblo()),q=serieFecha(),nom=esc(d.nombre||ST.nom);
-  if(!q)h+='<div class="c" style="margin-top:0"><div class="k">Aún no hay memoria de esta fecha</div><div class="s">No tenemos una serie larga de temperaturas para este día en '+nom+', o falta la previsión de hoy para compararla. Cuando la haya, aparecerá aquí.</div></div>';
+  var tv=tvMemoria(),h=cabecera("Memoria",subPueblo())+tv,q=serieFecha(),nom=esc(d.nombre||ST.nom),m0=tv?'':' style="margin-top:0"';
+  if(!q)h+='<div class="c mem1"'+m0+'><div class="k">Aún no hay memoria de esta fecha</div><div class="s">No tenemos una serie larga de temperaturas para este día en '+nom+', o falta la previsión de hoy para compararla. Cuando la haya, aparecerá aquí.</div></div>';
   else{
     var e=extremos(q.s),p=q.p,cj=function(a,b,c,col){return'<div><small>'+a+'</small><b style="color:'+col+'">'+b+'</b><em>'+c+'</em></div>'};
-    h+='<div class="c" style="margin-top:0"><div class="k">Un '+esc(fechaCorta(d.fecha_local||hoyISO()))+' en '+nom+', año a año</div>'+puntosAnios(220)+
+    h+='<div class="c mem1"'+m0+'><div class="k">Un '+esc(fechaCorta(d.fecha_local||hoyISO()))+' en '+nom+', año a año</div>'+puntosAnios(220)+
        '<div class="tres" style="padding:14px 0 0">'+cj("Hoy",nc(p.tx)+"°",q.r.puesto&&q.r.de?q.r.puesto+".ª de "+q.r.de:"previsto",tono3(p.dtx||0))+cj("La más alta",nc(e.mx[1])+"°","en "+e.mx[0],"#fff")+cj("La más baja",nc(e.mn[1])+"°","en "+e.mn[0],"#6cb6ff")+'</div>'+
        '<div class="s">Naranja, por encima de lo normal; azul, por debajo. La línea, lo normal'+(p.nx!=null?": "+nc(p.nx)+"°":"")+'. Máxima de cada año en esta fecha'+(q.r.desde?", desde "+esc(q.r.desde):"")+'; la de hoy es la prevista.</div></div>'+cambioFecha(q);
   }
@@ -1786,7 +2025,7 @@ function pintar(){
     h='<div class="barra"><div><div class="pueblo">'+esc(nom)+'</div>'+(otro?(nucOk()?'<div class="datosde" style="color:var(--tinta2);font-weight:500">Estimación'+(nuc().prov?' provisional':'')+' · <button type="button" data-det="nucleo" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">cómo se calcula</button></div>':'<div class="datosde">Datos de '+esc(dn)+', a '+kmTxt(ST.dist)+'</div>'):'')+'<div class="fecha">'+esc(fechaLarga(d&&d.fecha_local?d.fecha_local:hoyISO()))+'</div></div><div style="display:flex;gap:8px;flex:none"><button type="button" class="btn rd" data-t="tu" aria-label="Mis pueblos, comparar y fuentes">'+ICO_TU+'</button><button type="button" class="btn" data-a="cambiar">Cambiar</button></div></div>';
     if(ST.cargando&&!d)h+='<div class="c" style="margin-top:0"><div class="s" style="margin:0">Cargando los datos de hoy…</div></div>';
     else if(!d)h+='<div class="c" style="margin-top:0"><div class="k">'+esc(ST.fallo||"Sin datos.")+'</div><div style="margin-top:14px"><button type="button" class="btn" data-a="reint">Reintentar</button></div></div>';
-    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+heroe()+bloquesAyer()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
+    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+heroe()+tvNovedad()+bloquesAyer()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
   }
   var q=document.getElementById("q"),foco=q&&document.activeElement===q,val=q?q.value:"";
   app.setAttribute("data-vista",(!ST.ine||ST.eligiendo)?"":(ST.tab==="hoy"?(ST.det?"detalle":"hoy"):ST.tab));   // la usa el CSS de pantalla ancha
