@@ -1,12 +1,12 @@
-# La estación de AEMET de Carcaixent (Valencia) lleva 24 mm el 7 de diciembre hasta las 18:00; la de Polinya (Valencia), 22 mm
+# La estación de AEMET de Polinya (Valencia) lleva 22 mm el 7 de diciembre hasta las 21:00; la de Xátiva (Valencia), 21 mm
 
-**Dato:** 24 mm de 0:00 a 18:00 (hora local) del 7 de diciembre, la cifra más alta de las 306 estaciones de AEMET que sigue el mapa con todas esas horas  
+**Dato:** 22 mm de 0:00 a 21:00 (hora local) del 7 de diciembre, la cifra más alta de las 309 estaciones de AEMET que sigue el mapa con todas esas horas  
 **Fecha del dato:** 7 de diciembre de 2026  
 **Ámbito:** nacional · **Territorio:** España  
 **Citabilidad:** alta · **Exclusivo:** sí
 
 ## Contexto
-- Las que más: Carcaixent (Valencia): 24 mm · Polinya (Valencia): 22 mm · Xátiva (Valencia): 21 mm · Murcia/San Javier (Murcia): 20,4 mm · Murcia (Murcia): 16 mm.
+- Las que más: Polinya (Valencia): 22 mm · Xátiva (Valencia): 21 mm · Murcia/San Javier (Murcia): 20,5 mm · Murcia (Murcia): 16 mm · Torre Pacheco (Murcia): 14,6 mm.
 
 ## Fuente y método
 - **Fuente:** AEMET OpenData · observación convencional
@@ -14,8 +14,8 @@
 - **Método:** Suma de la precipitación horaria que publica AEMET OpenData en cada estación, desde las 0:00 hasta la última hora cerrada en toda la red. Solo estaciones con todas esas horas.
 
 ## Límites (decirlos antes de que los descubran)
-- Día en curso: la cifra sube a medida que entran horas. Citar siempre con la hora («hasta las 18:00»).
-- La comparación es entre las 306 estaciones de AEMET que usa de referencia el mapa de lluvia de calentamientoglobal.es (1993 municipios); AEMET tiene más estaciones y en alguna pudo llover más.
+- Día en curso: la cifra sube a medida que entran horas. Citar siempre con la hora («hasta las 21:00»).
+- La comparación es entre las 309 estaciones de AEMET que usa de referencia el mapa de lluvia de calentamientoglobal.es (1993 municipios); AEMET tiene más estaciones y en alguna pudo llover más.
 - Dato de observación en tiempo real; AEMET lo valida después y puede corregirlo.
 
 ## Enlaces
