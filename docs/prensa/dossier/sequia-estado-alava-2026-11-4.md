@@ -6,8 +6,8 @@
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Lluvia desde el 1 de octubre en Vitoria: 122.8 mm.
-- Días sin lluvia de 1 mm en la capital: 10.
+- Lluvia desde el 1 de octubre en Vitoria: 123.1 mm.
+- Días sin lluvia de 1 mm en la capital: 11.
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es

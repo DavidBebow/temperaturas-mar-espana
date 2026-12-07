@@ -1,9 +1,9 @@
-# El Mediterráneo está 1,8 °C por encima de lo normal y el modelo europeo prevé una DANA en los próximos 5 días: una DANA sobre un mar así tiene más vapor disponible
+# El Mediterráneo está 1,8 °C por encima de lo normal y hay una DANA en curso: una DANA sobre un mar así tiene más vapor disponible
 
-**Dato:** El 5 de diciembre de 2026 la temperatura del Mediterráneo occidental era de 18,7 °C, 1,8 °C por encima de la media de la fecha (puesto 2 de 46 desde 1981), y el modelo europeo prevé una DANA en los próximos 5 días.  
+**Dato:** El 5 de diciembre de 2026 la temperatura del Mediterráneo occidental era de 18,7 °C, 1,8 °C por encima de la media de la fecha (puesto 2 de 46 desde 1981), y hay una DANA en curso.  
 **Fecha del dato:** 5 de diciembre de 2026  
 **Ámbito:** nacional · **Territorio:** España  
-**Citabilidad:** media · **Exclusivo:** sí
+**Citabilidad:** alta · **Exclusivo:** sí
 
 ## Contexto
 - Más vapor disponible no significa más lluvia: depende de dónde se sitúe la DANA.
