@@ -296,7 +296,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.7.1";
+var VERSION="2.7.2";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -571,14 +571,42 @@ function ahoraT(){
   var pv=prevHora(u,Date.now());if(!pv)return null;
   return{v:Math.round(pv.v),ms:pv.ms,pv:pv,txt:(u?"Estimación":"Previsión")+" para las "+pv.h+" h."};
 }
-// Lo normal a esta hora: la máxima y la mínima normales del día, repartidas con la forma del día de hoy
-// (dónde cae la previsión de esta hora entre la mínima y la máxima previstas). Sin previsión por horas, con la silueta del dibujo.
+// 2.7.2: lo normal a esta hora sale de la forma de un día normal: la mínima al amanecer y la máxima a media tarde.
+// Antes se repartía con la forma del día de hoy, y en un día nublado (casi plano) daba una normal que el dibujo no enseñaba.
+function solHoy(){
+  var x=pre(),hh=x&&x.m.h,s=hh&&hh.sol,f=hoyISO(),i,a,b;
+  if(s)for(i=0;i<s.length;i++)if(s[i]&&s[i][0]===f){a=/^(\d+):(\d+)/.exec(s[i][1]||"");b=/^(\d+):(\d+)/.exec(s[i][2]||"");if(a&&b&&+b[1]>+a[1]+4)return[+a[1]+a[2]/60,+b[1]+b[2]/60]}
+  return[7.5,19];
+}
+// 0 en la mínima (al amanecer), 1 en la máxima (a media tarde).
+function formaDia(hr,so){
+  var sr=so[0],hx=horaMax(so),h=hr<sr?hr+24:hr,u;
+  if(h<=hx){u=(h-sr)/(hx-sr);return .5-.5*Math.cos(Math.PI*u)}
+  u=(h-hx)/(24+sr-hx);return .5+.5*Math.cos(Math.PI*Math.pow(u,.8));
+}
+function horaMax(so){return Math.max(13.5,Math.min(17.5,(so[0]+so[1])/2+2.3))}
+function horaDe(ms){var d=new Date(ms);return d.getHours()+d.getMinutes()/60}
 function normalAhora(p,a){
-  if(p.nx==null||p.nn==null||p.tx==null||p.tn==null)return null;
-  var f=null;
-  if(a.pv&&p.tx-p.tn>=2)f=Math.max(-0.25,Math.min(1.1,(a.pv.v-p.tn)/(p.tx-p.tn)));
-  if(f==null){var d=new Date(a.ms),hr=d.getHours()+d.getMinutes()/60,x=hr<7?4:hr<=15?(hr-7)/8*215:Math.min(346,215+(hr-15)/8*135),T=[[[0,0],[90,0],[150,1],[215,1]],[[215,1],[270,1],[310,.46],[350,.23]]];f=enCurva(x<=215?T[0]:T[1],x)[1]}
-  return p.nn+(p.nx-p.nn)*f;
+  if(p.nx==null||p.nn==null)return null;
+  return p.nn+(p.nx-p.nn)*formaDia(horaDe(a.ms),solHoy());
+}
+// La temperatura prevista de hoy, hora a hora (de 0 a 24 h; null donde no hay dato).
+// AEMET deja de dar las horas ya pasadas: se guardan las que la app vio antes, hoy mismo.
+function horasDia(){
+  var x=pre(),hh=x&&x.m.h,u=nucOk(),o=[],i,k=ST.ine+"|"+(u&&ST.pue?ST.pue.n:"")+"|"+hoyISO(),g=null;
+  for(i=0;i<=24;i++)o.push(null);
+  if(hh&&hh.t&&hh.ini&&edadH(hh.elab)<=30){
+    var m=/^(\d+)-(\d+)-(\d+)T(\d+)/.exec(hh.ini);
+    if(m){
+      var t0=new Date(+m[1],+m[2]-1,+m[3],+m[4]).getTime(),d0=new Date();d0.setHours(0,0,0,0);
+      for(i=0;i<=24;i++){var j=Math.round((d0.getTime()+i*36e5-t0)/36e5),v;if(j>=0&&j<hh.t.length&&hh.t[j]!=null&&(v=nucHora(hh.t[j],t0+j*36e5,u))!=null)o[i]=v}
+    }
+  }
+  try{g=JSON.parse(ls("cg_horas_dia")||"null")}catch(e){g=null}
+  if(!g||g.k!==k||!g.t)g={k:k,t:[]};
+  for(i=0;i<=24;i++){if(o[i]!=null)g.t[i]=Math.round(o[i]*10)/10;else if(typeof g.t[i]==="number")o[i]=g.t[i];else g.t[i]=null}
+  ls("cg_horas_dia",JSON.stringify(g));
+  return o;
 }
 function horasHoy(){
   var x=pre(),hh=x&&x.m.h;if(!hh||!hh.t||!hh.ini||edadH(hh.elab)>30)return"";
@@ -1368,30 +1396,62 @@ function enCurva(P,x){
   for(i=0;i<24;i++){t=(lo+hi)/2;if(bx(t,0)<x)lo=t;else hi=t}
   return[bx(t,0),bx(t,1)];
 }
-// El día como paisaje: la silueta gris es un día normal (de la mínima a la máxima normales);
-// la línea de color, el de hoy. Las curvas son orientativas: solo sus extremos son datos.
-function paisaje(p){
-  var lo=Math.min(p.tn,p.nn)-3,hi=Math.max(p.tx,p.nx)+3,Y=function(t){return 18+(hi-t)/(hi-lo)*182};
-  var tramos=function(mn,mx){var a=Y(mn),c=Y(mx),f=Y(mn+(mx-mn)*.23),g=Y(mn+(mx-mn)*.46);return[[[0,a],[90,a],[150,c],[215,c]],[[215,c],[270,c],[310,g],[350,f]]]};
-  var ruta=function(T){return"M0 "+T[0][0][1].toFixed(1)+" C 90 "+T[0][1][1].toFixed(1)+" 150 "+T[0][2][1].toFixed(1)+" 215 "+T[0][3][1].toFixed(1)+" C 270 "+T[1][1][1].toFixed(1)+" 310 "+T[1][2][1].toFixed(1)+" 350 "+T[1][3][1].toFixed(1)};
-  var H=tramos(p.tn,p.tx),N=tramos(p.nn,p.nx),gd=Math.abs(p.dtn)>Math.abs(p.dtx)?p.dtn:p.dtx,col=Math.abs(gd)<1.5?"#e9edf1":(gd>0?"#ff9a5c":"#6cb6ff");
-  var yH=Y(p.tx),yN=Y(p.nx),yh=Y(p.tn),yn=Y(p.nn),s="";
-  s+='<path d="'+ruta(N)+' L350 232 L0 232 Z" fill="#223044"></path><path d="'+ruta(N)+'" fill="none" stroke="#6b7a8c" stroke-width="2" stroke-dasharray="5 5"></path>';
-  s+='<path d="'+ruta(H)+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linecap="round"></path>';
-  // el sol (o la luna) va por la curva de hoy según la hora del móvil
-  var d=new Date(),hr=d.getHours()+d.getMinutes()/60,dia=hr>=7.5&&hr<19,x=hr<7?4:hr<=15?(hr-7)/8*215:Math.min(346,215+(hr-15)/8*135),pt=enCurva(x<=215?H[0]:H[1],x);
-  // etiquetas de la máxima: la curva más alta lleva la suya encima; la otra, debajo
-  var arr=yH<=yN,solCerca=Math.abs(x-215)<46;
-  s+='<text x="215" y="'+(arr?yH-(solCerca?26:12):yH+24).toFixed(1)+'" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">'+nc(p.tx)+'° hoy</text>';
-  s+='<text x="215" y="'+(arr?yN+22:yN-10).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="600" fill="#a8b4c2">'+nc(p.nx)+'° lo normal</text>';
-  if(Math.abs(yH-yN)>=24)s+='<line x1="215" y1="'+(Math.min(yH,yN)+5).toFixed(1)+'" x2="215" y2="'+(Math.max(yH,yN)-5).toFixed(1)+'" stroke="#fff" stroke-width="2"></line><text x="224" y="'+((yH+yN)/2+5).toFixed(1)+'" font-size="15" font-weight="800" fill="'+tono(p.dtx)+'">'+sg(p.dtx)+'°</text>';
-  // etiquetas de la mínima, al amanecer
-  var arr2=yh<=yn;
-  s+='<text x="8" y="'+(arr2?yh-10:yh+20).toFixed(1)+'" font-size="14" font-weight="800" fill="#fff">'+nc(p.tn)+'°</text>';
-  s+='<text x="8" y="'+(arr2?yn+20:yn-10).toFixed(1)+'" font-size="13" font-weight="600" fill="#a8b4c2">'+nc(p.nn)+'°</text>';
-  s+=dia?'<circle cx="'+pt[0].toFixed(1)+'" cy="'+pt[1].toFixed(1)+'" r="13" fill="#ffc24a" stroke="#0b0f14" stroke-width="3"></circle>':'<circle cx="'+pt[0].toFixed(1)+'" cy="'+pt[1].toFixed(1)+'" r="10" fill="#dfe5ec" stroke="#0b0f14" stroke-width="3"></circle>';
-  s+='<text x="8" y="252" font-size="12" font-weight="600" fill="#a8b4c2">amanecer</text><text x="215" y="252" text-anchor="middle" font-size="12" font-weight="600" fill="#a8b4c2">media tarde</text><text x="342" y="252" text-anchor="end" font-size="12" font-weight="600" fill="#a8b4c2">noche</text>';
-  return'<svg class="paisaje" viewBox="0 0 350 262" role="img" aria-label="Hoy, de '+nc(p.tn)+' a '+nc(p.tx)+' grados; lo normal, de '+nc(p.nn)+' a '+nc(p.nx)+'">'+s+'</svg>';
+// El día como paisaje: la silueta gris es un día normal (la mínima al amanecer, la máxima a media tarde);
+// la línea de color, el de hoy.
+// 2.7.2: la línea de hoy es la previsión hora a hora (antes era una curva fija entre la mínima y la máxima, y el sol
+// caía en una temperatura que no era la de ahora). El sol va en la temperatura de ahora, a la hora de ese dato.
+function rutaSuave(P){
+  if(!P.length)return"";
+  var s="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1),i,a,b,c,d;
+  for(i=0;i<P.length-1;i++){a=P[i?i-1:0];b=P[i];c=P[i+1];d=P[i+2<P.length?i+2:i+1];
+    s+=" C"+(b[0]+(c[0]-a[0])/6).toFixed(1)+" "+(b[1]+(c[1]-a[1])/6).toFixed(1)+" "+(c[0]-(d[0]-b[0])/6).toFixed(1)+" "+(c[1]-(d[1]-b[1])/6).toFixed(1)+" "+c[0].toFixed(1)+" "+c[1].toFixed(1)}
+  return s;
+}
+function paisaje(p,A){
+  var so=solHoy(),hx=horaMax(so),hd=horasDia(),i,n=0,X=function(h){return 12+h/24*326};
+  for(i=0;i<=24;i++)if(hd[i]!=null)n++;
+  var real=n>=6;
+  if(!real)for(i=0;i<=24;i++)hd[i]=p.tn+(p.tx-p.tn)*formaDia(i,so);   // sin previsión por horas: la forma de un día normal
+  // la hora más alta de hoy; la previsión por horas va en grados enteros, así que se lleva hasta la máxima prevista
+  var im=-1,hm=-1e9;
+  for(i=0;i<=24;i++)if(hd[i]!=null&&(hd[i]>hm+.01||(Math.abs(hd[i]-hm)<=.01&&Math.abs(i-hx)<Math.abs(im-hx)))){hm=hd[i];im=i}
+  var conMax=real&&im>=0&&Math.abs(p.tx-hm)<=3;
+  if(conMax)for(i=0;i<=24;i++)if(hd[i]!=null&&Math.abs(i-im)<3)hd[i]+=(p.tx-hm)*(.5+.5*Math.cos(Math.PI*(i-im)/3));
+  if(!real)conMax=true;
+  // la temperatura de ahora: el sol, a la hora del dato; la línea pasa por él
+  var en=function(h){var a=Math.floor(h),b=Math.min(24,a+1);if(hd[a]==null||hd[b]==null)return hd[a]!=null?hd[a]:hd[b];return hd[a]+(hd[b]-hd[a])*(h-a)};
+  var hoy0=new Date();hoy0.setHours(0,0,0,0);
+  var hr=A&&A.ms>=hoy0.getTime()&&A.ms<hoy0.getTime()+864e5?horaDe(A.ms):horaDe(Date.now()),tv=A?A.v:en(hr),base=en(hr);
+  if(A&&base!=null)for(i=0;i<=24;i++)if(hd[i]!=null&&Math.abs(i-hr)<3)hd[i]+=(A.v-base)*(.5+.5*Math.cos(Math.PI*(i-hr)/3));
+  var lo=Math.min(p.tn,p.nn),hi=Math.max(p.tx,p.nx);
+  for(i=0;i<=24;i++)if(hd[i]!=null){lo=Math.min(lo,hd[i]);hi=Math.max(hi,hd[i])}
+  if(tv!=null){lo=Math.min(lo,tv);hi=Math.max(hi,tv)}
+  lo-=3;hi+=3;
+  var Y=function(t){return 18+(hi-t)/(hi-lo)*182},nor=function(h){return p.nn+(p.nx-p.nn)*formaDia(h,so)};
+  var N=[],H=[],metido=false;
+  for(i=0;i<=48;i++)N.push([X(i/2),Y(nor(i/2))]);
+  for(i=0;i<=24;i++){
+    if(tv!=null&&!metido&&i>hr-.5){H.push([X(hr),Y(tv)]);metido=true}
+    if(hd[i]!=null&&!(tv!=null&&Math.abs(i-hr)<.5))H.push([X(i),Y(hd[i])]);
+  }
+  var gd=Math.abs(p.dtn)>Math.abs(p.dtx)?p.dtn:p.dtx,col=Math.abs(gd)<1.5?"#e9edf1":(gd>0?"#ff9a5c":"#6cb6ff"),rN=rutaSuave(N),s="";
+  s+='<path d="'+rN+' L'+X(24).toFixed(1)+' 232 L'+X(0).toFixed(1)+' 232 Z" fill="#223044"></path><path d="'+rN+'" fill="none" stroke="#6b7a8c" stroke-width="2" stroke-dasharray="5 5"></path>';
+  if(H.length>1)s+='<path d="'+rutaSuave(H)+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>';
+  var xs=X(hr),cerca=tv!=null&&Math.abs(X(im)-xs)<64,cx=function(x){return Math.max(52,Math.min(298,x))};
+  // la máxima de lo normal y la de hoy: la curva más alta lleva su cifra encima; la otra, debajo
+  var yN=Y(p.nx),tN=en(hx),arrN=tN==null||Y(tN)>=yN;
+  s+='<text x="'+cx(X(hx)).toFixed(1)+'" y="'+(arrN?yN-10:yN+22).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="600" fill="#a8b4c2">'+nc(p.nx)+'° lo normal</text>';
+  if(conMax&&!cerca&&hd[im]!=null){var yH=Y(hd[im]),arrH=yH<Y(nor(im));
+    s+='<text x="'+cx(X(im)).toFixed(1)+'" y="'+(arrH?yH-12:yH+27).toFixed(1)+'" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" stroke="#17202b" stroke-width="5" stroke-linejoin="round" paint-order="stroke">'+nc(p.tx)+'° hoy</text>'}
+  // el sol (o la luna), con su cifra por el lado contrario a la silueta
+  if(tv!=null){
+    var ys=Y(tv),dia=hr>=so[0]&&hr<so[1],arrS=ys<=Y(nor(hr)),anc=xs<70?"start":xs>280?"end":"middle",xt=anc==="start"?Math.max(4,xs-12):anc==="end"?Math.min(346,xs+12):xs;
+    s+='<text x="'+xt.toFixed(1)+'" y="'+(arrS?ys-22:ys+34).toFixed(1)+'" text-anchor="'+anc+'" font-size="15" font-weight="800" fill="#fff" stroke="#17202b" stroke-width="5" stroke-linejoin="round" paint-order="stroke">'+nc(tv)+'° '+(A?'ahora':'a esta hora')+'</text>';
+    s+=dia?'<circle cx="'+xs.toFixed(1)+'" cy="'+ys.toFixed(1)+'" r="13" fill="#ffc24a" stroke="#0b0f14" stroke-width="3"></circle>':'<circle cx="'+xs.toFixed(1)+'" cy="'+ys.toFixed(1)+'" r="10" fill="#dfe5ec" stroke="#0b0f14" stroke-width="3"></circle>';
+  }
+  var ej=[[0,"0 h","start",4],[6,"6 h","middle",X(6)],[12,"12 h","middle",X(12)],[18,"18 h","middle",X(18)],[24,"24 h","end",346]];
+  for(i=0;i<ej.length;i++)s+='<text x="'+ej[i][3].toFixed(1)+'" y="252" text-anchor="'+ej[i][2]+'" font-size="12" font-weight="600" fill="#a8b4c2">'+ej[i][1]+'</text>';
+  return'<svg class="paisaje" viewBox="0 0 350 262" role="img" aria-label="'+(tv!=null?'Ahora, '+nc(tv)+' grados. ':'')+'Hoy, de '+nc(p.tn)+' a '+nc(p.tx)+' grados; lo normal, de '+nc(p.nn)+' a '+nc(p.nx)+'">'+s+'</svg>';
 }
 function titular(p){
   var min=p.dtn!=null&&Math.abs(p.dtn)>Math.abs(p.dtx),d=min?p.dtn:p.dtx,a=nc(Math.abs(d));
@@ -1423,9 +1483,9 @@ function heroe(){
   var sol=/^1[127]/.test(String(a&&a.c||"")),clA=da==null?"":da>=1.5?"cal":da<=-1.5?"fri":"nor",
       h=da!=null?'<div class="dato '+clA+'">'+(cielo?'<div class="cielo">'+(sol?ICO_SOL:ICO_NUBE)+esc(cielo)+' · ahora</div>':'<div class="eti">La temperatura de ahora, frente a lo normal</div>')+'<div class="dos2"><div class="num">'+nc(A.v)+'°</div><div class="dif"><b>'+sg(da)+'°</b><span>'+(da>=0?"sobre lo normal":"bajo lo normal")+'<i>a esta hora</i></span></div></div><h1>'+(clA==="cal"?"Más calor del que toca a esta hora":clA==="fri"?"Más frío del que toca a esta hora":"Lo normal a esta hora")+'</h1><p class="ahof">'+esc(A.txt)+'</p><p>'+fr+'</p>'+g+'</div>'
         :'<div class="dato '+cl+'">'+(cielo?'<div class="cielo">'+(sol?ICO_SOL:ICO_NUBE)+esc(cielo)+'</div>':'<div class="eti">La máxima de hoy, frente a lo normal</div>')+'<div class="dos2"><div class="num">'+nc(p.tx)+'°</div><div class="dif"><b>'+sg(dx)+'°</b><span>'+(dx>=0?"sobre lo normal":"bajo lo normal")+'</span></div></div><h1>'+tit+'</h1><p>'+fr+'</p>'+g+'</div>';
-  h+='<div class="heroe" style="margin-top:12px"><div class="txt" style="padding-bottom:0"><div class="k">El día, hora a hora</div></div>'+paisaje(p)+horasHoy();
+  h+='<div class="heroe" style="margin-top:12px"><div class="txt" style="padding-bottom:0"><div class="k">El día, hora a hora</div></div>'+paisaje(p,A)+horasHoy();
   h+=medidoHoy()+'<p class="pie" style="padding-top:10px">La silueta gris es un '+esc(fechaCorta(d.fecha_local||hoyISO()))+' normal; la línea, el de hoy.'+'</p></div>';
-  return h+'<div class="fuente" style="padding:0 4px">'+(nu?'Temperaturas estimadas para '+esc(ST.pue.n)+' ('+nu.alt+' m) a partir de la previsión de AEMET para '+esc(dn0)+' y del modelo europeo ECMWF, por calentamientoglobal.es; error típico en torno a 1,5 °C. ':'')+'Previsión de AEMET elaborada el '+esc(cuando(p.elaborada))+'. Normal: '+esc(String(p.normal||"").replace(/(\d)\.(\d)/g,"$1,$2"))+'. Las curvas son orientativas: unen la mínima y la máxima.'+(da!=null?' Lo normal a esta hora es una estimación: reparte la máxima y la mínima normales del día según la forma del día de hoy.':'')+'</div>'+avisos(d);
+  return h+'<div class="fuente" style="padding:0 4px">'+(nu?'Temperaturas estimadas para '+esc(ST.pue.n)+' ('+nu.alt+' m) a partir de la previsión de AEMET para '+esc(dn0)+' y del modelo europeo ECMWF, por calentamientoglobal.es; error típico en torno a 1,5 °C. ':'')+'Previsión de AEMET elaborada el '+esc(cuando(p.elaborada))+'. Normal: '+esc(String(p.normal||"").replace(/(\d)\.(\d)/g,"$1,$2"))+'. La línea de hoy es la previsión hora a hora. La silueta de un día normal'+(da!=null?' y lo normal a esta hora son una estimación: reparten':' es una estimación: reparte')+' la máxima y la mínima normales entre el amanecer y la media tarde.'+'</div>'+avisos(d);
 }
 function horaDia(iso){try{var d=new Date(iso),h=d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}),hoy=new Date(),man=new Date(Date.now()+864e5);
   if(d.toDateString()===hoy.toDateString())return"hoy a las "+h;if(d.toDateString()===new Date(Date.now()-864e5).toDateString())return"ayer a las "+h;if(d.toDateString()===man.toDateString())return"mañana a las "+h;
