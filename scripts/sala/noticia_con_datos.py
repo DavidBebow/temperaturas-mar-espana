@@ -18,6 +18,9 @@ Reglas duras:
 
 IA solo gratuita, como la redacción: GEMINI_API_KEY y/o GROQ_API_KEY. Sin clave o sin cupo, no se hace nada.
 WordPress: WP_USER y WP_APP_PASSWORD (las mismas del parte interno). Sin ellas, solo se simula (--simular lo fuerza).
+Telegram (9-12): TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID (los del Climate Radar). Cada borrador llega entero, con botones
+Publicar · Editar · Descartar. Publicar y Descartar abren una página del plugin cg-noticia-publicar que pide confirmar; la
+clave es de un solo uso y en la entrada solo se guarda su huella SHA-256. Sin el plugin, el mensaje llega sin esos botones.
 
 Estado en docs/prensa/noticias/con_datos.json (titulares ya mirados y borradores creados por día).
 """
@@ -25,6 +28,8 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
+import secrets
 import html
 import json
 import os
@@ -330,18 +335,79 @@ def crear_borrador(o: dict, it: dict) -> dict:
             cat = [cs[0]["id"]]
     except Exception:  # noqa: BLE001
         pass
+    clave = secrets.token_hex(24)
     datos = {"status": "draft", "title": o["titulo"], "content": montar_html(o, it),
              "excerpt": f'{o.get("seo_descripcion") or ""}', "categories": cat,
-             "meta": {"rank_math_title": o.get("seo_titulo") or "", "rank_math_description": o.get("seo_descripcion") or ""}}
+             "meta": {"rank_math_title": o.get("seo_titulo") or "", "rank_math_description": o.get("seo_descripcion") or "",
+                      "cg_ncd_huella": hashlib.sha256(clave.encode()).hexdigest(), "cg_ncd_origen": str(it.get("u") or "")[:500]}}
     try:
         r = _wp("POST", "posts", datos)
     except urllib.error.HTTPError as e:
-        if e.code == 400:   # meta no admitida por la API: sin ella
-            datos.pop("meta", None)
-            r = _wp("POST", "posts", datos)
+        if e.code == 400:   # alguna meta no admitida por la API: solo la del plugin
+            datos["meta"] = {k: v for k, v in datos["meta"].items() if k.startswith("cg_ncd_")}
+            try:
+                r = _wp("POST", "posts", datos)
+            except urllib.error.HTTPError:
+                datos.pop("meta", None)
+                r = _wp("POST", "posts", datos)
         else:
             raise
-    return {"id": r.get("id"), "editar": f"{WEB}/wp-admin/post.php?post={r.get('id')}&action=edit"}
+    pid = r.get("id")
+    # ¿Guardó WordPress la huella? Solo si el plugin cg-noticia-publicar está activo.
+    con_botones = bool(((r.get("meta") or {}).get("cg_ncd_huella")))
+    b = {"id": pid, "editar": f"{WEB}/wp-admin/post.php?post={pid}&action=edit"}
+    if con_botones:
+        b["publicar"] = f"{WEB}/wp-json/cg-noticia/v1/publicar?p={pid}&t={clave}"
+        b["descartar"] = f"{WEB}/wp-json/cg-noticia/v1/descartar?p={pid}&t={clave}"
+    try:
+        b["telegram"] = avisar_telegram(o, it, b)
+    except Exception as e:  # noqa: BLE001
+        b["telegram"] = f"error: {e}"
+    return b
+
+
+def texto_telegram(o: dict, it: dict) -> list[str]:
+    """El borrador entero en el HTML que admite Telegram, partido en trozos de menos de 4.000 caracteres."""
+    e = lambda t: html.escape(str(t or ""), quote=False)  # noqa: E731
+    bloques = [f"📰 <b>Borrador para revisar</b> · La noticia, con nuestros datos",
+               f"<b>{e(o['titulo'])}</b>", f"<i>{e(o.get('entradilla'))}</i>",
+               "<b>Lo que ha pasado</b>\n" + e(o.get("lo_que_ha_pasado")) + f' (<a href="{html.escape(str(it.get("u") or ""))}">{e(it.get("m"))}</a>)',
+               "<b>Qué dicen nuestros datos</b>\n" + "\n\n".join(e(x) for x in (o.get("nuestros_datos") or []))]
+    cif = [h for h in o.get("_hechos") or [] if isinstance(h.get("cifra"), dict) and h["cifra"].get("n")]
+    if cif:
+        bloques.append("\n".join(f"• <b>{e(h['cifra']['n'])}</b> {e(h['cifra'].get('l'))}" for h in cif[:4]))
+    bloques.append("<b>Fuentes</b>\n" + "\n".join("• " + e(f) for f in sorted({h["fuente"] for h in o.get("_hechos") or []})))
+    bloques.append(f"<b>SEO</b>\nTítulo: {e(o.get('seo_titulo'))}\nDescripción: {e(o.get('seo_descripcion'))}")
+    trozos, cur = [], ""
+    for b in bloques:
+        if len(cur) + len(b) + 2 > 3900 and cur:
+            trozos.append(cur)
+            cur = ""
+        cur = (cur + "\n\n" + b) if cur else b
+    trozos.append(cur)
+    return trozos
+
+
+def avisar_telegram(o: dict, it: dict, b: dict) -> str:
+    tok, chat = os.getenv("TELEGRAM_BOT_TOKEN", "").strip(), os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if not tok or not chat:
+        return "sin Telegram"
+    botones = []
+    if b.get("publicar"):
+        botones.append({"text": "✅ Publicar", "url": b["publicar"]})
+    botones.append({"text": "✏️ Editar", "url": b["editar"]})
+    if b.get("descartar"):
+        botones.append({"text": "🗑 Descartar", "url": b["descartar"]})
+    trozos = texto_telegram(o, it)
+    for i, t in enumerate(trozos):
+        datos = {"chat_id": chat, "text": t, "parse_mode": "HTML", "disable_web_page_preview": True}
+        if i == len(trozos) - 1:
+            datos["reply_markup"] = {"inline_keyboard": [botones]}
+        req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage", data=json.dumps(datos).encode(),
+                                     method="POST", headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            json.load(r)
+    return "enviado" + ("" if b.get("publicar") else " (sin botón de publicar: falta el plugin cg-noticia-publicar)")
 
 
 # --------------------------------------------------------------------------------------------- pasada
@@ -403,7 +469,8 @@ def pasada(raiz: Path = RAIZ, ahora: datetime | None = None, simular: bool = Fal
         else:
             b = {"id": None, "editar": None, "simulado": True, "html": montar_html(o, it)}
         reg = {"titular_medio": it.get("o") or it.get("t"), "medio": it.get("m"), "url": it.get("u"), "titulo": o["titulo"],
-               "post": b.get("id"), "editar": b.get("editar"), "modelo": o.get("_modelo"), "hora": ahora.strftime("%H:%M UTC")}
+               "post": b.get("id"), "editar": b.get("editar"), "telegram": b.get("telegram"), "modelo": o.get("_modelo"),
+               "hora": ahora.strftime("%H:%M UTC")}
         dia["borradores"].append(reg)
         res["creados"].append({**reg, **({"html": b["html"]} if b.get("simulado") else {})})
     if not cands:
