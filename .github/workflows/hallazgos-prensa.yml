@@ -161,6 +161,15 @@ jobs:
           WP_APP_PASSWORD: ${{ secrets.WP_APP_AGOSTO }}
         run: python scripts/sala/parte_interno_wp.py --clave detector
 
+      - name: Noticia con nuestros datos → borrador en WordPress
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_AGOSTO }}
+        run: python scripts/sala/noticia_con_datos.py
+
       - name: Guardar
         run: |
           git config user.name  "github-actions[bot]"
