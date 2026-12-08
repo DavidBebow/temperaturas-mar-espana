@@ -201,6 +201,7 @@ div.vr{min-height:56px}
 .mapa{display:block;width:100%;height:auto;background:var(--pozo);border-radius:20px;touch-action:manipulation}
 .ley{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px 0;font:500 12.5px/1.3 var(--ff);color:var(--tinta2)}
 .ley i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.avg{display:flex;align-items:center;gap:8px;margin-top:22px;font:700 12.5px/1.3 var(--ff);letter-spacing:.4px;text-transform:uppercase;color:var(--tinta2)}
 .avf{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .avf .avt{flex:1;min-width:0}.avf b{display:block;font:700 15px/1.3 var(--ff)}.avf small{display:block;margin-top:3px;font:500 12.5px/1.45 var(--ff);color:var(--tinta2)}
 .sw{flex:none;position:relative;width:51px;height:31px;border-radius:16px;background:#39424e;transition:background .2s}
@@ -324,6 +325,39 @@ body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px
 #app[data-vista="titulares"]>:not(.tabs),#app[data-vista="detalle"]>:not(.tabs){max-width:680px;margin-left:auto;margin-right:auto}
 #app[data-vista="detalle"]>.atras,#app[data-vista="detalle"]>button.lk:first-child{display:flex;width:fit-content;margin-left:max(0px,calc((100% - 680px)/2))}
 }
+/* 2.11.0: pestaña Noticias */
+.nt-h{font:700 12px/1 var(--ff);letter-spacing:.06em;text-transform:uppercase;color:var(--tinta2);margin:20px 0 8px}
+.nt-h:first-of-type{margin-top:4px}
+.nt-pro{display:block;width:100%;text-align:left;border:0;border-radius:24px;padding:18px 18px 16px;background:var(--calor);color:#1b0a03;font-family:var(--ff)}
+.nt-pro.agua{background:var(--agua);color:#06121f}
+.nt-pro small{display:block;font:700 12px/1.2 var(--ff)}
+.nt-pro b{display:block;font:800 52px/1 var(--fr);letter-spacing:-2px;margin-top:6px}
+.nt-pro strong{display:block;font:700 17px/1.3 var(--ff);margin-top:8px}
+.nt-pro em{display:flex;align-items:center;gap:4px;font:700 13px/1 var(--ff);font-style:normal;margin-top:12px}
+.nt-lista{border-radius:22px;background:var(--card);overflow:hidden}
+.nt-fila{display:flex;gap:12px;align-items:center;width:100%;min-height:60px;padding:12px 16px;border:0;border-bottom:1px solid var(--linea);background:none;text-align:left;font-family:var(--ff)}
+.nt-fila:last-child{border-bottom:0}
+.nt-fila b{flex:none;width:86px;font:800 20px/1.05 var(--fr);color:var(--agua);overflow-wrap:anywhere}
+.nt-fila b.cal{color:var(--calor)}
+.nt-fila span{font:600 14.5px/1.35 var(--ff);color:#fff}
+.nt-fila span small{display:block;font:500 12px/1.3 var(--ff);color:var(--tinta2);margin-top:3px}
+.nt-sem{display:block;width:100%;text-align:left;border:0;border-radius:22px;padding:16px 18px;background:#f2efe9;color:#0b0f14;font-family:var(--ff)}
+.nt-sem b{display:block;font:800 34px/1 var(--fr);letter-spacing:-1px}
+.nt-sem strong{display:block;font:700 15.5px/1.35 var(--ff);margin-top:8px}
+.nt-sem small{display:block;font:500 12px/1.3 var(--ff);color:#3c4653;margin-top:8px}
+.nt-mun{display:flex;gap:10px;align-items:flex-start;width:100%;min-height:52px;padding:11px 0;border:0;border-bottom:1px solid var(--linea);background:none;text-align:left;font:500 14.5px/1.35 var(--ff);color:#e6ebf0}
+.nt-mun:last-of-type{border-bottom:0}
+.nt-mun small{display:block;font:500 12px/1.3 var(--ff);color:var(--tinta2);margin-top:3px}
+.nt-mun svg{flex:none;width:16px;height:16px;margin-top:3px;fill:none;stroke:var(--tinta2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nt-det{border-radius:26px;padding:20px 18px 18px;background:var(--agua);color:#06121f}
+.nt-det.cal{background:var(--calor);color:#1b0a03}
+.nt-det.cla{background:#f2efe9;color:#0b0f14}
+.nt-det small{display:block;font:700 12px/1.2 var(--ff)}
+.nt-det b{display:block;font:800 60px/1 var(--fr);letter-spacing:-2px;margin-top:6px;overflow-wrap:anywhere}
+.nt-det h1{margin:10px 0 0;font:800 21px/1.25 var(--fr)}
+.nt-graf{display:block;width:100%;height:auto;margin-top:12px;border-radius:16px;background:#fff}
+.nt-bot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#app[data-vista="noticias"]>:not(.tabs){max-width:680px;margin-left:auto;margin-right:auto}
 </style>
 </head>
 <body>
@@ -347,7 +381,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.9.0";
+var VERSION="2.11.0";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -1036,7 +1070,8 @@ var TABS=[["hoy","Hoy",'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 1
 ["prevision","Previsión",'<path d="M4 16l5-6 4 3 7-8"/><path d="M4 20.5h16"/>'],
 ["lluvia","Lluvia",'<path d="M12 3.5c3.3 4 6 7 6 10.2a6 6 0 0 1-12 0C6 10.5 8.7 7.5 12 3.5z"/>'],
 ["memoria","Clima",'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12h8.5"/>'],
-["mapa","Mapa",'<path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>']];
+["mapa","Mapa",'<path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'],
+["noticias","Noticias",'<path d="M5 4.5h11v15H6.5A1.5 1.5 0 0 1 5 18z"/><path d="M16 8.5h3v9.5a1.5 1.5 0 0 1-3 0"/><path d="M8 8h5M8 11.5h5M8 15h3"/>']];
 function barraTabs(){
   var h='<nav class="tabs" aria-label="Secciones">';
   for(var i=0;i<TABS.length;i++){var t=TABS[i],on=ST.tab===t[0];
@@ -1046,7 +1081,12 @@ function barraTabs(){
 // ---- avisos (notificaciones). El permiso del sistema se pide SOLO al activar un interruptor. ----
 // Van siempre al pueblo de casa (el guardado: cg_ine y cg_pue), nunca al que se esté visitando.
 var PUSH={permiso:"",token:"",entorno:"",error:"",esperando:false};
-function avOn(k){return ls(k==="man"?"cg_av_man":"cg_av_aem")==="1"}
+// 2.10.0: avisos propios «Lo que no es normal» (hc heladas y calores, fn fuera de lo normal, ll lluvia, bm balance).
+// Vienen activados para quien ya tenía avisos; quien no tenía ninguno los ve apagados hasta que active uno.
+var AVP=["hc","fn","ll","bm"];
+function avClave(k){return k==="man"?"cg_av_man":k==="aem"?"cg_av_aem":"cg_av_"+k}
+function avOn(k){var v=ls(avClave(k));if(k==="man"||k==="aem")return v==="1";return v==="1"||(v==null&&(ls("cg_av_man")==="1"||ls("cg_av_aem")==="1"))}
+function avAlguno(){return avOn("man")||avOn("aem")||AVP.some(avOn)}
 function casaAv(){var ine=ls("cg_ine")||"",pi=ls("cg_pue")||ine;return{ine:ine,pi:pi,n:ls("cg_puen")||ls("cg_nom")||"",prov:(pi||ine).slice(0,2)}}
 function bloqueAvisos(){
   var c=casaAv(),app=puedeAvisos(),sin=!c.ine,den=PUSH.permiso==="denegado",h,nom=esc(c.n||"tu pueblo"),pr=esc(PROVN[c.prov]||"tu provincia");
@@ -1055,19 +1095,27 @@ function bloqueAvisos(){
   function fila(k,t,d){var on=avOn(k);return'<button type="button" class="avf" role="switch" data-av="'+k+'" aria-checked="'+(on?"true":"false")+'"'+((sin||!app)?" disabled":"")+'><span class="avt"><b>'+t+'</b><small>'+d+'</small></span><span class="sw" aria-hidden="true"></span></button>'}
   h+=fila("man","Aviso de la mañana","Si hoy hará más calor o más frío de lo normal en "+nom+". Entre semana a las 8:30 y el fin de semana a las 10:00. Solo si hay dato de hoy de AEMET; si no, ese día no llega.");
   h+=fila("aem","Avisos naranja y rojo de AEMET","Cuando AEMET anuncie un aviso naranja o rojo en la provincia de "+pr+". Uno por episodio; otro solo si sube a rojo.");
+  h+='<div class="avg"><span>Lo que no es normal</span>'+(ls("cg_avn_v")?'':'<span class="tvnuevo">Nuevo</span>')+'</div>';
+  h+=fila("hc","Heladas y calores","La primera helada, el primer día de 30° y la primera noche tropical en "+nom+". La víspera, a las 20:00.");
+  h+=fila("fn","Días fuera de lo normal","Cuando mañana se salga mucho de lo normal o la máxima cambie de golpe. La víspera, a las 20:00.");
+  h+=fila("ll","Lluvia que cuenta","Cuando vengan 20 l/m² o más en un día, y lo que haya caído si hay un pluviómetro a menos de 5 km.");
+  h+=fila("bm","Balance del mes","Cómo cerró el mes en tu capital de provincia. El día 1, a mediodía.");
+  h+='<div class="s" style="margin-top:12px">Solo llegan cuando pasa algo fuera de lo normal: como mucho uno al día y tres a la semana, y nunca de noche.</div>';
   if(!app)h+='<div class="aviso">'+(plataforma()==="android"?'Los avisos llegarán a Android en una próxima versión de la app.':'Los avisos solo funcionan en la app instalada en el móvil.')+'</div>';
   else if(sin)h+='<div class="aviso">Elige primero tu pueblo para poder activar los avisos.</div>';
-  else if(den&&(avOn("man")||avOn("aem")))h+='<div class="aviso">Tienes las notificaciones desactivadas para esta app, así que no te llegará ningún aviso.</div><div style="margin-top:12px"><button type="button" class="btn" data-a="ajustes">Abrir Ajustes</button></div>';
+  else if(den&&avAlguno())h+='<div class="aviso">Tienes las notificaciones desactivadas para esta app, así que no te llegará ningún aviso.</div><div style="margin-top:12px"><button type="button" class="btn" data-a="ajustes">Abrir Ajustes</button></div>';
   else if(PUSH.esperando)h+='<div class="s">Activando…</div>';
-  else if(PUSH.error&&(avOn("man")||avOn("aem")))h+='<div class="aviso">No he podido registrar este móvil para recibir avisos. Lo intentaré de nuevo la próxima vez que abras la app.</div>';
-  if(app&&!den&&PUSH.token&&PUSH.entorno==="sandbox"&&(avOn("man")||avOn("aem")))h+='<div class="avid">Móvil registrado para avisos (pruebas): '+esc(PUSH.token)+'</div>';   // solo en la app instalada desde Xcode
+  else if(PUSH.error&&avAlguno())h+='<div class="aviso">No he podido registrar este móvil para recibir avisos. Lo intentaré de nuevo la próxima vez que abras la app.</div>';
+  if(app&&!den&&PUSH.token&&PUSH.entorno==="sandbox"&&avAlguno())h+='<div class="avid">Móvil registrado para avisos (pruebas): '+esc(PUSH.token)+'</div>';   // solo en la app instalada desde Xcode
   h+='<div class="s">Son un servicio informativo y pueden fallar o retrasarse. Ante tiempo adverso, consulta siempre AEMET y el 112.</div>';
   return h+'</div>';
 }
 function avToggle(k){
   var c=casaAv();if(!c.ine||!puedeAvisos())return;
-  var on=!avOn(k);ls(k==="man"?"cg_av_man":"cg_av_aem",on?"1":"0");
-  medir("aviso",(on?"alta_":"baja_")+(k==="man"?"manana":"aemet"));
+  var on=!avOn(k);
+  if(AVP.indexOf(k)>=0)AVP.forEach(function(x){if(ls(avClave(x))==null)ls(avClave(x),avOn(x)?"1":"0")});   // fija los que iban por defecto
+  ls(avClave(k),on?"1":"0");ls("cg_avn_v","1");
+  medir("aviso",(on?"alta_":"baja_")+(k==="man"?"manana":k==="aem"?"aemet":k));
   if(on&&PUSH.permiso!=="denegado"&&!PUSH.token){
     PUSH.esperando=true;PUSH.error="";nativo({t:"push_activar"});   // aquí, y solo aquí, iOS pregunta el permiso
     setTimeout(function(){if(PUSH.esperando){PUSH.esperando=false;PUSH.error="tiempo";pintar()}},20000);
@@ -1086,7 +1134,8 @@ function pushSincronizar(){
   var ant=ls("cg_push_tok");if(PUSH.token&&ant&&ant!==PUSH.token)ls("cg_push_ant",ant);
   if(PUSH.token){ls("cg_push_tok",PUSH.token);if(PUSH.entorno)ls("cg_push_ent",PUSH.entorno)}
   var c=casaAv(),vale=PUSH.permiso!=="denegado",
-      b={token:tok,plataforma:plataforma()||"ios",entorno:PUSH.entorno||ls("cg_push_ent")||"",ine:c.ine,pi:c.pi,prov:c.prov,nom:c.n,manana:(vale&&avOn("man"))?1:0,aemet:(vale&&avOn("aem"))?1:0};
+      b={token:tok,plataforma:plataforma()||"ios",entorno:PUSH.entorno||ls("cg_push_ent")||"",ine:c.ine,pi:c.pi,prov:c.prov,nom:c.n,manana:(vale&&avOn("man"))?1:0,aemet:(vale&&avOn("aem"))?1:0,propios:{}};
+  AVP.forEach(function(k){b.propios[k]=(vale&&avOn(k))?1:0});
   var viejo=ls("cg_push_ant");if(viejo)b.anterior=viejo;
   var firma=JSON.stringify(b);if(firma===ls("cg_push_env"))return;
   b.v=VERSION;ls("cg_push_env",firma);   // se marca al salir; si falla, se desmarca y se reintenta en el siguiente arranque
@@ -1096,16 +1145,115 @@ function pushSincronizar(){
 }
 // La persona ha tocado un aviso: a su pueblo de casa y a la pestaña que toque.
 window.cgAbrirAviso=function(p){
-  p=p||{};medir("aviso","abierto_"+(/^(manana|aemet|prueba)$/.test(p.tipo||"")?p.tipo:"otro"));
+  p=p||{};if(typeof p.av==="string")try{p.av=JSON.parse(p.av)}catch(e){p.av={}}
+  medir("aviso","abierto_"+(/^(manana|aemet|prueba)$/.test(p.tipo||"")?p.tipo:/^p_/.test(p.tipo||"")?"propio":"otro"));
   if(p.id)fetch(PUSHAPI+"abierto",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({id:String(p.id),token:ls("cg_push_tok")||""})}).catch(function(){});
   if(ST.eligiendo){ST.eligiendo=false;ST.msg=""}
   if(ST.casa&&ST.ine){var cs=ST.casa;ST.vis=2;elegir(cs.m,"recordado",cs.p,cs.d)}
+  if(p.pestana==="aviso"){avAbrir(p.sub||p.tipo||"",p.av||{});return}
   var t=p.pestana==="mapa"?"mapa":"hoy";if(t==="mapa"){ST.capa="avisos";ST.sel=null}
   if(ST.tab===t){ST.det=null;pintar();window.scrollTo(0,0)}else irA(t);
 };
+// ---------- 2.10.0: avisos propios «Lo que no es normal»: al tocarlos, su ficha; y la novedad en Hoy ----------
+var PROPJ="https://bebowagencia.github.io/cg-ahora/propios/";
+var MODN={ecmwf:"ECMWF",icon:"ICON-EU",arpege:"ARPEGE",gfs:"GFS"};
+function avAbrir(sub,av){
+  ST.avd={sub:sub,av:av||{}};
+  if(sub==="p_helada"||sub==="p_lluvia"||sub==="p_caida"){
+    ST.tab="hoy";ST.det=sub==="p_helada"?"av_helada":"av_lluvia";medir("detalle","aviso");pintar();window.scrollTo(0,0);return;
+  }
+  irA(sub==="p_balance"?"memoria":/^p_(fuera|cambio|calor30|tropical)$/.test(sub)?"prevision":"hoy");
+}
+function avDiaMes(f){try{return new Date(f+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"long"})}catch(e){return f}}
+function avN(v){v=Math.round(v*10)/10;return(v<0?"−":"")+String(Math.abs(v)).replace(".",",")}
+// Días desde el 1 de julio de la temporada de esa fecha.
+function avDiaTemp(f){var y=+f.slice(0,4),m=+f.slice(5,7);return difDias((m<7?y-1:y)+"-07-01",f)}
+function avFechaTemp(n){var d=new Date(Date.UTC(2001,6,1)+n*864e5);return avDiaMes("2001-"+p2(d.getUTCMonth()+1)+"-"+p2(d.getUTCDate()))}
+function avMediana(a){a=a.slice().sort(function(x,y){return x-y});var n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null}
+function detalleAvHelada(){
+  var a=(ST.avd&&ST.avd.av)||{},pc=ST.ine.slice(0,2),pn=ST.pue&&(ST.pue.e||ST.pue.ine!==ST.ine)?ST.pue.n:((ST.d&&ST.d.nombre)||ST.nom||"");
+  pideJ("pr"+pc,PROPJ+pc+".json",30*6e4);pideJ("pp"+pc,PROPJ+"primeras/"+pc+".json",6*36e5);
+  var d=dj("pr"+pc),pp=dj("pp"+pc),e=a.e||(d&&d.m&&d.m[ST.ine]&&d.m[ST.ine].e)||"",est=d&&d.est&&d.est[e],ser=pp&&pp.est&&pp.est[e];
+  var f=a.f||"",h='<button type="button" class="lk" data-a="atras">‹ Volver</button>'+cabecera("Aviso para "+(!f||difDias(hoyISO(),f)===1?"esta noche":"la noche del "+avDiaMes(f)),esc(pn));
+  var frase="";
+  if(est&&est.ph&&!a.nu&&f){
+    var pf=avDiaTemp("2001-"+est.ph),df=avDiaTemp(f)-pf;
+    frase=Math.abs(df)<=3?"Llega cuando suele: hacia el <b>"+avFechaTemp(pf)+"</b>.":"Lo normal aquí es que llegue hacia el <b>"+avFechaTemp(pf)+"</b>. Este año llega <b>"+Math.abs(df)+" días "+(df>0?"más tarde":"antes")+"</b>.";
+  }
+  h+='<div class="c" style="background:#8cc4ef;color:#0b0f14;margin-top:0"><div style="font:700 14px/1.3 var(--ff)">Primera helada del otoño</div>'+
+     '<div style="display:flex;align-items:flex-end;gap:10px;margin-top:4px"><div style="font:800 84px/.95 var(--fr);letter-spacing:-.04em">'+(a.v!=null?avN(a.v)+"°":"—")+'</div><div style="font:600 15px/1.3 var(--ff);padding-bottom:8px">mínima prevista<br>'+(a.nu?"(estimación)":"")+'</div></div>'+
+     (frase?'<div style="font:500 15px/1.4 var(--ff);margin-top:8px">'+frase+'</div>':'')+'</div>';
+  if(ser&&ser.h&&ser.h.length>=5){
+    var ini=ser.desde,L=ser.h,desde=Math.max(0,L.length-30),A=92,B=273,filas="",val=[];
+    for(var i=desde;i<L.length;i++){
+      var v=L[i],y=ini+i,et=(y%5===0)?String(y):"";
+      if(v!=null&&v>=0)val.push(v);
+      filas+='<div style="display:flex;align-items:center;height:7px"><div style="width:44px;flex:none;font:500 10px/7px var(--ff);color:var(--tinta2)">'+et+'</div><div style="flex:1;position:relative;height:7px;border-left:1px solid #222d3a">'+
+        (v==null?'':v<0?'<div style="position:absolute;right:0;top:2px;width:5px;height:3px;background:#39424e" title="no heló"></div>':'<div style="position:absolute;top:0;left:'+Math.max(0,Math.min(100,(v-A)/(B-A)*100)).toFixed(1)+'%;width:7px;height:7px;margin-left:-3px;border-radius:4px;background:#8cc4ef"></div>')+'</div></div>';
+    }
+    if(f){var x=avDiaTemp(f);filas+='<div style="display:flex;align-items:center;height:12px;margin-top:3px"><div style="width:44px;flex:none;font:700 10px/12px var(--ff);color:#ffb38a">'+f.slice(0,4)+'</div><div style="flex:1;position:relative;height:12px;border-left:1px solid #222d3a"><div style="position:absolute;top:1px;left:'+Math.max(0,Math.min(100,(x-A)/(B-A)*100)).toFixed(1)+'%;width:10px;height:10px;margin-left:-5px;border-radius:5px;background:#e8663a"></div></div></div>'}
+    var cmp="";
+    var pri=[],ult=[];for(i=0;i<L.length;i++){if(L[i]!=null&&L[i]>=0){if(pri.length<10)pri.push(L[i])}}for(i=L.length-1;i>=0;i--){if(L[i]!=null&&L[i]>=0){if(ult.length<10)ult.push(L[i])}}
+    if(val.length>=20){var m1=avMediana(pri),m2=avMediana(ult);if(Math.abs(m2-m1)>=5)cmp='En los diez primeros inviernos con helada de la serie, la primera solía llegar hacia el '+avFechaTemp(Math.round(m1))+'; en los diez últimos, hacia el '+avFechaTemp(Math.round(m2))+'.'}
+    h+='<div class="c"><div class="k">La primera helada, año a año</div><div class="s" style="margin-top:2px">Cada punto, el día en que heló por primera vez. Una raya a la derecha: ese invierno no heló.</div>'+
+       '<div style="display:flex;justify-content:space-between;margin:10px 0 4px 44px;font:500 11px/1 var(--ff);color:var(--tinta2)"><span>oct</span><span>nov</span><span>dic</span><span>ene</span><span>feb</span><span>mar</span></div>'+filas+
+       (cmp?'<div class="s" style="margin-top:12px;color:#dfe5ec">'+cmp+'</div>':'')+'</div>';
+  }else if(cargando("pp"+pc))h+='<div class="c"><div class="s" style="margin:0">Cargando la serie…</div></div>';
+  h+='<div style="margin-top:12px"><button type="button" class="btn" style="width:100%" data-t="prevision">Ver la previsión</button></div>';
+  h+='<div class="fuente">Previsión de AEMET'+(a.nu?' con la estimación propia del pueblo':'')+'. Fechas de cada año: serie diaria de la estación de AEMET de referencia, elaborada por calentamientoglobal.es.</div>';
+  return h;
+}
+function detalleAvLluvia(){
+  var a=(ST.avd&&ST.avd.av)||{},sub=ST.avd&&ST.avd.sub,pc=ST.ine.slice(0,2),pn=ST.pue&&(ST.pue.e||ST.pue.ine!==ST.ine)?ST.pue.n:((ST.d&&ST.d.nombre)||ST.nom||"");
+  var f=a.f||"",caida=sub==="p_caida",h='<button type="button" class="lk" data-a="atras">‹ Volver</button>'+cabecera(caida?"Lo que ha llovido":"Aviso para "+(!f||difDias(hoyISO(),f)===1?"mañana":difDias(hoyISO(),f)===0?"hoy":"el "+avDiaMes(f)),esc(pn));
+  h+='<div class="c" style="background:#2f6fb5;color:#fff;margin-top:0"><div style="font:700 14px/1.3 var(--ff)">Lluvia que cuenta</div>'+
+     '<div style="display:flex;align-items:flex-end;gap:8px;margin-top:4px"><div style="font:800 84px/.95 var(--fr);letter-spacing:-.04em">'+(a.ll!=null?avN(a.ll):"—")+'</div><div style="font:600 15px/1.3 var(--ff);padding-bottom:8px">l/m²'+(caida?' en dos días':' pueden<br>caer '+(f&&difDias(hoyISO(),f)===1?"mañana":f?"el "+avDiaMes(f):""))+'</div></div></div>';
+  if(!caida){
+    if(a.pt){
+      h+='<div class="c"><div class="k">Calculado en el punto del pueblo</div><div class="s">Con el modelo europeo ECMWF, en las coordenadas de '+esc(pn)+', no en las del municipio del que toma la temperatura. Ningún modelo abierto ve bien una tormenta a manchas: a pocos kilómetros puede caer mucho más o mucho menos.</div></div>';
+    }else{
+      var mo=mods(),filas="",mx=0,vs=[];
+      if(mo&&mo.m){for(var k in MODN){var s=mo.m[k];if(!s||!s.ll||!s.f)continue;var i=difDias(s.f,f);if(i>=0&&i<s.ll.length&&s.ll[i]!=null){vs.push([MODN[k],s.ll[i]]);mx=Math.max(mx,s.ll[i])}}}
+      vs.forEach(function(x){filas+='<div style="display:flex;align-items:center;gap:8px;margin-top:7px"><div style="width:76px;flex:none;font:500 13px/1 var(--ff);color:var(--tinta2)">'+x[0]+'</div><div style="flex:1;height:14px;background:#0f151c;border-radius:7px;overflow:hidden"><div style="height:100%;border-radius:7px;background:#4d9be8;width:'+(mx?Math.round(x[1]/mx*100):0)+'%"></div></div><div style="width:40px;text-align:right;font:700 14px/1 var(--ff)">'+avN(x[1])+'</div></div>'});
+      if(filas)h+='<div class="c"><div class="k">Qué dice cada modelo</div><div class="s" style="margin-top:2px">En las coordenadas del municipio, en l/m². Te damos la mediana.</div>'+filas+'</div>';
+    }
+  }
+  pideJ("ex"+pc,EXTRA+pc+".json",30*6e4);
+  var j=dj("ex"+pc),e=j&&j.municipios&&j.municipios[ST.ine],an=e&&e.anio;
+  if(!a.pt&&e&&e.est&&e.est.km!=null&&e.est.km<=5&&an&&an.mm!=null&&an.normal){
+    var ahora=an.pct,desp=caida?null:Math.round((an.mm+(a.ll||0))/an.normal*100);
+    h+='<div class="c"><div class="k">'+(caida?"El año hidrológico":"Si cae lo previsto")+'</div><div class="s" style="font-size:15px;color:#dfe5ec;margin-top:6px">'+(caida?'Va por el <b>'+ahora+' %</b> de lo normal a estas alturas ('+nc(an.mm)+' l/m² desde el 1 de octubre).':'El año hidrológico pasaría del <b>'+ahora+' %</b> al <b>'+desp+' %</b> de lo normal a estas alturas.')+'</div><div class="fuente">Pluviómetro de AEMET: '+esc(e.est.n||"")+', a '+nc(e.est.km)+' km. Dato provisional.</div></div>';
+  }else if(caida||a.pt){
+    h+='<div class="c"><div class="s" style="margin:0">'+esc(pn)+' no tiene un pluviómetro a menos de 5 km, así que no damos el acumulado del año: el de un pueblo a 15 o 20 km puede ser muy distinto.</div></div>';
+  }
+  h+='<div style="margin-top:12px"><button type="button" class="btn" style="width:100%" data-t="lluvia">Ver la lluvia</button></div>';
+  h+='<div class="fuente">'+(caida?'Medido en el pluviómetro de AEMET más cercano, a 5 km o menos.':'Previsión de los modelos, elaborada por calentamientoglobal.es.')+'</div>';
+  return h;
+}
+// La novedad en Hoy: una vez, como mucho siete días; no a la vez que la de «Tu vida».
+function avNov(){try{return JSON.parse(ls("cg_avn")||"{}")||{}}catch(e){return{}}}
+function avNovedadSiToca(){
+  var t=tvNovedad();if(t)return t;
+  if(!puedeAvisos()||!ST.ine)return"";
+  var a=avNov();if(a.f)return"";if(a.p&&difDias(a.p,hoyISO())>=7)return"";
+  if(!a.p){a.p=hoyISO();ls("cg_avn",JSON.stringify(a))}
+  medirUna("novedad","avisos_ver");
+  var pn=ls("cg_puen")||ls("cg_nom")||"tu pueblo";
+  return'<div class="c tvnov"><div class="tvcab"><span class="tvnuevo">Nuevo</span><button type="button" class="tvx" data-avn="cerrar" aria-label="Cerrar este aviso">×</button></div>'+
+    '<div class="k" style="margin-top:6px">Ahora también te avisamos cuando pasa algo fuera de lo normal en '+esc(pn)+'</div>'+
+    '<div class="s">La primera helada, un día muy fuera de lo normal, una lluvia que cuenta, el balance del mes. Como mucho uno al día y tres a la semana.</div>'+
+    '<button type="button" class="btn tvbtn" style="width:auto;background:#8cc4ef;border-color:transparent;color:#0b1a2a" data-avn="seguir">Elegir mis avisos</button></div>';
+}
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-avn]"):null;if(!b)return;
+  var a=b.getAttribute("data-avn"),n=avNov();n.f=1;ls("cg_avn",JSON.stringify(n));
+  if(a==="cerrar"){medir("novedad","avisos_cerrar");pintar();return}
+  medir("novedad","avisos_seguir");irA("tu");setTimeout(function(){var e=document.getElementById("avisos");if(e)try{e.scrollIntoView({block:"start"})}catch(x){}},60);
+},true);
 // Botón atrás de Android: true si la página lo ha resuelto; false para que la app se cierre.
 window.cgAtras=function(){
   if(ST.eligiendo&&ST.ine){ST.eligiendo=false;ST.msg="";pintar();return true}   // buscador de pueblo abierto
+  if(ST.tab==="noticias"&&ST.nd){ST.nd=null;pintar();window.scrollTo(0,0);return true}   // 2.11.0: noticia abierta
   if(ST.det){ST.det=null;pintar();window.scrollTo(0,0);return true}            // detalle abierto
   if(ST.tab==="mapa"&&ST.sel){ST.sel=null;pintar();return true}               // municipio marcado en el mapa
   if(ST.casa){var cs=ST.casa;ST.vis=2;elegir(cs.m,"recordado",cs.p,cs.d);return true}   // de visita: vuelta a casa
@@ -1114,7 +1262,7 @@ window.cgAtras=function(){
 };
 function irA(t){
   if(t===ST.tab){window.scrollTo(0,0);return}
-  ST.tab=t;ST.det=null;medir("pestana",t);
+  ST.tab=t;ST.det=null;ST.nd=null;medir("pestana",t);
   if(t==="tu"){var c=ST.cmp.c;for(var k in c)if(!c[k].d||Date.now()-c[k].t>18e5)delete c[k]}   // datos viejos o fallidos: se piden de nuevo
   pintar();window.scrollTo(0,0);
 }
@@ -1411,7 +1559,7 @@ function detalleNieve(){
   }
   return h+'<div class="fuente" style="padding:0 4px">'+esc(n.f.fuente||"")+' Actualizado '+esc(horaDia(n.f.generado))+'. Orientación a partir de modelos meteorológicos: no sustituye al parte de la estación ni a tu criterio sobre el terreno.</div>';
 }
-function detalle(){if(ST.det==="nucleo")return detalleNucleo();if(ST.det==="aciertos")return detalleAciertos();return ST.det==="niebla"?detalleNiebla():ST.det==="nieve"?detalleNieve():""}
+function detalle(){if(ST.det==="av_helada")return detalleAvHelada();if(ST.det==="av_lluvia")return detalleAvLluvia();if(ST.det==="nucleo")return detalleNucleo();if(ST.det==="aciertos")return detalleAciertos();return ST.det==="niebla"?detalleNiebla():ST.det==="nieve"?detalleNieve():""}
 // ---- Titulares ----
 var PROVSLUGS=(function(){var o={},k,a=[];for(k in PROV)if(!o[PROV[k]]){o[PROV[k]]=1;a.push(PROV[k])}return a})();
 function txtHtml(h){var t=document.createElement("textarea");t.innerHTML=String(h==null?"":h);return t.value}
@@ -1473,6 +1621,72 @@ function tabTitulares(){
     h+='</div>';
   }
   return h+articulos();
+}
+// ---- Noticias (2.11.0) ----
+// Un solo fichero ligero que deja la sala de prensa: prensa/noticias/app.json (unos 35 KB). Lo nuestro va primero
+// (tu provincia, España, la historia de la semana); «En el mundo», abajo y pequeño, abre la web del medio.
+var NOTI="https://davidbebow.github.io/temperaturas-mar-espana/prensa/noticias/app.json";
+var ICO_FUERA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+function ntSlug(){var pc=String(ST.ine||"").slice(0,2),s=String(PROV[pc]||"").replace(/_/g,"-");return s}
+function ntProv(j){var p=j&&j.provincias||{},s=ntSlug();if(p[s])return p[s];var n=String(PROVN[String(ST.ine||"").slice(0,2)]||"").toLowerCase();for(var k in p)if(p[k]&&p[k].nombre&&n.indexOf(String(p[k].nombre).toLowerCase())>=0)return p[k];return null}
+function ntTono(t){return t==="calor"?"cal":""}
+function ntFecha(f){return f?fechaCorta(String(f).slice(0,10)):""}
+// Todas las piezas con la misma forma, para la lista y para la ficha.
+function ntPiezas(j){
+  var o={},i,c,p;if(!j)return o;
+  var pr=ntProv(j);if(pr)o.pro={k:"pro",et:"En tu provincia · "+(pr.nombre||""),cifra:pr.cifra,tit:pr.titular,txt:pr.entradilla,f:pr.dato_hasta,url:pr.enlace,nuevo:pr.nuevo};
+  if(j.hoy&&j.hoy.abre){p=j.hoy.abre;o.abre={k:"abre",et:p.kicker||"Hoy",cifra:p.cifra,tit:p.titular,txt:p.linea,f:p.dato_hasta,url:p.enlace}}
+  var cs=(j.hoy&&j.hoy.casillas)||[];for(i=0;i<cs.length;i++){c=cs[i];o["h"+i]={k:"h"+i,et:c.etiqueta||"Hoy",cifra:{n:c.valor,tono:c.familia==="lluvia"||c.familia==="agua"?"lluvia":"calor"},tit:c.texto,txt:"",f:c.fecha_dato,url:c.enlace,prov:c.provisional}}
+  if(j.semana){p=j.semana;o.sem={k:"sem",et:"La historia de la semana",cifra:p.cifra,tit:p.titular,txt:p.entradilla,frase:p.frase,graf:p.grafico,fu:p.fuente,url:p.enlace}}
+  var ot=j.otras||[];for(i=0;i<ot.length;i++){p=ot[i];o["o"+i]={k:"o"+i,et:p.kicker||"",cifra:p.cifra,tit:p.titular,txt:p.linea,f:p.dato_hasta,url:p.enlace}}
+  return o;
+}
+// En la lista, solo la primera frase (las casillas de «Hoy» traen el texto entero; se lee completo al abrirla).
+function ntCorto(t){t=String(t||"");var m=t.match(/^(.{40,150}?[a-záéíóúñ0-9)]{3})\.\s/);if(m)return m[1]+".";return t.length>150?t.slice(0,140).replace(/\s+\S*$/,"")+"…":t}
+function ntFila(p){
+  var c=p.cifra||{};
+  return'<button type="button" class="nt-fila" data-nt="'+p.k+'"><b class="'+ntTono(c.tono)+'">'+esc(c.n||"·")+'</b><span>'+esc(ntCorto(p.tit))+(p.f||p.prov?'<small>'+esc(p.et&&p.k.charAt(0)==="o"?p.et+" · ":"")+esc(ntFecha(p.f))+(p.prov?" · provisional":"")+'</small>':'')+'</span></button>';
+}
+function tabNoticias(){
+  pideJ("noti",NOTI,10*6e4);
+  var j=dj("noti");
+  if(ST.nd&&j)return ntDetalle(j);
+  var h=cabecera("Noticias","Lo que está pasando con el clima");
+  if(!j)return h+'<div class="c" style="margin-top:0"><div class="s" style="margin:0">'+(cargando("noti")?'Cargando las noticias…':'No he podido cargar las noticias ahora.')+'</div>'+(cargando("noti")?'':'<a href="#" data-web="/prensa/">Abrir las noticias en la web</a>')+'</div>';
+  var P=ntPiezas(j),k,c;
+  if(P.pro){c=P.pro.cifra||{};
+    h+='<div class="nt-h">En tu provincia · '+esc(ntProv(j).nombre||"")+'</div><button type="button" class="nt-pro'+(c.tono&&c.tono!=="calor"?' agua':'')+'" data-nt="pro"><small>'+(P.pro.nuevo?'Nuevo hoy · ':'')+esc(ntFecha(P.pro.f))+'</small>'+(c.n?'<b>'+esc(c.n)+'</b>':'')+'<strong>'+esc(P.pro.tit)+'</strong><em>Ver la noticia '+ICO_FLECHA_NT+'</em></button>'}
+  var hoy=[];if(P.abre)hoy.push(P.abre);for(k in P)if(/^h\d+$/.test(k))hoy.push(P[k]);
+  var ot=[],vis={};for(k=0;k<hoy.length;k++)vis[(hoy[k].cifra||{}).n]=1;
+  for(k in P)if(/^o\d+$/.test(k)){var cn=(P[k].cifra||{}).n;if(cn&&vis[cn])continue;vis[cn]=1;ot.push(P[k])}   // la misma cifra dos veces (embalses), una sola
+  if(hoy.length||ot.length){h+='<div class="nt-h">Hoy en España</div><div class="nt-lista">';for(k=0;k<hoy.length;k++)h+=ntFila(hoy[k]);for(k=0;k<ot.length;k++)h+=ntFila(ot[k]);h+='</div>'}
+  if(P.sem){c=P.sem.cifra||{};h+='<div class="nt-h">La historia de la semana</div><button type="button" class="nt-sem" data-nt="sem">'+(c.n?'<b>'+esc(c.n)+'</b>':'')+'<strong>'+esc(P.sem.tit)+'</strong>'+(P.sem.fu?'<small>'+esc(P.sem.fu)+'</small>':'')+'</button>'}
+  var m=j.mundo||[];
+  if(m.length){h+='<div class="nt-h" style="display:flex;justify-content:space-between;align-items:baseline"><span>En el mundo</span></div><div class="c" style="margin-top:0;padding:4px 18px">';
+    for(k=0;k<m.length;k++)if(/^https:\/\//.test(m[k].url||""))h+='<button type="button" class="nt-mun" data-ntx="'+k+'"><span style="flex:1">'+esc(m[k].titular)+'<small>'+esc(m[k].medio||"")+(m[k].fecha?' · '+esc(horaDia(m[k].fecha)):'')+'</small></span>'+ICO_FUERA+'</button>';
+    h+='</div><a href="#" data-url="'+WEB+'/clima-en-directo/" class="lk">Ver todo en Clima en directo</a>'}
+  return h+'<div class="fuente">Noticias de la sala de prensa de calentamientoglobal.es, con datos de AEMET, MITECO y Copernicus. «En el mundo»: titulares de otros medios; se abren en su web. Actualizado '+esc(horaDia(j.generado))+'.</div>';
+}
+var ICO_FLECHA_NT='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function ntDetalle(j){
+  var p=ntPiezas(j)[ST.nd];if(!p){ST.nd=null;return tabNoticias()}
+  var c=p.cifra||{},cl=p.k==="sem"?"cla":(c.tono==="calor"?"cal":"");
+  var h='<button type="button" class="lk" data-nt="">‹ Noticias</button>';
+  h+='<div class="nt-det '+cl+'"><small>'+esc(p.et)+(p.f?' · '+esc(ntFecha(p.f)):'')+(p.prov?' · provisional':'')+'</small>'+(c.n?'<b>'+esc(c.n)+'</b>':'')+'<h1>'+esc(p.tit)+'</h1></div>';
+  if(p.txt)h+='<div class="c"><div class="s" style="margin:0;font-size:15.5px;color:#e6ebf0">'+esc(p.txt)+'</div>'+(c.l?'<div class="s">'+esc(c.n)+': '+esc(c.l)+'</div>':'')+'</div>';
+  if(p.frase)h+='<div class="c"><div class="sub">En una frase</div><div class="s" style="margin:0;font-size:15.5px;color:#e6ebf0">'+esc(p.frase)+'</div></div>';
+  if(p.graf&&/^https:\/\//.test(p.graf))h+='<img class="nt-graf" src="'+esc(p.graf)+'" alt="Gráfico de la noticia" loading="lazy">';
+  var web=/^https:\/\/calentamientoglobal\.es\//.test(p.url||"");
+  h+='<div class="nt-bot">'+(navigator.share&&web?'<button type="button" class="btn" data-nt="!compartir">Compartir</button>':'')+(web?'<button type="button" class="btn pri" data-url="'+esc(p.url)+'"'+(navigator.share?'':' style="grid-column:1/-1"')+'>Leer completa</button>':'')+'</div>';
+  return h+'<div class="fuente">'+(p.fu?esc(p.fu)+'. ':'')+'Cómo se calcula y sus límites, en la noticia completa.</div>';
+}
+function ntAbrir(k){
+  if(k==="!compartir"){var j=dj("noti"),p=j&&ntPiezas(j)[ST.nd];if(p&&navigator.share){medir("noticias","compartir");navigator.share({title:p.tit,url:p.url+(p.url.indexOf("?")<0?"?":"&")+"utm_source=app&utm_medium=compartir"}).catch(function(){})}return}
+  ST.nd=k||null;if(k)medir("noticias","abrir_"+(k==="pro"?"provincia":k==="sem"?"semana":k.charAt(0)==="o"?"otra":"hoy"));pintar();window.scrollTo(0,0);
+}
+function ntFuera(i){
+  var j=dj("noti"),m=j&&j.mundo&&j.mundo[+i];if(!m||!/^https:\/\//.test(m.url||""))return;
+  medir("noticias","mundo");if(!nativo({t:"abrir",url:m.url}))window.open(m.url,"_blank","noopener");
 }
 // ---- Mapa ----
 var CAPAS=[["avisos","Avisos"],["lluvia","Lluvia"],["niebla","Niebla"],["nieve","Nieve"],["embalses","Embalses"]];
@@ -2093,13 +2307,14 @@ function pintar(){
   else if(ST.tab==="memoria")h=tabMemoria();
   else if(ST.tab==="titulares")h=tabTitulares();
   else if(ST.tab==="mapa")h=tabMapa();
+  else if(ST.tab==="noticias")h=tabNoticias();
   else if(ST.det)h=detalle();
   else{
     var d=ST.d,dn=(d&&d.nombre)||ST.nom||"",otro=!!(ST.pue&&(ST.pue.e||ST.pue.ine!==ST.ine)),nom=otro?ST.pue.n:dn;
     h='<div class="barra"><div><div class="pueblo">'+esc(nom)+'</div>'+(otro?(nucOk()?'<div class="datosde" style="color:var(--tinta2);font-weight:500">Estimación'+(nuc().prov?' provisional':'')+' · <button type="button" data-det="nucleo" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">cómo se calcula</button></div>':'<div class="datosde">Datos de '+esc(dn)+', a '+kmTxt(ST.dist)+'</div>'):'')+'<div class="fecha">'+esc(fechaLarga(d&&d.fecha_local?d.fecha_local:hoyISO()))+'</div></div><div style="display:flex;gap:8px;flex:none"><button type="button" class="btn rd" data-t="tu" aria-label="Mis pueblos, comparar y fuentes">'+ICO_TU+'</button><button type="button" class="btn" data-a="cambiar">Cambiar</button></div></div>';
     if(ST.cargando&&!d)h+='<div class="c" style="margin-top:0"><div class="s" style="margin:0">Cargando los datos de hoy…</div></div>';
     else if(!d)h+='<div class="c" style="margin-top:0"><div class="k">'+esc(ST.fallo||"Sin datos.")+'</div><div style="margin-top:14px"><button type="button" class="btn" data-a="reint">Reintentar</button></div></div>';
-    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+heroe()+tvNovedad()+bloquesAyer()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
+    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+heroe()+avNovedadSiToca()+bloquesAyer()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
   }
   var q=document.getElementById("q"),foco=q&&document.activeElement===q,val=q?q.value:"";
   app.setAttribute("data-vista",(!ST.ine||ST.eligiendo)?"":(ST.tab==="hoy"?(ST.det?"detalle":"hoy"):ST.tab));   // la usa el CSS de pantalla ancha
@@ -2107,7 +2322,9 @@ function pintar(){
   if(foco){var q2=document.getElementById("q");if(q2){q2.value=val;q2.focus()}}
 }
 document.addEventListener("click",function(ev){
-  var b=ev.target.closest?ev.target.closest("[data-a],[data-el],[data-web],[data-url],[data-t],[data-g],[data-qg],[data-vn],[data-det],[data-tf],[data-capa],[data-llp],[data-mb],[data-mapa],[data-av],[data-per]"):null;if(!b)return;
+  var b=ev.target.closest?ev.target.closest("[data-a],[data-el],[data-web],[data-url],[data-t],[data-g],[data-qg],[data-vn],[data-det],[data-tf],[data-capa],[data-llp],[data-mb],[data-mapa],[data-av],[data-per],[data-nt],[data-ntx]"):null;if(!b)return;
+  if(b.hasAttribute("data-nt")){ntAbrir(b.getAttribute("data-nt"));return}
+  if(b.hasAttribute("data-ntx")){ev.preventDefault();ntFuera(b.getAttribute("data-ntx"));return}
   if(b.hasAttribute("data-per")){ST.per=b.getAttribute("data-per");medir("aciertos",ST.per==="todo"?"todo":"p"+ST.per);pintar();return}
   if(b.hasAttribute("data-av")){if(!b.disabled)avToggle(b.getAttribute("data-av"));return}
   if(b.hasAttribute("data-url")){ev.preventDefault();var w=b.getAttribute("data-url"),seg=(w.replace(WEB,"").split("/")[1]||"portada").slice(0,60);medir("salida",seg);w+=(w.indexOf("?")<0?"?":"&")+"utm_source=app&utm_medium="+(plataforma()||"web");if(!nativo({t:"abrir",url:w}))location.href=w;return}
