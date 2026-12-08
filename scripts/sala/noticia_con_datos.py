@@ -45,7 +45,7 @@ MAX_DIA = 2              # borradores al día
 MAX_IA_PASADA = 3        # llamadas a la IA por pasada
 MAX_IA_DIA = 10
 HORAS = 30               # solo titulares de las últimas 30 horas
-CATEGORIA_SLUG = "clima-en-datos"
+CATEGORIA_SLUG = "categoria-clima-en-datos"   # «Clima en datos» (id 408)
 
 PROVEEDORES = (
     ("Gemini", "GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
