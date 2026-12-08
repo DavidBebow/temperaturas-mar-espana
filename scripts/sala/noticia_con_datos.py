@@ -480,6 +480,25 @@ def pasada(raiz: Path = RAIZ, ahora: datetime | None = None, simular: bool = Fal
                "hora": ahora.strftime("%H:%M UTC")}
         dia["borradores"].append(reg)
         res["creados"].append({**reg, **({"html": b["html"]} if b.get("simulado") else {})})
+    if prueba and not res["creados"]:
+        # 9-12: en la prueba, si ningún titular real encaja, uno de ejemplo hecho con nuestro propio dato (marcado como
+        # prueba), para ver el mensaje completo con sus botones. Nunca en una pasada normal.
+        h = next((x for x in hechos if x.get("cifra") and x["temas"]), None)
+        if h:
+            it = {"id": "prueba", "t": h["dice"][:140], "o": None, "u": h.get("enlace") or WEB + "/prensa/",
+                  "m": "calentamientoglobal.es (titular de ejemplo para la prueba)", "lang": "es", "s": 5}
+            c = {"it": it, "temas": h["temas"], "espana": True, "puntos": 9, "fecha": ahora}
+            o, motivo = ia(c, hechos)
+            if o:
+                o["titulo"] = "PRUEBA · " + o["titulo"]
+                try:
+                    b = publicar(o, it) if (hay_wp or publicar is not crear_borrador) else {"id": None, "simulado": True}
+                    res["creados"].append({"titular_medio": it["t"], "medio": it["m"], "url": it["u"], "titulo": o["titulo"],
+                                           "post": b.get("id"), "editar": b.get("editar"), "telegram": b.get("telegram")})
+                except Exception as e:  # noqa: BLE001
+                    res["descartes"].append({"titular": it["t"], "motivo": f"WordPress: {e}"})
+            else:
+                res["descartes"].append({"titular": it["t"], "motivo": motivo})
     if not cands:
         res["motivo"] = "ningún titular de las últimas 30 horas tiene ángulo con los datos de hoy"
     est["actualizado"] = ahora.strftime("%Y-%m-%dT%H:%M:%SZ")
