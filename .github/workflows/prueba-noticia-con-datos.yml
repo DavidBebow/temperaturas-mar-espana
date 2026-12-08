@@ -1,0 +1,29 @@
+# Prueba a mano de «La noticia, con nuestros datos» (8-12-2026): crea UN borrador «PRUEBA · …» en WordPress y manda su
+# Telegram con los botones Publicar · Editar · Descartar. No cuenta para el tope de 2 al día ni guarda estado.
+# Después de mirarlo, pulsa «Descartar» en el Telegram.
+name: Prueba noticia con datos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Borrador de prueba y Telegram
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_AGOSTO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/sala/noticia_con_datos.py --prueba
