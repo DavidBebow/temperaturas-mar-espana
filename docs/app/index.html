@@ -381,7 +381,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.11.0";
+var VERSION="2.11.1";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -453,7 +453,7 @@ function nuc(){
   var p=ST.pue;if(!p||!ST.ine||!(p.e||p.ine!==ST.ine))return null;
   var pc=p.ine.slice(0,2);pideJ("nu"+pc,NUCJ+pc+".json",30*6e4);
   var j=dj("nu"+pc),x=j&&j.n&&j.n[nucClave(p)];
-  if(!x||x[0]!==ST.ine||!j.f||edadH(nucRun(j.run))>36)return null;
+  if(!x||x[0]!==ST.ine||!j.f||edadH(nucRun(j.run))>60)return null;   // 2.11.1: 60 h (la pasada de las 00 se publica por la tarde; con 36 h, cada día entre las 13 y las ~19 h volvía el dato del municipio de referencia)
   return{alt:x[1],ra:j.r&&j.r[ST.ine]!=null?j.r[ST.ine]:null,dx:x[2]||[],dn:x[3]||[],f0:j.f,prov:!!j.provisional,run:j.run};
 }
 function nucDia(f,u){u=u||nuc();if(!u)return null;var i=difDias(u.f0,f);if(i<0||i>=u.dx.length||u.dx[i]==null||u.dn[i]==null)return null;return{x:u.dx[i]/10,n:u.dn[i]/10}}
