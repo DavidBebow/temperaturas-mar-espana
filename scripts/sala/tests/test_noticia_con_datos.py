@@ -1,0 +1,101 @@
+"""Pruebas de scripts/sala/noticia_con_datos.py (8-12-2026)."""
+import json
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import noticia_con_datos as N  # noqa: E402
+
+AHORA = datetime(2026, 12, 8, 18, 0, tzinfo=timezone.utc)
+
+PORTADA = {
+    "hoy": {"casillas": [
+        {"id": "lluvia_7", "texto": "Polinyà de Xúquer (Valencia) suma 112 mm en los últimos 7 días, la mayor lluvia de España.",
+         "valor": "112 mm", "etiqueta": "Mayor lluvia de 7 días", "fuente": "AEMET", "enlace": "/lluvias/"},
+        {"id": "extremos", "texto": "Máxima de la red de AEMET: 25,0 °C en Santa Cruz de Tenerife; mínima, −6,9 °C en Granada.",
+         "valor": "25,0 °C / −6,9 °C", "etiqueta": "Extremos de ayer", "fuente": "AEMET"}]},
+    "otras": {"piezas": [{"id": "emb", "titular": "Los embalses españoles guardan 32.782 hm³, el 58,5 % de su capacidad",
+                          "linea": "12 puntos por encima de la media de diez años.", "kicker": "MITECO", "enlace": "/embalses-espana/",
+                          "cifra_grande": {"n": "58,5 %", "l": "reserva"}}]},
+}
+
+
+def _it(i, t, horas, o=None, lug=None, liso=None):
+    return {"id": f"i{i}", "t": t, "o": o, "u": f"https://medio.es/{i}", "m": "Medio", "lang": "es", "s": 5,
+            "d": (AHORA - timedelta(hours=horas)).strftime("%Y-%m-%dT%H:%M:%SZ"), "lug": lug, "liso": liso}
+
+
+ITEMS = [_it(1, "El agujero de la capa de ozono de 2026 se ha cerrado", 2),
+         _it(2, "Europa vive un otoño de lluvias torrenciales", 3),
+         _it(3, "La sequía amenaza los embalses de España", 4, liso="ES"),
+         _it(4, "Inundaciones en Valencia", 50)]
+
+
+class Pruebas(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.r = Path(self.tmp.name)
+        (self.r / "estado").mkdir()
+        (self.r / "docs" / "prensa").mkdir(parents=True)
+        (self.r / "estado" / "clima_directo.json").write_text(json.dumps({"items": ITEMS}), encoding="utf-8")
+        (self.r / "docs" / "prensa" / "portada.json").write_text(json.dumps(PORTADA), encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_candidatos(self):
+        h = N.hechos_de_portada(PORTADA)
+        c = N.candidatos(ITEMS, h, AHORA, set())
+        self.assertEqual([x["it"]["id"] for x in c], ["i3", "i2"])   # ozono sin tema; el de 50 h, viejo
+        self.assertTrue(c[0]["espana"])
+
+    def test_verificar_cifras(self):
+        h = N.hechos_de_portada(PORTADA)
+        bueno = {"titulo": "Los embalses, al 58,5 %", "entradilla": "", "lo_que_ha_pasado": "Según el medio, la sequía…",
+                 "nuestros_datos": ["Guardan 32.782 hm³, 12 puntos sobre la media de diez años."]}
+        self.assertEqual(N.verificar(bueno, h, ""), [])
+        malo = dict(bueno, nuestros_datos=["Están al 40 % en Murcia."])
+        self.assertTrue(N.verificar(malo, h, ""))
+
+    def test_pasada_dos_al_dia_y_no_repite(self):
+        hechos_usados = []
+
+        def ia(c, hechos):
+            hechos_usados.append(c["it"]["id"])
+            return {"titulo": "T " + c["it"]["id"], "entradilla": "e", "lo_que_ha_pasado": "x", "nuestros_datos": ["y"],
+                    "_hechos": hechos[:1], "_modelo": "prueba"}, "ok"
+
+        pub = []
+        r = N.pasada(self.r, AHORA, ia=ia, publicar=lambda o, it: pub.append(it["id"]) or {"id": 7, "editar": "u"})
+        self.assertEqual(len(r["creados"]), 2)
+        self.assertEqual(pub, ["i3", "i2"])
+        r2 = N.pasada(self.r, AHORA + timedelta(hours=3), ia=ia, publicar=lambda o, it: {"id": 8})
+        self.assertEqual(r2["motivo"], "ya hay dos borradores hoy")
+        est = json.loads((self.r / "docs" / "prensa" / "noticias" / "con_datos.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(est["dias"]["2026-12-08"]["borradores"]), 2)
+
+    def test_descarte_no_se_reintenta(self):
+        llamadas = []
+
+        def ia(c, hechos):
+            llamadas.append(c["it"]["id"])
+            return None, "sin ángulo"
+
+        N.pasada(self.r, AHORA, ia=ia, publicar=lambda o, it: {"id": 1})
+        N.pasada(self.r, AHORA + timedelta(hours=1), ia=ia, publicar=lambda o, it: {"id": 1})
+        self.assertEqual(llamadas, ["i3", "i2"])
+
+    def test_html(self):
+        h = N.hechos_de_portada(PORTADA)
+        o = {"titulo": "t", "entradilla": "e", "lo_que_ha_pasado": "Según el medio, <b>x</b>", "nuestros_datos": ["y"], "_hechos": h}
+        html = N.montar_html(o, ITEMS[2])
+        self.assertIn("&lt;b&gt;", html)
+        self.assertIn('href="https://medio.es/3"', html)
+        self.assertIn("https://calentamientoglobal.es/embalses-espana/", html)
+
+
+if __name__ == "__main__":
+    unittest.main()
