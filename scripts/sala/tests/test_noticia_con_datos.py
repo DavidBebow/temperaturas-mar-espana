@@ -96,6 +96,50 @@ class Pruebas(unittest.TestCase):
         self.assertIn('href="https://medio.es/3"', html)
         self.assertIn("https://calentamientoglobal.es/embalses-espana/", html)
 
+    def test_borrador_con_botones_y_telegram(self):
+        import os
+        from unittest import mock
+        h = N.hechos_de_portada(PORTADA)
+        o = {"titulo": "Los embalses, al 58,5 %", "entradilla": "e", "lo_que_ha_pasado": "Según el medio, x", "nuestros_datos": ["y" * 50],
+             "seo_titulo": "s", "seo_descripcion": "d", "_hechos": h}
+        llamadas = []
+
+        def wp(metodo, ruta, datos=None):
+            llamadas.append((metodo, ruta, datos))
+            if ruta.startswith("categories"):
+                return [{"id": 408}]
+            return {"id": 99, "meta": {"cg_ncd_huella": datos["meta"]["cg_ncd_huella"]}}
+
+        enviados = []
+
+        class R:
+            def __init__(self, req):
+                enviados.append(json.loads(req.data))
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b'{"ok":true}'
+
+        with mock.patch.object(N, "_wp", wp), mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "x", "TELEGRAM_CHAT_ID": "1"}), \
+                mock.patch.object(N.urllib.request, "urlopen", lambda req, timeout=0: R(req)):
+            b = N.crear_borrador(o, ITEMS[2])
+        clave = b["publicar"].split("t=")[1]
+        huella = llamadas[1][2]["meta"]["cg_ncd_huella"]
+        import hashlib
+        self.assertEqual(hashlib.sha256(clave.encode()).hexdigest(), huella)
+        self.assertEqual(llamadas[1][2]["categories"], [408])
+        self.assertEqual(llamadas[1][2]["status"], "draft")
+        self.assertEqual(b["telegram"], "enviado")
+        botones = enviados[-1]["reply_markup"]["inline_keyboard"][0]
+        self.assertEqual([x["text"] for x in botones], ["✅ Publicar", "✏️ Editar", "🗑 Descartar"])
+        self.assertIn("<b>Los embalses, al 58,5 %</b>", enviados[0]["text"])
+        self.assertIn("Qué dicen nuestros datos", enviados[0]["text"])
+
 
 if __name__ == "__main__":
     unittest.main()
