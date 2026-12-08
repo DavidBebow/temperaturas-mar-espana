@@ -1,0 +1,428 @@
+#!/usr/bin/env python3
+"""«La noticia, con nuestros datos» (8-12-2026).
+
+De los titulares de Clima en directo (estado/clima_directo.json) elige, como mucho, DOS al día que tengan ángulo con
+nuestros datos (que hablen de España o de algo que la sala de prensa mide hoy: calor, lluvia, agua, mar…) y deja en
+WordPress un BORRADOR por cada uno. Nada se publica solo: David lo revisa y pulsa Publicar.
+
+Cada borrador:
+  · Lo que ha pasado: una o dos frases propias sobre el titular, con enlace al medio. Nunca se copia el artículo.
+  · Qué dicen nuestros datos: las cifras que hoy tiene la sala de prensa (docs/prensa/portada.json) sobre ese tema.
+  · Cómo lo hemos calculado: las fuentes de esas cifras.
+  · Extracto = descripción propuesta para Rank Math; el título SEO propuesto va en la primera línea del extracto.
+
+Reglas duras:
+  · Las cifras del texto tienen que estar en los hechos que se le dan (o en el titular del medio). Si no, se descarta.
+  · Titulares traducidos automáticamente sí pueden servir de pista, pero se cita el titular original.
+  · Si ningún titular tiene ángulo, ese día no hay borrador. Está bien.
+
+IA solo gratuita, como la redacción: GEMINI_API_KEY y/o GROQ_API_KEY. Sin clave o sin cupo, no se hace nada.
+WordPress: WP_USER y WP_APP_PASSWORD (las mismas del parte interno). Sin ellas, solo se simula (--simular lo fuerza).
+
+Estado en docs/prensa/noticias/con_datos.json (titulares ya mirados y borradores creados por día).
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import html
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+RAIZ = Path(__file__).resolve().parents[2]
+WEB = "https://calentamientoglobal.es"
+MADRID = ZoneInfo("Europe/Madrid")
+MAX_DIA = 2              # borradores al día
+MAX_IA_PASADA = 3        # llamadas a la IA por pasada
+MAX_IA_DIA = 10
+HORAS = 30               # solo titulares de las últimas 30 horas
+CATEGORIA_SLUG = "clima-en-datos"
+
+PROVEEDORES = (
+    ("Gemini", "GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+     ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]),
+    ("Groq", "GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions",
+     ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"]),
+)
+
+# --------------------------------------------------------------------------------------------- temas y España
+def _norm(t: str) -> str:
+    t = unicodedata.normalize("NFD", str(t or "").lower())
+    return "".join(c for c in t if unicodedata.category(c) != "Mn")
+
+
+TEMAS = {
+    "calor": r"\bcalor|temperatura|calid[oa]s?\b|calentamiento|ola de calor|record de temperatura|ano mas calido|mes mas calido|"
+             r"noviembre mas|octubre mas|verano mas|noches tropicales|helada|frio|invierno mas|heatwave|hottest|warmest",
+    "lluvia": r"\blluvi|precipitac|inundac|riada|\bdana\b|gota fria|temporal|tormenta|borrasca|aguacero|\brain|flood",
+    "agua": r"\bsequia|embalse|reserva de agua|\bagua\b|acuifero|pantano|drought|reservoir",
+    "mar": r"\bmar\b|mediterraneo|oceano|temperatura del mar|olas? de calor marina|nivel del mar|\bsea\b|ocean|marine",
+}
+ESPANA = (r"\bespana\b|\bespanol|\bespanola|peninsula|\baemet\b|canarias|baleares|mediterraneo|andalucia|cataluna|valencia|murcia|"
+          r"madrid|galicia|aragon|castilla|extremadura|asturias|cantabria|navarra|pais vasco|euskadi|la rioja|\bspain\b|\bspanish\b")
+EUROPA = r"\beuropa|\beurope|\beu\b|\bue\b|europe[oa]"
+
+
+def temas_de(texto: str) -> set[str]:
+    n = _norm(texto)
+    return {t for t, rx in TEMAS.items() if re.search(rx, n)}
+
+
+def es_de_espana(texto: str) -> bool:
+    return bool(re.search(ESPANA, _norm(texto)))
+
+
+def es_de_europa(texto: str) -> bool:
+    return bool(re.search(EUROPA, _norm(texto)))
+
+
+# --------------------------------------------------------------------------------------------- hechos propios
+def _abs(enlace):
+    if not enlace or not isinstance(enlace, str):
+        return None
+    return enlace if enlace.startswith("http") else WEB + (enlace if enlace.startswith("/") else "/" + enlace)
+
+
+def hechos_de_portada(p: dict) -> list[dict]:
+    """Lo que la sala de prensa sabe hoy, como frases cerradas con su fuente y su enlace."""
+    out = []
+
+    def add(i, texto, fuente, enlace, cifra=None):
+        texto = re.sub(r"\s+", " ", str(texto or "")).strip()
+        if len(texto) < 25:
+            return
+        out.append({"id": f"h{len(out) + 1}", "origen": i, "dice": texto, "fuente": (fuente or "").strip() or "calentamientoglobal.es",
+                    "enlace": _abs(enlace), "cifra": cifra, "temas": sorted(temas_de(texto))})
+
+    for c in ((p.get("hoy") or {}).get("casillas") or []):
+        add("hoy:" + str(c.get("id")), c.get("texto"), c.get("fuente"), c.get("enlace"), {"n": c.get("valor"), "l": c.get("etiqueta")})
+    ab = (p.get("hoy") or {}).get("abre")
+    if isinstance(ab, dict):
+        add("abre", (ab.get("titular") or "") + ". " + (ab.get("linea") or ab.get("entradilla") or ""), ab.get("fuente"), ab.get("enlace"))
+    for o in ((p.get("otras") or {}).get("piezas") or []):
+        add("otra:" + str(o.get("id")), (o.get("titular") or "") + ". " + (o.get("linea") or ""), o.get("kicker") or o.get("fuente"),
+            o.get("enlace"), o.get("cifra_grande"))
+    for k in ("dato_del_dia",):
+        d = p.get(k)
+        if isinstance(d, dict):
+            add(k, (d.get("titular") or "") + ". " + (d.get("entradilla") or ""), d.get("fuente"), d.get("enlace"))
+    for d in (p.get("mas_historias") or [])[:6]:
+        if isinstance(d, dict):
+            add("mas:" + str(d.get("id")), (d.get("titular") or "") + ". " + (d.get("entradilla") or ""), d.get("fuente"), d.get("enlace"))
+    for c in ((p.get("carreras") or {}).get("piezas") or [])[:6]:
+        add("carrera:" + str(c.get("id")), (c.get("titulo") or "") + ". " + (c.get("frase") or ""), c.get("fuente") or "AEMET, series diarias", c.get("enlace"))
+    hs = p.get("historia_semana")
+    if isinstance(hs, dict):
+        add("semana", (hs.get("titular") or "") + ". " + (hs.get("entradilla") or ""), hs.get("fuente"), hs.get("enlace"),
+            ((hs.get("cifras") or [None])[0]))
+    # sin repetidos (la misma frase llega por dos caminos)
+    vistos, unicos = set(), []
+    for h in out:
+        k = _norm(h["dice"])[:90]
+        if k not in vistos:
+            vistos.add(k)
+            unicos.append(h)
+    for i, h in enumerate(unicos, 1):
+        h["id"] = f"h{i}"
+    return unicos
+
+
+# --------------------------------------------------------------------------------------------- candidatos
+def candidatos(items: list[dict], hechos: list[dict], ahora: datetime, ya: set[str]) -> list[dict]:
+    corte = ahora - timedelta(hours=HORAS)
+    temas_hoy = {t for h in hechos for t in h["temas"]}
+    out = []
+    for it in items:
+        if not it.get("t") or not str(it.get("u") or "").startswith("http") or it.get("id") in ya:
+            continue
+        try:
+            d = datetime.fromisoformat(str(it.get("d")).replace("Z", "+00:00"))
+        except Exception:  # noqa: BLE001
+            continue
+        if d < corte:
+            continue
+        texto = f"{it.get('t')} {it.get('o') or ''} {it.get('lug') or ''}"
+        tm = temas_de(texto) & temas_hoy
+        if not tm:
+            continue
+        esp = es_de_espana(texto) or (it.get("liso") == "ES")
+        puntos = (3 if esp else 1 if es_de_europa(texto) else 0) + len(tm) + min(float(it.get("s") or 0), 10) / 10
+        out.append({"it": it, "temas": sorted(tm), "espana": esp, "puntos": puntos, "fecha": d})
+    out.sort(key=lambda c: (c["puntos"], c["fecha"]), reverse=True)
+    return out
+
+
+# --------------------------------------------------------------------------------------------- IA
+def llamar_ia(sistema: str, usuario: str, max_tokens: int = 3000):
+    ultimo = "sin clave de IA gratuita"
+    for nombre, var, url, modelos in PROVEEDORES:
+        key = (os.getenv(var) or "").strip()
+        if not key:
+            continue
+        for modelo in modelos:
+            body = {"model": modelo, "messages": [{"role": "system", "content": sistema}, {"role": "user", "content": usuario}],
+                    "max_tokens": max_tokens, "temperature": 0.3}
+            if modelo.startswith(("gemini", "openai/gpt-oss")):
+                body["reasoning_effort"] = "low"
+            req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+            try:
+                with urllib.request.urlopen(req, timeout=120) as r:
+                    d = json.load(r)
+                txt = ((d.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+                if txt.strip():
+                    return txt, f"{nombre} · {modelo}", None
+            except urllib.error.HTTPError as e:
+                ultimo = f"{nombre} {modelo} {e.code} {e.read().decode('utf-8', 'ignore')[:160]}"
+                if e.code in (401, 403):
+                    break
+            except Exception as e:  # noqa: BLE001
+                ultimo = f"{nombre} {modelo}: {e}"
+    return None, None, ultimo
+
+
+def json_de(txt):
+    if not txt:
+        return None
+    t = re.sub(r"```(?:json)?", "", txt)
+    i, j = t.find("{"), t.rfind("}")
+    if i < 0 or j <= i:
+        return None
+    for c in (t[i:j + 1], re.sub(r",\s*([\]}])", r"\1", t[i:j + 1])):
+        try:
+            o = json.JSONDecoder(strict=False).decode(c)
+            if isinstance(o, dict):
+                return o
+        except Exception:  # noqa: BLE001
+            pass
+    return None
+
+
+SISTEMA = """Eres redactor de calentamientoglobal.es, un observatorio de datos del clima en España. Escribes en español de España.
+Te doy un titular de otro medio y los HECHOS que nuestro observatorio publica hoy. Decide si hay una noticia propia que una el
+titular con nuestros datos de España, y si la hay, escríbela. Reglas, sin excepción:
+1. Solo puedes usar cifras, fechas, lugares y nombres que estén en los HECHOS o en el titular. Nada de memoria ni de suposiciones.
+2. Del titular del medio solo sabes el titular (y, si viene, una descripción corta). En «lo_que_ha_pasado» resume en 1 o 2 frases
+   PROPIAS qué cuenta el medio, atribuyéndoselo («según …», «cuenta …»). No inventes detalles del artículo. Nada de citas literales.
+3. «nuestros_datos» son 2 a 4 párrafos cortos que cuentan los HECHOS elegidos y los ponen en relación con el titular, sin
+   exagerar: si el titular habla de Europa o del mundo y los hechos son de España, dilo así («en España, los datos de…»).
+4. Si los hechos no tienen relación real con el titular, responde usar=false. Es mejor no publicar que forzar.
+5. Nada de opinión, adjetivos de alarma ni frases genéricas sobre el cambio climático.
+Responde SOLO con JSON:
+{"usar": true|false, "motivo": "…", "hechos": ["h1","h3"], "titulo": "… (máx. 90 caracteres, con una cifra nuestra)",
+ "entradilla": "1 o 2 frases con la cifra principal", "lo_que_ha_pasado": "…", "nuestros_datos": ["párrafo", "párrafo"],
+ "seo_titulo": "máx. 60 caracteres", "seo_descripcion": "máx. 155 caracteres"}"""
+
+
+NUM = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _nums(t: str) -> set[str]:
+    return {n.replace(".", "").replace(",", ".").rstrip(".") for n in NUM.findall(str(t or ""))}
+
+
+def verificar(o: dict, hechos_sel: list[dict], titular: str) -> list[str]:
+    """Problemas encontrados (vacío = pasa)."""
+    fallos = []
+    if not o.get("titulo") or not o.get("nuestros_datos") or not o.get("lo_que_ha_pasado"):
+        fallos.append("faltan campos")
+    permitidos = set()
+    for h in hechos_sel:
+        permitidos |= _nums(h["dice"]) | _nums(json.dumps(h.get("cifra") or {}, ensure_ascii=False))
+    permitidos |= _nums(titular)
+    texto = " ".join([o.get("titulo") or "", o.get("entradilla") or "", o.get("lo_que_ha_pasado") or "",
+                      " ".join(o.get("nuestros_datos") or []), o.get("seo_titulo") or "", o.get("seo_descripcion") or ""])
+    sobran = sorted(n for n in _nums(texto) if n not in permitidos)
+    if sobran:
+        fallos.append("cifras que no están en los hechos: " + ", ".join(sobran[:8]))
+    if len(o.get("titulo") or "") > 110:
+        fallos.append("título demasiado largo")
+    return fallos
+
+
+def redactar(cand: dict, hechos: list[dict]) -> tuple[dict | None, str]:
+    it = cand["it"]
+    rel = [h for h in hechos if set(h["temas"]) & set(cand["temas"])][:12]
+    if not rel:
+        return None, "sin hechos del tema"
+    titular = it.get("o") or it.get("t")
+    usuario = json.dumps({"titular_del_medio": titular, "titular_en_espanol": it.get("t"), "medio": it.get("m"),
+                          "lugar": it.get("lug"), "hechos": [{"id": h["id"], "dice": h["dice"], "fuente": h["fuente"]} for h in rel]},
+                         ensure_ascii=False, indent=1)
+    aviso = ""
+    for _ in range(2):
+        txt, modelo, err = llamar_ia(SISTEMA, usuario + aviso)
+        if not txt:
+            return None, f"IA: {err}"
+        o = json_de(txt)
+        if not o:
+            aviso = "\n\nTu respuesta anterior no era JSON válido. Responde solo con el JSON."
+            continue
+        if not o.get("usar"):
+            return None, "la IA no ve ángulo: " + str(o.get("motivo") or "")[:160]
+        sel = [h for h in rel if h["id"] in set(o.get("hechos") or [])] or rel
+        fallos = verificar(o, sel, f"{it.get('t')} {it.get('o') or ''}")
+        if not fallos:
+            o["_hechos"] = sel
+            o["_modelo"] = modelo
+            return o, "ok"
+        aviso = "\n\nTu respuesta anterior tenía estos problemas: " + "; ".join(fallos) + ". Corrígelos usando solo los HECHOS."
+    return None, "no pasa la verificación: " + "; ".join(fallos)
+
+
+# --------------------------------------------------------------------------------------------- HTML y WordPress
+def esc(t):
+    return html.escape(str(t or ""), quote=True)
+
+
+def montar_html(o: dict, it: dict) -> str:
+    medio = esc(it.get("m") or "el medio")
+    url = esc(it.get("u"))
+    tit_orig = esc(it.get("o") or it.get("t"))
+    partes = [f'<p class="cg-entradilla"><strong>{esc(o.get("entradilla"))}</strong></p>']
+    partes.append("<h2>Lo que ha pasado</h2>")
+    partes.append(f'<p>{esc(o.get("lo_que_ha_pasado"))} (<a href="{url}" target="_blank" rel="noopener">{medio}</a>).</p>')
+    partes.append("<h2>Qué dicen nuestros datos</h2>")
+    for par in o.get("nuestros_datos") or []:
+        partes.append(f"<p>{esc(par)}</p>")
+    cif = [h for h in o["_hechos"] if isinstance(h.get("cifra"), dict) and h["cifra"].get("n")]
+    if cif:
+        partes.append("<ul>" + "".join(f'<li><strong>{esc(h["cifra"]["n"])}</strong> · {esc(h["cifra"].get("l") or "")}</li>' for h in cif[:4]) + "</ul>")
+    enl = []
+    for h in o["_hechos"]:
+        if h.get("enlace") and h["enlace"].startswith(WEB) and h["enlace"] not in enl:
+            enl.append(h["enlace"])
+    if enl:
+        partes.append("<p>Más datos: " + " · ".join(f'<a href="{esc(e)}">{esc(e.replace(WEB, "").strip("/") or "inicio")}</a>' for e in enl[:4]) + "</p>")
+    partes.append("<h2>Cómo lo hemos calculado</h2>")
+    fuentes = sorted({h["fuente"] for h in o["_hechos"]})
+    partes.append("<ul>" + "".join(f"<li>{esc(f)}</li>" for f in fuentes) + "</ul>")
+    partes.append(f'<p><small>Noticia original: «{tit_orig}», <a href="{url}" target="_blank" rel="noopener">{medio}</a>. '
+                  "Cifras del observatorio de calentamientoglobal.es; dato del día de su publicación.</small></p>")
+    return "\n".join(partes)
+
+
+def _wp(metodo, ruta, datos=None):
+    user, pwd = os.getenv("WP_USER", "").strip(), os.getenv("WP_APP_PASSWORD", "").strip()
+    tok = base64.b64encode(f"{user}:{pwd}".encode()).decode()
+    req = urllib.request.Request(WEB + "/wp-json/wp/v2/" + ruta, method=metodo,
+                                 data=json.dumps(datos).encode() if datos is not None else None,
+                                 headers={"Authorization": "Basic " + tok, "Content-Type": "application/json",
+                                          "User-Agent": "calentamientoglobal-sala/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+def crear_borrador(o: dict, it: dict) -> dict:
+    cat = []
+    try:
+        cs = _wp("GET", f"categories?slug={CATEGORIA_SLUG}")
+        if cs:
+            cat = [cs[0]["id"]]
+    except Exception:  # noqa: BLE001
+        pass
+    datos = {"status": "draft", "title": o["titulo"], "content": montar_html(o, it),
+             "excerpt": f'{o.get("seo_descripcion") or ""}', "categories": cat,
+             "meta": {"rank_math_title": o.get("seo_titulo") or "", "rank_math_description": o.get("seo_descripcion") or ""}}
+    try:
+        r = _wp("POST", "posts", datos)
+    except urllib.error.HTTPError as e:
+        if e.code == 400:   # meta no admitida por la API: sin ella
+            datos.pop("meta", None)
+            r = _wp("POST", "posts", datos)
+        else:
+            raise
+    return {"id": r.get("id"), "editar": f"{WEB}/wp-admin/post.php?post={r.get('id')}&action=edit"}
+
+
+# --------------------------------------------------------------------------------------------- pasada
+def leer(p: Path, defecto):
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return defecto
+
+
+def pasada(raiz: Path = RAIZ, ahora: datetime | None = None, simular: bool = False, ia=None, publicar=None) -> dict:
+    ahora = ahora or datetime.now(timezone.utc)
+    hoy = ahora.astimezone(MADRID).date().isoformat()
+    ruta_est = raiz / "docs" / "prensa" / "noticias" / "con_datos.json"
+    est = leer(ruta_est, {})
+    est.setdefault("vistos", {})
+    est.setdefault("dias", {})
+    dia = est["dias"].setdefault(hoy, {"borradores": [], "ia": 0, "descartes": []})
+    # poda: 10 días
+    lim = (ahora.astimezone(MADRID).date() - timedelta(days=10)).isoformat()
+    est["dias"] = {k: v for k, v in est["dias"].items() if k >= lim}
+    est["vistos"] = {k: v for k, v in est["vistos"].items() if v >= lim}
+    dia = est["dias"][hoy]
+    res = {"fecha": hoy, "creados": [], "descartes": [], "motivo": None}
+    if len(dia["borradores"]) >= MAX_DIA:
+        res["motivo"] = "ya hay dos borradores hoy"
+        return res
+    items = (leer(raiz / "estado" / "clima_directo.json", {}) or {}).get("items") or []
+    hechos = hechos_de_portada(leer(raiz / "docs" / "prensa" / "portada.json", {}) or {})
+    if not items or not hechos:
+        res["motivo"] = "sin titulares o sin hechos"
+        return res
+    cands = candidatos(items, hechos, ahora, set(est["vistos"]))
+    hay_wp = bool(os.getenv("WP_USER") and os.getenv("WP_APP_PASSWORD")) and not simular
+    ia = ia or redactar
+    publicar = publicar or crear_borrador
+    llamadas = 0
+    for c in cands:
+        if len(dia["borradores"]) >= MAX_DIA or llamadas >= MAX_IA_PASADA or dia["ia"] >= MAX_IA_DIA:
+            break
+        it = c["it"]
+        llamadas += 1
+        dia["ia"] += 1
+        o, motivo = ia(c, hechos)
+        est["vistos"][it["id"]] = hoy
+        if not o:
+            d = {"titular": it.get("t"), "motivo": motivo}
+            dia["descartes"].append(d)
+            res["descartes"].append(d)
+            continue
+        if hay_wp or publicar is not crear_borrador:
+            try:
+                b = publicar(o, it)
+            except Exception as e:  # noqa: BLE001
+                d = {"titular": it.get("t"), "motivo": f"WordPress: {e}"}
+                dia["descartes"].append(d)
+                res["descartes"].append(d)
+                continue
+        else:
+            b = {"id": None, "editar": None, "simulado": True, "html": montar_html(o, it)}
+        reg = {"titular_medio": it.get("o") or it.get("t"), "medio": it.get("m"), "url": it.get("u"), "titulo": o["titulo"],
+               "post": b.get("id"), "editar": b.get("editar"), "modelo": o.get("_modelo"), "hora": ahora.strftime("%H:%M UTC")}
+        dia["borradores"].append(reg)
+        res["creados"].append({**reg, **({"html": b["html"]} if b.get("simulado") else {})})
+    if not cands:
+        res["motivo"] = "ningún titular de las últimas 30 horas tiene ángulo con los datos de hoy"
+    est["actualizado"] = ahora.strftime("%Y-%m-%dT%H:%M:%SZ")
+    if not simular:
+        ruta_est.parent.mkdir(parents=True, exist_ok=True)
+        ruta_est.write_text(json.dumps(est, ensure_ascii=False, indent=1), encoding="utf-8")
+    return res
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--simular", action="store_true", help="no crea nada en WordPress ni guarda estado")
+    a = ap.parse_args()
+    r = pasada(simular=a.simular)
+    for x in r["creados"]:
+        print(f"BORRADOR: {x['titulo']}  ←  {x['medio']}: {x['titular_medio']}  {x.get('editar') or '(simulado)'}")
+    for x in r["descartes"]:
+        print(f"descartado: {x['titular']}  ({x['motivo']})")
+    if r.get("motivo"):
+        print(r["motivo"])
