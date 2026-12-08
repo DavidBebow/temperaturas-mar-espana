@@ -418,7 +418,8 @@ def leer(p: Path, defecto):
         return defecto
 
 
-def pasada(raiz: Path = RAIZ, ahora: datetime | None = None, simular: bool = False, ia=None, publicar=None) -> dict:
+def pasada(raiz: Path = RAIZ, ahora: datetime | None = None, simular: bool = False, ia=None, publicar=None,
+           prueba: bool = False) -> dict:
     ahora = ahora or datetime.now(timezone.utc)
     hoy = ahora.astimezone(MADRID).date().isoformat()
     ruta_est = raiz / "docs" / "prensa" / "noticias" / "con_datos.json"
@@ -432,7 +433,7 @@ def pasada(raiz: Path = RAIZ, ahora: datetime | None = None, simular: bool = Fal
     est["vistos"] = {k: v for k, v in est["vistos"].items() if v >= lim}
     dia = est["dias"][hoy]
     res = {"fecha": hoy, "creados": [], "descartes": [], "motivo": None}
-    if len(dia["borradores"]) >= MAX_DIA:
+    if len(dia["borradores"]) >= MAX_DIA and not prueba:
         res["motivo"] = "ya hay dos borradores hoy"
         return res
     items = (leer(raiz / "estado" / "clima_directo.json", {}) or {}).get("items") or []
@@ -440,19 +441,25 @@ def pasada(raiz: Path = RAIZ, ahora: datetime | None = None, simular: bool = Fal
     if not items or not hechos:
         res["motivo"] = "sin titulares o sin hechos"
         return res
-    cands = candidatos(items, hechos, ahora, set(est["vistos"]))
+    cands = candidatos(items, hechos, ahora, set() if prueba else set(est["vistos"]))
     hay_wp = bool(os.getenv("WP_USER") and os.getenv("WP_APP_PASSWORD")) and not simular
     ia = ia or redactar
     publicar = publicar or crear_borrador
     llamadas = 0
     for c in cands:
-        if len(dia["borradores"]) >= MAX_DIA or llamadas >= MAX_IA_PASADA or dia["ia"] >= MAX_IA_DIA:
+        if prueba:
+            if res["creados"] or llamadas >= MAX_IA_PASADA:
+                break
+        elif len(dia["borradores"]) >= MAX_DIA or llamadas >= MAX_IA_PASADA or dia["ia"] >= MAX_IA_DIA:
             break
         it = c["it"]
         llamadas += 1
         dia["ia"] += 1
         o, motivo = ia(c, hechos)
-        est["vistos"][it["id"]] = hoy
+        if not prueba:
+            est["vistos"][it["id"]] = hoy
+        if o and prueba:
+            o["titulo"] = "PRUEBA · " + o["titulo"]
         if not o:
             d = {"titular": it.get("t"), "motivo": motivo}
             dia["descartes"].append(d)
@@ -476,7 +483,7 @@ def pasada(raiz: Path = RAIZ, ahora: datetime | None = None, simular: bool = Fal
     if not cands:
         res["motivo"] = "ningún titular de las últimas 30 horas tiene ángulo con los datos de hoy"
     est["actualizado"] = ahora.strftime("%Y-%m-%dT%H:%M:%SZ")
-    if not simular:
+    if not simular and not prueba:
         ruta_est.parent.mkdir(parents=True, exist_ok=True)
         ruta_est.write_text(json.dumps(est, ensure_ascii=False, indent=1), encoding="utf-8")
     return res
@@ -485,11 +492,22 @@ def pasada(raiz: Path = RAIZ, ahora: datetime | None = None, simular: bool = Fal
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--simular", action="store_true", help="no crea nada en WordPress ni guarda estado")
+    ap.add_argument("--prueba", action="store_true", help="un borrador «PRUEBA · …» con Telegram, sin tope ni estado")
     a = ap.parse_args()
-    r = pasada(simular=a.simular)
+    r = pasada(simular=a.simular, prueba=a.prueba)
     for x in r["creados"]:
         print(f"BORRADOR: {x['titulo']}  ←  {x['medio']}: {x['titular_medio']}  {x.get('editar') or '(simulado)'}")
     for x in r["descartes"]:
         print(f"descartado: {x['titular']}  ({x['motivo']})")
     if r.get("motivo"):
         print(r["motivo"])
+    if a.prueba and not r["creados"]:   # en la prueba siempre llega algo a Telegram, aunque sea el porqué
+        tok, chat = os.getenv("TELEGRAM_BOT_TOKEN", "").strip(), os.getenv("TELEGRAM_CHAT_ID", "").strip()
+        if tok and chat:
+            lineas = [f"• {html.escape(str(x['titular']))}: {html.escape(str(x['motivo']))[:200]}" for x in r["descartes"]]
+            txt = "🧪 <b>Prueba de «La noticia, con nuestros datos»</b>: hoy no sale ningún borrador.\n\n" + (
+                "\n".join(lineas) if lineas else html.escape(r.get("motivo") or "sin candidatos"))
+            req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage", method="POST",
+                                         data=json.dumps({"chat_id": chat, "text": txt[:3900], "parse_mode": "HTML"}).encode(),
+                                         headers={"Content-Type": "application/json"})
+            urllib.request.urlopen(req, timeout=30).read()
