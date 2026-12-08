@@ -60,6 +60,12 @@ class Pruebas(unittest.TestCase):
         d = A.construir(PORTADA, self.raiz, AHORA)
         self.assertEqual([m["titular"] for m in d["mundo"]], ["Reciente en español", "Otro"])
 
+    def test_mundo_dos_por_medio(self):
+        items = [dict(_item(10 + i, f"Titular {i}", i + 1), m="Mismo medio") for i in range(4)] + [_item(20, "De otro medio", 5)]
+        (self.raiz / "estado" / "clima_directo.json").write_text(json.dumps({"items": items}), encoding="utf-8")
+        d = A.construir(PORTADA, self.raiz, AHORA)
+        self.assertEqual([m["titular"] for m in d["mundo"]], ["Titular 0", "Titular 1", "De otro medio"])
+
     def test_sin_clima_directo(self):
         (self.raiz / "estado" / "clima_directo.json").unlink()
         self.assertEqual(A.construir(PORTADA, self.raiz, AHORA)["mundo"], [])

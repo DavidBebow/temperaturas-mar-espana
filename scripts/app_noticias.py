@@ -27,6 +27,7 @@ WEB = "https://calentamientoglobal.es"
 PAGES = "https://davidbebow.github.io/temperaturas-mar-espana/"
 TECHO_BYTES = 120_000
 MAX_MUNDO = 5
+MAX_POR_MEDIO = 2
 HORAS_MUNDO = 36
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -111,12 +112,14 @@ def _mundo(raiz: Path, ahora: datetime):
             continue
         buenos.append((d, float(it.get("s") or 0), it))
     buenos.sort(key=lambda x: (x[0], x[1]), reverse=True)
-    vistos, salida = set(), []
+    vistos, salida, por_medio = set(), [], {}
     for d, _, it in buenos:
         clave = it["t"].strip().lower()[:80]
-        if clave in vistos:
+        medio = (it.get("m") or it.get("dom") or "").strip().lower()
+        if clave in vistos or por_medio.get(medio, 0) >= MAX_POR_MEDIO:   # 8-12: como mucho 2 por medio, para que no sea todo de uno
             continue
         vistos.add(clave)
+        por_medio[medio] = por_medio.get(medio, 0) + 1
         salida.append({"titular": it["t"].strip(), "medio": it.get("m"), "url": it["u"], "fecha": d.strftime("%Y-%m-%dT%H:%M:%SZ"),
                        "tema": it.get("c")})
         if len(salida) >= MAX_MUNDO:
