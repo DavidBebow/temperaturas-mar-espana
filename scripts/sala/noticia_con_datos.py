@@ -275,6 +275,10 @@ def tabla_csv(raiz: Path, h: dict) -> dict | None:
         base = (m.group(2) if m else c).replace("_", " ").replace("dias", "días").replace("anos", "años").strip().capitalize()
         return f"{base} ({ {'mm': 'mm', 'c': '°C', 'pct': '%', 'hm3': 'hm³'}[m.group(1).lower()] })" if m else base
 
+    es_num = lambda v: bool(re.fullmatch(r"-?\d+(\.\d+)?", str(v).strip()))  # noqa: E731
+    i_val = cab.index("valor") if "valor" in cab else None
+    i_ref = cab.index("referencia") if "referencia" in cab else None
+    con_dif = h.get("tipo") == "marco_nacional" and i_val is not None and i_ref is not None
     out = []
     for r in cuerpo:
         if len(r) != len(cab):
@@ -285,11 +289,17 @@ def tabla_csv(raiz: Path, h: dict) -> dict | None:
             if j in fuera:
                 continue
             v = v.strip()
-            fila.append((n_es(v, 2) + uni) if re.fullmatch(r"-?\d+(\.\d+)?", v) and j else v)
+            fila.append((n_es(v, 2) + uni) if es_num(v) and j else v)
+        if con_dif:   # cuánto supera al registro anterior: lo calcula el código con los dos valores ya redondeados
+            if es_num(r[i_val]) and es_num(r[i_ref]):
+                dif = round(float(r[i_val]), 2) - round(float(r[i_ref]), 2)
+                fila.append(("+" if dif >= 0 else "−") + n_es(abs(dif), 2) + uni)
+            else:
+                fila.append("—")
         out.append(fila)
     if len(out) < 3:
         return None
-    return {"titulo": "Los datos, uno a uno", "cabecera": [rotulo(c) for j, c in enumerate(cab) if j not in fuera],
+    return {"titulo": "Los datos, uno a uno", "cabecera": [rotulo(c) for j, c in enumerate(cab) if j not in fuera] + (["Diferencia"] if con_dif else []),
             "filas": out, "pie": h.get("fuente") or ""}
 
 
@@ -317,6 +327,7 @@ def ampliar(rel: list[dict], raiz: Path = RAIZ) -> list[dict]:
             if frases:
                 h["territorios"].append({"id": f"{h['id']}.t{k + 1}", "lugar": v.get("provincia"), "slug": v.get("slug"),
                                          "dice": re.sub(r"\s+", " ", " ".join(frases)).strip()})
+        h["cifras"] = [c for c in (d.get("cifras") or []) if isinstance(c, dict) and c.get("n") and c.get("l")][:4]
         h["metodo"] = re.sub(r"\s+", " ", str(d.get("metodo") or "")).strip()
         h["limites"] = [str(x).strip() for x in (d.get("limites") or []) if str(x).strip()][:6]
         h["pagina"] = _abs(d.get("pagina")) if d.get("pagina") else None
@@ -514,11 +525,67 @@ def esc(t):
     return html.escape(str(t or ""), quote=True)
 
 
+# Maquetación (10-12): el mismo lenguaje que /heladas/ — tarjetas de esquinas redondas, cifra grande sobre azul noche,
+# píldoras para los enlaces — llevado a una noticia. Todo con clases «cgn-» y sin JavaScript (en la web no se ejecuta).
+ACENTOS = {"calor": ("#cc4416", "#ffb45e"), "lluvia": ("#1f6fd0", "#8cc8ff"), "agua": ("#0e8a80", "#7fe6d0"), "mar": ("#1a6aa8", "#ffb26b")}
+CSS = """<style>
+.cgn{--a:#cc4416;--a2:#ffb45e;--tinta:#1a2530;--gris:#5b6875;--linea:#e2e8ee;--suave:#f2f5f8;font-size:17px;line-height:1.7}
+.cgn p{margin:0 0 1.15em}
+.cgn h2{position:relative;margin:2.1em 0 .7em;padding-left:16px;font-size:26px;line-height:1.2}
+.cgn h2:before{content:"";position:absolute;left:0;top:.12em;bottom:.12em;width:5px;border-radius:5px;background:var(--a)}
+.cgn-lead{font-size:21px;line-height:1.5;font-weight:600;margin-bottom:1.2em}
+.cgn-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;margin:0 0 1.6em;border-radius:22px;overflow:hidden;background:#17324a}
+.cgn-cifra{background:#0a1b2a;color:#e8f1f8;padding:22px 24px}
+.cgn-cifra b{display:block;font-family:"Space Grotesk",system-ui,sans-serif;font-size:40px;line-height:1.05;font-weight:700;color:var(--a2);letter-spacing:-.01em}
+.cgn-cifra span{display:block;margin-top:8px;font-size:14.5px;line-height:1.4;color:#b9cddc}
+.cgn-caja{background:var(--suave);color:var(--tinta);border-radius:20px;padding:20px 24px;margin:0 0 1.6em}
+.cgn-caja ul{list-style:none;margin:0;padding:0}
+.cgn-caja li{position:relative;padding:7px 0 7px 22px;margin:0;font-size:16.5px;line-height:1.5}
+.cgn-caja li:before{content:"";position:absolute;left:2px;top:.95em;width:9px;height:9px;border-radius:50%;background:var(--a)}
+.cgn-origen{border:1px solid var(--linea);border-left:5px solid var(--a);border-radius:16px;padding:18px 22px;margin:0 0 1.6em;background:#fff;color:var(--tinta)}
+.cgn-origen p{margin:0 0 .8em}
+.cgn-pildoras{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 1.6em;padding:0;list-style:none}
+.cgn-pildoras li{margin:0}
+.cgn-pildoras a,.cgn-boton{display:inline-block;padding:7px 15px;border-radius:999px;background:var(--suave);color:var(--tinta)!important;font-size:15px;line-height:1.3;font-weight:500;text-decoration:none!important;border:1px solid var(--linea)}
+.cgn-pildoras a:hover,.cgn-boton:hover{background:var(--tinta);color:#fff!important;border-color:var(--tinta)}
+.cgn-boton{background:var(--tinta);color:#fff!important;border-color:var(--tinta)}
+.cgn-tabla{margin:0 0 1.6em;border:1px solid var(--linea);border-radius:18px;overflow:hidden;background:#fff}
+.cgn-tabla div{max-height:560px;overflow:auto}
+.cgn-tabla table{width:100%;border-collapse:collapse;margin:0;border:0;font-size:15.5px;line-height:1.35;color:var(--tinta);font-variant-numeric:tabular-nums}
+.cgn-tabla th{position:sticky;top:0;background:var(--suave);font-family:"Space Grotesk",system-ui,sans-serif;font-size:14px;font-weight:600;text-align:right;padding:12px 16px;border:0;border-bottom:1px solid var(--linea);white-space:nowrap}
+.cgn-tabla td{padding:10px 16px;border:0;border-bottom:1px solid #eef2f5;text-align:right;white-space:nowrap}
+.cgn-tabla th:first-child,.cgn-tabla td:first-child{text-align:left;font-weight:600}
+.cgn-tabla tr:last-child td{border-bottom:0}
+.cgn-tabla tbody tr:hover td{background:#f8fafc}
+.cgn-tabla figcaption{padding:10px 16px;font-size:13.5px;color:var(--gris);background:var(--suave);border-top:1px solid var(--linea);text-align:left}
+.cgn-metodo{background:var(--suave);color:var(--tinta);border-radius:20px;padding:20px 24px;margin:0 0 1.6em;font-size:15.5px;line-height:1.6}
+.cgn-metodo h3{margin:1.1em 0 .4em;font-size:16px}
+.cgn-metodo ul{margin:0;padding-left:1.2em}
+.cgn-metodo li{margin:.25em 0}
+.cgn-faq{border:1px solid var(--linea);border-radius:16px;margin:0 0 10px;background:#fff;color:var(--tinta)}
+.cgn-faq summary{cursor:pointer;list-style:none;padding:16px 48px 16px 20px;position:relative;font-family:"Space Grotesk",system-ui,sans-serif;font-size:17.5px;font-weight:600;line-height:1.35}
+.cgn-faq summary::-webkit-details-marker{display:none}
+.cgn-faq summary:after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:24px;font-weight:400;color:var(--a)}
+.cgn-faq[open] summary:after{content:"−"}
+.cgn-faq p{margin:0;padding:0 20px 18px;font-size:16.5px}
+.cgn-nota{margin-top:2em;padding-top:1em;border-top:1px solid var(--linea);font-size:14px;line-height:1.5;color:var(--gris)}
+@media(max-width:600px){.cgn{font-size:16.5px}.cgn h2{font-size:23px}.cgn-lead{font-size:19px}.cgn-cifra b{font-size:34px}.cgn-tabla th,.cgn-tabla td{padding:9px 11px;font-size:14.5px}}
+</style>"""
+
+
 def _tabla_html(t: dict) -> str:
     cab = "".join(f"<th>{esc(c)}</th>" for c in t["cabecera"])
     filas = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in f) + "</tr>" for f in t["filas"])
     pie = f"<figcaption>{esc(t['pie'])}</figcaption>" if t.get("pie") else ""
-    return f'<figure class="wp-block-table cg-ncd-tabla"><table><thead><tr>{cab}</tr></thead><tbody>{filas}</tbody></table>{pie}</figure>'
+    return f'<figure class="cgn-tabla"><div><table><thead><tr>{cab}</tr></thead><tbody>{filas}</tbody></table></div>{pie}</figure>'
+
+
+def _tema_de(o: dict) -> str:
+    try:
+        import imagen_noticia as IMG   # noqa: PLC0415
+        return IMG.tema_de(o)
+    except Exception:  # noqa: BLE001
+        return next((t for t in ("mar", "agua", "lluvia", "calor") if t in (o.get("_temas") or [])), "calor")
 
 
 def montar_html(o: dict, it: dict) -> str:
@@ -526,25 +593,29 @@ def montar_html(o: dict, it: dict) -> str:
     url = esc(it.get("u"))
     tit_orig = esc(it.get("o") or it.get("t"))
     hs = o["_hechos"]
-    partes = [f'<p class="cg-entradilla"><strong>{esc(o.get("entradilla"))}</strong></p>']
+    a, a2 = ACENTOS[_tema_de(o)]
+    partes = ["<!-- wp:html -->", CSS, f'<div class="cgn" style="--a:{a};--a2:{a2}">']
+    partes.append(f'<p class="cg-entradilla cgn-lead">{esc(o.get("entradilla"))}</p>')
+    cif, vistas = [], set()
+    for h in hs:   # las cifras grandes: la de cada hecho y las de su historia, sin repetir
+        for c in [h.get("cifra")] + list(h.get("cifras") or []):
+            if isinstance(c, dict) and c.get("n") and c.get("l") and c["n"] not in vistas and len(str(c["n"])) <= 14:
+                vistas.add(c["n"])
+                cif.append(c)
+    if cif:
+        partes.append('<div class="cgn-cifras">' + "".join(
+            f'<div class="cgn-cifra"><b>{esc(c["n"])}</b><span>{esc(c["l"])}</span></div>' for c in cif[:3]) + "</div>")
     claves = _lista(o, "claves")
     if claves:
         partes.append("<h2>Las claves</h2>")
-        partes.append("<ul>" + "".join(f"<li>{esc(c)}</li>" for c in claves[:5]) + "</ul>")
+        partes.append('<div class="cgn-caja"><ul>' + "".join(f"<li>{esc(c)}</li>" for c in claves[:5]) + "</ul></div>")
     partes.append("<h2>Lo que ha pasado</h2>")
-    partes.append(f'<p>{esc(o.get("lo_que_ha_pasado"))} (<a href="{url}" target="_blank" rel="noopener">{medio}</a>).</p>')
+    partes.append(f'<div class="cgn-origen"><p>{esc(o.get("lo_que_ha_pasado"))}</p>'
+                  f'<a class="cgn-boton" href="{url}" target="_blank" rel="noopener">Leer en {medio} ↗</a></div>')
     partes.append("<h2>Qué dicen nuestros datos</h2>")
     for par in _lista(o, "nuestros_datos"):
         partes.append(f"<p>{esc(par)}</p>")
-    cif, vistas = [], set()
-    for h in hs:   # sin cifras repetidas ni viñetas sin texto
-        c = h.get("cifra") if isinstance(h.get("cifra"), dict) else {}
-        if c.get("n") and c.get("l") and c["n"] not in vistas:
-            vistas.add(c["n"])
-            cif.append(c)
-    if cif and not claves:
-        partes.append("<ul>" + "".join(f'<li><strong>{esc(c["n"])}</strong> · {esc(c["l"])}</li>' for c in cif[:4]) + "</ul>")
-    tabla = next((h["tabla"] for h in hs if h.get("tabla")), None)   # 10-12: la tabla la monta el código con nuestro CSV
+    tabla = next((h["tabla"] for h in hs if h.get("tabla")), None)   # la tabla la monta el código con nuestro CSV
     if tabla:
         partes.append(f"<h2>{esc(tabla['titulo'])}</h2>")
         partes.append(_tabla_html(tabla))
@@ -560,32 +631,43 @@ def montar_html(o: dict, it: dict) -> str:
                 if t.get("slug") and t.get("lugar") and t["slug"] not in [x[0] for x in provs]:
                     provs.append((t["slug"], t["lugar"]))
         if provs:
-            partes.append("<p>El cambio climático, provincia a provincia: " + " · ".join(
-                f'<a href="{WEB}/cambio-climatico-en-{esc(sl)}/">{esc(n)}</a>' for sl, n in provs[:8]) + ".</p>")
+            partes.append('<ul class="cgn-pildoras">' + "".join(
+                f'<li><a href="{WEB}/cambio-climatico-en-{esc(sl)}/">{esc(n)}</a></li>' for sl, n in provs[:8]) + "</ul>")
     partes.append("<h2>Cómo lo hemos calculado</h2>")
+    met = ['<div class="cgn-metodo">']
     for m in dict.fromkeys(h.get("metodo") for h in hs if h.get("metodo")):
-        partes.append(f"<p>{esc(m)}</p>")
+        met.append(f"<p>{esc(m)}</p>")
     fuentes = sorted({h["fuente"] for h in hs})
-    partes.append("<ul>" + "".join(f"<li>{esc(f)}</li>" for f in fuentes) + "</ul>")
+    met.append("<h3>Fuentes</h3><ul>" + "".join(f"<li>{esc(f)}</li>" for f in fuentes) + "</ul>")
     limites = list(dict.fromkeys(x for h in hs for x in (h.get("limites") or [])))
     if limites:
-        partes.append("<h2>Los límites del dato</h2>")
-        partes.append("<ul>" + "".join(f"<li>{esc(x)}</li>" for x in limites[:6]) + "</ul>")
+        met.append("<h3>Los límites del dato</h3><ul>" + "".join(f"<li>{esc(x)}</li>" for x in limites[:6]) + "</ul>")
+    partes.append("".join(met) + "</div>")
     if _preguntas(o):
         partes.append("<h2>Preguntas y respuestas</h2>")
-        for x in _preguntas(o):
-            partes.append(f"<h3>{esc(x['p'])}</h3>")
-            partes.append(f"<p>{esc(x['r'])}</p>")
+        for n, x in enumerate(_preguntas(o)):
+            partes.append(f'<details class="cgn-faq"{" open" if n == 0 else ""}><summary>{esc(x["p"])}</summary><p>{esc(x["r"])}</p></details>')
     enl = []
     for h in hs:
         for e in (h.get("pagina"), h.get("enlace")):
             if e and e.startswith(WEB) and e not in enl:
                 enl.append(e)
     if enl:
-        partes.append("<p>Más datos: " + " · ".join(f'<a href="{esc(e)}">{esc(e.replace(WEB, "").strip("/") or "inicio")}</a>' for e in enl[:5]) + "</p>")
-    partes.append(f'<p><small>Noticia original: «{tit_orig}», <a href="{url}" target="_blank" rel="noopener">{medio}</a>. '
-                  "Cifras del observatorio de calentamientoglobal.es; dato del día de su publicación.</small></p>")
+        partes.append("<h2>Más datos</h2>")
+        partes.append('<ul class="cgn-pildoras">' + "".join(
+            f'<li><a href="{esc(e)}">{esc(_rotulo_enlace(e))}</a></li>' for e in enl[:5]) + "</ul>")
+    partes.append(f'<p class="cgn-nota">Noticia original: «{tit_orig}», <a href="{url}" target="_blank" rel="noopener">{medio}</a>. '
+                  "Cifras del observatorio de calentamientoglobal.es; dato del día de su publicación.</p>")
+    partes += ["</div>", "<!-- /wp:html -->"]
     return "\n".join(partes)
+
+
+def _rotulo_enlace(e: str) -> str:
+    """«/embalses-espana/» → «Embalses España»."""
+    t = e.replace(WEB, "").strip("/").split("/")[-1].replace("-", " ").strip()
+    for sin, con in (("climatico", "climático"), ("espana", "España"), ("sequia", "sequía"), ("prevision", "previsión")):
+        t = re.sub(rf"\b{sin}\b", con, t)
+    return (t[:1].upper() + t[1:]) if t else "Portada"
 
 
 def _wp(metodo, ruta, datos=None):
