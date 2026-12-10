@@ -88,6 +88,71 @@ class Pruebas(unittest.TestCase):
         N.pasada(self.r, AHORA + timedelta(hours=1), ia=ia, publicar=lambda o, it: {"id": 1})
         self.assertEqual(llamadas, ["i3", "i2"])
 
+    def test_prueba_sin_tope_ni_estado(self):
+        def ia(c, hechos):
+            return {"titulo": "T", "entradilla": "e", "lo_que_ha_pasado": "x", "nuestros_datos": ["y"], "_hechos": hechos[:1]}, "ok"
+
+        pub = []
+        N.pasada(self.r, AHORA, ia=ia, publicar=lambda o, it: {"id": 1})
+        N.pasada(self.r, AHORA, ia=ia, publicar=lambda o, it: {"id": 1})
+        r = N.pasada(self.r, AHORA, ia=ia, publicar=lambda o, it: pub.append(o["titulo"]) or {"id": 2}, prueba=True)
+        self.assertEqual(pub, ["PRUEBA · T"])
+        self.assertEqual(len(r["creados"]), 1)
+
+    def test_prueba_con_titular_de_ejemplo(self):
+        vistos = []
+
+        def ia(c, hechos):
+            vistos.append(c["it"]["id"])
+            if c["it"]["id"] != "prueba":
+                return None, "sin ángulo"
+            return {"titulo": "T", "entradilla": "e", "lo_que_ha_pasado": "x", "nuestros_datos": ["y"], "_hechos": hechos[:1]}, "ok"
+
+        pub = []
+        r = N.pasada(self.r, AHORA, ia=ia, publicar=lambda o, it: pub.append(o["titulo"]) or {"id": 5}, prueba=True)
+        self.assertEqual(vistos[-1], "prueba")
+        self.assertEqual(pub, ["PRUEBA · T"])
+        self.assertEqual(len(r["creados"]), 1)
+        r2 = N.pasada(self.r, AHORA, ia=ia, publicar=lambda o, it: {"id": 6})   # una pasada normal nunca usa el de ejemplo
+        self.assertEqual(r2["creados"], [])
+
+    def test_avisa_publicadas_una_vez(self):
+        import os
+        from unittest import mock
+        est = {"dias": {"2026-12-09": {"borradores": [{"post": 1}, {"post": 2}, {"post": 3}, {"post": 4}]}}}
+        estados = {1: {"status": "publish", "link": "https://calentamientoglobal.es/una/", "title": {"raw": "Una &amp; otra"}},
+                   2: {"status": "draft", "link": "https://calentamientoglobal.es/?p=2"},
+                   3: {"status": "publish", "link": "https://calentamientoglobal.es/"},   # sin dirección: no se manda
+                   4: {"status": "publish", "link": "https://calentamientoglobal.es/cuatro/", "meta": {"cg_ncd_avisada": "x"}}}
+
+        def wp(metodo, ruta, datos=None):
+            return estados[int(ruta.split("/")[1].split("?")[0])]
+
+        enviados = []
+
+        class R:
+            def __init__(self, req):
+                enviados.append(json.loads(req.data))
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b'{"ok":true}'
+
+        with mock.patch.object(N, "_wp", wp), mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "x", "TELEGRAM_CHAT_ID": "1"}), \
+                mock.patch.object(N.urllib.request, "urlopen", lambda req, timeout=0: R(req)):
+            self.assertEqual(N.avisar_publicadas(est), [1])
+            self.assertEqual(N.avisar_publicadas(est), [])
+        self.assertEqual(len(enviados), 1)
+        self.assertIn("Una &amp; otra", enviados[0]["text"])
+        self.assertEqual(enviados[0]["reply_markup"]["inline_keyboard"][0][0]["url"], "https://calentamientoglobal.es/una/")
+        self.assertEqual(est["dias"]["2026-12-09"]["borradores"][3]["avisada"], "wordpress")
+        self.assertNotIn("avisada", est["dias"]["2026-12-09"]["borradores"][1])
+
     def test_html(self):
         h = N.hechos_de_portada(PORTADA)
         o = {"titulo": "t", "entradilla": "e", "lo_que_ha_pasado": "Según el medio, <b>x</b>", "nuestros_datos": ["y"], "_hechos": h}
