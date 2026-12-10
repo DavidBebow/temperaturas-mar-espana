@@ -103,12 +103,24 @@ def hechos_de_portada(p: dict) -> list[dict]:
     """Lo que la sala de prensa sabe hoy, como frases cerradas con su fuente y su enlace."""
     out = []
 
-    def add(i, texto, fuente, enlace, cifra=None):
+    def add(i, texto, fuente, enlace, cifra=None, pieza=None):
         texto = re.sub(r"\s+", " ", str(texto or "")).strip()
         if len(texto) < 25:
             return
-        out.append({"id": f"h{len(out) + 1}", "origen": i, "dice": texto, "fuente": (fuente or "").strip() or "calentamientoglobal.es",
-                    "enlace": _abs(enlace), "cifra": cifra, "temas": sorted(temas_de(texto))})
+        h = {"id": f"h{len(out) + 1}", "origen": i, "dice": texto, "fuente": (fuente or "").strip() or "calentamientoglobal.es",
+             "enlace": _abs(enlace), "cifra": cifra, "temas": sorted(temas_de(texto))}
+        if isinstance(pieza, dict):   # 10-12: dónde está la historia completa (más hechos, método, límites) y su tabla
+            nota = str(pieza.get("nota") or "")
+            nid = pieza.get("noticia_id")
+            h["historia"] = nota if nota.endswith(".json") else (f"prensa/noticias/historias/{nid}.json" if nid else None)
+            h["csv"] = (pieza.get("grafico") or {}).get("csv")
+            h["tipo"] = pieza.get("tipo")
+            if not h["cifra"]:
+                h["cifra"] = (pieza.get("cifras") or [None])[0]
+        out.append(h)
+
+    def pieza_completa(i, d):
+        add(i, (d.get("titular") or "") + ". " + (d.get("entradilla") or ""), d.get("fuente"), d.get("enlace"), pieza=d)
 
     for c in ((p.get("hoy") or {}).get("casillas") or []):
         add("hoy:" + str(c.get("id")), c.get("texto"), c.get("fuente"), c.get("enlace"), {"n": c.get("valor"), "l": c.get("etiqueta")})
@@ -121,10 +133,14 @@ def hechos_de_portada(p: dict) -> list[dict]:
     for k in ("dato_del_dia",):
         d = p.get(k)
         if isinstance(d, dict):
-            add(k, (d.get("titular") or "") + ". " + (d.get("entradilla") or ""), d.get("fuente"), d.get("enlace"))
+            pieza_completa(k, d)
     for d in (p.get("mas_historias") or [])[:6]:
         if isinstance(d, dict):
-            add("mas:" + str(d.get("id")), (d.get("titular") or "") + ". " + (d.get("entradilla") or ""), d.get("fuente"), d.get("enlace"))
+            pieza_completa("mas:" + str(d.get("id")), d)
+    for k in ("datos_del_dia", "contexto"):   # 10-12: todas las piezas del día, no solo las que abren
+        for d in (p.get(k) or [])[:14]:
+            if isinstance(d, dict):
+                pieza_completa(f"{k}:{d.get('id')}", d)
     for c in ((p.get("carreras") or {}).get("piezas") or [])[:6]:
         add("carrera:" + str(c.get("id")), (c.get("titulo") or "") + ". " + (c.get("frase") or ""), c.get("fuente") or "AEMET, series diarias", c.get("enlace"))
     hs = p.get("historia_semana")
@@ -132,12 +148,16 @@ def hechos_de_portada(p: dict) -> list[dict]:
         add("semana", (hs.get("titular") or "") + ". " + (hs.get("entradilla") or ""), hs.get("fuente"), hs.get("enlace"),
             ((hs.get("cifras") or [None])[0]))
     # sin repetidos (la misma frase llega por dos caminos)
-    vistos, unicos = set(), []
+    vistos, unicos = {}, []
     for h in out:
         k = _norm(h["dice"])[:90]
         if k not in vistos:
-            vistos.add(k)
+            vistos[k] = h
             unicos.append(h)
+        else:   # la misma frase por otro camino: se queda con lo que el primero no traía
+            for c in ("historia", "csv", "tipo", "cifra", "enlace"):
+                if h.get(c) and not vistos[k].get(c):
+                    vistos[k][c] = h[c]
     for i, h in enumerate(unicos, 1):
         h["id"] = f"h{i}"
     return unicos
@@ -168,8 +188,157 @@ def candidatos(items: list[dict], hechos: list[dict], ahora: datetime, ya: set[s
     return out
 
 
+# --------------------------------------------------------------------------------------------- ampliación (10-12)
+# Las noticias salían cortas porque la IA solo veía una frase por pieza. Aquí se le da todo lo que el observatorio ya
+# tiene publicado de cada pieza: sus hechos de detalle, los de las provincias, el método y los límites. La tabla la monta
+# el código, no la IA. Así el texto crece con datos nuestros y el verificador de cifras sigue mandando.
+MAX_PIEZAS_AMPLIADAS = 4
+MAX_TERRITORIOS = 6
+
+
+def n_es(x, dec: int = 1) -> str:
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return str(x)
+    t = f"{v:,.{dec}f}".replace(",", "·").replace(".", ",").replace("·", ".")
+    return t[:-(dec + 1)] if dec and t.endswith("," + "0" * dec) else t
+
+
+def _historia(raiz: Path, h: dict) -> dict:
+    ruta = h.get("historia")
+    if not ruta:
+        return {}
+    d = leer(raiz / "docs" / ruta, {})
+    return d if isinstance(d, dict) else {}
+
+
+def hechos_embalses(raiz: Path) -> tuple[list[str], dict | None]:
+    """Frases cerradas y tabla por provincias a partir de docs/embalses.json (MITECO)."""
+    e = leer(raiz / "docs" / "embalses.json", {})
+    provs = [x for x in (e.get("provincias") or []) if isinstance(x, dict) and x.get("datos_disponibles", True)
+             and isinstance(x.get("pct"), (int, float))]
+    if len(provs) < 10:
+        return [], None
+    provs.sort(key=lambda x: x["pct"], reverse=True)
+    lista = lambda xs: ", ".join(f"{x['nombre']} ({n_es(x['pct'])} %)" for x in xs)  # noqa: E731
+    frases = [f"Por provincias, las reservas más altas son las de {lista(provs[:3])}; las más bajas, las de {lista(provs[-3:][::-1])}."]
+    con_media = [x for x in provs if isinstance(x.get("pct_media_10a"), (int, float))]
+    if con_media:
+        sobre = sum(1 for x in con_media if x["pct"] > x["pct_media_10a"])
+        frases.append(f"{sobre} de las {len(con_media)} provincias con embalses en el boletín están por encima de su media de diez años para esta semana.")
+    con_ano = [x for x in provs if isinstance(x.get("pct_hace_1a"), (int, float))]
+    if con_ano:
+        sube = max(con_ano, key=lambda x: x["pct"] - x["pct_hace_1a"])
+        baja = min(con_ano, key=lambda x: x["pct"] - x["pct_hace_1a"])
+        frases.append(f"Respecto a hace un año, la mayor subida es la de {sube['nombre']} (del {n_es(sube['pct_hace_1a'])} % al {n_es(sube['pct'])} %) "
+                      f"y la mayor bajada, la de {baja['nombre']} (del {n_es(baja['pct_hace_1a'])} % al {n_es(baja['pct'])} %).")
+    nac = e.get("nacional") or {}
+    if nac.get("total_embalses") and nac.get("capacidad_total_hm3"):
+        frases.append(f"El boletín reúne {n_es(nac['total_embalses'], 0)} embalses con una capacidad total de {n_es(nac['capacidad_total_hm3'], 0)} hm³.")
+    filas = [[x["nombre"], n_es(x["pct"]) + " %",
+              (n_es(x["pct_hace_1a"]) + " %") if isinstance(x.get("pct_hace_1a"), (int, float)) else "—",
+              (n_es(x["pct_media_10a"]) + " %") if isinstance(x.get("pct_media_10a"), (int, float)) else "—"] for x in provs]
+    tabla = {"titulo": "La reserva de agua, provincia a provincia", "cabecera": ["Provincia", "Reserva", "Hace un año", "Media de 10 años"],
+             "filas": filas, "pie": f"{e.get('fuente') or 'MITECO'}. Boletín del {e.get('fecha_legible') or e.get('boletin_fecha') or ''}."}
+    return frases, tabla
+
+
+def tabla_csv(raiz: Path, h: dict) -> dict | None:
+    """La tabla del gráfico de la pieza (CSV corto por lugares). Las series largas por fechas no se tabulan."""
+    import csv  # noqa: PLC0415
+    ruta = h.get("csv")
+    if not ruta:
+        return None
+    try:
+        with open(raiz / "docs" / ruta, encoding="utf-8", newline="") as f:
+            filas = list(csv.reader(f))
+    except OSError:
+        return None
+    if len(filas) < 4 or len(filas) > 61:
+        return None
+    cab, cuerpo = [c.strip() for c in filas[0]], filas[1:]
+    if re.match(r"^\d{4}-\d{2}", str(cuerpo[0][0])) or re.match(r"^(fecha|dia|date)$", cab[0], re.I):
+        return None
+    i_uni = cab.index("unidad") if "unidad" in cab else None
+    fuera = {j for j, c in enumerate(cab) if j == i_uni or re.match(r"^(indicativo|id|codigo|horas_.*|lat|lon|slug)$", c, re.I)}
+    if not (2 <= len(cab) - len(fuera) <= 5):
+        return None
+    nombres = {"lugar": "Lugar", "valor": "Valor", "referencia": "Referencia", "estacion": "Estación", "provincia": "Provincia"}
+    if h.get("tipo") == "marco_nacional":
+        nombres.update({"lugar": "Capital", "valor": "Este año", "referencia": "Registro anterior"})
+
+    def rotulo(c):
+        if c.lower() in nombres:
+            return nombres[c.lower()]
+        m = re.match(r"^(mm|c|pct|hm3)_(.+)$", c, re.I)
+        base = (m.group(2) if m else c).replace("_", " ").replace("dias", "días").replace("anos", "años").strip().capitalize()
+        return f"{base} ({ {'mm': 'mm', 'c': '°C', 'pct': '%', 'hm3': 'hm³'}[m.group(1).lower()] })" if m else base
+
+    out = []
+    for r in cuerpo:
+        if len(r) != len(cab):
+            continue
+        uni = (" " + r[i_uni].strip()) if i_uni is not None and r[i_uni].strip() else ""
+        fila = []
+        for j, v in enumerate(r):
+            if j in fuera:
+                continue
+            v = v.strip()
+            fila.append((n_es(v, 2) + uni) if re.fullmatch(r"-?\d+(\.\d+)?", v) and j else v)
+        out.append(fila)
+    if len(out) < 3:
+        return None
+    return {"titulo": "Los datos, uno a uno", "cabecera": [rotulo(c) for j, c in enumerate(cab) if j not in fuera],
+            "filas": out, "pie": h.get("fuente") or ""}
+
+
+def ampliar(rel: list[dict], raiz: Path = RAIZ) -> list[dict]:
+    """Añade a cada hecho (hasta MAX_PIEZAS_AMPLIADAS) su detalle, sus territorios, su método y sus límites."""
+    hechas, embalses_puestos = 0, False
+    for h in rel:
+        if h.get("_ampliado"):   # ya se hizo en otra pasada de este mismo proceso
+            hechas += 1 if (h.get("detalle") or h.get("territorios") or h.get("tabla")) else 0
+            continue
+        h.setdefault("detalle", [])
+        h.setdefault("territorios", [])
+        if hechas >= MAX_PIEZAS_AMPLIADAS:
+            continue
+        h["_ampliado"] = True
+        d = _historia(raiz, h)
+        ya = _norm(h["dice"])
+        for k, x in enumerate(d.get("hechos") or []):
+            if isinstance(x, dict) and x.get("dice") and _norm(x["dice"])[:60] not in ya:
+                h["detalle"].append({"id": f"{h['id']}.{k + 1}", "dice": re.sub(r"\s+", " ", str(x["dice"])).strip()})
+        provs = [v for v in (d.get("provincias") or {}).values() if isinstance(v, dict)]
+        provs.sort(key=lambda v: float(v.get("puntos") or 0), reverse=True)
+        for k, v in enumerate(provs[:MAX_TERRITORIOS]):
+            frases = [str(x.get("dice")) for x in (v.get("hechos") or [])[:3] if isinstance(x, dict) and x.get("dice")]
+            if frases:
+                h["territorios"].append({"id": f"{h['id']}.t{k + 1}", "lugar": v.get("provincia"), "slug": v.get("slug"),
+                                         "dice": re.sub(r"\s+", " ", " ".join(frases)).strip()})
+        h["metodo"] = re.sub(r"\s+", " ", str(d.get("metodo") or "")).strip()
+        h["limites"] = [str(x).strip() for x in (d.get("limites") or []) if str(x).strip()][:6]
+        h["pagina"] = _abs(d.get("pagina")) if d.get("pagina") else None
+        h["tabla"] = tabla_csv(raiz, h)
+        if not embalses_puestos and re.search(r"embalse|reserva de agua", _norm(h["dice"])):
+            embalses_puestos = True
+            frases, tabla = hechos_embalses(raiz)
+            base = len(h["detalle"])
+            h["detalle"] += [{"id": f"{h['id']}.{base + k + 1}", "dice": f} for k, f in enumerate(frases)]
+            h["tabla"] = h["tabla"] or tabla
+        if h["detalle"] or h["territorios"] or h["tabla"]:
+            hechas += 1
+    return rel
+
+
+def todo_el_texto(h: dict) -> str:
+    return " ".join([h["dice"], json.dumps(h.get("cifra") or {}, ensure_ascii=False), h.get("metodo") or "", " ".join(h.get("limites") or []),
+                     " ".join(x["dice"] for x in h.get("detalle") or []), " ".join(x["dice"] for x in h.get("territorios") or [])])
+
+
 # --------------------------------------------------------------------------------------------- IA
-def llamar_ia(sistema: str, usuario: str, max_tokens: int = 3000):
+def llamar_ia(sistema: str, usuario: str, max_tokens: int = 6000):
     ultimo = "sin clave de IA gratuita"
     for nombre, var, url, modelos in PROVEEDORES:
         key = (os.getenv(var) or "").strip()
@@ -215,18 +384,27 @@ def json_de(txt):
 
 
 SISTEMA = """Eres redactor de calentamientoglobal.es, un observatorio de datos del clima en España. Escribes en español de España.
-Te doy un titular de otro medio y los HECHOS que nuestro observatorio publica hoy. Decide si hay una noticia propia que una el
-titular con nuestros datos de España, y si la hay, escríbela. Reglas, sin excepción:
-1. Solo puedes usar cifras, fechas, lugares y nombres que estén en los HECHOS o en el titular. Nada de memoria ni de suposiciones.
-2. Del titular del medio solo sabes el titular (y, si viene, una descripción corta). En «lo_que_ha_pasado» resume en 1 o 2 frases
+Te doy un titular de otro medio y los HECHOS que nuestro observatorio publica hoy. Cada hecho puede traer «detalle» (más
+hechos de la misma pieza) y «territorios» (lo mismo, por provincias). Decide si hay una noticia propia que una el titular con
+nuestros datos de España y, si la hay, escríbela LARGA Y COMPLETA: entre 600 y 900 palabras sumando todos los campos.
+Reglas, sin excepción:
+1. Solo puedes usar cifras, fechas, lugares y nombres que estén en los HECHOS (con su detalle y territorios) o en el titular.
+   Nada de memoria ni de suposiciones. La longitud se consigue contando MÁS hechos, nunca con relleno ni repitiendo.
+2. Del titular del medio solo sabes el titular (y, si viene, una descripción corta). En «lo_que_ha_pasado» resume en 2 o 3 frases
    PROPIAS qué cuenta el medio, atribuyéndoselo («según …», «cuenta …»). No inventes detalles del artículo. Nada de citas literales.
-3. «nuestros_datos» son 2 a 4 párrafos cortos que cuentan los HECHOS elegidos y los ponen en relación con el titular, sin
-   exagerar: si el titular habla de Europa o del mundo y los hechos son de España, dilo así («en España, los datos de…»).
-4. Si los hechos no tienen relación real con el titular, responde usar=false. Es mejor no publicar que forzar.
-5. Nada de opinión, adjetivos de alarma ni frases genéricas sobre el cambio climático.
+3. «claves»: 3 o 4 frases cortas, cada una con una cifra nuestra distinta.
+4. «nuestros_datos»: 4 a 6 párrafos de 50 a 90 palabras que cuentan el hecho principal y su detalle, y lo ponen en relación con
+   el titular sin exagerar: si el titular habla de Europa o del mundo y los hechos son de España, dilo así.
+5. «contexto»: 2 o 3 párrafos con la comparación histórica, lo que queda por saber y por qué el dato puede cambiar, usando
+   hechos de detalle que no hayas contado ya.
+6. «territorios»: 2 o 3 párrafos con los datos por provincias o ciudades, nombrándolas. Si no hay hechos de territorios, lista vacía.
+7. «preguntas»: 3 preguntas que haría un lector, cada una con respuesta de 1 a 3 frases sacada de los hechos.
+8. Si los hechos no tienen relación real con el titular, responde usar=false. Es mejor no publicar que forzar.
+9. Nada de opinión, adjetivos de alarma ni frases genéricas sobre el cambio climático. Frases claras, sin tecnicismos.
 Responde SOLO con JSON:
 {"usar": true|false, "motivo": "…", "hechos": ["h1","h3"], "titulo": "… (máx. 90 caracteres, con una cifra nuestra)",
- "entradilla": "1 o 2 frases con la cifra principal", "lo_que_ha_pasado": "…", "nuestros_datos": ["párrafo", "párrafo"],
+ "entradilla": "1 o 2 frases con la cifra principal", "claves": ["…"], "lo_que_ha_pasado": "…", "nuestros_datos": ["párrafo", "…"],
+ "contexto": ["párrafo", "…"], "territorios": ["párrafo", "…"], "preguntas": [{"p": "¿…?", "r": "…"}],
  "seo_titulo": "máx. 60 caracteres", "seo_descripcion": "máx. 155 caracteres",
  "seo_palabra_clave": "la búsqueda principal, 2 a 4 palabras en minúscula (p. ej. «año más cálido españa»)"}"""
 
@@ -238,6 +416,24 @@ def _nums(t: str) -> set[str]:
     return {n.replace(".", "").replace(",", ".").rstrip(".") for n in NUM.findall(str(t or ""))}
 
 
+def _lista(o: dict, k: str) -> list[str]:
+    v = o.get(k)
+    return [str(x) for x in v if isinstance(x, str) and x.strip()] if isinstance(v, list) else []
+
+
+def _preguntas(o: dict) -> list[dict]:
+    v = o.get("preguntas")
+    return [x for x in v if isinstance(x, dict) and x.get("p") and x.get("r")][:4] if isinstance(v, list) else []
+
+
+def texto_de(o: dict) -> str:
+    """Todo lo que escribe la IA, para verificar cifras y contar palabras."""
+    return " ".join([o.get("titulo") or "", o.get("entradilla") or "", o.get("lo_que_ha_pasado") or ""]
+                    + _lista(o, "claves") + _lista(o, "nuestros_datos") + _lista(o, "contexto") + _lista(o, "territorios")
+                    + [f"{x['p']} {x['r']}" for x in _preguntas(o)]
+                    + [o.get("seo_titulo") or "", o.get("seo_descripcion") or "", o.get("seo_palabra_clave") or ""])
+
+
 def verificar(o: dict, hechos_sel: list[dict], titular: str) -> list[str]:
     """Problemas encontrados (vacío = pasa)."""
     fallos = []
@@ -245,11 +441,9 @@ def verificar(o: dict, hechos_sel: list[dict], titular: str) -> list[str]:
         fallos.append("faltan campos")
     permitidos = set()
     for h in hechos_sel:
-        permitidos |= _nums(h["dice"]) | _nums(json.dumps(h.get("cifra") or {}, ensure_ascii=False))
+        permitidos |= _nums(todo_el_texto(h))
     permitidos |= _nums(titular)
-    texto = " ".join([o.get("titulo") or "", o.get("entradilla") or "", o.get("lo_que_ha_pasado") or "",
-                      " ".join(o.get("nuestros_datos") or []), o.get("seo_titulo") or "", o.get("seo_descripcion") or "",
-                      o.get("seo_palabra_clave") or ""])
+    texto = texto_de(o)
     sobran = sorted(n for n in _nums(texto) if n not in permitidos)
     if sobran:
         fallos.append("cifras que no están en los hechos: " + ", ".join(sobran[:8]))
@@ -263,14 +457,33 @@ def redactar(cand: dict, hechos: list[dict]) -> tuple[dict | None, str]:
     rel = [h for h in hechos if set(h["temas"]) & set(cand["temas"])][:12]
     if not rel:
         return None, "sin hechos del tema"
+    rel = ampliar(rel)
     titular = it.get("o") or it.get("t")
+
+    def _para_ia(h):
+        d = {"id": h["id"], "dice": h["dice"], "fuente": h["fuente"]}
+        if h.get("detalle"):
+            d["detalle"] = [x["dice"] for x in h["detalle"]]
+        if h.get("territorios"):
+            d["territorios"] = [f"{x['lugar']}: {x['dice']}" for x in h["territorios"]]
+        return d
+
     usuario = json.dumps({"titular_del_medio": titular, "titular_en_espanol": it.get("t"), "medio": it.get("m"),
-                          "lugar": it.get("lug"), "hechos": [{"id": h["id"], "dice": h["dice"], "fuente": h["fuente"]} for h in rel]},
-                         ensure_ascii=False, indent=1)
-    aviso = ""
-    for _ in range(2):
+                          "lugar": it.get("lug"), "hechos": [_para_ia(h) for h in rel]}, ensure_ascii=False, indent=1)
+    aviso, corta, fallos = "", None, []
+
+    def _cerrar(o, sel, modelo):
+        o["_hechos"] = sel
+        o["_modelo"] = modelo
+        o["_temas"] = list(cand.get("temas") or [])
+        o["_palabras"] = len(texto_de(o).split())
+        return o, "ok"
+
+    for _ in range(3):
         txt, modelo, err = llamar_ia(SISTEMA, usuario + aviso)
         if not txt:
+            if corta:
+                break
             return None, f"IA: {err}"
         o = json_de(txt)
         if not o:
@@ -279,13 +492,20 @@ def redactar(cand: dict, hechos: list[dict]) -> tuple[dict | None, str]:
         if not o.get("usar"):
             return None, "la IA no ve ángulo: " + str(o.get("motivo") or "")[:160]
         sel = [h for h in rel if h["id"] in set(o.get("hechos") or [])] or rel
-        fallos = verificar(o, sel, f"{it.get('t')} {it.get('o') or ''}")
+        fallos = verificar(o, sel, f"{it.get('t')} {it.get('o') or ''} {datetime.now(MADRID):%d %Y}")
+        material = sum(len(todo_el_texto(h).split()) for h in sel)
+        palabras = len(texto_de(o).split())
+        if not fallos and palabras < 380 and material > 420 and not corta:
+            # hay material de sobra y ha quedado corta: se guarda por si acaso y se pide que la desarrolle
+            corta = (o, sel, modelo)
+            aviso = (f"\n\nTu respuesta anterior tenía solo {palabras} palabras. Desarróllala hasta 600-900 contando más hechos del "
+                     "«detalle» y de «territorios», sin repetir ni inventar.")
+            continue
         if not fallos:
-            o["_hechos"] = sel
-            o["_modelo"] = modelo
-            o["_temas"] = list(cand.get("temas") or [])
-            return o, "ok"
+            return _cerrar(o, sel, modelo)
         aviso = "\n\nTu respuesta anterior tenía estos problemas: " + "; ".join(fallos) + ". Corrígelos usando solo los HECHOS."
+    if corta:   # la versión larga no pasó: vale la corta, que sí era correcta
+        return _cerrar(*corta)
     return None, "no pasa la verificación: " + "; ".join(fallos)
 
 
@@ -294,33 +514,75 @@ def esc(t):
     return html.escape(str(t or ""), quote=True)
 
 
+def _tabla_html(t: dict) -> str:
+    cab = "".join(f"<th>{esc(c)}</th>" for c in t["cabecera"])
+    filas = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in f) + "</tr>" for f in t["filas"])
+    pie = f"<figcaption>{esc(t['pie'])}</figcaption>" if t.get("pie") else ""
+    return f'<figure class="wp-block-table cg-ncd-tabla"><table><thead><tr>{cab}</tr></thead><tbody>{filas}</tbody></table>{pie}</figure>'
+
+
 def montar_html(o: dict, it: dict) -> str:
     medio = esc(it.get("m") or "el medio")
     url = esc(it.get("u"))
     tit_orig = esc(it.get("o") or it.get("t"))
+    hs = o["_hechos"]
     partes = [f'<p class="cg-entradilla"><strong>{esc(o.get("entradilla"))}</strong></p>']
+    claves = _lista(o, "claves")
+    if claves:
+        partes.append("<h2>Las claves</h2>")
+        partes.append("<ul>" + "".join(f"<li>{esc(c)}</li>" for c in claves[:5]) + "</ul>")
     partes.append("<h2>Lo que ha pasado</h2>")
     partes.append(f'<p>{esc(o.get("lo_que_ha_pasado"))} (<a href="{url}" target="_blank" rel="noopener">{medio}</a>).</p>')
     partes.append("<h2>Qué dicen nuestros datos</h2>")
-    for par in o.get("nuestros_datos") or []:
+    for par in _lista(o, "nuestros_datos"):
         partes.append(f"<p>{esc(par)}</p>")
     cif, vistas = [], set()
-    for h in o["_hechos"]:   # 10-12: sin cifras repetidas ni viñetas sin texto
+    for h in hs:   # sin cifras repetidas ni viñetas sin texto
         c = h.get("cifra") if isinstance(h.get("cifra"), dict) else {}
         if c.get("n") and c.get("l") and c["n"] not in vistas:
             vistas.add(c["n"])
             cif.append(c)
-    if cif:
+    if cif and not claves:
         partes.append("<ul>" + "".join(f'<li><strong>{esc(c["n"])}</strong> · {esc(c["l"])}</li>' for c in cif[:4]) + "</ul>")
-    enl = []
-    for h in o["_hechos"]:
-        if h.get("enlace") and h["enlace"].startswith(WEB) and h["enlace"] not in enl:
-            enl.append(h["enlace"])
-    if enl:
-        partes.append("<p>Más datos: " + " · ".join(f'<a href="{esc(e)}">{esc(e.replace(WEB, "").strip("/") or "inicio")}</a>' for e in enl[:4]) + "</p>")
+    tabla = next((h["tabla"] for h in hs if h.get("tabla")), None)   # 10-12: la tabla la monta el código con nuestro CSV
+    if tabla:
+        partes.append(f"<h2>{esc(tabla['titulo'])}</h2>")
+        partes.append(_tabla_html(tabla))
+    if _lista(o, "contexto"):
+        partes.append("<h2>El dato en contexto</h2>")
+        partes += [f"<p>{esc(par)}</p>" for par in _lista(o, "contexto")]
+    if _lista(o, "territorios"):
+        partes.append("<h2>Por territorios</h2>")
+        partes += [f"<p>{esc(par)}</p>" for par in _lista(o, "territorios")]
+        provs = []
+        for h in hs:
+            for t in h.get("territorios") or []:
+                if t.get("slug") and t.get("lugar") and t["slug"] not in [x[0] for x in provs]:
+                    provs.append((t["slug"], t["lugar"]))
+        if provs:
+            partes.append("<p>El cambio climático, provincia a provincia: " + " · ".join(
+                f'<a href="{WEB}/cambio-climatico-en-{esc(sl)}/">{esc(n)}</a>' for sl, n in provs[:8]) + ".</p>")
     partes.append("<h2>Cómo lo hemos calculado</h2>")
-    fuentes = sorted({h["fuente"] for h in o["_hechos"]})
+    for m in dict.fromkeys(h.get("metodo") for h in hs if h.get("metodo")):
+        partes.append(f"<p>{esc(m)}</p>")
+    fuentes = sorted({h["fuente"] for h in hs})
     partes.append("<ul>" + "".join(f"<li>{esc(f)}</li>" for f in fuentes) + "</ul>")
+    limites = list(dict.fromkeys(x for h in hs for x in (h.get("limites") or [])))
+    if limites:
+        partes.append("<h2>Los límites del dato</h2>")
+        partes.append("<ul>" + "".join(f"<li>{esc(x)}</li>" for x in limites[:6]) + "</ul>")
+    if _preguntas(o):
+        partes.append("<h2>Preguntas y respuestas</h2>")
+        for x in _preguntas(o):
+            partes.append(f"<h3>{esc(x['p'])}</h3>")
+            partes.append(f"<p>{esc(x['r'])}</p>")
+    enl = []
+    for h in hs:
+        for e in (h.get("pagina"), h.get("enlace")):
+            if e and e.startswith(WEB) and e not in enl:
+                enl.append(e)
+    if enl:
+        partes.append("<p>Más datos: " + " · ".join(f'<a href="{esc(e)}">{esc(e.replace(WEB, "").strip("/") or "inicio")}</a>' for e in enl[:5]) + "</p>")
     partes.append(f'<p><small>Noticia original: «{tit_orig}», <a href="{url}" target="_blank" rel="noopener">{medio}</a>. '
                   "Cifras del observatorio de calentamientoglobal.es; dato del día de su publicación.</small></p>")
     return "\n".join(partes)
@@ -471,15 +733,33 @@ def texto_telegram(o: dict, it: dict) -> list[str]:
     bloques = [f"📰 <b>Borrador para revisar</b> · La noticia, con nuestros datos",
                f"<b>{e(o['titulo'])}</b>", f"<i>{e(o.get('entradilla'))}</i>",
                "<b>Lo que ha pasado</b>\n" + e(o.get("lo_que_ha_pasado")) + f' (<a href="{html.escape(str(it.get("u") or ""))}">{e(it.get("m"))}</a>)',
-               "<b>Qué dicen nuestros datos</b>\n" + "\n\n".join(e(x) for x in (o.get("nuestros_datos") or []))]
+               "<b>Qué dicen nuestros datos</b>\n" + "\n\n".join(e(x) for x in _lista(o, "nuestros_datos"))]
+    if _lista(o, "claves"):
+        bloques.insert(3, "<b>Las claves</b>\n" + "\n".join("• " + e(x) for x in _lista(o, "claves")))
+    for tit, k in (("El dato en contexto", "contexto"), ("Por territorios", "territorios")):
+        for n, par in enumerate(_lista(o, k)):   # un bloque por párrafo: así ninguno pasa del tope de Telegram
+            bloques.append((f"<b>{tit}</b>\n" if n == 0 else "") + e(par))
+    for n, x in enumerate(_preguntas(o)):
+        bloques.append(("<b>Preguntas y respuestas</b>\n" if n == 0 else "") + f"<i>{e(x['p'])}</i>\n{e(x['r'])}")
+    tabla = next((h["tabla"] for h in o.get("_hechos") or [] if h.get("tabla")), None)
+    if tabla:
+        bloques.append(f"📊 Lleva tabla: «{e(tabla['titulo'])}» ({len(tabla['filas'])} filas).")
+    if o.get("_palabras"):
+        bloques.append(f"📝 {o['_palabras']} palabras de texto, sin contar la tabla.")
     cif = [h for h in o.get("_hechos") or [] if isinstance(h.get("cifra"), dict) and h["cifra"].get("n")]
     if cif:
         bloques.append("\n".join(f"• <b>{e(h['cifra']['n'])}</b> {e(h['cifra'].get('l'))}" for h in cif[:4]))
     bloques.append("<b>Fuentes</b>\n" + "\n".join("• " + e(f) for f in sorted({h["fuente"] for h in o.get("_hechos") or []})))
     bloques.append(f"<b>SEO</b>\nTítulo: {e(o.get('seo_titulo'))}\nDescripción: {e(o.get('seo_descripcion'))}"
                    f"\nPalabra clave: {e(o.get('seo_palabra_clave'))}")
+    finos = []
+    for b in bloques:   # un bloque demasiado largo se parte por párrafos
+        if len(b) <= 3600:
+            finos.append(b)
+        else:
+            finos += [x for x in b.split("\n\n") if x.strip()]
     trozos, cur = [], ""
-    for b in bloques:
+    for b in finos:
         if len(cur) + len(b) + 2 > 3900 and cur:
             trozos.append(cur)
             cur = ""
