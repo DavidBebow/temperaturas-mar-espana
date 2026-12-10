@@ -311,6 +311,17 @@ class Pruebas(unittest.TestCase):
                       "<summary>¿Cuántas?</summary>", 'class="cgn-cifras"', "<td>+0,15 °C</td>", "<!-- wp:html -->"):
             self.assertIn(trozo, h)
         self.assertTrue(any("Preguntas y respuestas" in t for t in N.texto_telegram(o, ITEMS[2])))
+        self.assertNotIn("<style", h)                      # el CSS vive en la web, no en la entrada
+        self.assertNotIn("style=", h)
+        self.assertIn('<div class="cgn cgn--calor">', h)
+        otro = {"id": "z", "dice": "Otro hecho de 2022 con 20,34 °C.", "fuente": "AEMET", "cifra": {"n": "7 de 9", "l": "otra"},
+                "metodo": "Método del otro.", "tabla": {"titulo": "Otra tabla", "cabecera": ["A", "B"], "filas": [["x", "1"]], "pie": ""}}
+        o["_hechos"] = [otro, c]                           # el del titular («25 de 41») pasa delante
+        h = N.montar_html(o, ITEMS[2])
+        self.assertLess(h.index("<b>25 de 41</b>"), h.index("<b>7 de 9</b>"))
+        self.assertIn("<h2>Los datos, uno a uno</h2>", h)
+        self.assertNotIn("Otra tabla", h)
+        self.assertNotIn("Método del otro.", h)
 
 
 if __name__ == "__main__":
