@@ -299,9 +299,14 @@ def montar_html(o: dict, it: dict) -> str:
     partes.append("<h2>Qué dicen nuestros datos</h2>")
     for par in o.get("nuestros_datos") or []:
         partes.append(f"<p>{esc(par)}</p>")
-    cif = [h for h in o["_hechos"] if isinstance(h.get("cifra"), dict) and h["cifra"].get("n")]
+    cif, vistas = [], set()
+    for h in o["_hechos"]:   # 10-12: sin cifras repetidas ni viñetas sin texto
+        c = h.get("cifra") if isinstance(h.get("cifra"), dict) else {}
+        if c.get("n") and c.get("l") and c["n"] not in vistas:
+            vistas.add(c["n"])
+            cif.append(c)
     if cif:
-        partes.append("<ul>" + "".join(f'<li><strong>{esc(h["cifra"]["n"])}</strong> · {esc(h["cifra"].get("l") or "")}</li>' for h in cif[:4]) + "</ul>")
+        partes.append("<ul>" + "".join(f'<li><strong>{esc(c["n"])}</strong> · {esc(c["l"])}</li>' for c in cif[:4]) + "</ul>")
     enl = []
     for h in o["_hechos"]:
         if h.get("enlace") and h["enlace"].startswith(WEB) and h["enlace"] not in enl:
@@ -364,6 +369,50 @@ def crear_borrador(o: dict, it: dict) -> dict:
     except Exception as e:  # noqa: BLE001
         b["telegram"] = f"error: {e}"
     return b
+
+
+def avisar_publicadas(est: dict) -> list[int]:
+    """10-12: si un borrador nuestro ya está publicado (por el botón o desde el escritorio), manda su enlace a Telegram.
+    Una sola vez por entrada (queda en el estado como «avisada»). Si WordPress ya lo avisó al instante (plugin con el bot
+    puesto a mano), la entrada trae la meta cg_ncd_avisada y aquí no se repite."""
+    tok, chat = os.getenv("TELEGRAM_BOT_TOKEN", "").strip(), os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if not tok or not chat:
+        return []
+    hechas = []
+    for dia in est.get("dias", {}).values():
+        for b in dia.get("borradores", []):
+            pid = b.get("post")
+            if not pid or b.get("avisada"):
+                continue
+            try:
+                p = _wp("GET", f"posts/{int(pid)}?context=edit&_fields=status,link,title,meta")
+            except urllib.error.HTTPError as e:
+                if e.code in (404, 410):
+                    b["avisada"] = "borrada"
+                continue
+            if p.get("status") == "trash":
+                b["avisada"] = "descartada"
+                continue
+            if p.get("status") != "publish":
+                continue
+            if (p.get("meta") or {}).get("cg_ncd_avisada"):
+                b["avisada"] = "wordpress"
+                continue
+            url = p.get("link") or ""
+            if not url or url.rstrip("/") == WEB:
+                continue   # sin dirección propia todavía: no se manda un enlace a la portada
+            titulo = html.unescape(((p.get("title") or {}).get("raw") or (p.get("title") or {}).get("rendered") or b.get("titulo") or ""))
+            datos = {"chat_id": chat, "parse_mode": "HTML",
+                     "text": f"✅ <b>Publicada</b>\n{html.escape(titulo, quote=False)}\n\n{html.escape(url)}",
+                     "reply_markup": {"inline_keyboard": [[{"text": "🔗 Ver la noticia", "url": url},
+                                                            {"text": "✏️ Editar", "url": f"{WEB}/wp-admin/post.php?post={int(pid)}&action=edit"}]]}}
+            req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage", data=json.dumps(datos).encode(),
+                                         method="POST", headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                json.load(r)
+            b["avisada"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            hechas.append(int(pid))
+    return hechas
 
 
 def texto_telegram(o: dict, it: dict) -> list[str]:
@@ -432,7 +481,15 @@ def pasada(raiz: Path = RAIZ, ahora: datetime | None = None, simular: bool = Fal
     est["dias"] = {k: v for k, v in est["dias"].items() if k >= lim}
     est["vistos"] = {k: v for k, v in est["vistos"].items() if v >= lim}
     dia = est["dias"][hoy]
-    res = {"fecha": hoy, "creados": [], "descartes": [], "motivo": None}
+    res = {"fecha": hoy, "creados": [], "descartes": [], "motivo": None, "avisadas": []}
+    if not simular and not prueba and os.getenv("WP_USER") and os.getenv("WP_APP_PASSWORD"):
+        try:
+            res["avisadas"] = avisar_publicadas(est)
+        except Exception as e:  # noqa: BLE001
+            print(f"aviso de publicadas: {e}", file=sys.stderr)
+        if res["avisadas"]:   # se guarda ya: así una salida temprana no hace que el aviso se repita
+            ruta_est.parent.mkdir(parents=True, exist_ok=True)
+            ruta_est.write_text(json.dumps(est, ensure_ascii=False, indent=1), encoding="utf-8")
     if len(dia["borradores"]) >= MAX_DIA and not prueba:
         res["motivo"] = "ya hay dos borradores hoy"
         return res
@@ -518,6 +575,8 @@ if __name__ == "__main__":
         print(f"BORRADOR: {x['titulo']}  ←  {x['medio']}: {x['titular_medio']}  {x.get('editar') or '(simulado)'}")
     for x in r["descartes"]:
         print(f"descartado: {x['titular']}  ({x['motivo']})")
+    for x in r.get("avisadas") or []:
+        print(f"publicada, enlace enviado a Telegram: entrada {x}")
     if r.get("motivo"):
         print(r["motivo"])
     if a.prueba and not r["creados"]:   # en la prueba siempre llega algo a Telegram, aunque sea el porqué
