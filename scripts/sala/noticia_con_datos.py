@@ -10,6 +10,8 @@ Cada borrador:
   · Qué dicen nuestros datos: las cifras que hoy tiene la sala de prensa (docs/prensa/portada.json) sobre ese tema.
   · Cómo lo hemos calculado: las fuentes de esas cifras.
   · Extracto = descripción propuesta para Rank Math; el título SEO propuesto va en la primera línea del extracto.
+  · 10-12: imagen destacada propia (imagen_noticia.py: nuestra cifra en grande, 1200×630) y metas de Rank Math (título,
+    descripción y palabra clave) ya rellenas; estas necesitan el plugin cg-noticia-publicar 1.2.0, que las abre a la API.
 
 Reglas duras:
   · Las cifras del texto tienen que estar en los hechos que se le dan (o en el titular del medio). Si no, se descarta.
@@ -225,7 +227,8 @@ titular con nuestros datos de España, y si la hay, escríbela. Reglas, sin exce
 Responde SOLO con JSON:
 {"usar": true|false, "motivo": "…", "hechos": ["h1","h3"], "titulo": "… (máx. 90 caracteres, con una cifra nuestra)",
  "entradilla": "1 o 2 frases con la cifra principal", "lo_que_ha_pasado": "…", "nuestros_datos": ["párrafo", "párrafo"],
- "seo_titulo": "máx. 60 caracteres", "seo_descripcion": "máx. 155 caracteres"}"""
+ "seo_titulo": "máx. 60 caracteres", "seo_descripcion": "máx. 155 caracteres",
+ "seo_palabra_clave": "la búsqueda principal, 2 a 4 palabras en minúscula (p. ej. «año más cálido españa»)"}"""
 
 
 NUM = re.compile(r"\d+(?:[.,]\d+)*")
@@ -245,7 +248,8 @@ def verificar(o: dict, hechos_sel: list[dict], titular: str) -> list[str]:
         permitidos |= _nums(h["dice"]) | _nums(json.dumps(h.get("cifra") or {}, ensure_ascii=False))
     permitidos |= _nums(titular)
     texto = " ".join([o.get("titulo") or "", o.get("entradilla") or "", o.get("lo_que_ha_pasado") or "",
-                      " ".join(o.get("nuestros_datos") or []), o.get("seo_titulo") or "", o.get("seo_descripcion") or ""])
+                      " ".join(o.get("nuestros_datos") or []), o.get("seo_titulo") or "", o.get("seo_descripcion") or "",
+                      o.get("seo_palabra_clave") or ""])
     sobran = sorted(n for n in _nums(texto) if n not in permitidos)
     if sobran:
         fallos.append("cifras que no están en los hechos: " + ", ".join(sobran[:8]))
@@ -332,6 +336,41 @@ def _wp(metodo, ruta, datos=None):
         return json.load(r)
 
 
+def subir_imagen(o: dict) -> dict | None:
+    """10-12: genera la imagen destacada y la sube a la biblioteca de medios. Si algo falla, la noticia sale sin imagen."""
+    try:
+        import imagen_noticia as IMG   # noqa: PLC0415  (Pillow viene con matplotlib en el workflow)
+    except Exception as e:  # noqa: BLE001
+        print(f"imagen: {e}", file=sys.stderr)
+        return None
+    slug = re.sub(r"[^a-z0-9]+", "-", _norm(o.get("seo_palabra_clave") or o.get("titulo") or "noticia")).strip("-")[:60] or "noticia"
+    ruta = RAIZ / "estado" / "tmp" / f"{slug}.png"
+    try:
+        IMG.generar(o, ruta)
+        user, pwd = os.getenv("WP_USER", "").strip(), os.getenv("WP_APP_PASSWORD", "").strip()
+        tok = base64.b64encode(f"{user}:{pwd}".encode()).decode()
+        req = urllib.request.Request(WEB + "/wp-json/wp/v2/media", method="POST", data=ruta.read_bytes(),
+                                     headers={"Authorization": "Basic " + tok, "Content-Type": "image/png",
+                                              "Content-Disposition": f'attachment; filename="{slug}.png"',
+                                              "User-Agent": "calentamientoglobal-sala/1.0"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            m = json.load(r)
+        alt = IMG.texto_alt(o)
+        try:
+            _wp("POST", f"media/{m['id']}", {"alt_text": alt, "title": o.get("titulo") or slug, "caption": ""})
+        except Exception:  # noqa: BLE001
+            pass
+        return {"id": m["id"], "url": m.get("source_url")}
+    except Exception as e:  # noqa: BLE001
+        print(f"imagen: {e}", file=sys.stderr)
+        return None
+    finally:
+        try:
+            ruta.unlink()
+        except OSError:
+            pass
+
+
 def crear_borrador(o: dict, it: dict) -> dict:
     cat = []
     try:
@@ -341,10 +380,14 @@ def crear_borrador(o: dict, it: dict) -> dict:
     except Exception:  # noqa: BLE001
         pass
     clave = secrets.token_hex(24)
+    img = subir_imagen(o)
     datos = {"status": "draft", "title": o["titulo"], "content": montar_html(o, it),
              "excerpt": f'{o.get("seo_descripcion") or ""}', "categories": cat,
              "meta": {"rank_math_title": o.get("seo_titulo") or "", "rank_math_description": o.get("seo_descripcion") or "",
+                      "rank_math_focus_keyword": o.get("seo_palabra_clave") or "",
                       "cg_ncd_huella": hashlib.sha256(clave.encode()).hexdigest(), "cg_ncd_origen": str(it.get("u") or "")[:500]}}
+    if img:
+        datos["featured_media"] = img["id"]
     try:
         r = _wp("POST", "posts", datos)
     except urllib.error.HTTPError as e:
@@ -360,7 +403,13 @@ def crear_borrador(o: dict, it: dict) -> dict:
     pid = r.get("id")
     # ¿Guardó WordPress la huella? Solo si el plugin cg-noticia-publicar está activo.
     con_botones = bool(((r.get("meta") or {}).get("cg_ncd_huella")))
-    b = {"id": pid, "editar": f"{WEB}/wp-admin/post.php?post={pid}&action=edit"}
+    b = {"id": pid, "editar": f"{WEB}/wp-admin/post.php?post={pid}&action=edit", "imagen": (img or {}).get("url"),
+         "metas_seo": (r.get("meta") or {}).get("rank_math_title") is not None}
+    if img:
+        try:   # la imagen queda unida a la entrada (aparece en «Subido a esta entrada»)
+            _wp("POST", f"media/{img['id']}", {"post": pid})
+        except Exception:  # noqa: BLE001
+            pass
     if con_botones:
         b["publicar"] = f"{WEB}/wp-json/cg-noticia/v1/publicar?p={pid}&t={clave}"
         b["descartar"] = f"{WEB}/wp-json/cg-noticia/v1/descartar?p={pid}&t={clave}"
@@ -426,7 +475,8 @@ def texto_telegram(o: dict, it: dict) -> list[str]:
     if cif:
         bloques.append("\n".join(f"• <b>{e(h['cifra']['n'])}</b> {e(h['cifra'].get('l'))}" for h in cif[:4]))
     bloques.append("<b>Fuentes</b>\n" + "\n".join("• " + e(f) for f in sorted({h["fuente"] for h in o.get("_hechos") or []})))
-    bloques.append(f"<b>SEO</b>\nTítulo: {e(o.get('seo_titulo'))}\nDescripción: {e(o.get('seo_descripcion'))}")
+    bloques.append(f"<b>SEO</b>\nTítulo: {e(o.get('seo_titulo'))}\nDescripción: {e(o.get('seo_descripcion'))}"
+                   f"\nPalabra clave: {e(o.get('seo_palabra_clave'))}")
     trozos, cur = [], ""
     for b in bloques:
         if len(cur) + len(b) + 2 > 3900 and cur:
@@ -448,6 +498,15 @@ def avisar_telegram(o: dict, it: dict, b: dict) -> str:
     if b.get("descartar"):
         botones.append({"text": "🗑 Descartar", "url": b["descartar"]})
     trozos = texto_telegram(o, it)
+    if b.get("imagen"):   # 10-12: primero la imagen destacada, para verla tal cual
+        try:
+            req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendPhoto", method="POST",
+                                         data=json.dumps({"chat_id": chat, "photo": b["imagen"]}).encode(),
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                json.load(r)
+        except Exception as ex:  # noqa: BLE001
+            print(f"foto a Telegram: {ex}", file=sys.stderr)
     for i, t in enumerate(trozos):
         datos = {"chat_id": chat, "text": t, "parse_mode": "HTML", "disable_web_page_preview": True}
         if i == len(trozos) - 1:
