@@ -265,6 +265,53 @@ class Pruebas(unittest.TestCase):
             self.assertEqual(im.format, "JPEG")
         self.assertTrue(I.texto_alt({"titulo": "Los embalses, al 58,5 %"}).startswith("Agua y embalses: "))
 
+    def test_ampliacion_con_historia_tabla_y_embalses(self):
+        d = self.r / "docs"
+        (d / "prensa" / "noticias" / "historias").mkdir(parents=True)
+        (d / "prensa" / "g").mkdir(parents=True)
+        (d / "prensa" / "noticias" / "historias" / "n1.json").write_text(json.dumps({
+            "metodo": "Se compara cada capital con su serie.", "limites": ["AEMET valida con retraso"],
+            "pagina": "https://calentamientoglobal.es/cambio-climatico-por-provincias/",
+            "hechos": [{"id": "a", "dice": "El mayor margen es el de Vitoria: 21,47 °C frente a 20,34 °C en 2022."}],
+            "provincias": {"28": {"provincia": "Madrid", "slug": "madrid", "puntos": 100,
+                                  "hechos": [{"dice": "Madrid registra 23,06 °C, el más alto de su serie de 100 años."}]}}}), encoding="utf-8")
+        (d / "prensa" / "g" / "t.csv").write_text('lugar,valor,referencia,unidad\n"Madrid",23.06,22.911,°C\n"Zamora",22.86,22.53,°C\n'
+                                                  '"León",19.91,19.83,°C\n', encoding="utf-8")
+        (d / "embalses.json").write_text(json.dumps({"fuente": "MITECO", "fecha_legible": "01/12/2026",
+            "nacional": {"total_embalses": 375, "capacidad_total_hm3": 56038.0},
+            "provincias": [{"nombre": f"P{i}", "pct": 10.0 + 5 * i, "pct_hace_1a": 30.0, "pct_media_10a": 40.0} for i in range(12)]}), encoding="utf-8")
+        portada = {"datos_del_dia": [
+            {"id": "x", "tipo": "marco_nacional", "titular": "Lo que va de 2026 es el más cálido en 25 capitales", "entradilla": "En 25 de 41.",
+             "fuente": "AEMET", "noticia_id": "n1", "grafico": {"csv": "prensa/g/t.csv"}, "cifras": [{"n": "25 de 41", "l": "capitales"}]},
+            {"id": "y", "tipo": "embalses", "titular": "La reserva de agua de España se sitúa al 58,5 %", "entradilla": "Son 32.782 hm³.",
+             "fuente": "MITECO"}]}
+        hs = N.ampliar(N.hechos_de_portada(portada), self.r)
+        c = hs[0]
+        self.assertEqual(c["historia"], "prensa/noticias/historias/n1.json")
+        self.assertEqual(len(c["detalle"]), 1)
+        self.assertEqual(c["territorios"][0]["lugar"], "Madrid")
+        self.assertEqual(c["tabla"]["cabecera"], ["Capital", "Este año", "Registro anterior"])
+        self.assertEqual(c["tabla"]["filas"][0], ["Madrid", "23,06 °C", "22,91 °C"])
+        e = hs[1]
+        self.assertEqual(len(e["tabla"]["filas"]), 12)
+        self.assertTrue(any("375 embalses" in x["dice"] for x in e["detalle"]))
+        n = len(e["detalle"])
+        N.ampliar(hs, self.r)                      # repetir no duplica
+        self.assertEqual(len(e["detalle"]), n)
+        o = {"titulo": "2026, el más cálido en 25 de 41 capitales", "entradilla": "En 25 de 41.", "claves": ["Vitoria: 21,47 °C."],
+             "lo_que_ha_pasado": "Según el medio, x.", "nuestros_datos": ["Madrid registra 23,06 °C."], "contexto": ["En 2022 fueron 20,34 °C."],
+             "territorios": ["Madrid, 100 años de serie."], "preguntas": [{"p": "¿Cuántas?", "r": "25 de 41."}], "_hechos": [c]}
+        self.assertEqual(N.verificar(o, [c], "Titular"), [])
+        o["contexto"] = ["Fueron 99,9 °C."]
+        self.assertTrue(N.verificar(o, [c], "Titular"))
+        o["contexto"] = ["En 2022 fueron 20,34 °C."]
+        h = N.montar_html(o, ITEMS[2])
+        for trozo in ("<h2>Las claves</h2>", "<h2>Los datos, uno a uno</h2>", "<td>23,06 °C</td>", "<h2>El dato en contexto</h2>",
+                      "<h2>Por territorios</h2>", "/cambio-climatico-en-madrid/", "Se compara cada capital", "<h2>Los límites del dato</h2>",
+                      "<h3>¿Cuántas?</h3>"):
+            self.assertIn(trozo, h)
+        self.assertTrue(any("Preguntas y respuestas" in t for t in N.texto_telegram(o, ITEMS[2])))
+
 
 if __name__ == "__main__":
     unittest.main()
