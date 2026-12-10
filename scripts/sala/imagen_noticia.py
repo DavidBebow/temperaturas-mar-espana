@@ -27,6 +27,10 @@ T = {
                    rampa=[(10, 26, 66), (18, 58, 132), (32, 104, 200), (86, 160, 236), (170, 212, 250)]),
     "agua": dict(rotulo="Agua y embalses", acento=(12, 120, 112), anillos=2,
                  rampa=[(160, 236, 216), (64, 196, 176), (20, 142, 136), (10, 92, 100), (6, 50, 62)]),
+    "fauna": dict(rotulo="Fauna y clima", acento=(46, 125, 62), anillos=2,
+                  rampa=[(196, 232, 150), (120, 196, 96), (52, 150, 78), (22, 104, 62), (10, 62, 44)]),
+    "planeta": dict(rotulo="El clima en el mundo", acento=(78, 70, 190), anillos=3,
+                    rampa=[(255, 178, 96), (226, 96, 96), (140, 80, 190), (62, 66, 170), (22, 28, 92)]),
     "mar": dict(rotulo="Mar", acento=(16, 96, 160), anillos=2,
                 rampa=[(255, 206, 128), (255, 160, 76), (244, 110, 62), (110, 200, 200), (50, 150, 196), (22, 100, 164), (10, 50, 108)]),
 }
@@ -90,6 +94,43 @@ def disco(tema, rng, xx, yy):
             col[m] = c[m]
             cresta = np.abs(yy - o) < 1.5 * S
             col[cresta] = col[cresta] * 0.35 + 255 * 0.65
+    elif tema == "fauna":   # un rastro de huellas que cruza el disco
+        f = np.hypot(xx - (CX - 0.30 * R), yy - (CY - 0.34 * R)) / (1.72 * R)
+        col = rampa(t["rampa"], f ** 0.9)
+        capa = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+        d = ImageDraw.Draw(capa)
+        n = 7
+        for k in range(n):
+            u = k / (n - 1)
+            px = CX - 0.58 * R + u * 1.16 * R + (0.11 * R if k % 2 else -0.11 * R) * 0.6
+            py = CY + 0.52 * R - u * 1.04 * R + (0.11 * R if k % 2 else -0.11 * R)
+            e = R * (0.085 + 0.012 * u)
+            al = int(110 + 130 * u)
+            tinta = (8, 44, 32, al)
+            huella = Image.new("RGBA", (int(e * 6), int(e * 6)), (0, 0, 0, 0))
+            dh = ImageDraw.Draw(huella)
+            c0 = e * 3
+            dh.ellipse((c0 - e, c0 - 0.55 * e, c0 + e, c0 + 1.25 * e), fill=tinta)                    # almohadilla
+            for dx, dy, r_ in ((-1.05, -0.95, 0.42), (-0.38, -1.55, 0.46), (0.38, -1.55, 0.46), (1.05, -0.95, 0.42)):
+                dh.ellipse((c0 + dx * e - r_ * e, c0 + dy * e - r_ * 1.25 * e, c0 + dx * e + r_ * e, c0 + dy * e + r_ * 1.25 * e), fill=tinta)
+            huella = huella.rotate(-48, resample=Image.BICUBIC)
+            capa.alpha_composite(huella, (int(px - huella.width / 2), int(py - huella.height / 2)))
+        c = np.asarray(capa).astype(float)
+        al = c[..., 3:4] / 255
+        col = col * (1 - al) + c[..., :3] * al
+    elif tema == "planeta":   # un globo: meridianos y paralelos sobre un degradado cálido-frío
+        rx, ry = (xx - CX) / R, (yy - CY) / R
+        f = np.clip(0.50 + 0.42 * ry + 0.25 * rx, 0, 1)
+        col = rampa(t["rampa"], f)
+        lin = np.zeros(xx.shape)
+        g = 1.6 * S / R
+        for lat in (-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75):                                        # paralelos, algo curvados
+            yl = lat + 0.10 * (1 - lat * lat) * (1 - rx * rx)
+            lin = np.maximum(lin, np.clip(1 - np.abs(ry - yl) / g, 0, 1))
+        raiz = np.sqrt(np.clip(1 - ry * ry, 1e-6, 1))
+        for m in (-0.85, -0.55, -0.22, 0.15, 0.5, 0.8):                                            # meridianos
+            lin = np.maximum(lin, np.clip(1 - np.abs(rx - m * raiz) / g, 0, 1))
+        col = col * (1 - 0.42 * lin[..., None]) + 255 * 0.42 * lin[..., None]
     else:  # mar: bandas de ola, del naranja de la superficie al azul del fondo
         n = 9
         col = np.empty(xx.shape + (3,))
@@ -107,7 +148,7 @@ def generar(o: dict, ruta: Path, tema: str | None = None) -> Path:
     tema = tema if tema in T else tema_de(o)
     titulo = str(o.get("titulo") or "")
     t = T[tema]
-    rng = np.random.default_rng({"calor": 3, "lluvia": 8, "agua": 5, "mar": 11}[tema])
+    rng = np.random.default_rng({"calor": 3, "lluvia": 8, "agua": 5, "mar": 11, "fauna": 17, "planeta": 23}[tema])
     yy, xx = np.mgrid[0:H * S, 0:W * S].astype(float)
     r = np.hypot(xx - CX, yy - CY)
     arr = np.empty((H * S, W * S, 3))
@@ -170,6 +211,8 @@ _RX = {   # de más concreto a más general: «temperatura del mar» es mar, no 
 
 def tema_de(o: dict) -> str:
     """Tema de la imagen: primero por el título; si no dice nada, por los temas del titular de origen."""
+    if o.get("_tema") in T:   # el tipo de noticia ya lo fija (fauna, planeta)
+        return o["_tema"]
     n = unicodedata.normalize("NFD", str(o.get("titulo") or "").lower())
     n = "".join(c for c in n if unicodedata.category(c) != "Mn")
     for tema, rx in _RX.items():

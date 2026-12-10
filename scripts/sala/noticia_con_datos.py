@@ -684,15 +684,15 @@ def subir_imagen(o: dict) -> dict | None:
 
 def crear_borrador(o: dict, it: dict) -> dict:
     cat = []
-    try:
-        cs = _wp("GET", f"categories?slug={CATEGORIA_SLUG}")
+    try:   # «_categoria» y «_html»: los ponen las noticias escritas desde la fuente original (noticia_de_fuente.py)
+        cs = _wp("GET", f"categories?slug={o.get('_categoria') or CATEGORIA_SLUG}")
         if cs:
             cat = [cs[0]["id"]]
     except Exception:  # noqa: BLE001
         pass
     clave = secrets.token_hex(24)
     img = subir_imagen(o)
-    datos = {"status": "draft", "title": o["titulo"], "content": montar_html(o, it),
+    datos = {"status": "draft", "title": o["titulo"], "content": o.get("_html") or montar_html(o, it),
              "excerpt": f'{o.get("seo_descripcion") or ""}', "categories": cat,
              "meta": {"rank_math_title": o.get("seo_titulo") or "", "rank_math_description": o.get("seo_descripcion") or "",
                       "rank_math_focus_keyword": o.get("seo_palabra_clave") or "",
@@ -800,6 +800,8 @@ def texto_telegram(o: dict, it: dict) -> list[str]:
     bloques.append("<b>Fuentes</b>\n" + "\n".join("• " + e(f) for f in sorted({h["fuente"] for h in o.get("_hechos") or []})))
     bloques.append(f"<b>SEO</b>\nTítulo: {e(o.get('seo_titulo'))}\nDescripción: {e(o.get('seo_descripcion'))}"
                    f"\nPalabra clave: {e(o.get('seo_palabra_clave'))}")
+    if o.get("_telegram"):   # la noticia trae ya sus bloques (noticia_de_fuente.py)
+        bloques = list(o["_telegram"])
     finos = []
     for b in bloques:   # un bloque demasiado largo se parte por párrafos
         if len(b) <= 3600:
@@ -967,6 +969,18 @@ if __name__ == "__main__":
         print(f"publicada, enlace enviado a Telegram: entrada {x}")
     if r.get("motivo"):
         print(r["motivo"])
+    if not a.prueba:   # 10-12: después, las noticias de fauna y del mundo escritas desde la fuente original (1 al día)
+        try:
+            import noticia_de_fuente as NF   # noqa: PLC0415
+            rf = NF.pasada(simular=a.simular)
+            for x in rf["creados"]:
+                print(f"BORRADOR ({x['tipo']}): {x['titulo']}  ←  {x['fuente_original']}  {x.get('editar') or '(simulado)'}")
+            for x in rf["descartes"]:
+                print(f"descartado (fuente original): {x['titular']}  ({x['motivo']})")
+            if rf.get("motivo"):
+                print(rf["motivo"])
+        except Exception as e:  # noqa: BLE001
+            print(f"noticias desde la fuente original: {e}", file=sys.stderr)
     if a.prueba and not r["creados"]:   # en la prueba siempre llega algo a Telegram, aunque sea el porqué
         tok, chat = os.getenv("TELEGRAM_BOT_TOKEN", "").strip(), os.getenv("TELEGRAM_CHAT_ID", "").strip()
         if tok and chat:
