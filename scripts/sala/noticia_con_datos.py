@@ -10,7 +10,7 @@ Cada borrador:
   · Qué dicen nuestros datos: las cifras que hoy tiene la sala de prensa (docs/prensa/portada.json) sobre ese tema.
   · Cómo lo hemos calculado: las fuentes de esas cifras.
   · Extracto = descripción propuesta para Rank Math; el título SEO propuesto va en la primera línea del extracto.
-  · 10-12: imagen destacada propia (imagen_noticia.py: nuestra cifra en grande, 1200×630) y metas de Rank Math (título,
+  · 10-12: imagen destacada propia (imagen_noticia.py: plantilla por tema, 1600×900, solo cambia el título) y metas de Rank Math (título,
     descripción y palabra clave) ya rellenas; estas necesitan el plugin cg-noticia-publicar 1.2.0, que las abre a la API.
 
 Reglas duras:
@@ -283,6 +283,7 @@ def redactar(cand: dict, hechos: list[dict]) -> tuple[dict | None, str]:
         if not fallos:
             o["_hechos"] = sel
             o["_modelo"] = modelo
+            o["_temas"] = list(cand.get("temas") or [])
             return o, "ok"
         aviso = "\n\nTu respuesta anterior tenía estos problemas: " + "; ".join(fallos) + ". Corrígelos usando solo los HECHOS."
     return None, "no pasa la verificación: " + "; ".join(fallos)
@@ -344,14 +345,14 @@ def subir_imagen(o: dict) -> dict | None:
         print(f"imagen: {e}", file=sys.stderr)
         return None
     slug = re.sub(r"[^a-z0-9]+", "-", _norm(o.get("seo_palabra_clave") or o.get("titulo") or "noticia")).strip("-")[:60] or "noticia"
-    ruta = RAIZ / "estado" / "tmp" / f"{slug}.png"
+    ruta = RAIZ / "estado" / "tmp" / f"{slug}.jpg"
     try:
         IMG.generar(o, ruta)
         user, pwd = os.getenv("WP_USER", "").strip(), os.getenv("WP_APP_PASSWORD", "").strip()
         tok = base64.b64encode(f"{user}:{pwd}".encode()).decode()
         req = urllib.request.Request(WEB + "/wp-json/wp/v2/media", method="POST", data=ruta.read_bytes(),
-                                     headers={"Authorization": "Basic " + tok, "Content-Type": "image/png",
-                                              "Content-Disposition": f'attachment; filename="{slug}.png"',
+                                     headers={"Authorization": "Basic " + tok, "Content-Type": "image/jpeg",
+                                              "Content-Disposition": f'attachment; filename="{slug}.jpg"',
                                               "User-Agent": "calentamientoglobal-sala/1.0"})
         with urllib.request.urlopen(req, timeout=120) as r:
             m = json.load(r)

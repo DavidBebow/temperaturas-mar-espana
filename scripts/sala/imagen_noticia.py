@@ -1,116 +1,185 @@
 #!/usr/bin/env python3
-"""Imagen destacada de «La noticia, con nuestros datos» (10-12-2026).
+"""Imagen destacada de «La noticia, con nuestros datos» (10-12-2026, diseño aprobado por David).
 
-1200 × 630 (sirve también para compartir en redes): la cifra principal de NUESTROS datos en grande, su etiqueta, el título
-y la fuente. Paleta de la web (ember/gold sobre fondo oscuro) y Poppins (OFL, en scripts/sala/fuentes/).
-Nunca se usa la foto del medio: no es nuestra.
+1600 × 900 (16:9, lo que pide Google Discover), JPEG. Papel claro y un gran disco-símbolo por tema: sol (calor), lluvia,
+vaso con olas (agua y embalses) y bandas de ola (mar). La plantilla es fija por tema: solo cambia el título.
+Poppins (OFL) en scripts/sala/fuentes/. Solo necesita Pillow y numpy. Nunca se usa la foto del medio.
 """
 from __future__ import annotations
 
-from datetime import datetime
+import re
+import unicodedata
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FUENTES = Path(__file__).resolve().parent / "fuentes"
-W, H = 1200, 630
-FONDO = (20, 16, 13)
-EMBER = (204, 68, 22)
-GOLD = (201, 138, 43)
-BLANCO = (245, 240, 234)
-GRIS = (168, 158, 148)
-MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+W, H, S = 1600, 900, 2
+PAPEL = np.array([245, 239, 229], float)
+TINTA = (26, 21, 18)
+CX, CY, R = 1205 * S, 452 * S, 396 * S
+
+T = {
+    "calor": dict(rotulo="Calor", acento=(205, 58, 18), anillos=6,
+                  rampa=[(255, 214, 120), (255, 160, 52), (238, 96, 26), (198, 50, 16), (128, 22, 10)]),
+    "lluvia": dict(rotulo="Lluvia", acento=(28, 92, 190), anillos=2,
+                   rampa=[(10, 26, 66), (18, 58, 132), (32, 104, 200), (86, 160, 236), (170, 212, 250)]),
+    "agua": dict(rotulo="Agua y embalses", acento=(12, 120, 112), anillos=2,
+                 rampa=[(160, 236, 216), (64, 196, 176), (20, 142, 136), (10, 92, 100), (6, 50, 62)]),
+    "mar": dict(rotulo="Mar", acento=(16, 96, 160), anillos=2,
+                rampa=[(255, 206, 128), (255, 160, 76), (244, 110, 62), (110, 200, 200), (50, 150, 196), (22, 100, 164), (10, 50, 108)]),
+}
+def _f(peso, tam):
+    return ImageFont.truetype(str(FUENTES / f"Poppins-{peso}.ttf"), tam)
 
 
-def _f(peso: str, tam: int):
-    try:
-        return ImageFont.truetype(str(FUENTES / f"Poppins-{peso}.ttf"), tam)
-    except OSError:
-        return ImageFont.load_default(tam)
-
-
-def _lineas(d: ImageDraw.ImageDraw, texto: str, fuente, ancho: int) -> list[str]:
+def _lineas(d, texto, fuente, ancho):
     out, cur = [], ""
-    for p in str(texto or "").split():
-        prueba = (cur + " " + p).strip()
-        if d.textlength(prueba, font=fuente) <= ancho or not cur:
-            cur = prueba
+    for p in texto.split():
+        pr = (cur + " " + p).strip()
+        if d.textlength(pr, font=fuente) <= ancho or not cur:
+            cur = pr
         else:
             out.append(cur)
             cur = p
-    if cur:
-        out.append(cur)
-    return out
+    return out + ([cur] if cur else [])
 
 
-def _ajustar(d, texto, peso, tams, ancho, max_lineas):
-    """El tamaño más grande con el que el texto cabe en max_lineas; si ni el menor cabe, se corta con «…»."""
-    for t in tams:
-        f = _f(peso, t)
-        ls = _lineas(d, texto, f, ancho)
-        if len(ls) <= max_lineas:
-            return f, ls
-    ls = ls[:max_lineas]
-    while ls and d.textlength(ls[-1] + "…", font=f) > ancho:
-        ls[-1] = ls[-1].rsplit(" ", 1)[0]
-    ls[-1] += "…"
-    return f, ls
+def rampa(cols, f):
+    f = np.clip(f, 0, 1) * (len(cols) - 1)
+    i = np.minimum(f.astype(int), len(cols) - 2)
+    t = (f - i)[..., None]
+    c = np.array(cols, dtype=float)
+    return c[i] * (1 - t) + c[i + 1] * t
 
 
-def cifra_principal(o: dict) -> dict | None:
-    for h in o.get("_hechos") or []:
-        c = h.get("cifra") if isinstance(h.get("cifra"), dict) else None
-        if c and c.get("n") and c.get("l") and len(str(c["n"])) <= 16:
-            return {"n": str(c["n"]), "l": str(c["l"]), "fuente": h.get("fuente")}
-    return None
+def ola(xx, base, amp, largo, fase):
+    return base + amp * S * np.sin(xx / (largo * S) + fase) + 0.4 * amp * S * np.sin(xx / (largo * 0.41 * S) + 2.1 * fase)
 
 
-def generar(o: dict, ruta: Path, fecha: datetime | None = None) -> Path:
-    fecha = (fecha or datetime.now(ZoneInfo("Europe/Madrid"))).astimezone(ZoneInfo("Europe/Madrid"))
-    img = Image.new("RGB", (W, H), FONDO)
-    # luz cálida de fondo, abajo a la derecha (difuminada para que no se vean anillos)
-    luz = Image.new("RGB", (W, H), FONDO)
-    ImageDraw.Draw(luz).ellipse((W - 640, H - 460, W + 120, H + 260), fill=(58, 30, 16))
-    img = luz.filter(ImageFilter.GaussianBlur(140))
+def disco(tema, rng, xx, yy):
+    """Color de cada píxel del disco (se recorta fuera)."""
+    t = T[tema]
+    if tema == "calor":
+        f = np.hypot(xx - (CX - 0.30 * R), yy - (CY - 0.34 * R)) / (1.72 * R)
+        col = rampa(t["rampa"], f ** 0.9)
+    elif tema == "lluvia":
+        col = rampa(t["rampa"], 0.04 + 0.70 * (yy - (CY - R)) / (2 * R) + 0.10 * (xx - (CX - R)) / (2 * R))
+        capa = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
+        d = ImageDraw.Draw(capa)
+        for _ in range(230):
+            x0, y0 = rng.uniform(CX - R - 60 * S, CX + R + 160 * S), rng.uniform(CY - R - 80 * S, CY + R)
+            lon, an = rng.uniform(46, 170) * S, rng.uniform(2.2, 5.4) * S
+            x1, y1 = x0 - 0.36 * lon, y0 + lon
+            d.line((x0, y0, x1, y1), fill=(214, 234, 255, int(rng.uniform(70, 235))), width=int(an))
+            d.ellipse((x0 - an / 2, y0 - an / 2, x0 + an / 2, y0 + an / 2), fill=(214, 234, 255, 160))
+            d.ellipse((x1 - an / 2, y1 - an / 2, x1 + an / 2, y1 + an / 2), fill=(214, 234, 255, 160))
+        c = np.asarray(capa).astype(float)
+        al = c[..., 3:4] / 255
+        col = col * (1 - al) + c[..., :3] * al
+    elif tema == "agua":
+        col = np.empty(xx.shape + (3,))
+        col[:] = (228, 236, 228)                                     # aire dentro del vaso
+        capas = [(0.02, 20, 96, 0.4, 0.10), (0.11, 16, 70, 1.9, 0.34), (0.22, 13, 54, 3.3, 0.56)]
+        for base, amp, largo, fase, tono in capas:
+            o = ola(xx, CY + base * R, amp, largo, fase)
+            m = yy > o
+            prof = np.clip((yy - o) / (1.0 * R), 0, 1)
+            c = rampa(t["rampa"], tono + 0.55 * prof)
+            col[m] = c[m]
+            cresta = np.abs(yy - o) < 1.5 * S
+            col[cresta] = col[cresta] * 0.35 + 255 * 0.65
+    else:  # mar: bandas de ola, del naranja de la superficie al azul del fondo
+        n = 9
+        col = np.empty(xx.shape + (3,))
+        col[:] = t["rampa"][0]
+        for k in range(1, n):
+            o = ola(xx, CY - R + k * 2 * R / n, 15, 84 - 3 * k, 1.7 * k)
+            m = yy > o
+            col[m] = rampa(t["rampa"], np.array(k / (n - 1)))
+            cresta = np.abs(yy - o) < 1.3 * S
+            col[cresta] = col[cresta] * 0.55 + 255 * 0.45
+    return col
+
+
+def generar(o: dict, ruta: Path, tema: str | None = None) -> Path:
+    tema = tema if tema in T else tema_de(o)
+    titulo = str(o.get("titulo") or "")
+    t = T[tema]
+    rng = np.random.default_rng({"calor": 3, "lluvia": 8, "agua": 5, "mar": 11}[tema])
+    yy, xx = np.mgrid[0:H * S, 0:W * S].astype(float)
+    r = np.hypot(xx - CX, yy - CY)
+    arr = np.empty((H * S, W * S, 3))
+    arr[:] = PAPEL
+    # sombra del disco sobre el papel
+    m_s = Image.fromarray(((np.hypot(xx - CX - 10 * S, yy - CY - 30 * S) <= R) * 255).astype(np.uint8))
+    sombra = np.asarray(m_s.filter(ImageFilter.GaussianBlur(26 * S))).astype(float) / 255
+    arr *= (1 - 0.26 * sombra)[..., None]
+    # anillos que se desvanecen
+    for k in range(1, t["anillos"] + 1):
+        rr = R + k * 30 * S
+        fuerza = 0.80 * (1 - k / (t["anillos"] + 1.5))
+        m = np.clip(1 - np.abs(r - rr) / (1.5 * S), 0, 1)[..., None] * fuerza
+        arr = arr * (1 - m) + np.array(t["acento"], float) * m
+    # disco con borde suavizado
+    col = disco(tema, rng, xx, yy)
+    luz = np.clip(1 - np.hypot(xx - (CX - 0.38 * R), yy - (CY - 0.42 * R)) / (1.1 * R), 0, 1)[..., None] ** 2
+    col = col + 26 * luz                                              # brillo suave arriba a la izquierda
+    borde = np.clip((r - (R - 14 * S)) / (14 * S), 0, 1)[..., None]
+    col = col * (1 - 0.16 * borde)                                    # canto algo más oscuro: volumen
+    col = col + rng.normal(0, 10, col.shape[:2] + (1,))               # grano de imprenta dentro del disco
+    a = np.clip((R - r) / (1.2 * S) + 0.5, 0, 1)[..., None]
+    arr = arr * (1 - a) + col * a
+    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).resize((W, H), Image.LANCZOS)
+    g = np.asarray(img).astype(float) + rng.normal(0, 2.6, (H, W, 1))
+    img = Image.fromarray(np.clip(g, 0, 255).astype(np.uint8))
+
     d = ImageDraw.Draw(img)
-    d.rectangle((0, 0, 14, H), fill=EMBER)
-    x, ancho = 72, W - 144
-    d.text((x, 54), "LA NOTICIA, CON NUESTROS DATOS", font=_f("SemiBold", 22), fill=GOLD)
-
-    c = cifra_principal(o)
-    y = 104
-    if c:
-        fn, _ = _ajustar(d, c["n"], "Bold", (150, 132, 116, 100, 86), ancho, 1)
-        d.text((x - 4, y - 18), c["n"], font=fn, fill=EMBER)
-        y += fn.size + 4
-        fl, ls = _ajustar(d, c["l"], "SemiBold", (34, 30), ancho, 1)
-        d.text((x, y - 10), ls[0], font=fl, fill=GOLD)
-        y += fl.size + 34
-        ft, lt = _ajustar(d, o.get("titulo") or "", "SemiBold", (44, 40, 36, 32), ancho, 3)
-    else:
-        y += 20
-        ft, lt = _ajustar(d, o.get("titulo") or "", "Bold", (66, 58, 50, 44), ancho, 4)
-    for l in lt:
-        d.text((x, y), l, font=ft, fill=BLANCO)
-        y += int(ft.size * 1.22)
-
-    pie = f"calentamientoglobal.es · {fecha.day} de {MESES[fecha.month - 1]} de {fecha.year}"
-    fuente = (c or {}).get("fuente") or ""
-    fp = _f("Regular", 22)
-    d.line((x, H - 86, W - 72, H - 86), fill=(60, 50, 44), width=2)
-    d.text((x, H - 66), pie, font=_f("SemiBold", 22), fill=BLANCO)
-    if fuente:
-        f_txt = "Datos: " + fuente
-        while d.textlength(f_txt, font=fp) > 520 and len(f_txt) > 10:
-            f_txt = f_txt[:-2].rstrip() + "…"
-        d.text((W - 72 - d.textlength(f_txt, font=fp), H - 66), f_txt, font=fp, fill=GRIS)
+    x, ancho = 96, 650
+    for tam in (86, 80, 74, 68, 62, 56, 50):
+        ft = _f("Bold", tam)
+        ls = _lineas(d, titulo, ft, ancho)
+        inter = int(tam * 1.06)
+        if len(ls) <= 6 and len(ls) * inter <= 520:
+            break
+    y = H - 166 - len(ls) * inter
+    # etiqueta del tema
+    fr = _f("SemiBold", 26)
+    an = d.textlength(t["rotulo"], font=fr)
+    d.rounded_rectangle((x, y - 78, x + an + 44, y - 26), radius=26, fill=t["acento"])
+    d.text((x + 22, y - 71), t["rotulo"], font=fr, fill=(255, 252, 246))
+    for l in ls:
+        d.text((x, y), l, font=ft, fill=TINTA)
+        y += inter
+    d.line((x, H - 118, x + 64, H - 118), fill=TINTA, width=3)
+    d.text((x, H - 100), "calentamientoglobal.es", font=_f("SemiBold", 26), fill=TINTA)
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    img.save(ruta, "PNG", optimize=True)
+    img.save(ruta, "JPEG", quality=90, optimize=True, progressive=True)
     return ruta
 
 
+# ------------------------------------------------------------------ qué plantilla toca
+_RX = {   # de más concreto a más general: «temperatura del mar» es mar, no calor
+    "mar": r"\bmar\b|mediterraneo|cantabrico|atlantico|oceano|marina|\bcosta",
+    "agua": r"embalse|sequia|reserva de agua|pantano|acuifero|\bagua\b|hidrolog",
+    "lluvia": r"lluvi|precipitac|inundac|riada|\bdana\b|temporal|tormenta|borrasca|\bmm\b|nieve|nevad",
+    "calor": r"calor|calid|temperatura|\bgrados\b|helada|\bfrio",
+}
+
+
+def tema_de(o: dict) -> str:
+    """Tema de la imagen: primero por el título; si no dice nada, por los temas del titular de origen."""
+    n = unicodedata.normalize("NFD", str(o.get("titulo") or "").lower())
+    n = "".join(c for c in n if unicodedata.category(c) != "Mn")
+    for tema, rx in _RX.items():
+        if re.search(rx, n):
+            return tema
+    for tema in _RX:
+        if tema in (o.get("_temas") or []):
+            return tema
+    return "calor"
+
+
 def texto_alt(o: dict) -> str:
-    c = cifra_principal(o)
-    base = o.get("titulo") or ""
-    return (f"{c['n']} · {c['l']}. {base}" if c else base)[:250]
+    return f"{T[tema_de(o)]['rotulo']}: {o.get('titulo') or ''}"[:250]
