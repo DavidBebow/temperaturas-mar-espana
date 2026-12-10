@@ -252,13 +252,18 @@ class Pruebas(unittest.TestCase):
     def test_genera_imagen(self):
         import imagen_noticia as I
         from PIL import Image
-        h = N.hechos_de_portada(PORTADA)
-        for hs in (h, []):
-            ruta = I.generar({"titulo": "Los embalses españoles inician diciembre al 58,5 % de su capacidad " * 2, "_hechos": hs},
-                             self.r / "i.png")
-            with Image.open(ruta) as im:
-                self.assertEqual(im.size, (1200, 630))
-        self.assertTrue(I.texto_alt({"titulo": "t", "_hechos": h}).startswith("112 mm"))
+        casos = {"Los embalses españoles inician diciembre al 58,5 % de su capacidad": "agua",
+                 "El Mediterráneo sigue 1,2 °C por encima de lo normal": "mar",
+                 "Polinyà de Xúquer suma 112 mm en siete días": "lluvia",
+                 "2026 se sitúa como el año más cálido en 25 de 41 capitales españolas": "calor"}
+        for tit, tema in casos.items():
+            self.assertEqual(I.tema_de({"titulo": tit}), tema)
+        self.assertEqual(I.tema_de({"titulo": "Un titular sin pistas", "_temas": ["lluvia"]}), "lluvia")
+        ruta = I.generar({"titulo": "Los embalses españoles inician diciembre al 58,5 % de su capacidad " * 2}, self.r / "i.jpg")
+        with Image.open(ruta) as im:
+            self.assertEqual(im.size, (1600, 900))
+            self.assertEqual(im.format, "JPEG")
+        self.assertTrue(I.texto_alt({"titulo": "Los embalses, al 58,5 %"}).startswith("Agua y embalses: "))
 
 
 if __name__ == "__main__":
