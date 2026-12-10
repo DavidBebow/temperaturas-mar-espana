@@ -290,8 +290,8 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(c["historia"], "prensa/noticias/historias/n1.json")
         self.assertEqual(len(c["detalle"]), 1)
         self.assertEqual(c["territorios"][0]["lugar"], "Madrid")
-        self.assertEqual(c["tabla"]["cabecera"], ["Capital", "Este año", "Registro anterior"])
-        self.assertEqual(c["tabla"]["filas"][0], ["Madrid", "23,06 °C", "22,91 °C"])
+        self.assertEqual(c["tabla"]["cabecera"], ["Capital", "Este año", "Registro anterior", "Diferencia"])
+        self.assertEqual(c["tabla"]["filas"][0], ["Madrid", "23,06 °C", "22,91 °C", "+0,15 °C"])
         e = hs[1]
         self.assertEqual(len(e["tabla"]["filas"]), 12)
         self.assertTrue(any("375 embalses" in x["dice"] for x in e["detalle"]))
@@ -307,8 +307,8 @@ class Pruebas(unittest.TestCase):
         o["contexto"] = ["En 2022 fueron 20,34 °C."]
         h = N.montar_html(o, ITEMS[2])
         for trozo in ("<h2>Las claves</h2>", "<h2>Los datos, uno a uno</h2>", "<td>23,06 °C</td>", "<h2>El dato en contexto</h2>",
-                      "<h2>Por territorios</h2>", "/cambio-climatico-en-madrid/", "Se compara cada capital", "<h2>Los límites del dato</h2>",
-                      "<h3>¿Cuántas?</h3>"):
+                      "<h2>Por territorios</h2>", "/cambio-climatico-en-madrid/", "Se compara cada capital", "<h3>Los límites del dato</h3>",
+                      "<summary>¿Cuántas?</summary>", 'class="cgn-cifras"', "<td>+0,15 °C</td>", "<!-- wp:html -->"):
             self.assertIn(trozo, h)
         self.assertTrue(any("Preguntas y respuestas" in t for t in N.texto_telegram(o, ITEMS[2])))
 
