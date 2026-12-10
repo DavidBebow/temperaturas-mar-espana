@@ -190,7 +190,7 @@ class Pruebas(unittest.TestCase):
             def read(self):
                 return b'{"ok":true}'
 
-        with mock.patch.object(N, "_wp", wp), mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "x", "TELEGRAM_CHAT_ID": "1"}), \
+        with mock.patch.object(N, "_wp", wp), mock.patch.object(N, "subir_imagen", lambda o: None), mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "x", "TELEGRAM_CHAT_ID": "1"}), \
                 mock.patch.object(N.urllib.request, "urlopen", lambda req, timeout=0: R(req)):
             b = N.crear_borrador(o, ITEMS[2])
         clave = b["publicar"].split("t=")[1]
@@ -204,6 +204,61 @@ class Pruebas(unittest.TestCase):
         self.assertEqual([x["text"] for x in botones], ["✅ Publicar", "✏️ Editar", "🗑 Descartar"])
         self.assertIn("<b>Los embalses, al 58,5 %</b>", enviados[0]["text"])
         self.assertIn("Qué dicen nuestros datos", enviados[0]["text"])
+
+    def test_imagen_destacada_y_metas_seo(self):
+        import os
+        from unittest import mock
+        h = N.hechos_de_portada(PORTADA)
+        o = {"titulo": "Los embalses, al 58,5 %", "entradilla": "e", "lo_que_ha_pasado": "Según el medio, x", "nuestros_datos": ["y" * 50],
+             "seo_titulo": "s", "seo_descripcion": "d", "seo_palabra_clave": "embalses españa", "_hechos": h}
+        llamadas = []
+
+        def wp(metodo, ruta, datos=None):
+            llamadas.append((metodo, ruta, datos))
+            if ruta.startswith("categories"):
+                return [{"id": 408}]
+            if ruta.startswith("media"):
+                return {"id": 7}
+            return {"id": 99, "meta": dict(datos["meta"])}
+
+        fotos = []
+
+        class R:
+            def __init__(self, req):
+                if req.full_url.endswith("sendPhoto"):
+                    fotos.append(json.loads(req.data))
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b'{"ok":true}'
+
+        with mock.patch.object(N, "_wp", wp), mock.patch.object(N, "subir_imagen", lambda o: {"id": 7, "url": "https://x/i.png"}), \
+                mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "x", "TELEGRAM_CHAT_ID": "1"}), \
+                mock.patch.object(N.urllib.request, "urlopen", lambda req, timeout=0: R(req)):
+            b = N.crear_borrador(o, ITEMS[2])
+        post = [d for m, r, d in llamadas if r == "posts"][0]
+        self.assertEqual(post["featured_media"], 7)
+        self.assertEqual(post["meta"]["rank_math_focus_keyword"], "embalses españa")
+        self.assertEqual(post["meta"]["rank_math_title"], "s")
+        self.assertTrue(b["metas_seo"])
+        self.assertIn(("POST", "media/7", {"post": 99}), llamadas)
+        self.assertEqual(fotos[0]["photo"], "https://x/i.png")
+
+    def test_genera_imagen(self):
+        import imagen_noticia as I
+        from PIL import Image
+        h = N.hechos_de_portada(PORTADA)
+        for hs in (h, []):
+            ruta = I.generar({"titulo": "Los embalses españoles inician diciembre al 58,5 % de su capacidad " * 2, "_hechos": hs},
+                             self.r / "i.png")
+            with Image.open(ruta) as im:
+                self.assertEqual(im.size, (1200, 630))
+        self.assertTrue(I.texto_alt({"titulo": "t", "_hechos": h}).startswith("112 mm"))
 
 
 if __name__ == "__main__":
