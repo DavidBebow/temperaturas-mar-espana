@@ -7,7 +7,7 @@
 
 ## Contexto
 - Lluvia desde el 1 de octubre en Albacete: 42.9 mm.
-- Días sin lluvia de 1 mm en la capital: 1.
+- Días sin lluvia de 1 mm en la capital: 3.
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es
