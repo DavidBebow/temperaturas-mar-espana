@@ -1,6 +1,6 @@
-# Parador de Ordesa, Parque Nacional Ordesa y Monteperdido (Huesca) ya supera hoy, 10 de diciembre, su récord de máxima para un mes de diciembre: 16,5 °C entre las 14:00 y las 15:00 frente a los 16,4 °C de 2024
+# Parador de Ordesa, Parque Nacional Ordesa y Monteperdido (Huesca) alcanzó el 10 de diciembre al menos 16,5 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
 
-**Dato:** Medido por AEMET en su estación de Parador de Ordesa, Parque Nacional Ordesa y Monteperdido, a 1206 m, máxima de 16,5 °C el 10 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 16,4 °C (6 de diciembre de 2024) · récord absoluto de la estación: 36,9 °C (10 de agosto de 2025) · día en curso, con observaciones hasta las 21:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Parador de Ordesa, Parque Nacional Ordesa y Monteperdido, a 1206 m, máxima de 16,5 °C el 10 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 16,4 °C (6 de diciembre de 2024) · récord absoluto de la estación: 36,9 °C (10 de agosto de 2025) · 23 de 24 horas del día con observación  
 **Fecha del dato:** 10 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Parador de Ordesa, Parque Nacional Ordesa y Monteperdido (Huesca)  
 **Citabilidad:** media · **Exclusivo:** sí
@@ -19,7 +19,7 @@
 - Récord de la estación, no de la ciudad ni de la provincia: otras estaciones de AEMET de la zona pueden tener valores distintos.
 - El récord anterior es el que figuraba en la tabla de valores extremos de AEMET OpenData el 26 de octubre de 2026; AEMET la actualiza con retraso.
 - OpenData no publica el año en que empieza la serie de la estación; sus récords se remontan al menos a 2023.
-- Día en curso: la cifra puede cambiar hasta la medianoche (hora UTC). Citar siempre con la hora.
+- Al día le faltan 1 horas de observación en OpenData: la máxima real pudo ser mayor (citar «al menos»).
 - Serie corta: la estación tiene menos de 20 años de extremos conocidos.
 
 ## Enlaces
