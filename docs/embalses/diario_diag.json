@@ -1,6 +1,6 @@
 {
- "version": "1.5.0",
- "generado": "2026-12-11T09:42:06+00:00",
+ "version": "1.6.0",
+ "generado": "2026-12-11T15:38:25+00:00",
  "fuentes": {
   "duero": {
    "id": "duero",
@@ -11,25 +11,29 @@
    "filas_nuevas": 34,
    "embalses_casados": 32,
    "fecha_dato": "2026-12-11",
-   "segundos": 0.9
+   "segundos": 0.7
   },
   "cataluna": {
    "id": "cataluna",
    "nombre": "Agència Catalana de l'Aigua (datos abiertos de la Generalitat)",
    "url": "https://analisi.transparenciacatalunya.cat/d/gn9e-3qhr",
    "ok": true,
-   "lecturas": 397,
-   "filas_nuevas": 0,
+   "lecturas": 406,
+   "filas_nuevas": 15,
    "embalses_casados": 7,
-   "fecha_dato": "2026-12-10",
-   "segundos": 1.3
+   "fecha_dato": "2026-12-11",
+   "segundos": 0.8
   },
   "guadalquivir": {
    "id": "guadalquivir",
    "nombre": "SAIH de la Confederación Hidrográfica del Guadalquivir",
    "url": "https://www.chguadalquivir.es/saih/",
-   "ok": false,
-   "error": "HTTPError: 404 Client Error: Not Found for url: https://www.chguadalquivir.es/saih/"
+   "ok": true,
+   "lecturas": 69,
+   "filas_nuevas": 68,
+   "embalses_casados": 47,
+   "fecha_dato": "2026-12-11",
+   "segundos": 9.0
   },
   "hidrosur": {
    "id": "hidrosur",
@@ -37,10 +41,10 @@
    "url": "https://www.redhidrosurmedioambiente.es/saih/informe/embalses",
    "ok": true,
    "lecturas": 28,
-   "filas_nuevas": 28,
+   "filas_nuevas": 0,
    "embalses_casados": 27,
    "fecha_dato": "2026-12-11",
-   "segundos": 1.5
+   "segundos": 0.9
   },
   "segura": {
    "id": "segura",
@@ -51,7 +55,7 @@
    "filas_nuevas": 0,
    "embalses_casados": 5,
    "fecha_dato": "2026-12-06",
-   "segundos": 2.5
+   "segundos": 1.8
   },
   "galicia": {
    "id": "galicia",
@@ -62,14 +66,18 @@
    "filas_nuevas": 0,
    "embalses_casados": 11,
    "fecha_dato": "2026-12-08",
-   "segundos": 0.7
+   "segundos": 0.6
   },
   "minosil": {
    "id": "minosil",
    "nombre": "SAIH de la Confederación Hidrográfica del Miño-Sil",
    "url": "https://saih.chminosil.es/index.php?url=/datos/situacionEmbalses",
-   "ok": false,
-   "error": "ValueError: sin tabla de embalses: 48822 bytes, título «SAIH del Mi&ntilde;o-Sil. Confederaci&oacute;n Hidrogr&aacut», 0 filas, anchos [], muestra []"
+   "ok": true,
+   "lecturas": 20,
+   "filas_nuevas": 20,
+   "embalses_casados": 18,
+   "fecha_dato": "2026-12-11",
+   "segundos": 4.7
   },
   "jucar": {
    "id": "jucar",
@@ -83,9 +91,9 @@
    "nombre": "SAIH de la Confederación Hidrográfica del Ebro",
    "url": "https://www.saihebro.com/tiempo-real/mapa-embalses-HG-toda-la-cuenca",
    "ok": true,
-   "lecturas": 68,
-   "filas_nuevas": 68,
-   "embalses_casados": 55,
+   "lecturas": 69,
+   "filas_nuevas": 69,
+   "embalses_casados": 56,
    "fecha_dato": "2026-12-11",
    "segundos": 0.0
   }
@@ -120,6 +128,18 @@
    "nombre": "Central - CHS2289 Embassament de Sant Ponç (Clariana de Cardener)"
   },
   {
+   "fuente": "guadalquivir",
+   "nombre": "DAÑADOR (JA)"
+  },
+  {
+   "fuente": "guadalquivir",
+   "nombre": "GUADANUÑO (CO)"
+  },
+  {
+   "fuente": "guadalquivir",
+   "nombre": "E53 Peñaflor"
+  },
+  {
    "fuente": "hidrosur",
    "nombre": "375 EMBALSE DE CUEVA DE LA MORA"
   },
@@ -150,6 +170,14 @@
   {
    "fuente": "galicia",
    "nombre": "VILASENÍN"
+  },
+  {
+   "fuente": "minosil",
+   "nombre": "E008 - FUENTE DEL AZUFRE"
+  },
+  {
+   "fuente": "minosil",
+   "nombre": "E009 - MONTEARENAS"
   },
   {
    "fuente": "ebro",
@@ -207,6 +235,16 @@
  "descartadas": [
   {
    "fuente": "guadalquivir",
+   "nombre": "E53 Peñaflor",
+   "fecha": "2026-12-11",
+   "vol": 12.3,
+   "pct": 7.31,
+   "cap": 14.28,
+   "cap_fuente": 14.28,
+   "motivo": "el % de la fuente no sale de su volumen y su capacidad"
+  },
+  {
+   "fuente": "guadalquivir",
    "nombre": "guadalquivir:E53 PENAFLOR",
    "fecha": "2026-11-23",
    "vol": 7.1,
@@ -259,6 +297,74 @@
    "Embassament de la Baells (Cercs)": "LA BAELLS",
    "Embassament de la Llosa del Cavall (Navès)": "LA LLOSA DEL CAVALL"
   },
+  "guadalquivir": {
+   "AGRIO (SE)": "AGRIO (AZNALCOLLAR)",
+   "AGUASCEBAS (JA)": "AGUASCEBAS",
+   "ARACENA (HU)": "ARACENA",
+   "ARENOSO (CO)": "ARENOSO",
+   "BEMBÉZAR (CO)": "BEMBEZAR",
+   "BERMEJALES (GR)": "BERMEJALES",
+   "BREÑA (CO)": "BRENA II LA",
+   "CALA (SE)": "CALA",
+   "CANALES (GR)": "CANALES",
+   "COLOMERA (GR)": "COLOMERA",
+   "CUBILLAS (GR)": "CUBILLAS",
+   "E01 El Tranco de Beas (JA)": "TRANCO DE BEAS",
+   "E04 El Portillo (GR)": "EL PORTILLO",
+   "E06 Negratín (GR)": "NEGRATIN",
+   "E08 Siles (JA)": "SILES",
+   "E13 Guadalén (JA)": "GUADALEN",
+   "E14 La Fernandina (JA)": "FERNANDINA LA",
+   "E15 Guadalmena (JA)": "GUADALMENA",
+   "E16 Giribaile (JA)": "GIRIBAILE",
+   "E23 Jándula (JA)": "JANDULA",
+   "E26 Yeguas (CO)": "YEGUAS",
+   "E28 Arenoso (CO)": "ARENOSO",
+   "E30 San Rafael Navallana (CO)": "SAN RAFAEL DE NAVALLANA",
+   "E32 Vadomojón (CO)": "VADOMOJON",
+   "E34 Puente Nuevo (CO)": "PUENTE NUEVO",
+   "E36 La Breña II (CO)": "BRENA II LA",
+   "E48 Iznájar (CO)": "IZNAJAR",
+   "E54 José Torán (SE)": "JOSE TORAN",
+   "E55 La Puebla de Cazalla (SE)": "PUEBLA DE CAZALLA",
+   "E68 La Torre del Águila (SE)": "TORRE DEL AGUILA",
+   "FERNANDINA (JA)": "FERNANDINA LA",
+   "FRANCISCO ABELLÁN (GR)": "FRANCISCO ABELLAN",
+   "FRESNEDA (CR)": "FRESNEDA",
+   "GERGAL (SE)": "GERGAL",
+   "GIRIBAILE (JA)": "GIRIBAILE",
+   "GUADALMELLATO (CO)": "GUADALMELLATO",
+   "GUADALMENA (JA)": "GUADALMENA",
+   "GUADALÉN (JA)": "GUADALEN",
+   "HUESNA (SE)": "HUESNA",
+   "IZNÁJAR (CO)": "IZNAJAR",
+   "JOSÉ TORÁN (SE)": "JOSE TORAN",
+   "JÁNDULA (JA)": "JANDULA",
+   "LA BOLERA (JA)": "BOLERA LA",
+   "LA MINILLA (SE)": "MINILLA LA",
+   "MARTÍN GONZALO (CO)": "MARTIN GONZALO",
+   "MELONARES (SE)": "MELONARES LOS",
+   "MONTORO (CR)": "MONTORO",
+   "NEGRATÍN (GR)": "NEGRATIN",
+   "PINTADO (SE)": "PINTADO EL",
+   "PORTILLO (GR)": "EL PORTILLO",
+   "PUEBLA DE CAZALLA (SE)": "PUEBLA DE CAZALLA",
+   "PUENTE NUEVO (CO)": "PUENTE NUEVO",
+   "QUIEBRAJANO (JA)": "QUIEBRAJANO",
+   "QUÉNTAR (GR)": "QUENTAR",
+   "RETORTILLO (CO)": "RETORTILLO",
+   "RUMBLAR (JA)": "RUMBLAR",
+   "SAN CLEMENTE (GR)": "SAN CLEMENTE",
+   "SAN RAFAEL NAVALLANA (CO)": "SAN RAFAEL DE NAVALLANA",
+   "SIERRA BOYERA (CO)": "SIERRA BOYERA",
+   "SILES (JA)": "SILES",
+   "TORRE DEL ÁGUILA (SE)": "TORRE DEL AGUILA",
+   "TRANCO DE BEAS (JA)": "TRANCO DE BEAS",
+   "VADOMOJÓN (CO)": "VADOMOJON",
+   "VÍBORAS (JA)": "VIBORAS",
+   "YEGUAS (CO)": "YEGUAS",
+   "ZUFRE (HU)": "ZUFRE"
+  },
   "hidrosur": {
    "16 EMBALSE DE LA CONCEPCIÓN": "CONCEPCION",
    "19 EMBALSE DE CASASOLA": "CASASOLA",
@@ -308,6 +414,26 @@
    "STA. UXIA": "STA UXIA",
    "VILAGUDÍN": "VILLAGUDIN"
   },
+  "minosil": {
+   "E001 - BELESAR": "BELESAR",
+   "E002 - OS PEARES": "PEARES OS",
+   "E003 - LAS ROZAS": "ROZAS LAS",
+   "E005 - MATALAVILLA": "MATALAVILLA",
+   "E007 - BÁRCENA": "BARCENA",
+   "E013 - SAN MARTIÑO": "SAN MARTINO",
+   "E016 - AS PORTAS": "PORTAS LAS",
+   "E018 - BAO": "BAO",
+   "E019 - PRADA": "PRADA",
+   "E023 - MONTEFURADO": "MONTEFURADO",
+   "E027 - SANTO ESTEVO": "SAN ESTEVO",
+   "E028 - VILASOUTO": "VILASOUTO",
+   "E030 - VELLE": "VELLE",
+   "E031 - CASTRELO": "CASTRELO",
+   "E032 - ALBARELLOS": "ALBARELLOS",
+   "E033 - FRIEIRA": "FRIEIRA",
+   "E035 - AS CONCHAS": "CONCHAS LAS",
+   "E036 - SALAS": "SALAS"
+  },
   "ebro": {
    "ALLOZ": "ALLOZ",
    "BARASONA": "BARASONA",
@@ -348,6 +474,7 @@
    "PAJARES": "PAJARES",
    "PENA": "PENA",
    "PUENTE SANTOLEA": "PUENTE DE SANTOLEA",
+   "RIALB": "RIALB",
    "RIBARROJA": "RIBARROJA",
    "SAN BARTOLOME": "SAN BARTOLOME",
    "SAN LORENZO": "SAN LORENZO",
@@ -366,201 +493,113 @@
    "YESA": "YESA"
   }
  },
- "dudosas": [
-  {
-   "clave": "AGUASCEBAS",
-   "nombre": "Aguascebas",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 3.0,
-   "capacidad_hm3": 6.0
+ "dudosas": [],
+ "fichas_con_diario": 191,
+ "salud": {
+  "duero": {
+   "ultimo_dato": "2026-12-11",
+   "dias_sin_dato": 0,
+   "umbral_dias": 2,
+   "error": null,
+   "alerta": false
   },
-  {
-   "clave": "ARACENA",
-   "nombre": "Aracena",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 112.0,
-   "capacidad_hm3": 129.0
+  "cataluna": {
+   "ultimo_dato": "2026-12-11",
+   "dias_sin_dato": 0,
+   "umbral_dias": 4,
+   "error": null,
+   "alerta": false
   },
-  {
-   "clave": "BERMEJALES",
-   "nombre": "Bermejales",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 62.0,
-   "capacidad_hm3": 91.0
+  "guadalquivir": {
+   "ultimo_dato": "2026-12-11",
+   "dias_sin_dato": 0,
+   "umbral_dias": 2,
+   "error": null,
+   "alerta": false
   },
-  {
-   "clave": "BOLERA LA",
-   "nombre": "Bolera, La",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 21.0,
-   "capacidad_hm3": 54.0
+  "hidrosur": {
+   "ultimo_dato": "2026-12-11",
+   "dias_sin_dato": 0,
+   "umbral_dias": 2,
+   "error": null,
+   "alerta": false
   },
-  {
-   "clave": "CALA",
-   "nombre": "Cala",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 28.0,
-   "capacidad_hm3": 59.0
+  "segura": {
+   "ultimo_dato": "2026-12-06",
+   "dias_sin_dato": 5,
+   "umbral_dias": 7,
+   "error": null,
+   "alerta": false
   },
-  {
-   "clave": "CANALES",
-   "nombre": "Canales",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 56.0,
-   "capacidad_hm3": 70.0
+  "galicia": {
+   "ultimo_dato": "2026-12-08",
+   "dias_sin_dato": 3,
+   "umbral_dias": 10,
+   "error": null,
+   "alerta": false
   },
-  {
-   "clave": "COLOMERA",
-   "nombre": "Colomera",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 31.0,
-   "capacidad_hm3": 40.0
+  "minosil": {
+   "ultimo_dato": "2026-12-11",
+   "dias_sin_dato": 0,
+   "umbral_dias": 2,
+   "error": null,
+   "alerta": false
   },
-  {
-   "clave": "CUBILLAS",
-   "nombre": "Cubillas",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 9.0,
-   "capacidad_hm3": 14.0
+  "jucar": {
+   "ultimo_dato": null,
+   "dias_sin_dato": null,
+   "umbral_dias": null,
+   "error": "ValueError: sin relevo: el servidor de la web aún no ha podido leer esta fuente (rechazado por el cortafuegos del servidor)",
+   "alerta": false
   },
-  {
-   "clave": "FRANCISCO ABELLAN",
-   "nombre": "Francisco Abellán",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 26.0,
-   "capacidad_hm3": 58.0
-  },
-  {
-   "clave": "FRESNEDA",
-   "nombre": "Fresneda",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 14.0,
-   "capacidad_hm3": 19.0
-  },
-  {
-   "clave": "GERGAL",
-   "nombre": "Gergal",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 24.0,
-   "capacidad_hm3": 35.0
-  },
-  {
-   "clave": "HUESNA",
-   "nombre": "Huesna",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 93.0,
-   "capacidad_hm3": 135.0
-  },
-  {
-   "clave": "MELONARES LOS",
-   "nombre": "Melonares, Los",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 154.0,
-   "capacidad_hm3": 186.0
-  },
-  {
-   "clave": "MINILLA LA",
-   "nombre": "Minilla, La",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 30.0,
-   "capacidad_hm3": 58.0
-  },
-  {
-   "clave": "MONTORO",
-   "nombre": "Montoro",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 90.0,
-   "capacidad_hm3": 105.0
-  },
-  {
-   "clave": "QUIEBRAJANO",
-   "nombre": "Quiebrajano",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 25.0,
-   "capacidad_hm3": 33.0
-  },
-  {
-   "clave": "RETORTILLO",
-   "nombre": "Retortillo",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 47.0,
-   "capacidad_hm3": 61.0
-  },
-  {
-   "clave": "RUMBLAR",
-   "nombre": "Rumblar",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 79.0,
-   "capacidad_hm3": 140.0
-  },
-  {
-   "clave": "SIERRA BOYERA",
-   "nombre": "Sierra Boyera",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 28.0,
-   "capacidad_hm3": 39.0
-  },
-  {
-   "clave": "VIBORAS",
-   "nombre": "Víboras",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.0,
-   "vol_boletin_hm3": 8.0,
-   "capacidad_hm3": 17.0
-  },
-  {
-   "clave": "ZUFRE",
-   "nombre": "Zufre",
-   "fuente": "guadalquivir",
-   "fecha_dato": "2026-12-11",
-   "volumen_hm3": 0.01,
-   "vol_boletin_hm3": 134.0,
-   "capacidad_hm3": 175.0
+  "ebro": {
+   "ultimo_dato": "2026-12-11",
+   "dias_sin_dato": 0,
+   "umbral_dias": 2,
+   "error": null,
+   "alerta": false
   }
- ],
- "fichas_con_diario": 147,
+ },
+ "avisos_enviados": {},
  "extra": {
   "guadalquivir_parte": {
-   "error": "HTTPError: 404 Client Error: Not Found for url: https://www.chguadalquivir.es/saih/Informes.aspx"
+   "fecha": "2026-12-11",
+   "hora": "08:00",
+   "lineas": 136,
+   "lecturas": 49,
+   "filas_que_no_cuadran": [],
+   "muestra": [
+    "35 GERGAL (SE) 44,720 35,041 23,467 66,97 0,035 0,137 0,002 0,0 A=0,119 E=0,017",
+    "36 TORRE DEL ÁGUILA (SE) (*) 44,148 48,160 7,119 14,78 0,008 0,014 0,003 0,0 DF=0,013 RC=0,001",
+    "37 AGRIO (SE) 93,191 20,344 13,212 64,94 0,011 0,011 0,003 0,0 DF=0,011",
+    "38 SAN CLEMENTE (GR) 1026,507 117,043 19,642 16,78 0,042 0,054 0,002 0,0 DF=0,006 RC=0,048",
+    "39 PORTILLO (GR) (*) 913,266 31,336 28,289 90,28 0,084 0,093 0,001 0,0 E=0,093",
+    "40 LA BOLERA (JA) 955,839 53,891 20,726 38,46 0,049 0,081 0,001 0,0 TM=0,029 DF=0,003 A=0,011 R=0,018 RC=0,050",
+    "41 NEGRATÍN (GR) (*) 625,583 571,044 328,386 57,51 0,257 0,174 0,004 0,0 C=0,029 TM=0,129 T(R,A)=0,129 RC=0,016",
+    "42 FRANCISCO ABELLÁN (GR) 937,041 58,007 25,854 44,57 0,024 0,011 0,001 0,0 DF=0,001 R=0,001 RC=0,010",
+    "43 COLOMERA (GR) 808,179 40,181 31,231 77,72 0,016 0,008 0,004 0,0 TM=0,007 E=0,007 RC=0,001",
+    "44 CUBILLAS (GR) 638,797 13,532 8,940 66,07 0,057 0,016 0,001 0,0 RC=0,016",
+    "45 QUÉNTAR (GR) 966,840 13,526 0,470 3,47 0,044 0,044 0,000 0,0 TM=0,038 E=0,039 RC=0,006",
+    "46 CANALES (GR) 948,445 69,100 55,842 80,81 0,019 0,025 0,002 0,0 TM=0,080 RC=0,004",
+    "47 BERMEJALES (GR) 822,885 91,011 62,384 68,55 0,057 0,015 0,003 0,0 E=0,006 RC=0,009",
+    "48 FRESNEDA (CR) 714,971 18,669 14,378 77,01 0,000 0,009 0,002 0,0 A=0,008 E=0,001",
+    "49 MONTORO (CR) 562,815 105,373 89,833 85,25 0,019 0,066 0,003 0,1 TM=0,055 A=0,008 E=0,010 RC=0,001",
+    "TOTAL CUENCA GUADALQUIVIR 8.031,573 5.555,121 69,17 2,584 3,127 0,192",
+    "TOTAL S.R.G. 5.647,010 3.928,206 69,56 1,896 1,307 0,118",
+    "(1)Fallo en un sensor.",
+    "(2)Falta algún dato geométrico.",
+    "(3)Aportación Negativa por ajuste de cota.",
+    "(4)Resguardo Superado.",
+    "(#)Fallo en nivel Página: 2 de 2",
+    "OTROS EMBALSES DE INTERÉS",
+    "COTA CAPAC. VOLUMEN EMBALSADO DESEMBALSE en 24 h. LLUVIA en 24 h OBSERVACIONES",
+    "m.s.n.m. hm3 hm3 % S/CAP. hm3 l/m2",
+    "ENCINAREJO (JA) 277,645 15,210 12,908 84,87 0,009 0,1 DF=0,009",
+    "HORNACHUELOS (CO) 96,398 11,771 11,364 96,55 0,105 0,0 A=0,002 R=0,103",
+    "DER. RETORTILLO (CO) 88,410 3,409 2,744 80,49 0,062 0,0 A=0,062",
+    "AFOROS EN RÍO Y CENTRALES",
+    "FLUYENTES"
+   ]
   }
  },
  "sin_slug_de_ficha": []
