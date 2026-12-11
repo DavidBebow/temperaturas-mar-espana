@@ -208,6 +208,19 @@ div.vr{min-height:56px}
 .sw:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3);transition:transform .2s}
 .avf[aria-checked="true"] .sw{background:#34c759}.avf[aria-checked="true"] .sw:after{transform:translateX(20px)}
 .avf[disabled]{opacity:.45;cursor:default}
+.nbh{margin-top:14px;padding:14px;border-radius:18px;background:#141c26;border:1px solid #222d3a}
+.nbt{font:700 13px/1.3 var(--ff);color:var(--tinta2)}
+.nbd{display:flex;gap:6px;margin-top:8px}
+.nbdia{flex:1;min-width:0;min-height:44px;padding:0;border-radius:14px;border:1px solid #2b3643;background:var(--card);color:inherit;font:700 15px/1 var(--ff);cursor:pointer}
+.nbdia.on{background:#cfd8e3;border-color:#cfd8e3;color:#0b1a2a}
+.nbhoras{display:flex;gap:10px;margin-top:8px}
+.nbhoras label{flex:1;min-width:0;font:600 12.5px/1.3 var(--ff);color:var(--tinta2)}
+.hrl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 4px;padding:0 4px 10px;font:500 13px/1.35 var(--ff);color:var(--tinta2)}
+.hrl span{min-width:0}
+.hrb{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #2b3643;background:transparent;color:inherit;font:700 13px/1 var(--ff);cursor:pointer}
+.hrok{background:#cfd8e3;border-color:#cfd8e3;color:#0b1a2a}
+.hrp{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.nbhoras input{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;padding:0 10px;border-radius:14px;border:1px solid #2b3643;background:var(--card);color:inherit;font:700 17px/1 var(--ff);color-scheme:dark}
 .avid{margin-top:12px;font:500 11.5px/1.4 ui-monospace,Menlo,monospace;color:var(--tinta2);word-break:break-all}
 .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--card);border:1px solid var(--linea);box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:60;transform:translateY(-70px);opacity:0;pointer-events:none;will-change:transform}
 .ptr svg{width:22px;height:22px;display:block}
@@ -381,7 +394,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.11.1";
+var VERSION="2.13.0";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -1085,14 +1098,14 @@ var PUSH={permiso:"",token:"",entorno:"",error:"",esperando:false};
 // Vienen activados para quien ya tenía avisos; quien no tenía ninguno los ve apagados hasta que active uno.
 var AVP=["hc","fn","ll","bm"];
 function avClave(k){return k==="man"?"cg_av_man":k==="aem"?"cg_av_aem":"cg_av_"+k}
-function avOn(k){var v=ls(avClave(k));if(k==="man"||k==="aem")return v==="1";return v==="1"||(v==null&&(ls("cg_av_man")==="1"||ls("cg_av_aem")==="1"))}
-function avAlguno(){return avOn("man")||avOn("aem")||AVP.some(avOn)}
+function avOn(k){var v=ls(avClave(k));if(k==="man"||k==="aem"||k==="nb")return v==="1";return v==="1"||(v==null&&(ls("cg_av_man")==="1"||ls("cg_av_aem")==="1"))}
+function avAlguno(){return avOn("man")||avOn("aem")||avOn("nb")||AVP.some(avOn)}
 function casaAv(){var ine=ls("cg_ine")||"",pi=ls("cg_pue")||ine;return{ine:ine,pi:pi,n:ls("cg_puen")||ls("cg_nom")||"",prov:(pi||ine).slice(0,2)}}
 function bloqueAvisos(){
   var c=casaAv(),app=puedeAvisos(),sin=!c.ine,den=PUSH.permiso==="denegado",h,nom=esc(c.n||"tu pueblo"),pr=esc(PROVN[c.prov]||"tu provincia");
   h='<div class="c" id="avisos"><div class="k">Avisos</div>';
   h+='<div class="s">Llegan a tu pueblo de casa, <b>'+nom+'</b>, aunque estés mirando otro.</div>';
-  function fila(k,t,d){var on=avOn(k);return'<button type="button" class="avf" role="switch" data-av="'+k+'" aria-checked="'+(on?"true":"false")+'"'+((sin||!app)?" disabled":"")+'><span class="avt"><b>'+t+'</b><small>'+d+'</small></span><span class="sw" aria-hidden="true"></span></button>'}
+  function fila(k,t,d){var on=avOn(k);return'<button type="button" class="avf" role="switch" data-av="'+k+'" aria-checked="'+(on?"true":"false")+'"'+((sin||!app)?" disabled":"")+'><span class="avt"><b>'+t+'</b><small>'+d+'</small></span><span class="sw" aria-hidden="true"></span></button>'+((on&&app&&!sin)?horBloque(k):'')}
   h+=fila("man","Aviso de la mañana","Si hoy hará más calor o más frío de lo normal en "+nom+". Entre semana a las 8:30 y el fin de semana a las 10:00. Solo si hay dato de hoy de AEMET; si no, ese día no llega.");
   h+=fila("aem","Avisos naranja y rojo de AEMET","Cuando AEMET anuncie un aviso naranja o rojo en la provincia de "+pr+". Uno por episodio; otro solo si sube a rojo.");
   h+='<div class="avg"><span>Lo que no es normal</span>'+(ls("cg_avn_v")?'':'<span class="tvnuevo">Nuevo</span>')+'</div>';
@@ -1101,6 +1114,8 @@ function bloqueAvisos(){
   h+=fila("ll","Lluvia que cuenta","Cuando vengan 20 l/m² o más en un día, y lo que haya caído si hay un pluviómetro a menos de 5 km.");
   h+=fila("bm","Balance del mes","Cómo cerró el mes en tu capital de provincia. El día 1, a mediodía.");
   h+='<div class="s" style="margin-top:12px">Solo llegan cuando pasa algo fuera de lo normal: como mucho uno al día y tres a la semana, y nunca de noche.</div>';
+  h+='<div class="s" style="margin-top:6px">Ningún aviso tiene horario si no se lo pones. Con «Poner horario» eliges, en cada uno, qué días y a qué horas quieres que te llegue.</div>';
+  h+=bloqueAvisoNiebla(fila,nom);   // 2.12.0
   if(!app)h+='<div class="aviso">'+(plataforma()==="android"?'Los avisos llegarán a Android en una próxima versión de la app.':'Los avisos solo funcionan en la app instalada en el móvil.')+'</div>';
   else if(sin)h+='<div class="aviso">Elige primero tu pueblo para poder activar los avisos.</div>';
   else if(den&&avAlguno())h+='<div class="aviso">Tienes las notificaciones desactivadas para esta app, así que no te llegará ningún aviso.</div><div style="margin-top:12px"><button type="button" class="btn" data-a="ajustes">Abrir Ajustes</button></div>';
@@ -1114,7 +1129,7 @@ function avToggle(k){
   var c=casaAv();if(!c.ine||!puedeAvisos())return;
   var on=!avOn(k);
   if(AVP.indexOf(k)>=0)AVP.forEach(function(x){if(ls(avClave(x))==null)ls(avClave(x),avOn(x)?"1":"0")});   // fija los que iban por defecto
-  ls(avClave(k),on?"1":"0");ls("cg_avn_v","1");
+  ls(avClave(k),on?"1":"0");ls(k==="nb"?"cg_nbn_v":"cg_avn_v","1");
   medir("aviso",(on?"alta_":"baja_")+(k==="man"?"manana":k==="aem"?"aemet":k));
   if(on&&PUSH.permiso!=="denegado"&&!PUSH.token){
     PUSH.esperando=true;PUSH.error="";nativo({t:"push_activar"});   // aquí, y solo aquí, iOS pregunta el permiso
@@ -1136,6 +1151,11 @@ function pushSincronizar(){
   var c=casaAv(),vale=PUSH.permiso!=="denegado",
       b={token:tok,plataforma:plataforma()||"ios",entorno:PUSH.entorno||ls("cg_push_ent")||"",ine:c.ine,pi:c.pi,prov:c.prov,nom:c.n,manana:(vale&&avOn("man"))?1:0,aemet:(vale&&avOn("aem"))?1:0,propios:{}};
   AVP.forEach(function(k){b.propios[k]=(vale&&avOn(k))?1:0});
+  // 2.12.0: aviso de niebla, y la posición del pueblo de casa (no la del móvil).
+  b.niebla={on:(vale&&avOn("nb"))?1:0};
+  // 2.13.0: el horario de cada aviso que lo tenga; los demás, sin horario.
+  b.horarios={};HOR_K.forEach(function(k){var v=horDe(k);if(v)b.horarios[k]={dias:v[0],desde:v[1],hasta:v[2],desde_f:v[3],hasta_f:v[4]}});
+  var cc=coordCasa();if(cc){b.lat=+(+cc.la).toFixed(3);b.lon=+(+cc.lo).toFixed(3)}
   var viejo=ls("cg_push_ant");if(viejo)b.anterior=viejo;
   var firma=JSON.stringify(b);if(firma===ls("cg_push_env"))return;
   b.v=VERSION;ls("cg_push_env",firma);   // se marca al salir; si falla, se desmarca y se reintenta en el siguiente arranque
@@ -1146,11 +1166,12 @@ function pushSincronizar(){
 // La persona ha tocado un aviso: a su pueblo de casa y a la pestaña que toque.
 window.cgAbrirAviso=function(p){
   p=p||{};if(typeof p.av==="string")try{p.av=JSON.parse(p.av)}catch(e){p.av={}}
-  medir("aviso","abierto_"+(/^(manana|aemet|prueba)$/.test(p.tipo||"")?p.tipo:/^p_/.test(p.tipo||"")?"propio":"otro"));
+  medir("aviso","abierto_"+(/^(manana|aemet|prueba|niebla)$/.test(p.tipo||"")?p.tipo:/^p_/.test(p.tipo||"")?"propio":"otro"));
   if(p.id)fetch(PUSHAPI+"abierto",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({id:String(p.id),token:ls("cg_push_tok")||""})}).catch(function(){});
   if(ST.eligiendo){ST.eligiendo=false;ST.msg=""}
   if(ST.casa&&ST.ine){var cs=ST.casa;ST.vis=2;elegir(cs.m,"recordado",cs.p,cs.d)}
   if(p.pestana==="aviso"){avAbrir(p.sub||p.tipo||"",p.av||{});return}
+  if(p.pestana==="niebla"){ST.tab="hoy";ST.det="niebla_cerca";medir("detalle","niebla_cerca");pintar();window.scrollTo(0,0);return}   // 2.12.0
   var t=p.pestana==="mapa"?"mapa":"hoy";if(t==="mapa"){ST.capa="avisos";ST.sel=null}
   if(ST.tab===t){ST.det=null;pintar();window.scrollTo(0,0)}else irA(t);
 };
@@ -1481,6 +1502,153 @@ function coordPueblo(){
 var ICO_IR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 var ICO_ATRAS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 function botonAtras(){return'<button type="button" class="btn atras" data-a="atras">'+ICO_ATRAS+'Volver</button>'}
+// ---------- 2.13.0: horario opcional en cada aviso ----------
+// Por defecto ningún aviso tiene horario. Quien quiera le pone a cada uno sus días y sus horas (unas de lunes a
+// viernes y otras para sábado y domingo). Se guarda en el móvil (cg_hor) y se manda al servidor, que es quien
+// decide: fuera de hora el aviso espera a que abra el horario, si sigue valiendo. El rojo de AEMET llega siempre.
+var HOR_K=["man","aem","hc","fn","ll","bm","nb"],HOR_DIAS=["L","M","X","J","V","S","D"],HOR_DIASL=["lunes","martes","miércoles","jueves","viernes","sábado","domingo"];
+var HOR_NOTA={
+  man:"Este aviso sale a las 8:30 entre semana y a las 10:00 el fin de semana. Si tu horario abre más tarde, te llega al abrir, como muy tarde a las 12:00.",
+  aem:"El aviso rojo llega siempre, a cualquier hora. El horario solo retrasa el naranja: te llega al abrir tu horario, si sigue vigente.",
+  hc:"Este aviso sale la víspera a las 20:00. Si tu horario abre más tarde, te llega al abrir, como muy tarde a las 22:00.",
+  fn:"Este aviso sale la víspera a las 20:00. Si tu horario abre más tarde, te llega al abrir, como muy tarde a las 22:00.",
+  ll:"La lluvia que viene sale la víspera a las 20:00 y la que ha caído, a las 12:00. Si tu horario abre más tarde, te llega al abrir (hasta las 22:00 y las 21:00).",
+  bm:"Este aviso sale el día 1 a las 12:00. Si tu horario abre más tarde, te llega al abrir, como muy tarde a las 21:00.",
+  nb:"Fuera de tu horario no llega nada. Si la niebla sigue ahí cuando abre tu horario, te llega al abrir."};
+function horTodos(){try{var o=JSON.parse(ls("cg_hor")||"{}");return(o&&typeof o==="object")?o:{}}catch(e){return{}}}
+function horDe(k){var v=horTodos()[k];if(!v||v.length!==5)return null;return[v[0]&127,horLim(v[1]),horLim(v[2]),horLim(v[3]),horLim(v[4])]}
+function horLim(m){m=parseInt(m,10);return isNaN(m)?0:Math.max(0,Math.min(1440,m))}
+function horGuardar(k,v){var o=horTodos();if(v)o[k]=v;else delete o[k];ls("cg_hor",JSON.stringify(o))}
+function horHHMM(m){m=m%1440;return p2(Math.floor(m/60))+":"+p2(m%60)}
+function horDeHHMM(t){var c=String(t||"").split(":"),h=parseInt(c[0],10),m=parseInt(c[1],10);return isNaN(h)||isNaN(m)?null:Math.max(0,Math.min(1439,h*60+m))}
+function horListaDias(d,a,b,todos){var t=[],i,n=0;for(i=a;i<=b;i++)if(d&(1<<i)){t.push(HOR_DIASL[i]);n++}
+  if(n===b-a+1)return todos;if(t.length>1){var u=t.pop();return"los "+t.join(", ")+" y "+u}return t.length?"los "+t[0]:""}
+function horResumen(k){
+  var v=horDe(k);if(!v)return"";
+  var d=v[0],es=horListaDias(d,0,4,"de lunes a viernes"),fs=horListaDias(d,5,6,"sábados y domingos"),
+      he="de "+horHHMM(v[1])+" a "+horHHMM(v[2]),hf="de "+horHHMM(v[3])+" a "+horHHMM(v[4]);
+  if(d===127&&he===hf)return"todos los días, "+he;
+  if(es&&fs)return es+", "+he+"; "+fs+", "+hf;
+  return es?es+", "+he:fs?fs+", "+hf:"ningún día";
+}
+// Lo que va debajo de cada aviso encendido: «llega a cualquier hora» o su horario, y el editor si está abierto.
+function horBloque(k){
+  var v=horDe(k),ab=ST.horAb===k,i,h;
+  if(!v)return'<div class="hrl"><span>'+(k==="nb"?"Sin horario: llega a cualquier hora, también de madrugada":k==="aem"?"Sin horario: llega a cualquier hora":"Sin horario: llega a su hora")+'</span><button type="button" class="hrb" data-hor="poner" data-hk="'+k+'">Poner horario</button></div>';
+  if(!ab)return'<div class="hrl"><span>'+(v[0]?'Solo '+esc(horResumen(k)):'<b style="color:var(--mal,#f6a36b)">Ningún día elegido: no te llegará</b>')+'</span><button type="button" class="hrb" data-hor="abrir" data-hk="'+k+'">Cambiar</button></div>';
+  h='<div class="nbh" id="hor-'+k+'"><div class="nbt">¿Qué días?</div><div class="nbd">';
+  for(i=0;i<7;i++)h+='<button type="button" class="nbdia'+((v[0]&(1<<i))?' on':'')+'" data-hor="dia" data-hk="'+k+'" data-hd="'+i+'" aria-pressed="'+((v[0]&(1<<i))?"true":"false")+'" aria-label="'+HOR_DIASL[i]+'">'+HOR_DIAS[i]+'</button>';
+  h+='</div>';
+  if(v[0]&31)h+='<div class="nbt" style="margin-top:14px">De lunes a viernes, ¿a qué horas?</div><div class="nbhoras">'+
+     '<label>Desde<input type="time" data-hh="1" data-hk="'+k+'" value="'+horHHMM(v[1])+'"></label>'+
+     '<label>Hasta<input type="time" data-hh="2" data-hk="'+k+'" value="'+horHHMM(v[2])+'"></label></div>';
+  if(v[0]&96)h+='<div class="nbt" style="margin-top:14px">Sábado y domingo, ¿a qué horas?</div><div class="nbhoras">'+
+     '<label>Desde<input type="time" data-hh="3" data-hk="'+k+'" value="'+horHHMM(v[3])+'"></label>'+
+     '<label>Hasta<input type="time" data-hh="4" data-hk="'+k+'" value="'+horHHMM(v[4])+'"></label></div>';
+  if(!v[0])h+='<div class="aviso" style="margin-top:12px">No has elegido ningún día: así este aviso no te llegará.</div>';
+  else h+='<div class="s" style="margin-top:10px">Te llega solo <b>'+esc(horResumen(k))+'</b>.</div>';
+  h+='<div class="s" style="margin-top:6px">'+HOR_NOTA[k]+'</div>';
+  h+='<div class="hrp"><button type="button" class="hrb" data-hor="quitar" data-hk="'+k+'">Quitar horario</button><button type="button" class="hrb hrok" data-hor="cerrar" data-hk="'+k+'">Listo</button></div></div>';
+  return h;
+}
+var HORT=0;
+function horGuardado(){clearTimeout(HORT);HORT=setTimeout(pushSincronizar,1200)}   // al mover la rueda de la hora no se manda cada cambio
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-hor]"):null;if(!b)return;
+  var a=b.getAttribute("data-hor"),k=b.getAttribute("data-hk"),v;if(HOR_K.indexOf(k)<0)return;
+  if(a==="poner"){horGuardar(k,[127,420,1320,420,1320]);ST.horAb=k;medirUna("aviso","horario_"+k)}   // de 7:00 a 22:00, todos los días: para empezar a ajustar
+  else if(a==="abrir")ST.horAb=k;
+  else if(a==="cerrar")ST.horAb=null;
+  else if(a==="quitar"){horGuardar(k,null);ST.horAb=null}
+  else if(a==="dia"){v=horDe(k);if(!v)return;v[0]^=(1<<(+b.getAttribute("data-hd")));horGuardar(k,v)}
+  else return;
+  horGuardado();pintar();
+},true);
+document.addEventListener("change",function(ev){
+  var e=ev.target;if(!e||!e.getAttribute||!e.getAttribute("data-hh"))return;
+  var k=e.getAttribute("data-hk"),i=+e.getAttribute("data-hh"),m=horDeHHMM(e.value),v=horDe(k);
+  if(m==null||!v||i<1||i>4)return;
+  v[i]=m;horGuardar(k,v);horGuardado();
+},true);
+// ---------- 2.12.0: aviso de niebla por cercanía ----------
+// Apagado por defecto. El servidor avisa cuando hay niebla a menos de NB_KM del pueblo de casa: un tramo de
+// carretera (DGT) o un aeropuerto o estación que mida menos de 1.000 m. Como mucho uno al día.
+var NB_KM=30;
+// Coordenadas del pueblo de casa (el guardado), no la ubicación del móvil.
+function coordCasa(){
+  var ine=ls("cg_ine")||"",pi=ls("cg_pue")||ine,n=ls("cg_puen")||"",i;
+  if(ls("cg_pue_e")==="1"){for(i=0;i<PE.length;i++)if(PE[i].ine===pi&&PE[i].n===n)return PE[i]}
+  return PI[pi]||PI[ine]||null;
+}
+// El bloque dentro de «Avisos»: el interruptor (el horario, si se quiere, va debajo como en los demás avisos).
+function bloqueAvisoNiebla(fila,nom){
+  var h='<div class="avg" id="avisos-nb"><span>Niebla</span>'+(ls("cg_nbn_v")?'':'<span class="tvnuevo">Nuevo</span>')+'</div>';
+  h+=fila("nb","Niebla cerca de "+nom,"Cuando haya niebla a menos de "+NB_KM+" km de "+nom+": en un tramo de carretera o medida en un aeropuerto o una estación. Te dice dónde, a cuántos kilómetros y desde qué hora. Como mucho uno al día. Es la niebla que hay en ese momento, no una previsión.");
+  if(avOn("nb"))h+='<div class="s" style="margin-top:8px">En Cataluña y el País Vasco no hay datos de carreteras: allí solo cuentan aeropuertos y estaciones.</div>';
+  return h;
+}
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-nbn],[data-nbm]"):null;if(!b)return;
+  if(b.hasAttribute("data-nbm")){ST.capa="niebla";ST.sel=null;medir("capa","niebla");irA("mapa");return}
+  var a=b.getAttribute("data-nbn"),n=nbNov();n.f=1;ls("cg_nbn",JSON.stringify(n));
+  if(a==="cerrar"){medir("novedad","niebla_cerrar");pintar();return}
+  medir("novedad","niebla_seguir");irA("tu");setTimeout(function(){var e=document.getElementById("avisos-nb");if(e)try{e.scrollIntoView({block:"start"})}catch(x){}},60);
+},true);
+// La novedad en Hoy: de octubre a marzo, una vez y como mucho siete días; nunca a la vez que otra novedad.
+function nbNov(){try{return JSON.parse(ls("cg_nbn")||"{}")||{}}catch(e){return{}}}
+function nbNovedad(){
+  if(!puedeAvisos()||!ST.ine||avOn("nb")||ls("cg_nbn_v"))return"";
+  var mes=new Date().getMonth()+1;if(mes>3&&mes<10)return"";
+  var a=nbNov();if(a.f)return"";if(a.p&&difDias(a.p,hoyISO())>=7)return"";
+  if(!a.p){a.p=hoyISO();ls("cg_nbn",JSON.stringify(a))}
+  medirUna("novedad","niebla_ver");
+  var pn=ls("cg_puen")||ls("cg_nom")||"tu pueblo";
+  return'<div class="c tvnov"><div class="tvcab"><span class="tvnuevo">Nuevo</span><button type="button" class="tvx" data-nbn="cerrar" aria-label="Cerrar este aviso">×</button></div>'+
+    '<div class="k" style="margin-top:6px">Te avisamos cuando haya niebla cerca de '+esc(pn)+'</div>'+
+    '<div class="s">En carreteras o estaciones a menos de '+NB_KM+' km. Como mucho uno al día. Si quieres, le pones horario: por ejemplo, solo entre semana antes de salir a trabajar.</div>'+
+    '<button type="button" class="btn tvbtn" style="width:auto;background:#cfd8e3;border-color:transparent;color:#0b1a2a" data-nbn="seguir">Ver el aviso de niebla</button></div>';
+}
+// Distancias: al punto y al tramo (el segmento recto entre sus dos extremos, que es lo que da la DGT).
+function nbKm(a1,o1,a2,o2){var r=Math.PI/180,x=Math.sin((a2-a1)*r/2),y=Math.sin((o2-o1)*r/2),q=x*x+Math.cos(a1*r)*Math.cos(a2*r)*y*y;return 12742*Math.asin(Math.min(1,Math.sqrt(q)))}
+function nbKmTramo(la,lo,t){
+  if(t.lat1==null||t.lon1==null)return null;
+  if(t.lat2==null||t.lon2==null)return nbKm(la,lo,+t.lat1,+t.lon1);
+  var kx=111.32*Math.cos(la*Math.PI/180),ky=110.57,ax=(t.lon1-lo)*kx,ay=(t.lat1-la)*ky,dx=(t.lon2-t.lon1)*kx,dy=(t.lat2-t.lat1)*ky,l2=dx*dx+dy*dy,u=l2>0?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0;
+  return Math.sqrt(Math.pow(ax+u*dx,2)+Math.pow(ay+u*dy,2));
+}
+function nbCerca(j,la,lo){
+  var tr=[],pt=[],i,km,L=j.tramos||[],P=j.puntos||[];
+  for(i=0;i<L.length;i++){km=nbKmTramo(la,lo,L[i]);if(km!=null&&km<=NB_KM)tr.push({t:L[i],km:km})}
+  for(i=0;i<P.length;i++){var p=P[i];if((p.clase!=="niebla"&&p.clase!=="bruma")||p.lat==null||p.lon==null)continue;km=nbKm(la,lo,+p.lat,+p.lon);if(km<=NB_KM)pt.push({p:p,km:km})}
+  tr.sort(function(a,b){return a.km-b.km});pt.sort(function(a,b){return(a.p.vis_m==null?1e9:a.p.vis_m)-(b.p.vis_m==null?1e9:b.p.vis_m)});
+  return{tr:tr,pt:pt};
+}
+function nbAKm(km){return km<2?"junto al pueblo":"a "+Math.round(km)+" km"}
+// Lo que se ve al tocar el aviso: la niebla que hay a menos de 30 km del pueblo, con su distancia.
+function detalleNieblaCerca(){
+  var pn=(ST.pue&&ST.pue.n)||ST.nom||"tu pueblo",h=botonAtras()+cabecera("Niebla cerca",esc(pn));
+  pideJ("nb",NIEBLAJ,5*6e4);var j=dj("nb"),c=coordPueblo();
+  if(!j&&cargando("nb"))return h+'<div class="c" style="margin-top:0"><div class="s">Cargando la niebla…</div></div>';
+  if(!j||!j.generado||edadH(j.generado)>1.5)return h+'<div class="c" style="margin-top:0"><div class="k">Ya no hay datos recientes de niebla</div><div class="s">La información de niebla se retira a los 90 minutos sin actualizarse: mejor nada que un dato viejo.</div></div>';
+  if(!c)return h+'<div class="c" style="margin-top:0"><div class="s">No tengo la posición de este pueblo para calcular la distancia.</div></div>';
+  var n=nbCerca(j,c.la,c.lo),i,nie=n.pt.filter(function(x){return x.p.clase==="niebla"&&x.p.vis_m!=null&&x.p.vis_m<1000&&(!x.p.wx||/FG/.test(x.p.wx))});
+  if(!n.tr.length&&!nie.length){
+    h+='<div class="c" style="margin-top:0"><div class="k">Ahora no hay niebla a menos de '+NB_KM+' km</div><div class="s">Dato de las '+esc(hora(j.generado))+'. La niebla cambia en minutos: si te llegó un aviso hace un rato, puede haber levantado.</div></div>';
+  }else{
+    var vm=null;for(i=0;i<nie.length;i++)if(nie[i].p.vis_m!=null&&(vm==null||nie[i].p.vis_m<vm))vm=nie[i].p.vis_m;
+    h+='<div class="c" style="margin-top:0;background:#cfd8e3;color:#0b0f14"><div style="font:700 14px/1.3 var(--ff)">A menos de '+NB_KM+' km de '+esc(pn)+'</div>'+
+       '<div style="display:flex;align-items:flex-end;gap:10px;margin-top:4px"><div style="font:800 64px/.95 var(--fr);letter-spacing:-.04em">'+(vm!=null?nc(vm)+" m":n.tr.length)+'</div><div style="font:600 15px/1.3 var(--ff);padding-bottom:6px">'+(vm!=null?"de visibilidad<br>mínima medida":(n.tr.length===1?"tramo de carretera":"tramos de carretera")+"<br>con niebla")+'</div></div>'+
+       '<div style="font:500 14px/1.4 var(--ff);margin-top:8px">Dato de las '+esc(hora(j.generado))+'. Es la niebla que hay ahora, no una previsión.</div></div>';
+  }
+  h+='<div class="c"><div class="k">Carreteras con niebla</div>';
+  if(!n.tr.length)h+='<div class="s">'+(SIN_DGT[slugNiebla(ST.ine.slice(0,2))]?'<b>Sin dato.</b> La DGT no informa de las carreteras de esta provincia: que no salga ningún tramo no significa que estén despejadas.':'Ningún tramo con niebla a menos de '+NB_KM+' km.')+'</div>';
+  for(i=0;i<n.tr.length;i++){var t=n.tr[i].t;h+='<div class="tr"><b>'+esc(t.carretera)+', del km '+nc(t.pk_ini)+' al '+nc(t.pk_fin)+'</b><small>'+esc(nbAKm(n.tr[i].km))+(t.municipio?' · '+esc(t.municipio):'')+(t.desde?'. Desde las '+esc(hora(t.desde)):'')+'</small></div>'}
+  h+='</div><div class="c"><div class="k">Visibilidad medida cerca</div>';
+  if(!n.pt.length)h+='<div class="s">Ningún aeropuerto ni estación con niebla o bruma a menos de '+NB_KM+' km.</div>';
+  for(i=0;i<n.pt.length;i++){var q=n.pt[i].p;h+='<div class="tr"><b>'+esc(q.nombre)+(q.vis_m!=null?': '+nc(q.vis_m)+' m':'')+'</b><small>'+(q.clase!=="niebla"?'Bruma':/BCFG/.test(q.wx||"")?'Bancos de niebla':/MIFG/.test(q.wx||"")?'Niebla baja':'Niebla')+', '+esc(nbAKm(n.pt[i].km))+', a las '+esc(q.hora||"")+(q.tipo==="aemet"?'. Estación de AEMET':'. Aeropuerto')+(/FZFG/.test(q.wx||"")?'. Niebla engelante: puede haber hielo':'')+'</small></div>'}
+  h+='</div><div style="margin-top:12px"><button type="button" class="btn" style="width:100%" data-nbm="1">Ver la niebla en el mapa</button></div>';
+  return h+'<div class="fuente" style="padding:0 4px">DGT (incidencias de tráfico), aeropuertos (METAR) y estaciones de AEMET. La distancia a un tramo se mide a la línea recta entre sus dos extremos.</div>';
+}
 // Niebla: dato de ahora. Con más de 90 minutos, ni tarjeta ni detalle.
 function niebla(){
   pideJ("nb",NIEBLAJ,5*6e4);var j=dj("nb");
@@ -1559,7 +1727,7 @@ function detalleNieve(){
   }
   return h+'<div class="fuente" style="padding:0 4px">'+esc(n.f.fuente||"")+' Actualizado '+esc(horaDia(n.f.generado))+'. Orientación a partir de modelos meteorológicos: no sustituye al parte de la estación ni a tu criterio sobre el terreno.</div>';
 }
-function detalle(){if(ST.det==="av_helada")return detalleAvHelada();if(ST.det==="av_lluvia")return detalleAvLluvia();if(ST.det==="nucleo")return detalleNucleo();if(ST.det==="aciertos")return detalleAciertos();return ST.det==="niebla"?detalleNiebla():ST.det==="nieve"?detalleNieve():""}
+function detalle(){if(ST.det==="av_helada")return detalleAvHelada();if(ST.det==="av_lluvia")return detalleAvLluvia();if(ST.det==="nucleo")return detalleNucleo();if(ST.det==="aciertos")return detalleAciertos();return ST.det==="niebla_cerca"?detalleNieblaCerca():ST.det==="niebla"?detalleNiebla():ST.det==="nieve"?detalleNieve():""}
 // ---- Titulares ----
 var PROVSLUGS=(function(){var o={},k,a=[];for(k in PROV)if(!o[PROV[k]]){o[PROV[k]]=1;a.push(PROV[k])}return a})();
 function txtHtml(h){var t=document.createElement("textarea");t.innerHTML=String(h==null?"":h);return t.value}
@@ -2314,7 +2482,7 @@ function pintar(){
     h='<div class="barra"><div><div class="pueblo">'+esc(nom)+'</div>'+(otro?(nucOk()?'<div class="datosde" style="color:var(--tinta2);font-weight:500">Estimación'+(nuc().prov?' provisional':'')+' · <button type="button" data-det="nucleo" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">cómo se calcula</button></div>':'<div class="datosde">Datos de '+esc(dn)+', a '+kmTxt(ST.dist)+'</div>'):'')+'<div class="fecha">'+esc(fechaLarga(d&&d.fecha_local?d.fecha_local:hoyISO()))+'</div></div><div style="display:flex;gap:8px;flex:none"><button type="button" class="btn rd" data-t="tu" aria-label="Mis pueblos, comparar y fuentes">'+ICO_TU+'</button><button type="button" class="btn" data-a="cambiar">Cambiar</button></div></div>';
     if(ST.cargando&&!d)h+='<div class="c" style="margin-top:0"><div class="s" style="margin:0">Cargando los datos de hoy…</div></div>';
     else if(!d)h+='<div class="c" style="margin-top:0"><div class="k">'+esc(ST.fallo||"Sin datos.")+'</div><div style="margin-top:14px"><button type="button" class="btn" data-a="reint">Reintentar</button></div></div>';
-    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+heroe()+avNovedadSiToca()+bloquesAyer()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
+    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+heroe()+(avNovedadSiToca()||nbNovedad())+bloquesAyer()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
   }
   var q=document.getElementById("q"),foco=q&&document.activeElement===q,val=q?q.value:"";
   app.setAttribute("data-vista",(!ST.ine||ST.eligiendo)?"":(ST.tab==="hoy"?(ST.det?"detalle":"hoy"):ST.tab));   // la usa el CSS de pantalla ancha
