@@ -61,6 +61,11 @@ h1 b{color:var(--agua)}
 .fuente a{color:var(--agua);text-decoration:none;font-weight:600}
 .prov{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--prev);background:#f1ebfa;border-radius:6px;padding:3px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
 #cardHoy{display:none}
+#cardDia{display:none}
+.diario{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#1f6f3c;background:#e6f4ea;border-radius:6px;padding:3px 8px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.estado{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:12.5px;color:#27333d;background:#f4f7fa;border-radius:11px;padding:9px 12px;margin:8px 0 2px;line-height:1.45}
+.estado b{font-weight:800}
+.estado .sep{color:var(--soft)}
 #cardHoy .kpi .v{font-size:21px}
 #err{padding:40px 10px;text-align:center;color:var(--soft)}
 #app{display:none}
@@ -90,6 +95,16 @@ h1 b{color:var(--agua)}
     <div class="kpis" id="kpisHoy"></div>
     <div class="chart" id="cHoy"></div>
     <div class="nota" id="notaHoy"></div>
+  </div>
+
+  <div class="card" id="cardDia">
+    <h2>Día a día en el embalse <span class="diario">se actualiza cada día</span></h2>
+    <div class="sub" id="subDia"></div>
+    <div class="estado" id="estadoDia"></div>
+    <div class="kpis" id="kpisDia"></div>
+    <div class="chart" id="cDia"></div>
+    <div class="ley"><span><i style="background:#0071b8"></i>Lluvia de cada día</span><span><i style="background:#7a4bc2;opacity:.55"></i>Previsión</span></div>
+    <div class="nota" id="notaDia"></div>
   </div>
 
   <div class="card">
@@ -138,6 +153,9 @@ const BASE='https://davidbebow.github.io/temperaturas-mar-espana/embalses/fichas
 // Avance diario (lecturas de los organismos de cuenca). Capa aparte del boletín:
 // solo existe para parte de los embalses y nunca sustituye a la cifra semanal.
 const DIARIO='https://davidbebow.github.io/temperaturas-mar-espana/embalses/diario_fichas.json';
+// Lluvia diaria en el punto de la presa (modelo): la tienen todas las fichas, también
+// las que no tienen lectura diaria de su organismo de cuenca.
+const LLUVIA='https://davidbebow.github.io/temperaturas-mar-espana/embalses/lluvia_fichas.json';
 const MAPA_CAUDAL='https://calentamientoglobal.es/caudal-rios-espana-mapa/';
 const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const MESESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -166,15 +184,16 @@ const ancho=el=>Math.max(280,el.clientWidth||640);
 const mobile=()=>window.innerWidth<720;
 
 const slug=slugActual();
-let F=null, RIOS=null, DIA=null;
+let F=null, RIOS=null, DIA=null, LLU=null;
 if(!slug){ document.getElementById('err').textContent='Embalse no indicado (…/ficha.html?e=la-serena)'; }
 else{
   const t='?_='+Date.now();
   Promise.all([
     fetch(BASE+slug+'.json'+t).then(r=>{if(!r.ok)throw 0;return r.json();}),
     fetch(BASE+'rios.json'+t).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch(DIARIO+t).then(r=>r.ok?r.json():null).catch(()=>null)
-  ]).then(([f,r,d])=>{F=f;RIOS=r;DIA=d;pintar();})
+    fetch(DIARIO+t).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch(LLUVIA+t).then(r=>r.ok?r.json():null).catch(()=>null)
+  ]).then(([f,r,d,l])=>{F=f;RIOS=r;DIA=d;LLU=l;pintar();})
    .catch(()=>{document.getElementById('err').textContent='No hay datos para este embalse.';});
 }
 
@@ -222,6 +241,7 @@ function pintar(){
   document.getElementById('fecha').textContent='Boletín del '+f.fecha_legible;
 
   hoy();
+  diaADia();
   dibujarTodo();
   rios();
   avisar(); setTimeout(avisar,400); setTimeout(avisar,1500);
@@ -255,6 +275,73 @@ function hoy(){
     'Puede no coincidir con el boletín del MITECO, que es la cifra oficial y la comparable con el resto de España.';
   cHoy(d);
 }
+// ── Día a día: lluvia en la zona, río de entrada y cuándo llega el próximo dato oficial ──
+const DSEM=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const fDia=s=>{const d=D(s);return DSEM[d.getUTCDay()]+' '+d.getUTCDate()+' de '+MESESL[d.getUTCMonth()];};
+const masDias=(s,n)=>new Date(D(s).getTime()+n*864e5).toISOString().slice(0,10);
+const mm=v=>v==null?'—':v<10?fmt(v,1):fmt(v,0);
+function diaADia(){
+  const card=document.getElementById('cardDia');
+  const serie=LLU&&LLU.embalses&&LLU.embalses[slug];
+  if(!serie||!F.boletin_fecha){ card.style.display='none'; return; }
+  card.style.display='block';
+  const ih=LLU.i_hoy, fecha=i=>masDias(LLU.t0,i);
+  const suma=(a,b)=>{let t=0,ok=false;for(let i=a;i<b;i++){ if(serie[i]!=null){t+=serie[i];ok=true;} } return ok?Math.round(t*10)/10:null;};
+  const u7=suma(ih-7,ih), u14=suma(0,ih), p7=suma(ih,Math.min(serie.length,ih+7)), ayer=serie[ih-1];
+  const d=DIA&&DIA.embalses&&DIA.embalses[slug];
+  const conLectura=!!(d&&d.volumen_hm3!=null&&d.fecha_dato>=F.boletin_fecha);
+  // próximo boletín: el MITECO lo publica los martes (a veces el miércoles)
+  const prox=masDias(F.boletin_fecha,7), hoyIso=new Date().toISOString().slice(0,10);
+  let est='<span>Nivel oficial: <b>boletín del '+fDia(F.boletin_fecha)+'</b></span><span>'+
+    (hoyIso<=masDias(prox,1)?'Próximo dato oficial: <b>'+fDia(prox)+'</b>'
+      :'El MITECO todavía no ha publicado el boletín del <b>'+fDia(prox)+'</b>; esta ficha se actualizará sola cuando salga')+'</span>';
+  document.getElementById('estadoDia').innerHTML=est;
+  document.getElementById('subDia').textContent=(conLectura
+    ?'Además de la lectura diaria, cada día cambia lo que llueve en la zona'
+    :'El organismo de cuenca no publica una lectura diaria de este embalse: su nivel se conoce cada semana con el boletín. Lo que sí cambia cada día es lo que llueve en la zona')+
+    ' y el caudal del río que lo alimenta. Datos hasta el '+fDia(LLU.hoy)+'.';
+  const kpi=(k,v,u,c)=>'<div class="kpi"><div class="k">'+k+'</div><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+v+'</div><div class="u">'+u+'</div></div>';
+  // río de entrada, si la red de caudales tiene un punto aguas arriba
+  const P=RIOS&&RIOS.puntos?RIOS.puntos:{}, pap=F.papeles||{};
+  const idr=(F.rios||[]).find(id=>P[id]&&P[id].q_hoy!=null), pr=idr!=null?P[idr]:null;
+  let k4;
+  if(pr){ const vs=pr.vs_mediana_pct;
+    k4=kpi((pap[idr]==='salida'?'Río aguas abajo hoy':'Río de entrada hoy')+' · '+esc(pr.rio||pr.nombre),fmtQ(pr.q_hoy),
+      'm³/s (modelo)'+(vs==null?'':' · '+(Math.abs(vs)<5?'lo normal para la fecha':fmt(Math.abs(vs),0)+' % '+(vs>0?'por encima':'por debajo')+' de lo normal')),pr.color&&pr.estado!=='Normal'?pr.color:null);
+  } else k4=kpi('Lluvia · últimos 14 días',mm(u14),'l/m² acumulados');
+  document.getElementById('kpisDia').innerHTML=
+    kpi('Lluvia · últimos 7 días',mm(u7),'l/m² hasta ayer',u7>=20?'#0071b8':null)+
+    kpi('Lluvia · ayer',mm(ayer),'l/m² · '+fCorta(fecha(ih-1)))+
+    kpi('Previsión · próximos 7 días',mm(p7),'l/m² previstos, hoy incluido','#7a4bc2')+k4;
+  document.getElementById('notaDia').innerHTML='<b>La lluvia es una estimación de modelo meteorológico</b> ('+
+    '<a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:var(--agua);font-weight:600;text-decoration:none">Open-Meteo</a>'+
+    ') en el punto de la presa: no es un pluviómetro ni la lluvia de toda la cuenca que alimenta el embalse, y por sí sola no dice cuánta agua ha entrado. 1 l/m² = 1 mm.';
+  cDia(serie,ih,fecha);
+}
+function cDia(serie,ih,fecha){
+  const el=document.getElementById('cDia'), n=serie.length;
+  const W=ancho(el), H=132, m={l:8,r:8,t:18,b:22}, iw=W-m.l-m.r, ihh=H-m.t-m.b;
+  const mx=Math.max(5,...serie.map(v=>v||0)), paso=iw/n, bw=Math.max(3,Math.min(26,paso*0.7));
+  let s='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'" role="img" aria-label="Lluvia diaria en la zona del embalse">'+
+    '<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+(m.t+ihh)+'" y2="'+(m.t+ihh)+'" stroke="#dfe5ea"/>';
+  const xh=m.l+paso*ih;
+  s+='<line x1="'+xh.toFixed(1)+'" x2="'+xh.toFixed(1)+'" y1="'+(m.t-8)+'" y2="'+(m.t+ihh)+'" stroke="#9aa6b1" stroke-dasharray="3 3"/>'+
+     '<text x="'+(xh+4).toFixed(1)+'" y="'+(m.t-1)+'" font-size="10.5" fill="#6e6e73">hoy →</text>';
+  let imax=-1; serie.forEach((v,i)=>{ if(v!=null&&v>=1&&(imax<0||v>serie[imax])) imax=i; });
+  serie.forEach((v,i)=>{ if(v==null) return;
+    const h=v<=0?1:Math.max(2,v/mx*ihh), x=m.l+paso*i+(paso-bw)/2, y=m.t+ihh-h, pv=i>=ih;
+    s+='<rect class="bd" data-i="'+i+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2" fill="'+(pv?'#7a4bc2':'#0071b8')+'" opacity="'+(v<=0?.25:pv?.55:1)+'"/>';
+    if(i===imax) s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" font-size="10.5" font-weight="700" fill="#27333d" text-anchor="middle">'+mm(v)+'</text>';
+  });
+  s+='<text x="'+m.l+'" y="'+(H-6)+'" font-size="10.5" fill="#6e6e73">'+fCorta(fecha(0))+'</text>'+
+     '<text x="'+(W-m.r)+'" y="'+(H-6)+'" font-size="10.5" fill="#6e6e73" text-anchor="end">'+fCorta(fecha(n-1))+'</text>';
+  // zonas de toque anchas, para móvil
+  serie.forEach((v,i)=>{ if(v==null) return; s+='<rect class="hit" data-i="'+i+'" x="'+(m.l+paso*i).toFixed(1)+'" y="'+m.t+'" width="'+paso.toFixed(1)+'" height="'+ihh+'" fill="transparent"/>'; });
+  el.innerHTML=s+'</svg>';
+  el.querySelectorAll('.hit').forEach(r=>{ const i=+r.dataset.i;
+    const f=ev=>showTip(ev,'<b>'+fDia(fecha(i))+'</b>'+(i>ih?' · previsión':i===ih?' · hoy (parte, previsión)':'')+'<br>'+mm(serie[i])+' l/m²');
+    r.addEventListener('mousemove',f); r.addEventListener('click',f); r.addEventListener('mouseleave',hideTip); });
+}
 function cHoy(d){
   const el=document.getElementById('cHoy');
   // solo el tramo reciente y continuo de la serie (hay fuentes que traen fechas sueltas antiguas)
@@ -278,7 +365,7 @@ function cHoy(d){
 }
 const dec2=n=>Math.abs(n)<100?2:1;
 function dibujarTodo(){ c12(); cAnual(); cSerie(); }
-let rT=null; window.addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if(F){ hoy(); dibujarTodo(); rios(); avisar(); } },150); });
+let rT=null; window.addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if(F){ hoy(); diaADia(); dibujarTodo(); rios(); avisar(); } },150); });
 const avisar=()=>parent.postMessage({embalsesAltura:document.body.scrollHeight,slug:'ficha-'+slug},'*');
 
 /* ───────── gráfico 1: últimos 12 meses ───────── */

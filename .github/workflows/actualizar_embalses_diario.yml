@@ -74,12 +74,20 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python clima-scripts/embalses_diario_generar.py
 
+      # Lluvia diaria en la zona de cada embalse (Open-Meteo): la tarjeta «Día a día»
+      # de las fichas, tambien de las que no tienen lectura diaria. Si falla, no tumba nada.
+      - name: Lluvia en la zona de cada embalse
+        continue-on-error: true
+        env:
+          SALIDA_DIR: ${{ github.workspace }}/docs
+        run: python clima-scripts/embalses_lluvia_generar.py
+
       - name: Guardar cambios
         if: always()
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/embalses/diario.json docs/embalses/diario_fichas.json docs/embalses/diario_diag.json archivo/embalses_diario 2>/dev/null || true
+          git add docs/embalses/diario.json docs/embalses/diario_fichas.json docs/embalses/diario_diag.json docs/embalses/lluvia_fichas.json archivo/embalses_diario 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Sin cambios."
             exit 0
