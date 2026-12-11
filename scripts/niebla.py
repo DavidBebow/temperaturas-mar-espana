@@ -32,7 +32,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import nieve_puertos as NP  # noqa: E402  (descarga y lectura de registros de la DGT)
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 RAIZ = Path(os.environ.get("CG_RAIZ") or Path(__file__).resolve().parent.parent)
 SALIDA = RAIZ / "docs" / "niebla"
 JSON_OUT = SALIDA / "niebla.json"
@@ -49,6 +49,9 @@ METAR_URL = "https://aviationweather.gov/api/data/metar?ids={ids}&format=json&ho
 AEMET_URL = "https://opendata.aemet.es/opendata/api/observacion/convencional/todas"
 AEMET_VIS_A_M = 1000.0           # vis viene en km (confirmado: rango 0,1-30 en 93 estaciones)
 MAX_EDAD_MIN = 90                # observaciones más viejas no cuentan
+# AEMET da una observación por hora y la publica entre 30 y 60 minutos después (desde el 9-dic-2026 a menudo más
+# de 34): con 90 minutos, la pasada de «y media» se quedaba sin ninguna estación. El METAR sigue en 90.
+AEMET_MAX_EDAD_MIN = 130
 UMBRAL_NIEBLA_M = 1000
 UMBRAL_BRUMA_M = 5000
 KEEPALIVE_MIN = 20               # sin cambios, se reescribe igualmente pasado este tiempo: la hora del widget es la de la última comprobación
@@ -355,15 +358,36 @@ def leer_aemet(datos: list, terr: Territorio, ahora: datetime) -> dict:
             ult[est] = (h, o)
     puntos, viejos = [], 0
     for est, (h, o) in sorted(ult.items()):
-        if ahora - h > timedelta(minutes=MAX_EDAD_MIN):
+        if ahora - h > timedelta(minutes=AEMET_MAX_EDAD_MIN):
             viejos += 1
             continue
         vis = int(round(o["vis"] * AEMET_VIS_A_M))
         lat, lon = o.get("lat"), o.get("lon")
         puntos.append({"id": est, "tipo": "aemet", "nombre": str(o.get("ubi") or est).title(), "lat": lat, "lon": lon,
                        "vis_m": vis, "wx": "", "clase": clase(vis, ""), "hora": h.astimezone(TZ).strftime("%H:%M"),
+                       "obs": h.astimezone(timezone.utc).isoformat(timespec="minutes").replace("+00:00", "Z"),
                        "provincia_slug": terr.slug_punto(lat, lon)})
     return {"puntos": puntos, "viejos": viejos, "n_estaciones": len(total)}
+
+
+def aemet_de_previo(previo: dict | None, ahora: datetime) -> dict | None:
+    """Si AEMET falla en esta pasada (401, 429, 500…), las estaciones de la pasada anterior que sigan dentro del margen.
+
+    AEMET da un dato por hora y la API falla una de cada cinco veces: lo que se leyó hace media hora sigue siendo
+    la última observación que existe. Solo sirven los puntos con «obs» (hora completa de la observación)."""
+    puntos = []
+    for p in (previo or {}).get("puntos", []):
+        if p.get("tipo") != "aemet" or not p.get("obs"):
+            continue
+        try:
+            h = datetime.fromisoformat(str(p["obs"]).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if timedelta(0) <= ahora - h <= timedelta(minutes=AEMET_MAX_EDAD_MIN):
+            puntos.append(p)
+    if len(puntos) < 30:
+        return None
+    return {"puntos": puntos, "viejos": 0, "n_estaciones": len(puntos), "reutilizada": True}
 
 
 # ------------------------------------------------------------------------------------------ provincias
@@ -476,8 +500,12 @@ def _fuente_puntos(d: dict | None, ahora: datetime, err: str | None) -> dict:
     if d is None:
         return {"ok": False, "corte": None, "n": 0, "error": err or "sin datos"}
     horas = [p["hora"] for p in d["puntos"]]
-    return {"ok": True, "corte": ahora.astimezone(TZ).isoformat(timespec="seconds"), "ultima_observacion": max(horas) if horas else None,
-            "n": len(d["puntos"])}
+    f = {"ok": True, "corte": ahora.astimezone(TZ).isoformat(timespec="seconds"), "ultima_observacion": max(horas) if horas else None,
+         "n": len(d["puntos"])}
+    if d.get("reutilizada"):                         # estaciones de la pasada anterior: se dice, con el motivo
+        f["reutilizada"] = True
+        f["aviso"] = err or "sin respuesta de AEMET en esta pasada"
+    return f
 
 
 def firma(datos: dict | None) -> str:
@@ -492,6 +520,7 @@ def firma(datos: dict | None) -> str:
         f.pop("ultima_observacion", None)
     for p in c.get("puntos", []):
         p.pop("hora", None)
+        p.pop("obs", None)
     return hashlib.sha1(json.dumps(c, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -558,19 +587,22 @@ def pasada(ahora: datetime, bajar_dgt=None, bajar_metar=None, bajar_aemet=None, 
         metar = leer_metar((bajar_metar or pedir_metar)(), terr, ahora)
     except Exception as e:               # noqa: BLE001
         errores["metar"] = f"{type(e).__name__}: {e}"
+    previo = leer_json(salida)
     try:
         aemet = leer_aemet((bajar_aemet or pedir_aemet)(), terr, ahora)
         if len(aemet["puntos"]) < 30:
-            errores["aemet"] = f"solo {len(aemet['puntos'])} estaciones con visibilidad reciente (mínimo 30)"
+            errores["aemet"] = (f"solo {len(aemet['puntos'])} estaciones con visibilidad reciente (mínimo 30; "
+                                f"{aemet['viejos']} con más de {AEMET_MAX_EDAD_MIN} min)")
             aemet = None
     except Exception as e:               # noqa: BLE001
         errores["aemet"] = f"{type(e).__name__}: {e}"
-    previo = leer_json(salida)
+    if aemet is None:
+        aemet = aemet_de_previo(previo, ahora)       # la API ha fallado: vale lo de la pasada anterior si aún es reciente
     if dgt is None and metar is None and aemet is None:
         return previo, "FALLAN TODAS LAS FUENTES, se conserva el niebla.json anterior: " + "; ".join(errores.values())
     datos = construir(ahora, dgt, metar, aemet, errores)
     resumen = (f"{datos['frase']} fuentes: dgt={'ok' if dgt else 'FALLO'} metar={'ok' if metar else 'FALLO'} "
-               f"aemet={'ok' if aemet else 'FALLO/omitida'}")
+               f"aemet={('reutilizada de la pasada anterior' if aemet.get('reutilizada') else 'ok') if aemet else 'FALLO/omitida'}")
     if previo and firma(previo) == firma(datos):
         edad = None
         try:
