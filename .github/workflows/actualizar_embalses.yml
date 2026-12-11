@@ -15,6 +15,11 @@ on:
   schedule:
     - cron: '30 15 * * 2'   # martes 17:30 hora peninsular (verano)
     - cron: '30 5 * * 3'    # miercoles 07:30 hora peninsular (verano)
+    # Reintentos (11-12-2026): en semanas con festivo el MITECO publica el boletin
+    # mas tarde (el del 8-12 no estaba el miercoles 9 y nadie volvio a mirar).
+    - cron: '30 15 * * 3'   # miercoles tarde
+    - cron: '30 6 * * 4'    # jueves
+    - cron: '30 6 * * 5'    # viernes
   workflow_dispatch:
   push:
     paths:
