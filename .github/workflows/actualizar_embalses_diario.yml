@@ -69,6 +69,9 @@ jobs:
         env:
           SALIDA_DIR: ${{ github.workspace }}/docs
           ARCHIVO_DIR: ${{ github.workspace }}/archivo/embalses_diario
+          # 1.6.0: aviso cuando una fuente lleva dias sin dato nuevo
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python clima-scripts/embalses_diario_generar.py
 
       - name: Guardar cambios
