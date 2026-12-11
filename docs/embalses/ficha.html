@@ -294,7 +294,7 @@ function diaADia(){
   const prox=masDias(F.boletin_fecha,7), hoyIso=new Date().toISOString().slice(0,10);
   let est='<span>Nivel oficial: <b>boletín del '+fDia(F.boletin_fecha)+'</b></span><span>'+
     (hoyIso<=masDias(prox,1)?'Próximo dato oficial: <b>'+fDia(prox)+'</b>'
-      :'El MITECO todavía no ha publicado el boletín del <b>'+fDia(prox)+'</b>; esta ficha se actualizará sola cuando salga')+'</span>';
+      :'El boletín del <b>'+fDia(prox)+'</b> todavía no está incorporado: la ficha se actualizará sola en cuanto el MITECO lo publique')+'</span>';
   document.getElementById('estadoDia').innerHTML=est;
   document.getElementById('subDia').textContent=(conLectura
     ?'Además de la lectura diaria, cada día cambia lo que llueve en la zona'
