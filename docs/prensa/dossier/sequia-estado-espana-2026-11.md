@@ -1,6 +1,6 @@
 # 5 de las 51 provincias con semáforo están en sequía severa o extrema a cierre de noviembre (2 en extrema)
 
-**Dato:** Gipuzkoa SPI-6 −2,38 · 59 % · embalses 65.5 %; Álava SPI-6 −2,32 · 65 % · embalses 53.8 %; Albacete SPI-6 −1,97 · 51 % · embalses 53.9 %; Cantabria SPI-6 −1,72 · 67 % · embalses 50.4 %; Teruel SPI-6 −1,58 · 84 % · embalses 48.8 %  
+**Dato:** Gipuzkoa SPI-6 −2,38 · 61 % · embalses 62.1 %; Álava SPI-6 −2,32 · 66 % · embalses 52.9 %; Albacete SPI-6 −1,97 · 50 % · embalses 52.7 %; Cantabria SPI-6 −1,72 · 68 % · embalses 50.3 %; Teruel SPI-6 −1,58 · 84 % · embalses 49.2 %  
 **Fecha del dato:** 30 de noviembre de 2026  
 **Ámbito:** nacional · **Territorio:** España  
 **Citabilidad:** media · **Exclusivo:** sí
