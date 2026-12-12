@@ -1,37 +1,37 @@
 # Lo que va de 2026 es el de noches más cálidas registrado en 28 capitales con serie de AEMET de 40 años o más; en Madrid, desde 1923
 
-En 28 de las 41 capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, lo que va de 2026 es el de noches más cálidas de su serie. La más larga es la de Madrid, Retiro (100 años, desde 1923): 12,90 °C frente a 12,34 en 2022. Dato validado de AEMET hasta el 8 de diciembre; el periodo no ha terminado. Capitales: Madrid, San Sebastián, Zamora, León, Albacete, Burgos, Soria, Huesca, Logroño, Bilbao, Badajoz, Cuenca, Zaragoza, Cádiz, Almería, Ciudad Real, Valladolid, Girona, Castellón, Ourense, Lugo, Pamplona, Vitoria, Cáceres, Toledo, Ávila, Huelva y Lleida.
+En 28 de las 41 capitales con estación de AEMET en la propia ciudad y serie de 40 años o más, lo que va de 2026 es el de noches más cálidas de su serie. La más larga es la de Madrid, Retiro (100 años, desde 1923): 12,87 °C frente a 12,33 en 2022. Dato validado de AEMET hasta el 9 de diciembre; el periodo no ha terminado. Capitales: Madrid, San Sebastián, Zamora, León, Albacete, Burgos, Soria, Huesca, Logroño, Bilbao, Badajoz, Cuenca, Zaragoza, Cádiz, Almería, Ciudad Real, Valladolid, Girona, Castellón, Ourense, Lugo, Pamplona, Vitoria, Cáceres, Toledo, Ávila, Huelva y Lleida.
 
 | Lugar | Valor | Referencia |
 |---|---|---|
-| Madrid | 12.9 °C | 12.3428 |
-| San Sebastián | 13.02 °C | 12.1643 |
-| Zamora | 9.78 °C | 9.32566 |
-| León | 7.66 °C | 7.10585 |
-| Albacete | 10.31 °C | 10.1863 |
-| Burgos | 6.7 °C | 6.37164 |
-| Soria | 7.47 °C | 6.89825 |
-| Huesca | 10.95 °C | 10.4363 |
-| Logroño | 9.92 °C | 9.74825 |
-| Bilbao | 12.08 °C | 11.7444 |
-| Badajoz | 12.56 °C | 12.3032 |
-| Cuenca | 9.7 °C | 9.39009 |
-| Zaragoza | 13.05 °C | 12.4392 |
-| Cádiz | 17.51 °C | 17.3871 |
-| Almería | 17.03 °C | 16.9266 |
-| Ciudad Real | 12.04 °C | 11.8886 |
-| Valladolid | 9.59 °C | 8.75789 |
-| Girona | 10.81 °C | 10.6687 |
-| Castellón | 15.59 °C | 15.319 |
-| Ourense | 11.12 °C | 10.9405 |
-| Lugo | 9.56 °C | 9.26462 |
-| Pamplona | 9.35 °C | 9.22544 |
-| Vitoria | 8 °C | 7.62281 |
-| Cáceres | 12.72 °C | 12.3974 |
-| Toledo | 12.1 °C | 11.9323 |
-| Ávila | 7.94 °C | 7.83363 |
-| Huelva | 14.24 °C | 14.0038 |
-| Lleida | 12.05 °C | 11.2757 |
+| Madrid | 12.87 °C | 12.3294 |
+| San Sebastián | 13 °C | 12.1665 |
+| Zamora | 9.75 °C | 9.30145 |
+| León | 7.63 °C | 7.08688 |
+| Albacete | 10.31 °C | 10.1578 |
+| Burgos | 6.69 °C | 6.35481 |
+| Soria | 7.44 °C | 6.88047 |
+| Huesca | 10.91 °C | 10.4306 |
+| Logroño | 9.9 °C | 9.7344 |
+| Bilbao | 12.07 °C | 11.7321 |
+| Badajoz | 12.52 °C | 12.2828 |
+| Cuenca | 9.67 °C | 9.36657 |
+| Zaragoza | 13.02 °C | 12.4257 |
+| Cádiz | 17.49 °C | 17.3729 |
+| Almería | 17.01 °C | 16.9082 |
+| Ciudad Real | 12.01 °C | 11.8563 |
+| Valladolid | 9.56 °C | 8.75102 |
+| Girona | 10.78 °C | 10.6347 |
+| Castellón | 15.56 °C | 15.2974 |
+| Ourense | 11.1 °C | 10.9172 |
+| Lugo | 9.54 °C | 9.2484 |
+| Pamplona | 9.33 °C | 9.20729 |
+| Vitoria | 7.99 °C | 7.60641 |
+| Cáceres | 12.69 °C | 12.368 |
+| Toledo | 12.06 °C | 11.9242 |
+| Ávila | 7.91 °C | 7.82799 |
+| Huelva | 14.22 °C | 13.9907 |
+| Lleida | 12.02 °C | 11.2665 |
 
 ## Fuente y método
 
