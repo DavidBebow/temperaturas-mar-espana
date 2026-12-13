@@ -308,6 +308,42 @@ div.vr{min-height:56px}
 .tvpai .btn.pri{background:#f2f0ea;border-color:#f2f0ea;color:#14100c}
 .tvpai img{display:block;width:calc(100% + 36px);margin:-18px -18px 0;aspect-ratio:1200/560;object-fit:cover;object-position:50% 70%;border-radius:24px 24px 0 0;background:#0e1217}
 .tvx{width:44px;height:44px;margin:-10px -10px -10px 0;border:0;background:none;color:var(--tinta2);font:500 24px/1 var(--ff)}
+/* 2.14.0: «La app te sigue» */
+.aqaqui{display:flex;align-items:flex-start;gap:6px;margin-top:4px;font:600 13px/1.25 var(--ff);color:#ffb38a}
+.aqaqui svg{width:14px;height:14px;margin-top:1px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.aqc .aqcab{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.aqc .aqdif{display:flex;align-items:center;gap:12px;margin-top:10px}
+.aqc .aqdif b{flex:none;font:800 44px/1 var(--fr);letter-spacing:-1.5px}
+.aqc .aqdif span{font:600 14px/1.3 var(--ff);color:#dfe5ec}
+.aqc .aqtab{margin-top:12px}
+.aqc .aqf{display:flex;align-items:center;gap:8px;min-height:32px;border-top:1px solid var(--linea)}
+.aqc .aqf>div{flex:0 0 72px;min-width:0;text-align:right;font:800 16px/1.2 var(--fr)}
+.aqc .aqf>div:first-child{flex:1 1 auto;text-align:left;font:600 13px/1.25 var(--ff);color:#dfe5ec}
+.aqc .aqf.cab{min-height:24px;border-top:0}
+.aqc .aqf.cab>div{font:600 12px/1.2 var(--ff);color:var(--tinta2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aqc .fr{color:#8cc4ff}
+.aqc p{margin:10px 0 0;font:500 13px/1.4 var(--ff);color:var(--tinta2)}
+.aqc p b{color:#fff;font-weight:700}
+.aqpre{background:#1d1611;border:1px solid #5a3422}
+.aqt{font:700 16px/1.25 var(--ff)}
+.aqpre .s,.aqest .s{margin-top:4px;color:#c9d2dc}
+.aqest .lk{margin-top:2px}
+.aqbot{display:flex;gap:8px;margin-top:12px}
+.aqbot .btn.pri{flex:1}
+.aqtira{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 18px}
+.aqtira>div{min-width:0}
+.aqtira b{display:block;font:700 15px/1.25 var(--ff)}
+.aqtira small{display:block;margin-top:2px;font:500 12.5px/1.3 var(--ff);color:var(--tinta2)}
+.aqtira .btn{flex:none}
+.aqcaja{margin-top:14px;padding:14px;border-radius:16px;background:#1d1611;border:1px solid #5a3422}
+.aqcaja b{display:block;font:700 15px/1.3 var(--ff)}
+.aqcaja small{display:block;margin-top:4px;font:500 12.5px/1.45 var(--ff);color:#c9d2dc}
+.aqcaja .btn{margin-top:12px}
+.aqcomp{margin-top:12px;font:500 12.5px/1.45 var(--ff);color:var(--tinta2)}
+.aqcomp b{color:#fff;font-weight:700}
+.aqpriv{margin-top:14px;padding:12px;border-radius:12px;background:var(--pozo);font:500 12.5px/1.45 var(--ff);color:var(--tinta2)}
+@media (max-width:479px){.aqb .btn.rd{display:none}}
+@media (max-width:379px){.aqc .aqf>div{flex-basis:60px}}
 @media (min-width:760px){
 .tvw{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:16px;align-items:start}
 .tvw>.tvpai{margin-top:0}
@@ -394,7 +430,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.13.0";
+var VERSION="2.14.0";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -516,7 +552,7 @@ function cargarMapa(cb){
 }
 function km(a,b,c,d){var t=Math.PI/180,x=(c-a)*t,y=(d-b)*t,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)*Math.sin(y/2);return 12742*Math.asin(Math.sqrt(h))}
 function pedirUbicacion(){
-  ST.msg="Buscando tu ubicación…";pintar();
+  ST.aqX=Date.now();ST.msg="Buscando tu ubicación…";pintar();
   if(nativo({t:"ubicacion"}))return;
   if(!navigator.geolocation){ST.msg="Este dispositivo no permite saber dónde estás. Busca tu municipio.";return pintar()}
   navigator.geolocation.getCurrentPosition(function(p){window.cgUbicacion(p.coords.latitude,p.coords.longitude)},function(){window.cgUbicacionError()},{timeout:12000,maximumAge:600000});
@@ -564,7 +600,7 @@ window.cgUbicacionError=function(){ST.msg="No he podido acceder a tu ubicación.
 function elegir(m,met,p,d){
   p=p||{ine:m.ine,n:m.n};d=d||0;
   // vis=1: visita a otro pueblo (vecino o mapa); vis=2: vuelta a casa. Ninguna de las dos cambia el pueblo guardado.
-  var vis=ST.vis||0;ST.vis=0;
+  var vis=ST.vis||0;ST.vis=0;if(vis===2&&aqEnSitio())ST.aqCasa=1;
   if(vis===1){if(!ST.casa&&ST.ine)ST.casa={m:{ine:ST.ine,n:ST.nom},p:ST.pue,d:ST.dist}}else ST.casa=null;
   ST.ine=m.ine;ST.nom=m.n;ST.pue={ine:p.ine,n:p.n,e:p.e?1:0};ST.dist=d;ST.met=met;ST.msg="";ST.res=[];ST.eligiendo=false;ST.d=null;ST.prov=null;ST.ficha=null;ST.off=false;ST.fallo="";
   if(!vis){ls("cg_ine",m.ine);ls("cg_nom",m.n);ls("cg_met",met);ls("cg_pue",p.ine);ls("cg_puen",p.n);ls("cg_pue_e",p.e?"1":"0");ls("cg_dist",String(d));ST.det=null;guardarPueblo();pushSincronizar();if(ST.tab!=="hoy"){ST.tab="hoy";medir("pestana","hoy")}}
@@ -1116,6 +1152,7 @@ function bloqueAvisos(){
   h+='<div class="s" style="margin-top:12px">Solo llegan cuando pasa algo fuera de lo normal: como mucho uno al día y tres a la semana, y nunca de noche.</div>';
   h+='<div class="s" style="margin-top:6px">Ningún aviso tiene horario si no se lo pones. Con «Poner horario» eliges, en cada uno, qué días y a qué horas quieres que te llegue.</div>';
   h+=bloqueAvisoNiebla(fila,nom);   // 2.12.0
+  h+=aqAjustes(nom,app,sin);        // 2.14.0
   if(!app)h+='<div class="aviso">'+(plataforma()==="android"?'Los avisos llegarán a Android en una próxima versión de la app.':'Los avisos solo funcionan en la app instalada en el móvil.')+'</div>';
   else if(sin)h+='<div class="aviso">Elige primero tu pueblo para poder activar los avisos.</div>';
   else if(den&&avAlguno())h+='<div class="aviso">Tienes las notificaciones desactivadas para esta app, así que no te llegará ningún aviso.</div><div style="margin-top:12px"><button type="button" class="btn" data-a="ajustes">Abrir Ajustes</button></div>';
@@ -1156,6 +1193,8 @@ function pushSincronizar(){
   // 2.13.0: el horario de cada aviso que lo tenga; los demás, sin horario.
   b.horarios={};HOR_K.forEach(function(k){var v=horDe(k);if(v)b.horarios[k]={dias:v[0],desde:v[1],hasta:v[2],desde_f:v[3],hasta_f:v[4]}});
   var cc=coordCasa();if(cc){b.lat=+(+cc.la).toFixed(3);b.lon=+(+cc.lo).toFixed(3)}
+  // 2.14.0: el sitio donde está la persona, si lo ha pedido (el pueblo y su punto redondeado, nunca la posición del móvil).
+  var aqp=aqPush();if(aqp)b.actual=aqp;
   var viejo=ls("cg_push_ant");if(viejo)b.anterior=viejo;
   var firma=JSON.stringify(b);if(firma===ls("cg_push_env"))return;
   b.v=VERSION;ls("cg_push_env",firma);   // se marca al salir; si falla, se desmarca y se reintenta en el siguiente arranque
@@ -1166,9 +1205,10 @@ function pushSincronizar(){
 // La persona ha tocado un aviso: a su pueblo de casa y a la pestaña que toque.
 window.cgAbrirAviso=function(p){
   p=p||{};if(typeof p.av==="string")try{p.av=JSON.parse(p.av)}catch(e){p.av={}}
-  medir("aviso","abierto_"+(/^(manana|aemet|prueba|niebla)$/.test(p.tipo||"")?p.tipo:/^p_/.test(p.tipo||"")?"propio":"otro"));
+  medir("aviso","abierto_"+(/^(manana|aemet|prueba|niebla)$/.test(p.tipo||"")?p.tipo:/^p_/.test(p.tipo||"")?"propio":/^a_/.test(p.tipo||"")?"sitio":"otro"));
   if(p.id)fetch(PUSHAPI+"abierto",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({id:String(p.id),token:ls("cg_push_tok")||""})}).catch(function(){});
   if(ST.eligiendo){ST.eligiendo=false;ST.msg=""}
+  if(p.sitio&&aqAbrir())return;   // 2.14.0: aviso del sitio donde está
   if(ST.casa&&ST.ine){var cs=ST.casa;ST.vis=2;elegir(cs.m,"recordado",cs.p,cs.d)}
   if(p.pestana==="aviso"){avAbrir(p.sub||p.tipo||"",p.av||{});return}
   if(p.pestana==="niebla"){ST.tab="hoy";ST.det="niebla_cerca";medir("detalle","niebla_cerca");pintar();window.scrollTo(0,0);return}   // 2.12.0
@@ -1193,8 +1233,8 @@ function avFechaTemp(n){var d=new Date(Date.UTC(2001,6,1)+n*864e5);return avDiaM
 function avMediana(a){a=a.slice().sort(function(x,y){return x-y});var n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):null}
 function detalleAvHelada(){
   var a=(ST.avd&&ST.avd.av)||{},pc=ST.ine.slice(0,2),pn=ST.pue&&(ST.pue.e||ST.pue.ine!==ST.ine)?ST.pue.n:((ST.d&&ST.d.nombre)||ST.nom||"");
-  pideJ("pr"+pc,PROPJ+pc+".json",30*6e4);pideJ("pp"+pc,PROPJ+"primeras/"+pc+".json",6*36e5);
-  var d=dj("pr"+pc),pp=dj("pp"+pc),e=a.e||(d&&d.m&&d.m[ST.ine]&&d.m[ST.ine].e)||"",est=d&&d.est&&d.est[e],ser=pp&&pp.est&&pp.est[e];
+  pideJ("pj"+pc,PROPJ+pc+".json",30*6e4);pideJ("pp"+pc,PROPJ+"primeras/"+pc+".json",6*36e5);
+  var d=dj("pj"+pc),pp=dj("pp"+pc),e=a.e||(d&&d.m&&d.m[ST.ine]&&d.m[ST.ine].e)||"",est=d&&d.est&&d.est[e],ser=pp&&pp.est&&pp.est[e];
   var f=a.f||"",h='<button type="button" class="lk" data-a="atras">‹ Volver</button>'+cabecera("Aviso para "+(!f||difDias(hoyISO(),f)===1?"esta noche":"la noche del "+avDiaMes(f)),esc(pn));
   var frase="";
   if(est&&est.ph&&!a.nu&&f){
@@ -1284,6 +1324,7 @@ window.cgAtras=function(){
 function irA(t){
   if(t===ST.tab){window.scrollTo(0,0);return}
   ST.tab=t;ST.det=null;ST.nd=null;medir("pestana",t);
+  if(t==="hoy")setTimeout(function(){aqMirar(false)},0);   // 2.14.0
   if(t==="tu"){var c=ST.cmp.c;for(var k in c)if(!c[k].d||Date.now()-c[k].t>18e5)delete c[k]}   // datos viejos o fallidos: se piden de nuevo
   pintar();window.scrollTo(0,0);
 }
@@ -1373,7 +1414,7 @@ function tu(){
     '<li><b>Nieve y otros bloques:</b> la fuente aparece al pie de cada uno.</li>'+
     '<li><b>Municipios y pedanías:</b> Nomenclátor Geográfico, © Instituto Geográfico Nacional / CNIG.</li>'+
     '<li><b>Elaboración:</b> calentamientoglobal.es.</li></ul></div>';
-  h+='<div class="c"><div class="k">La app</div><div class="s">Versión <b>'+esc(VERSION)+'</b>. Contamos aperturas y secciones de forma agregada, sin identificadores personales. Si activas un aviso, guardamos el identificador de avisos de este móvil y tu pueblo, solo para enviártelo.</div><a href="#" data-web="/privacidad-app/">Política de privacidad</a></div>';
+  h+='<div class="c"><div class="k">La app</div><div class="s">Versión <b>'+esc(VERSION)+'</b>. Contamos aperturas y secciones de forma agregada, sin identificadores personales. Si activas un aviso, guardamos el identificador de avisos de este móvil y tu pueblo, solo para enviártelo. Si enciendes «Donde esté», también el pueblo en el que estás mientras estés fuera, nunca tu posición.</div><a href="#" data-web="/privacidad-app/">Política de privacidad</a></div>';
   return h;
 }
 // ---- datos bajo demanda (caché en memoria) ----
@@ -1577,7 +1618,13 @@ var NB_KM=30;
 // Coordenadas del pueblo de casa (el guardado), no la ubicación del móvil.
 function coordCasa(){
   var ine=ls("cg_ine")||"",pi=ls("cg_pue")||ine,n=ls("cg_puen")||"",i;
-  if(ls("cg_pue_e")==="1"){for(i=0;i<PE.length;i++)if(PE[i].ine===pi&&PE[i].n===n)return PE[i]}
+  if(ls("cg_pue_e")==="1"){
+    // 2.14.0: antes, si la lista de pedanías aún no estaba cargada (pasa al arrancar), devolvía el punto del municipio.
+    var k=pi+"|"+n,g=null;try{g=JSON.parse(ls("cg_pue_xy")||"null")}catch(e){}
+    if(g&&g.k===k&&isFinite(g.la)&&isFinite(g.lo))return{ine:pi,n:n,la:g.la,lo:g.lo,e:1};
+    while(PEn<PEL.length||!PEL.length){var a0=PEn;pedaniasSigue();if(PEn===a0)break}
+    for(i=0;i<PE.length;i++)if(PE[i].ine===pi&&PE[i].n===n){ls("cg_pue_xy",JSON.stringify({k:k,la:PE[i].la,lo:PE[i].lo}));return PE[i]}
+  }
   return PI[pi]||PI[ine]||null;
 }
 // El bloque dentro de «Avisos»: el interruptor (el horario, si se quiere, va debajo como en los demás avisos).
@@ -2479,14 +2526,14 @@ function pintar(){
   else if(ST.det)h=detalle();
   else{
     var d=ST.d,dn=(d&&d.nombre)||ST.nom||"",otro=!!(ST.pue&&(ST.pue.e||ST.pue.ine!==ST.ine)),nom=otro?ST.pue.n:dn;
-    h='<div class="barra"><div><div class="pueblo">'+esc(nom)+'</div>'+(otro?(nucOk()?'<div class="datosde" style="color:var(--tinta2);font-weight:500">Estimación'+(nuc().prov?' provisional':'')+' · <button type="button" data-det="nucleo" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">cómo se calcula</button></div>':'<div class="datosde">Datos de '+esc(dn)+', a '+kmTxt(ST.dist)+'</div>'):'')+'<div class="fecha">'+esc(fechaLarga(d&&d.fecha_local?d.fecha_local:hoyISO()))+'</div></div><div style="display:flex;gap:8px;flex:none"><button type="button" class="btn rd" data-t="tu" aria-label="Mis pueblos, comparar y fuentes">'+ICO_TU+'</button><button type="button" class="btn" data-a="cambiar">Cambiar</button></div></div>';
+    h='<div class="barra"><div><div class="pueblo">'+esc(nom)+'</div>'+aqCabecera()+(otro?(nucOk()?'<div class="datosde" style="color:var(--tinta2);font-weight:500">Estimación'+(nuc().prov?' provisional':'')+' · <button type="button" data-det="nucleo" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">cómo se calcula</button></div>':'<div class="datosde">Datos de '+esc(dn)+', a '+kmTxt(ST.dist)+'</div>'):'')+'<div class="fecha">'+esc(fechaLarga(d&&d.fecha_local?d.fecha_local:hoyISO()))+'</div></div><div'+(aqEnSitio()?' class="aqb"':'')+' style="display:flex;gap:8px;flex:none"><button type="button" class="btn rd" data-t="tu" aria-label="Mis pueblos, comparar y fuentes">'+ICO_TU+'</button>'+(aqEnSitio()?'<button type="button" class="btn" data-a="casa">Mi pueblo</button>':'<button type="button" class="btn" data-a="cambiar">Cambiar</button>')+'</div></div>';
     if(ST.cargando&&!d)h+='<div class="c" style="margin-top:0"><div class="s" style="margin:0">Cargando los datos de hoy…</div></div>';
     else if(!d)h+='<div class="c" style="margin-top:0"><div class="k">'+esc(ST.fallo||"Sin datos.")+'</div><div style="margin-top:14px"><button type="button" class="btn" data-a="reint">Reintentar</button></div></div>';
-    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+heroe()+(avNovedadSiToca()||nbNovedad())+bloquesAyer()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
+    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+aqTira()+heroe()+(aqEnSitio()?aqContraste()+aqPregunta():(avNovedadSiToca()||nbNovedad()||aqNovedad()))+bloquesAyer()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
   }
   var q=document.getElementById("q"),foco=q&&document.activeElement===q,val=q?q.value:"";
   app.setAttribute("data-vista",(!ST.ine||ST.eligiendo)?"":(ST.tab==="hoy"?(ST.det?"detalle":"hoy"):ST.tab));   // la usa el CSS de pantalla ancha
-  app.innerHTML=((ST.casa&&ST.ine&&!ST.eligiendo)?'<button type="button" class="volver" data-a="casa">'+ICO_ATRAS+'<span>Volver a '+esc(ST.casa.p?ST.casa.p.n:ST.casa.m.n)+'</span></button>':"")+h+((ST.ine&&!ST.eligiendo)?barraTabs():"");
+  app.innerHTML=((ST.casa&&ST.ine&&!ST.eligiendo&&!(ST.tab==="hoy"&&!ST.det&&aqEnSitio()))?'<button type="button" class="volver" data-a="casa">'+ICO_ATRAS+'<span>Volver a '+esc(ST.casa.p?ST.casa.p.n:ST.casa.m.n)+'</span></button>':"")+h+((ST.ine&&!ST.eligiendo)?barraTabs():"");
   if(foco){var q2=document.getElementById("q");if(q2){q2.value=val;q2.focus()}}
 }
 document.addEventListener("click",function(ev){
@@ -2580,8 +2627,269 @@ function ptrFin(){if(!PT)return;var d=PT.d,on=PT.on;PT=null;if(!on)return;if(d>=
 document.addEventListener("touchend",ptrFin,{passive:true});
 document.addEventListener("touchcancel",ptrFin,{passive:true});
 document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible")aqMirar(false);   // 2.14.0
   if(document.visibilityState==="visible"&&ST.ine&&(!ST.d||Date.now()-new Date(ST.d.generado).getTime()>30*60*1000))cargarDatos();
 });
+// ---------- 2.14.0: «La app te sigue»: el tiempo y los avisos del sitio donde estás ----------
+// Apagado por defecto. Con «Preguntarme en otro sitio» encendido, la app mira la ubicación al abrirse (como mucho
+// cada AQ_MIN minutos). A más de AQ_KM km de tu pueblo te enseña ese sitio como una visita, frente a tu pueblo, y
+// te ofrece recibir allí los avisos que ya tienes encendidos (el servidor: cg-app-nativa-avisos 1.8.0, sigue.php).
+// La posición del móvil no sale de él ni se guarda: al servidor va el pueblo (municipio, nombre y su punto, a un kilómetro).
+var AQ_KM=25,AQ_CERCA=10,AQ_MIN=30,AQ_NO_DIAS=30,AQ_HORAS=72;
+var ICO_PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>';
+function aqOn(){return ls("cg_aq")==="1"}
+function aqManOn(){return ls("cg_aq_man")!=="0"}
+function aqJ(k){try{return JSON.parse(ls(k)||"null")}catch(e){return null}}
+function aqClave(p){return p?p.ine+"|"+p.n:""}
+function aqCasaK(){var c=casaAv();return c.pi+"|"+c.n}
+function aqPuede(){return aqOn()&&puedeAvisos()&&!!ls("cg_ine")}
+// El sitio que se está siguiendo (la persona dijo «Sí, avísame aquí»). Se olvida solo a las AQ_HORAS horas de la
+// última vez que la app lo vio allí, o si ha cambiado el pueblo de casa.
+function aqAct(){
+  var a=aqJ("cg_aq_act");if(!a||!a.m||!a.p)return null;
+  if(Date.now()-(a.u||0)>AQ_HORAS*36e5||(a.c&&a.c!==aqCasaK())){ls("cg_aq_act",null);return null}
+  return a;
+}
+// Lo último que se sabe de dónde está el móvil (solo en memoria y en este móvil): {est:"aqui"|"casa"|"lejos"|"error", …}.
+function aqQ(){var q=ST.aq;if(q&&q.c&&q.c!==aqCasaK()){ST.aq=null;ls("cg_aq_t",null);ls("cg_aq_ult",null);return null}return q||null}
+function aqDe(a){return{est:"aqui",p:{ine:a.p.ine,n:a.p.n,e:a.p.e?1:0,la:a.la,lo:a.lo},m:a.m,d:a.d||0,km:a.km||0,c:a.c||aqCasaK()}}
+function aqNoMap(){var o=aqJ("cg_aq_no")||{},k,c=0;for(k in o)if(Date.now()-o[k]>AQ_NO_DIAS*864e5){delete o[k];c=1}if(c)ls("cg_aq_no",JSON.stringify(o));return o}
+function aqNoPon(p){var o=aqNoMap();o[aqClave(p)]=Date.now();ls("cg_aq_no",JSON.stringify(o))}
+function aqNoEs(p){return!!aqNoMap()[aqClave(p)]}
+function aqNoQuita(p){var o=aqNoMap();delete o[aqClave(p)];ls("cg_aq_no",JSON.stringify(o))}
+function aqGuardar(t0){var q=ST.aq;ls("cg_aq_act",JSON.stringify({m:q.m,p:{ine:q.p.ine,n:q.p.n,e:q.p.e?1:0},d:q.d,la:q.p.la,lo:q.p.lo,km:q.km,c:aqCasaK(),t:t0||Date.now(),u:Date.now()}))}
+function aqFin(mot){ls("cg_aq_act",null);medir("sigue","fin_"+mot);pushSincronizar()}
+// Lo que va al servidor en «actual». null: esta persona nunca ha usado «Donde esté» y no se manda nada nuevo.
+function aqPush(){
+  if(ls("cg_aq")==null&&!ls("cg_aq_act"))return null;
+  var a=aqOn()?aqAct():null,man=aqManOn()?1:0;
+  if(!a)return{man:man};   // sin sitio: el servidor borra el que tuviera
+  // d: tramo de 6 horas de la última vez que la app lo vio allí; al cambiar, se vuelve a enviar y el servidor renueva la caducidad.
+  // El punto del pueblo va redondeado a dos decimales (un kilómetro, más o menos): de sobra para la niebla a 30 km.
+  return{ine:a.m.ine,pi:a.p.ine,nom:a.p.n,lat:+(+a.la).toFixed(2),lon:+(+a.lo).toFixed(2),man:man,d:Math.floor((a.u||0)/216e5)};
+}
+// ---- dónde está el móvil ----
+// El pueblo más cercano a un punto (municipios y pedanías), a 40 km como mucho: la misma regla que «Usar mi ubicación».
+function aqCercano(lat,lon){
+  var best=null,bd=1e9,i,d;
+  for(i=0;i<PU.length;i++){d=km(lat,lon,PU[i].la,PU[i].lo);if(d<bd){bd=d;best=PU[i]}}
+  while(PEn<PEL.length||!PEL.length){var antes=PEn;pedaniasSigue();if(PEn===antes)break}
+  for(i=0;i<PE.length;i++){d=km(lat,lon,PE[i].la,PE[i].lo);if(d<bd-0.3){bd=d;best=PE[i]}}
+  return best&&bd<=40?best:null;
+}
+// El municipio con datos de un pueblo y los km entre ambos, con las mismas reglas que elegirPueblo(). cb(null) si no hay ninguno a 40 km.
+function aqResuelve(p,cb){
+  cargarMapa(function(mp){
+    var i;
+    if(!p.e)for(i=0;i<mp.length;i++)if(mp[i].ine===p.ine)return cb({ine:mp[i].ine,n:mp[i].n},0);
+    nucPide(p.ine.slice(0,2),function(j){
+      var x=j&&j.n&&j.n[nucClave(p)],b=null;
+      if(x)for(i=0;i<mp.length;i++)if(mp[i].ine===x[0]){b=mp[i];break}
+      if(b){var q=PI[b.ine]||{la:b.la,lo:b.lo};return cb({ine:b.ine,n:b.n},km(p.la,p.lo,q.la,q.lo))}
+      vecinoConDatos(p,function(b2,d2){cb(b2&&d2<=40?{ine:b2.ine,n:b2.n}:null,d2||0)});
+    });
+  });
+}
+// Pide la ubicación sin cambiar nada en pantalla. Solo si la persona lo ha encendido; como mucho cada AQ_MIN minutos
+// y solo desde la portada (a quien está en otra pantalla no se le cambia de sitio).
+function aqMirar(forzar){
+  if(!aqPuede()||ST.eligiendo)return;
+  if(!forzar){
+    if(Date.now()-(+ls("cg_aq_t")||0)<AQ_MIN*6e4)return;
+    if(ST.tab!=="hoy"||ST.det||(ST.casa&&!aqEnSitio()))return;
+  }
+  ST.aqB=1;if(!nativo({t:"ubicacion"}))ST.aqB=0;
+}
+// La respuesta del móvil. Una respuesta a esta consulta nunca cambia el pueblo de casa: solo lo hace «Usar mi
+// ubicación» (pedirUbicacion marca ST.aqX), y solo si la respuesta llega en el minuto siguiente a pedirla.
+var aqUbi0=window.cgUbicacion,aqErr0=window.cgUbicacionError;
+function aqPedida(){return!!ST.aqX&&Date.now()-ST.aqX<6e4}
+window.cgUbicacion=function(lat,lon){
+  if(ST.aqB&&!aqPedida()){ST.aqB=0;aqPosicion(+lat,+lon);return}
+  ST.aqB=0;ST.aqX=0;aqUbi0(lat,lon);
+};
+window.cgUbicacionError=function(){
+  if(ST.aqB&&!aqPedida()){ST.aqB=0;ls("cg_aq_t",String(Date.now()));ST.aq={est:"error"};medirUna("sigue","error");pintar();return}
+  ST.aqB=0;ST.aqX=0;aqErr0();
+};
+function aqPosicion(lat,lon){
+  if(!aqPuede())return;   // lo ha apagado mientras llegaba la respuesta
+  ls("cg_aq_t",String(Date.now()));
+  var cc=coordCasa();if(!cc||!isFinite(lat)||!isFinite(lon))return;
+  var d=km(lat,lon,cc.la,cc.lo),act=aqAct(),ck=aqCasaK(),p=d<=AQ_KM?null:aqCercano(lat,lon);
+  if(d<=AQ_KM||(p&&aqClave(p)===ck)){   // en su pueblo: se acaba el seguimiento y, si estaba viendo el otro sitio, vuelve a casa
+    var estaba=aqEnSitio();
+    ST.aq={est:"casa",c:ck};ls("cg_aq_ult",null);
+    if(act)aqFin("vuelta");
+    if(estaba&&ST.casa){var cs=ST.casa;ST.vis=2;elegir(cs.m,"recordado",cs.p,cs.d);return}
+    return pintar();
+  }
+  if(!p){ST.aq={est:"lejos",c:ck};ls("cg_aq_ult",null);return pintar()}
+  if(act&&km(p.la,p.lo,act.la,act.lo)<=AQ_CERCA){   // sigue en el sitio que ya se seguía (o pegado a él): se renueva
+    act.u=Date.now();act.km=Math.round(d);ls("cg_aq_act",JSON.stringify(act));
+    ST.aq=aqDe(act);aqUlt();pushSincronizar();return aqEnsena();
+  }
+  aqResuelve(p,function(m,dm){
+    if(!aqPuede()||aqCasaK()!==ck)return;   // apagado, o ha cambiado de pueblo de casa, mientras se resolvía
+    if(!m){ST.aq={est:"lejos",c:ck};ls("cg_aq_ult",null);return pintar()}
+    var antes=aqQ(),nuevo=!antes||antes.est!=="aqui"||aqClave(antes.p)!==aqClave(p);
+    ST.aq={est:"aqui",p:{ine:p.ine,n:p.n,e:p.e?1:0,la:p.la,lo:p.lo},m:m,d:dm,km:Math.round(d),c:ck};aqUlt();
+    if(nuevo)medir("sigue","detecta");
+    if(act){   // otro sitio en el mismo viaje: el seguimiento se muda, salvo que allí dijera que no
+      if(aqNoEs(p))aqFin("no");else{aqGuardar(act.t);medir("sigue","mueve");pushSincronizar()}
+    }
+    aqEnsena();
+  });
+}
+function aqUlt(){var q=ST.aq;ls("cg_aq_ult",JSON.stringify({p:q.p,m:q.m,d:q.d,km:q.km,c:q.c,t:Date.now()}))}
+// ¿Lo que hay en pantalla es el sitio donde está el móvil, como visita?
+function aqEnSitio(){var q=aqQ();return!!(q&&q.est==="aqui"&&q.m&&ST.casa&&ST.pue&&ST.ine===q.m.ine&&ST.pue.ine===q.p.ine&&ST.pue.n===q.p.n)}
+// Enseña el sitio si la persona está en la portada de su pueblo; si no, lo verá en «Tú» o al volver a Hoy.
+function aqEnsena(){
+  var q=aqQ();
+  if(!q||q.est!=="aqui"||aqEnSitio()||ST.aqCasa||ST.eligiendo||ST.tab!=="hoy"||ST.det||ST.casa)return pintar();
+  aqVer();
+}
+function aqVer(){
+  var q=aqQ();if(!q||q.est!=="aqui"||!q.m)return;
+  if(ST.casa&&!aqEnSitio()){var cs=ST.casa;ST.vis=2;elegir(cs.m,"recordado",cs.p,cs.d)}   // de visita en otro pueblo: primero a casa
+  ST.aqCasa=0;ST.eligiendo=false;
+  if(ST.tab!=="hoy"){ST.tab="hoy";medir("pestana","hoy")}
+  if(aqEnSitio()){ST.det=null;pintar();window.scrollTo(0,0);return}
+  ST.vis=1;elegir(q.m,"sigue",{ine:q.p.ine,n:q.p.n,e:q.p.e?1:0},q.d);
+}
+// Al arrancar: si hace poco que se vio fuera, se enseña ese sitio; y se vuelve a mirar si ya toca.
+function aqArranque(){
+  if(!aqPuede())return;
+  var u=aqJ("cg_aq_ult"),a=aqAct();
+  if(u&&u.p&&u.m&&u.c===aqCasaK()&&Date.now()-(u.t||0)<AQ_MIN*6e4){ST.aq={est:"aqui",p:u.p,m:u.m,d:u.d||0,km:u.km||0,c:u.c};aqVer()}
+  else if(a)ST.aq=aqDe(a);   // mientras se comprueba, vale lo último sabido: se ofrece verlo, sin cambiar de pantalla
+  aqMirar(false);
+}
+// Al tocar un aviso «donde estás»: se abre ese sitio, no el pueblo de casa. false si ya no se sigue ninguno.
+function aqAbrir(){
+  var a=aqAct();if(!a||!aqOn())return false;
+  ST.aq=aqDe(a);ST.det=null;aqVer();
+  return true;
+}
+// ---- en pantalla ----
+function aqCabecera(){var q=aqQ();return aqEnSitio()?'<div class="aqaqui">'+ICO_PIN+'<span>Estás aquí · a '+kmTxt(q.km)+' de casa</span></div>':''}
+function aqG(v){return(v<0?"−":"")+Math.abs(v)+"°"}
+// El pueblo de casa, como contexto para calcular sus cifras con las mismas funciones que su portada.
+function aqLugarCasa(){
+  var c=casaAv();if(!c.ine)return null;
+  pideJ("aqd"+c.ine,DATOS+c.ine+".json",10*6e4);
+  var d=dj("aqd"+c.ine);
+  if(!d)try{d=JSON.parse(ls("cg_dat_"+c.ine)||"null")}catch(e){d=null}
+  if(!d)return null;
+  return{ine:c.ine,nom:ls("cg_nom")||"",pue:{ine:c.pi,n:c.n,e:ls("cg_pue_e")==="1"?1:0},d:d,dist:parseFloat(ls("cg_dist"))||0};
+}
+function aqCon(L,fn){
+  var g=[ST.ine,ST.nom,ST.pue,ST.d,ST.dist,ST.nucT];
+  ST.ine=L.ine;ST.nom=L.nom;ST.pue=L.pue;ST.d=L.d;ST.dist=L.dist;ST.nucT=null;
+  try{return fn()}catch(e){return null}finally{ST.ine=g[0];ST.nom=g[1];ST.pue=g[2];ST.d=g[3];ST.dist=g[4];ST.nucT=g[5]}
+}
+// Las cifras del sitio que hay en ST: ahora, hoy y mañana. Solo con la ficha de hoy; lo que falte, null.
+function aqValores(){
+  var d=ST.d,hoy=hoyISO();if(!d||d.fecha_local!==hoy)return null;
+  var t=modulo("temperatura"),p=bloque(t,"prevision_hoy"),pd=bloque(t,"prevision_dias"),man=sumaDias(hoy,1),dm=null,i,A=ahoraT(),
+      n=function(v){return typeof v==="number"?v:null};
+  if(pd&&pd.dias)for(i=0;i<pd.dias.length;i++)if(pd.dias[i].fecha===man)dm=pd.dias[i];
+  return{ah:A?n(A.v):null,tnh:p?n(p.tn):null,txh:p?n(p.tx):null,nxh:p?n(p.nx):null,tnm:dm?n(dm.tn):null,txm:dm?n(dm.tx):null,est:!!nucOk()};
+}
+function aqContraste(){
+  var c=casaAv(),L=aqLugarCasa(),a=aqValores(),b=L?aqCon(L,aqValores):null;
+  if(!a||!b)return"";
+  var R=function(v){return v==null?null:Math.round(v)},mad=new Date().getHours()<7,no=mad?["Esta madrugada",R(a.tnh),R(b.tnh)]:["Esta noche",R(a.tnm),R(b.tnm)],
+      f="",big=null,cap="",nomC=esc(c.n||"tu pueblo"),nomA=esc((ST.pue&&ST.pue.n)||ST.nom||"Aquí");
+  function fila(et,x,y,fx,fy){f+='<div class="aqf"><div>'+et+'</div><div'+(fx?' class="fr"':'')+'>'+aqG(x)+'</div><div'+(fy?' class="fr"':'')+'>'+aqG(y)+'</div></div>'}
+  if(a.ah!=null&&b.ah!=null){fila("Ahora",R(a.ah),R(b.ah));big=R(a.ah)-R(b.ah);cap="que en "+nomC+" ahora mismo"}
+  if(no[1]!=null&&no[2]!=null){
+    var ha=no[1]<=0,hb=no[2]<=0;
+    fila(no[0]+(ha&&hb?' <span class="fr">· hiela en los dos</span>':ha?' <span class="fr">· aquí hiela</span>':hb?' <span class="fr">· en tu pueblo hiela</span>':''),no[1],no[2],ha,hb);
+  }
+  if(a.txm!=null&&b.txm!=null){fila("Máxima de mañana",R(a.txm),R(b.txm));if(big==null){big=R(a.txm)-R(b.txm);cap="de máxima mañana que en "+nomC}}
+  if(!f||big==null)return"";
+  var fr="",ma=function(v){return v<0?"más baja":"más alta"};
+  if(a.nxh!=null&&b.nxh!=null&&a.txh!=null&&b.txh!=null){
+    var nd=Math.round((a.nxh-b.nxh)*10)/10,td=Math.round((a.txh-b.txh)*10)/10;
+    if(Math.abs(nd)<1)fr='<b>Lo normal en esta fecha es que la máxima sea parecida en los dos sitios.</b> '+(Math.abs(td)<1?'Hoy también.':'Hoy, aquí es '+nc(Math.abs(td))+'° '+ma(td)+'.');
+    else fr='<b>Lo normal en esta fecha es que aquí la máxima sea '+nc(Math.abs(nd))+'° '+ma(nd)+'</b> que en tu pueblo. '+(Math.abs(td)<1?'Hoy son casi iguales.':(td<0)===(nd<0)?'Hoy, '+nc(Math.abs(td))+'° '+ma(td)+'.':'Hoy es al revés: '+nc(Math.abs(td))+'° '+ma(td)+' aquí.');
+  }
+  var p0=ls("cg_aqc_p");if(!p0){p0=hoyISO();ls("cg_aqc_p",p0)}
+  return'<div class="c aqc"><div class="aqcab"><div class="k">Aquí, frente a tu pueblo</div>'+(difDias(p0,hoyISO())<14?'<span class="tvnuevo">Nuevo</span>':'')+'</div>'+
+    '<div class="aqdif"><b style="color:'+(big<0?"#8cc4ff":big>0?"#ffb38a":"#fff")+'">'+(big===0?"Igual":(big>0?"+":"−")+Math.abs(big)+"°")+'</b><span>'+cap+'</span></div>'+
+    '<div class="aqtab"><div class="aqf cab"><div></div><div>'+nomA+'</div><div>Tu pueblo</div></div>'+f+'</div>'+
+    (fr?'<p>'+fr+'</p>':'')+
+    '<div class="fuente">Previsión y normales de AEMET'+((a.est||b.est)?'; donde el pueblo no tiene datos propios, nuestra estimación':'')+'. «Ahora»: lo último medido o, si falta, lo previsto para esta hora.</div></div>';
+}
+function aqPregunta(){
+  var q=aqQ(),act=aqAct();if(!q||q.est!=="aqui")return"";
+  var nom=esc(q.p.n);
+  if(act&&aqClave(act.p)===aqClave(q.p))return'<div class="c aqest"><div class="aqt">Te aviso también de '+nom+'</div><div class="s">Mientras estés aquí te llegan también de '+nom+' los avisos que tienes encendidos. Los de '+esc(casaAv().n||"tu pueblo")+' siguen llegando igual.</div><button type="button" class="lk" data-aq="dejar">Dejar de seguirme aquí</button></div>';
+  if(!puedeAvisos()||PUSH.permiso==="denegado"||!avAlguno()||aqNoEs(q.p))return"";
+  return'<div class="c aqpre"><div class="aqt">¿Te aviso aquí mientras estés?</div><div class="s">Los avisos que tienes encendidos, también de '+nom+'. Tu pueblo sigue recibiendo los suyos.</div>'+
+    '<div class="aqbot"><button type="button" class="btn pri" data-aq="si">Sí, avísame aquí</button><button type="button" class="btn" data-aq="no">Ahora no</button></div></div>';
+}
+// En la portada del pueblo de casa, cuando el móvil está en otro sitio: una tira para verlo.
+function aqTira(){
+  var q=aqQ();if(!q||q.est!=="aqui"||ST.casa||!aqOn())return"";
+  return'<div class="c aqtira"><div><b>Estás cerca de '+esc(q.p.n)+'</b><small>A '+kmTxt(q.km)+' de '+esc(casaAv().n||"tu pueblo")+'</small></div><button type="button" class="btn" data-aq="ver">Ver aquí</button></div>';
+}
+// La novedad en Hoy: una vez, como mucho siete días, nunca a la vez que otra, y solo a quien no lo ha tocado aún.
+function aqNovedad(){
+  if(!puedeAvisos()||!ST.ine||ST.casa||ls("cg_aq")!=null||ls("cg_aqn_v"))return"";
+  var a=aqJ("cg_aqn")||{};if(a.f)return"";if(a.p&&difDias(a.p,hoyISO())>=7)return"";
+  if(!a.p){a.p=hoyISO();ls("cg_aqn",JSON.stringify(a))}
+  medirUna("novedad","sigue_ver");
+  var pn=ls("cg_puen")||ls("cg_nom")||"tu pueblo";
+  return'<div class="c tvnov"><div class="tvcab"><span class="tvnuevo">Nuevo</span><button type="button" class="tvx" data-aqn="cerrar" aria-label="Cerrar este aviso">×</button></div>'+
+    '<div class="k" style="margin-top:6px">La app te sigue: el tiempo de donde estés, frente al de '+esc(pn)+'</div>'+
+    '<div class="s">Si abres la app lejos de casa, te enseño el tiempo de ese sitio comparado con el de tu pueblo y, si quieres, te mando allí tus avisos. Está apagado: lo enciendes tú.</div>'+
+    '<button type="button" class="btn tvbtn" style="width:auto;background:#ffb38a;border-color:transparent;color:#1b0a03" data-aqn="seguir">Ver cómo funciona</button></div>';
+}
+// El bloque dentro de «Avisos», en «Tú».
+function aqAjustes(nom,app,sin){
+  var on=aqOn(),act=on?aqAct():null,q=aqQ(),dis=(sin||!app)?" disabled":"",h;
+  function sw(k,v,t,d){return'<button type="button" class="avf" role="switch" data-aq="'+k+'" aria-checked="'+(v?"true":"false")+'"'+dis+'><span class="avt"><b>'+t+'</b><small>'+d+'</small></span><span class="sw" aria-hidden="true"></span></button>'}
+  h='<div class="avg" id="avisos-aq"><span>Donde esté</span>'+(ls("cg_aqn_v")?'':'<span class="tvnuevo">Nuevo</span>')+'</div>';
+  if(act)h+='<div class="aqcaja"><b>Ahora te sigo en '+esc(act.p.n)+'</b><small>Desde '+esc(horaDia(new Date(act.t||Date.now()).toISOString()))+'. Dejo de hacerlo cuando vuelvas a '+nom+', o si pasas 3 días sin abrir la app allí.</small><button type="button" class="btn" data-aq="dejar">Dejar de seguirme allí</button></div>';
+  h+=sw("pre",on,"Preguntarme en otro sitio","Al abrir la app a más de "+AQ_KM+" km de "+nom+" te enseño el tiempo de donde estás frente al de tu pueblo y te ofrezco recibir allí tus avisos.");
+  if(on){
+    h+=sw("man",aqManOn(),"El de la mañana, donde esté","Si estás fuera, el aviso de la mañana habla del sitio donde estás y de tu pueblo.");
+    if(ST.aqB)h+='<div class="aqcomp">Mirando dónde estás…</div>';
+    else if(q&&q.est==="error")h+='<div class="aviso">No he podido saber dónde estás. Comprueba en los ajustes del móvil que la app tiene permiso de ubicación «Al usar la app».</div><div style="margin-top:12px"><button type="button" class="btn" data-a="ajustes">Abrir Ajustes</button></div>';
+    else if(q&&q.est==="casa")h+='<div class="aqcomp">Comprobado '+esc(aqHace())+': estás en tu pueblo.</div>';
+    else if(q&&q.est==="lejos")h+='<div class="aqcomp">Comprobado '+esc(aqHace())+': no encuentro ningún pueblo de España con datos a menos de 40 km de ti.</div>';
+    else if(q&&q.est==="aqui")h+='<div class="aqcomp">Comprobado '+esc(aqHace())+': estás cerca de <b>'+esc(q.p.n)+'</b>, a '+kmTxt(q.km)+' de tu pueblo.</div>'+'<div class="aqbot" style="flex-wrap:wrap">'+(aqEnSitio()?'':'<button type="button" class="btn" data-aq="ver">Ver el tiempo de '+esc(q.p.n)+'</button>')+((!act&&q.m&&avAlguno()&&PUSH.permiso!=="denegado")?'<button type="button" class="btn" data-aq="si">Avisarme también allí</button>':'')+'</div>';
+    h+='<div class="s" style="margin-top:12px">Te siguen los avisos que ya tienes encendidos. Los de '+nom+' siguen llegando igual.</div>';
+  }
+  h+='<div class="aqpriv">Para avisarte allí guardamos el pueblo donde estás, nunca tu posición, y lo borramos cuando vuelves. La app mira la ubicación solo al abrirse; si el móvil te pregunta, elige «Al usar la app».</div>';
+  return h;
+}
+function aqHace(){var t=+ls("cg_aq_t")||0,m=Math.round((Date.now()-t)/6e4);return!t?"":m<2?"ahora":m<60?"hace "+m+" min":"hace "+Math.round(m/60)+" h"}
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-aq],[data-aqn]"):null;if(!b||b.disabled)return;
+  if(b.hasAttribute("data-aqn")){
+    var n=aqJ("cg_aqn")||{};n.f=1;ls("cg_aqn",JSON.stringify(n));
+    if(b.getAttribute("data-aqn")==="cerrar"){medir("novedad","sigue_cerrar");pintar();return}
+    medir("novedad","sigue_seguir");irA("tu");setTimeout(function(){var e=document.getElementById("avisos-aq");if(e)try{e.scrollIntoView({block:"start"})}catch(x){}},60);
+    return;
+  }
+  var a=b.getAttribute("data-aq"),q=aqQ(),act;
+  if(a==="ver"){aqVer();return}
+  if(a==="pre"){
+    var on=!aqOn();ls("cg_aq",on?"1":"0");ls("cg_aqn_v","1");medir("sigue",on?"alta":"baja");ST.aq=null;ST.aqB=0;ls("cg_aq_ult",null);
+    if(on){ls("cg_aq_t",null);pushSincronizar();aqMirar(true)}
+    else if(aqJ("cg_aq_act"))aqFin("apagar");else pushSincronizar();
+  }
+  else if(a==="man"){ls("cg_aq_man",aqManOn()?"0":"1");ls("cg_aqn_v","1");medir("sigue",aqManOn()?"man_on":"man_off");pushSincronizar()}
+  else if(a==="si"){if(q&&q.est==="aqui"&&q.m){aqNoQuita(q.p);aqGuardar();medir("sigue","si");pushSincronizar()}}
+  else if(a==="no"){if(q&&q.est==="aqui"){aqNoPon(q.p);medir("sigue","no")}}
+  else if(a==="dejar"){act=aqAct();if(act){aqNoPon(act.p);aqFin("boton")}}
+  else return;
+  pintar();
+},true);
 ST.ine=ls("cg_ine")||"";ST.nom=ls("cg_nom")||"";ST.met=ls("cg_met")||"";
 if(ST.ine){var pi=ls("cg_pue"),pn=ls("cg_puen");ST.pue=(pi&&pn)?{ine:pi,n:pn,e:ls("cg_pue_e")==="1"?1:0}:{ine:ST.ine,n:ST.nom};ST.dist=parseFloat(ls("cg_dist"))||0}
 if(ST.ine)guardarPueblo();
@@ -2590,6 +2898,7 @@ try{nativo({t:"lista",v:VERSION})}catch(e){}   // avisa a la app de que la inter
 if(puedeAvisos()&&(avOn("man")||avOn("aem")||ls("cg_push_tok")))nativo({t:"push_estado"});   // no pregunta nada: solo informa y renueva el identificador
 medir("abrir",VERSION);medirActivo();
 if(ST.ine){medirUna("muni",ST.ine);medirUna("metodo","recordado");cargarDatos()}
+aqArranque();   // 2.14.0
 </script>
 </body>
 </html>
