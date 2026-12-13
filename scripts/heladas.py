@@ -1096,6 +1096,7 @@ def html_ciudad(x: dict, hub_url: str) -> str:
         f'las cifras. Los datos de todos los inviernos se pueden <a href="https://davidbebow.github.io/temperaturas-mar-espana/heladas/{esc(x["slug"])}.csv">descargar en CSV</a> '
         '(licencia CC BY 4.0, citando a calentamientoglobal.es y a AEMET).</p>'
         f'<p>Sigue con <a href="{hub_url}">las heladas en todas las capitales</a>, '
+        '<a href="/ola-de-frio/">qué es una ola de frío</a>, '
         f'<a href="/el-tiempo/{esc(x["prov_slug"])}/">el tiempo en la provincia de {esc(x["provincia"])}</a>, '
         f'<a href="/cambio-climatico-en-{esc(x["prov_slug"])}/">el cambio climático en {esc(x["provincia"])}</a> o '
         '<a href="/metodologia/">la metodología</a>.</p></div>')
@@ -1342,7 +1343,8 @@ def html_hub(xs: list) -> str:
                'de agosto al 31 de julio. «En un año normal» es la mediana de los inviernos de 1991-92 a 2020-21. Lo de este otoño '
                'se actualiza varias veces al día con los datos validados, la observación horaria y la predicción de AEMET. Datos en '
                '<a href="https://davidbebow.github.io/temperaturas-mar-espana/heladas/index.json">JSON</a> (CC BY 4.0).</p>'
-               '<p>Sigue con <a href="/el-tiempo/">el tiempo en España, municipio a municipio</a>, '
+               '<p>Sigue con <a href="/ola-de-frio/">qué es una ola de frío y cuándo la declara AEMET</a>, '
+               '<a href="/el-tiempo/">el tiempo en España, municipio a municipio</a>, '
                '<a href="/records-de-temperatura/">los récords de temperatura</a> o '
                '<a href="/cambio-climatico-por-provincias/">el cambio climático por provincias</a>.</p></div>')
     out.append("</div>")
