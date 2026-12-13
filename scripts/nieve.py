@@ -3091,7 +3091,7 @@ def html_hub(pxs: list, xs: list) -> str:
                f'<a href="{PAGES}/nieve/puertos.json">carreteras con nieve (JSON)</a> y '
                f'<a href="{PAGES}/nieve/aludes.json">peligro de aludes (JSON)</a> (CC BY 4.0; los niveles de aludes son de AEMET, '
                'que autoriza su reproducción citándola).</p>'
-               '<p>Sigue con <a href="/cota-de-nieve/">qué es la cota de nieve y cómo se calcula</a>, <a href="/heladas/">las heladas en cada ciudad</a>, <a href="/avisos-meteorologicos-activos/">'
+               '<p>Sigue con <a href="/cota-de-nieve/">qué es la cota de nieve y cómo se calcula</a>, <a href="/filomena/">la gran nevada de Filomena</a>, <a href="/heladas/">las heladas en cada ciudad</a>, <a href="/avisos-meteorologicos-activos/">'
                'los avisos meteorológicos</a>, <a href="/el-tiempo/">el tiempo municipio a municipio</a> o '
                '<a href="/metodologia/">la metodología</a>.</p></div>')
     out.append("</div>")
