@@ -317,7 +317,8 @@ def html_prov(r: dict) -> str:
         ln.append(f'<li><a href="{esc(r["embalses"]["pagina"].replace(WEB, ""))}">Embalses de {esc(prov)}</a></li>')
     ln += [f'<li><a href="/nieve/{slug}/">Nieve en {esc(prov)}</a></li>',
            f'<li><a href="/cambio-climatico-en-{slug}/">Cambio climático en {esc(prov)}</a></li>',
-           '<li><a href="/sequia-flash/">Qué es una sequía exprés</a></li>', '<li><a href="/sequia/">Sequía en España</a></li>']
+           '<li><a href="/sequia-flash/">Qué es una sequía exprés</a></li>', '<li><a href="/ano-hidrologico/">Qué es el año hidrológico</a></li>',
+           '<li><a href="/sequia/">Sequía en España</a></li>']
     out.append('<h2>Sigue con…</h2><ul class="cgsq-enl">' + "".join(ln) + "</ul>")
     out.append('<div class="cgsq-metodo">' + PIE + "</div></div>")
     out.append(faq_ld(q))
@@ -587,6 +588,7 @@ def html_hub(idx: dict, nac: dict, rs: dict, pub: set) -> str:
     out.append('<h2>Sigue con…</h2><ul class="cgsq-enl"><li><a href="/lluvias-en-espana/">Lluvias en España</a></li>'
                '<li><a href="/embalses-espana/">Embalses de España</a></li><li><a href="/caudal-rios-espana-mapa/">Caudal de los ríos</a></li>'
                '<li><a href="/nieve/">Nieve en España</a></li><li><a href="/heladas/">Heladas</a></li><li><a href="/sequia-flash/">Qué es una sequía exprés</a></li>'
+               '<li><a href="/ano-hidrologico/">Qué es el año hidrológico</a></li>'
                '<li><a href="/metodologia/">Metodología</a></li></ul>')
     out.append('<div class="cgsq-metodo"><p><b>Datos.</b> Cada provincia tiene su JSON y su CSV en '
                f'<a href="{PAGES}index.json">{PAGES}index.json</a> (CC BY 4.0, citando a calentamientoglobal.es).</p>' + PIE + "</div></div>")
