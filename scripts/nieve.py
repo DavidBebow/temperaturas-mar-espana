@@ -86,7 +86,7 @@ import nieve_puertos  # noqa: E402  (lector de las incidencias de la DGT)
 import nieve_aludes  # noqa: E402  (lector de los boletines de peligro de aludes de AEMET)
 import nieve_finde  # noqa: E402  (¿Subo este fin de semana?: veredicto por perfil de los macizos activados)
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 RAIZ = Path(os.environ.get("CG_RAIZ") or Path(__file__).resolve().parent.parent)
 ARCHIVO = RAIZ / "archivo" / "nieve"
 ERA = ARCHIVO / "era5land"
@@ -2387,7 +2387,7 @@ def html_prov(px: dict) -> str:
         'agosto al 31 de julio, y «un año normal» es la media de 1991-92 a 2020-21. Los últimos días, que ERA5 tarda '
         'una semana en publicar, se completan con el análisis del ECMWF y se dan como provisionales. La superficie nevada '
         'es la del producto diario IMS de la NOAA (4 km), y la previsión, la de los modelos ECMWF, ICON, ARPEGE y GFS, que '
-        'se actualiza dos veces al día; la cota de nieve se estima 300 m por debajo de la isoterma de 0 °C. '
+        'se actualiza dos veces al día; la <a href="/cota-de-nieve/">cota de nieve</a> se estima 300 m por debajo de la isoterma de 0 °C. '
         'Los modelos calculan la nieve a la altitud de su celda, que en la montaña queda por debajo de la cumbre: en la previsión y en los últimos días (desde diciembre de 2026) la estimamos a la altitud del punto, contando como nieve la precipitación de las horas en que el punto queda en la cota de nieve o por encima. Las temporadas '
         f'se pueden <a href="{PAGES}/nieve/{esc(px["slug"])}.csv">descargar en CSV</a> (CC BY 4.0, citando a '
         'calentamientoglobal.es y a Copernicus).</p>'
@@ -3091,7 +3091,7 @@ def html_hub(pxs: list, xs: list) -> str:
                f'<a href="{PAGES}/nieve/puertos.json">carreteras con nieve (JSON)</a> y '
                f'<a href="{PAGES}/nieve/aludes.json">peligro de aludes (JSON)</a> (CC BY 4.0; los niveles de aludes son de AEMET, '
                'que autoriza su reproducción citándola).</p>'
-               '<p>Sigue con <a href="/heladas/">las heladas en cada ciudad</a>, <a href="/avisos-meteorologicos-activos/">'
+               '<p>Sigue con <a href="/cota-de-nieve/">qué es la cota de nieve y cómo se calcula</a>, <a href="/heladas/">las heladas en cada ciudad</a>, <a href="/avisos-meteorologicos-activos/">'
                'los avisos meteorológicos</a>, <a href="/el-tiempo/">el tiempo municipio a municipio</a> o '
                '<a href="/metodologia/">la metodología</a>.</p></div>')
     out.append("</div>")
@@ -3495,7 +3495,7 @@ def html_macizo(m: dict, xs: list, pxs: list) -> str:
     out.append('<div class="cgnv-metodo"><p><b>Cómo se calcula.</b> La nieve caída sale del reanálisis '
                'ERA5 de Copernicus (ECMWF) y el espesor, de ERA5-Land, día a día desde 1971; los últimos días, del análisis del ECMWF. La parte '
                'nevada del macizo es la del producto IMS de la NOAA (4 km) en un radio de unos 16 km alrededor de cada '
-               'punto. La previsión es la mediana de ECMWF, ICON, ARPEGE y GFS; la cota de nieve, 300 m por debajo de la '
+               'punto. La previsión es la mediana de ECMWF, ICON, ARPEGE y GFS; la <a href="/cota-de-nieve/">cota de nieve</a>, 300 m por debajo de la '
                'isoterma de 0 °C. Los modelos calculan la nieve a la altitud de su celda, que en la montaña queda por debajo de la cumbre: en la previsión y en los últimos días (desde diciembre de 2026) la estimamos a la altitud del punto, contando como nieve la precipitación de las horas en que el punto queda en la cota de nieve o por encima. Datos en <a href="' + PAGES + '/nieve/fichas.json">JSON</a> (CC BY 4.0).</p>'
                + metodo_fd + '<p>Sigue con <a href="/nieve/">la nieve en toda España</a>' + "".join(
                    f', <a href="/nieve/{esc(sl)}/">la nieve en {esc(pr)}</a>' for sl, pr in provs) + ' o '
