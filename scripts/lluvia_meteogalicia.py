@@ -40,7 +40,9 @@ DIA
   por eso esta serie no se mezcla nunca con la de AEMET.
 
 ENTORNO
-  AEMET_API_KEY   solo para el inventario de estaciones AEMET (una vez al mes)
+  AEMET_API_KEY   solo para el inventario de estaciones AEMET (una vez al mes).
+                  En el workflow va la clave AEMET_API_KEY_PREDICCION: la otra
+                  respondio 401 el 14-12-2026.
   CG_DOCS         carpeta docs (por defecto docs)
   CG_ARCHIVO      carpeta archivo (por defecto archivo)
   MG_MAX_LLAMADAS tope de llamadas de relleno historico por pasada (25)
@@ -56,7 +58,7 @@ import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 BASE_MG = "https://servizos.meteogalicia.gal/mgrss/observacion/"
 BASE_AEMET = "https://opendata.aemet.es/opendata/api"
@@ -274,7 +276,12 @@ def asignar(fichas, mg, aemet_coord, lluvias):
         if id_a and id_a in aemet_coord:
             la, lo = aemet_coord[id_a]
             km_a = km_entre(f["lat"], f["lon"], la, lo)
-        usa = km_mg <= KM_MAX and (km_a is None or km_mg <= km_a - MEJORA_MIN_KM)
+        # Sin coordenadas del pluviometro AEMET no se puede comparar: se queda con
+        # AEMET. Solo pasa directamente a MeteoGalicia si la ficha no tiene AEMET.
+        if km_a is not None:
+            usa = km_mg <= KM_MAX and km_mg <= km_a - MEJORA_MIN_KM
+        else:
+            usa = km_mg <= KM_MAX and id_a is None
         out[ine] = {
             "mg": cand[0], "km_mg": round(km_mg, 1),
             "aemet": {"id": id_a, "n": nom_a, "km": None if km_a is None else round(km_a, 1)},

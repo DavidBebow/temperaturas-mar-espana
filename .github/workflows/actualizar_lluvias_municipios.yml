@@ -136,7 +136,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         env:
-          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY }}
+          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY_PREDICCION }}
         run: python scripts/lluvia_meteogalicia.py
 
       - name: Publicar cambios
