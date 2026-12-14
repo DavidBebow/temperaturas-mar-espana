@@ -127,6 +127,18 @@ jobs:
           CG_SALIDA: docs/lluvias_municipios.json
         run: python privado/lluvia_municipios_diaria.py
 
+      - name: Lluvia de MeteoGalicia para las fichas gallegas
+        # 14-12-2026. Para cada ficha de Galicia, el pluviometro de MeteoGalicia
+        # mas cercano si esta claramente mas cerca que el de AEMET: hoy, 7 dias,
+        # un ano dia a dia, episodio, ano hidrologico y mayores aguaceros.
+        # Escribe solo ficheros nuevos (docs/lluvia_mg, archivo/lluvia_mg); no
+        # toca nada de AEMET. Si falla, la pasada de lluvias sigue igual.
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY }}
+        run: python scripts/lluvia_meteogalicia.py
+
       - name: Publicar cambios
         # SIEMPRE, aunque el script haya salido con error. El runner es efimero:
         # si el paso anterior falla y este se salta, las 10.000 filas horarias
@@ -142,7 +154,7 @@ jobs:
           # reaplicar limpio y se commitearon las marcas <<<<<<< dentro del JSON:
           # historico y salida rotos 3 horas. Ahora se commitea primero y el rebase
           # del bucle de push resuelve a favor de esta pasada (-X theirs).
-          if grep -l '^<<<<<<< ' historico_estaciones.json historico_pluviometrico.json docs/lluvias_municipios.json 2>/dev/null; then
+          if grep -l '^<<<<<<< ' historico_estaciones.json historico_pluviometrico.json docs/lluvias_municipios.json docs/lluvia_mg/galicia.json 2>/dev/null; then
             echo "Marcas de conflicto en los JSON: no se publica"; exit 1
           fi
           git add historico_estaciones.json
@@ -153,6 +165,9 @@ jobs:
           # publica salida, y un `git add` de un fichero inexistente tumbaria el
           # paso y con el el commit del historico que si tenemos.
           [ -f docs/lluvias_municipios.json ] && git add docs/lluvias_municipios.json || true
+          # 14-12-2026: lluvia de MeteoGalicia para las fichas gallegas
+          [ -d docs/lluvia_mg ] && git add docs/lluvia_mg || true
+          [ -d archivo/lluvia_mg ] && git add archivo/lluvia_mg || true
           # Sin cambios no se commitea: si AEMET no trae nada nuevo, no tiene
           # sentido ensuciar el historial con un commit vacio cada doce horas.
           if git diff --staged --quiet; then
