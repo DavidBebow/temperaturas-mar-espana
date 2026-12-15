@@ -1,15 +1,15 @@
-# Palma lleva 32 días sin un día de lluvia de 1 mm, la 2.ª racha más larga para esta fecha desde 1979 (la mayor, 48 días en 1981)
+# Palma lleva 33 días sin un día de lluvia de 1 mm, la 2.ª racha más larga para esta fecha desde 1979 (la mayor, 49 días en 1981)
 
-**Dato:** 32 días sin lluvia de 1 mm hasta el 13 de diciembre en Palma.  
-**Fecha del dato:** 13 de diciembre de 2026  
+**Dato:** 33 días sin lluvia de 1 mm hasta el 14 de diciembre en Palma.  
+**Fecha del dato:** 14 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Baleares  
 **Citabilidad:** alta · **Exclusivo:** sí
 
 ## Contexto
-- Racha normal para esta fecha: 5.0 días (mediana de 47 años).
+- Racha normal para esta fecha: 3.0 días (mediana de 47 años).
 - Último día con al menos 1 mm: 11 de noviembre (2.5 mm).
-- Días de lluvia en los últimos 90: 13 (normal 19.1).
-- Año hidrológico desde el 1 de octubre: 120.9 mm, el 73 % de lo normal.
+- Días de lluvia en los últimos 90: 13 (normal 19.2).
+- Año hidrológico desde el 1 de octubre: 120.6 mm, el 72 % de lo normal.
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es
