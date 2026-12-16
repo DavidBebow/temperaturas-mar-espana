@@ -1,6 +1,6 @@
 # Poca nieve y embalses bajos en Álava: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 5 % de lo normal a la fecha y los embalses están al 52,9 %, 19,3 puntos por debajo de su media de 10 años (72,2 %).  
+**Dato:** La nieve acumulada este invierno es el 4 % de lo normal a la fecha y los embalses están al 52,9 %, 19,3 puntos por debajo de su media de 10 años (72,2 %).  
 **Fecha del dato:** 8 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Álava  
 **Citabilidad:** media · **Exclusivo:** sí
