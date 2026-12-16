@@ -703,11 +703,24 @@ def main() -> int:
         log(f"   {r['estado']}  {r.get('motivo') or ''}")
         resultados.append(r)
 
+    # Paso «lo que se ve en la web» (16-12-2026): lee las páginas publicadas y avisa de
+    # fechas viejas que se presentan como actuales. Un fichero al día no garantiza que
+    # la página lo esté (publicación fallida, bloque caducado que nadie retira).
+    try:
+        import salud_paginas
+        for r in salud_paginas.ejecutar(log):
+            log(f"· {r['id']}\n   {r['estado']}  {r.get('motivo') or ''}")
+            resultados.append(r)
+    except Exception as e:
+        log(f"páginas: no se pudo ejecutar ({str(e)[:120]})")
+
     # --- transiciones ----------------------------------------------------------------
     incidencias = leer_json(INCIDENCIAS, []) or []
     nuevas = []
     for r in resultados:
         antes = ant_por_id.get(r["id"], {}).get("estado")
+        if antes is None and str(r["id"]).startswith("web_"):
+            antes = "ok"          # comprobación nueva: si nace mal, que avise ya
         ahora = r["estado"]
         if antes is None or antes == ahora:
             continue
