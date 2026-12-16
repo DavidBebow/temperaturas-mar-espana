@@ -7,7 +7,7 @@
 
 ## Contexto
 - Lluvia desde el 1 de octubre en Teruel: 59.0 mm.
-- Días sin lluvia de 1 mm en la capital: 8.
+- Días sin lluvia de 1 mm en la capital: 9.
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es
