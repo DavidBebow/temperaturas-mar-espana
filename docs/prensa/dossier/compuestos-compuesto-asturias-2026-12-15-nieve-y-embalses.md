@@ -1,8 +1,8 @@
-# Poca nieve y embalses bajos en Lugo: mala señal para la primavera
+# Poca nieve y embalses bajos en Asturias: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 44 % de lo normal a la fecha y los embalses están al 42,6 %, 20,1 puntos por debajo de su media de 10 años (62,7 %).  
+**Dato:** La nieve acumulada este invierno es el 26 % de lo normal a la fecha y los embalses están al 51,0 %, 19,7 puntos por debajo de su media de 10 años (70,7 %).  
 **Fecha del dato:** 15 de diciembre de 2026  
-**Ámbito:** provincial · **Territorio:** Lugo  
+**Ámbito:** provincial · **Territorio:** Asturias  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
@@ -18,7 +18,7 @@
 - No predice la primavera: indica menos reserva en la montaña
 
 ## Enlaces
-- Página: https://calentamientoglobal.es/nieve/lugo/
+- Página: https://calentamientoglobal.es/nieve/asturias/
 
 ## Atribución
 Observatorio climático de calentamientoglobal.es, a partir de ERA5 (Copernicus/ECMWF) y MITECO (Boletín Hidrológico), cálculo propio de calentamientoglobal.es. Cálculo propio reutilizable con CC BY 4.0 citando a CalentamientoGlobal.es; los datos de origen conservan la licencia de su organismo.
