@@ -1,6 +1,6 @@
 # Poca nieve y embalses bajos en León: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 17 % de lo normal a la fecha y los embalses están al 37,0 %, 12,6 puntos por debajo de su media de 10 años (49,6 %).  
+**Dato:** La nieve acumulada este invierno es el 15 % de lo normal a la fecha y los embalses están al 37,0 %, 12,6 puntos por debajo de su media de 10 años (49,6 %).  
 **Fecha del dato:** 15 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** León  
 **Citabilidad:** media · **Exclusivo:** sí

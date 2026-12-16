@@ -1,6 +1,6 @@
 # Poca nieve y embalses bajos en Lugo: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 45 % de lo normal a la fecha y los embalses están al 42,6 %, 20,1 puntos por debajo de su media de 10 años (62,7 %).  
+**Dato:** La nieve acumulada este invierno es el 44 % de lo normal a la fecha y los embalses están al 42,6 %, 20,1 puntos por debajo de su media de 10 años (62,7 %).  
 **Fecha del dato:** 15 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Lugo  
 **Citabilidad:** media · **Exclusivo:** sí
