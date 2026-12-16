@@ -6,7 +6,7 @@
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Lluvia desde el 1 de octubre en Santander: 212.0 mm.
+- Lluvia desde el 1 de octubre en Santander: 211.9 mm.
 - Días sin lluvia de 1 mm en la capital: 3.
 
 ## Fuente y método

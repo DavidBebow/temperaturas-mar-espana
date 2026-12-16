@@ -1,6 +1,6 @@
 # Poca nieve y embalses bajos en Ourense: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 34 % de lo normal a la fecha y los embalses están al 48,9 %, 13,3 puntos por debajo de su media de 10 años (62,2 %).  
+**Dato:** La nieve acumulada este invierno es el 20 % de lo normal a la fecha y los embalses están al 48,9 %, 13,3 puntos por debajo de su media de 10 años (62,2 %).  
 **Fecha del dato:** 15 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Ourense  
 **Citabilidad:** media · **Exclusivo:** sí
