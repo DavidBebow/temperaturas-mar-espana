@@ -344,6 +344,8 @@ def ssr_prov(r: dict) -> str:
              f'{esc(estacion_txt(r))}</p></div>')
     # ---- año hidrológico
     h = r.get("hidro")
+    if h and h.get("pct") is None:     # sin normal de referencia (p. ej. Lugo): el bloque no se pinta
+        h = None
     if h:
         a = h.get("anterior") or {}
         p.append(f'<div class="cgsq-hid"><h2>Año hidrológico: lluvia desde el 1 de octubre</h2>'
@@ -623,7 +625,7 @@ def ssr_hub(idx: dict, nac: dict, rs: dict, pub: set) -> str:
             '<span>Lluvia desde 1 oct</span><span>Días sin lluvia</span><span>Embalses</span></div>']
     for r in sorted(rs.values(), key=lambda r: sin_acentos(r["provincia"])):
         spi = num(r["spi"]["12"]["valor"], 2)
-        hid = f'{S.p0(r["hidro"]["pct"])} %' if r.get("hidro") else "—"
+        hid = f'{S.p0(r["hidro"]["pct"])} %' if (r.get("hidro") or {}).get("pct") is not None else "—"
         dsl = str(r["dias"]["sin_lluvia"]) if r.get("dias") else "—"
         emb = f'{num(r["embalses"]["pct"])} %' if r.get("embalses") else "—"
         cuerpo = (f'<span><b>{esc(r["provincia"])}</b><small>{esc(r["nivel_texto"])}{" · provisional" if r.get("spi_provisional") else ""}</small></span><span>{esc(spi)}</span><span>{esc(hid)}</span>'
