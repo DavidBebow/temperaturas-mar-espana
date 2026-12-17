@@ -280,7 +280,7 @@ organismos de todo el planeta. Puntúa cada uno de 0 a 10 según lo bueno que se
 - 0-6: rutina, reportaje atemporal, opinión, entrevista, reseña, lista «lo mejor del año», política o economía sin hecho
   climático, deporte, sucesos sin relación con el clima o la naturaleza, o algo que ya es viejo.
 No puntúes alto lo que pase en España (eso lo cubrimos con nuestros datos) ni lo que repita una de las historias YA HECHAS.
-Devuelve SOLO los de 7 o más, como JSON:
+Devuelve los 12 mejores (aunque tengan menos de 7), ordenados de mayor a menor, como JSON:
 {"elegidos": [{"i": n, "puntos": n, "tipo": "fauna"|"planeta", "historia": "la historia en 8 palabras en español",
   "por_que": "por qué engancha, 1 frase", "busqueda_es": "3-5 palabras para buscarla en Google Noticias en español",
   "busqueda_en": "3-5 palabras en inglés"}]}
@@ -298,7 +298,10 @@ def triaje(items: list[dict], hechas: list[str], llamar=claude) -> tuple[list[di
     usuario = "YA HECHAS (no repetir):\n" + ("\n".join("- " + h for h in hechas[-40:]) or "- ninguna") + \
               "\n\nTITULARES:\n" + "\n".join(lineas)
     d, gasto = llamar(MODELO_TRIAJE, TRIAJE, [{"role": "user", "content": usuario}], max_tokens=4000)
-    o = N.json_de(texto_final(d)) or {}
+    crudo = texto_final(d)
+    o = N.json_de(crudo) or {}
+    if not o.get("elegidos"):
+        print("triaje sin elegidos; respuesta:", crudo[:800], file=sys.stderr)
     out = []
     for e in o.get("elegidos") or []:
         try:
@@ -622,6 +625,7 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
 
     items, estado_feeds = recoger(raiz, ahora, set(est["vistos"]), leer, feeds)
     est["fuentes"] = estado_feeds
+    res["fuentes"] = estado_feeds
     res["nuevos"] = len(items)
     for it in items:
         est["vistos"][it["id"]] = hoy
@@ -699,6 +703,9 @@ if __name__ == "__main__":
     a = ap.parse_args()
     r = pasada(simular=a.simular)
     print(f"Nuevos titulares: {r.get('nuevos', 0)} · gasto de la pasada: {r['gasto_usd']:.3f} $")
+    if a.simular:
+        for u, n in (N.leer(N.RAIZ / ESTADO, {}).get("fuentes") or r.get("fuentes") or {}).items():
+            print(f"  fuente {n}: {u}")
     for x in r.get("elegidos") or []:
         print(f"  candidato {x['puntos']:.0f}/10: {x['t']}")
     for x in r["creados"]:
