@@ -1,6 +1,6 @@
 {
  "version": "1.6.0",
- "generado": "2026-12-16T20:25:26+00:00",
+ "generado": "2026-12-17T00:53:36+00:00",
  "fuentes": {
   "duero": {
    "id": "duero",
@@ -10,26 +10,30 @@
    "lecturas": 36,
    "filas_nuevas": 34,
    "embalses_casados": 32,
-   "fecha_dato": "2026-12-16",
-   "segundos": 0.7
+   "fecha_dato": "2026-12-17",
+   "segundos": 0.6
   },
   "cataluna": {
    "id": "cataluna",
    "nombre": "Agència Catalana de l'Aigua (datos abiertos de la Generalitat)",
    "url": "https://analisi.transparenciacatalunya.cat/d/gn9e-3qhr",
    "ok": true,
-   "lecturas": 406,
+   "lecturas": 397,
    "filas_nuevas": 0,
    "embalses_casados": 7,
    "fecha_dato": "2026-12-16",
-   "segundos": 0.9
+   "segundos": 0.6
   },
   "guadalquivir": {
    "id": "guadalquivir",
    "nombre": "SAIH de la Confederación Hidrográfica del Guadalquivir",
    "url": "https://www.chguadalquivir.es/saih/",
-   "ok": false,
-   "error": "HTTPError: 404 Client Error: Not Found for url: https://www.chguadalquivir.es/saih/"
+   "ok": true,
+   "lecturas": 20,
+   "filas_nuevas": 19,
+   "embalses_casados": 19,
+   "fecha_dato": "2026-12-17",
+   "segundos": 5.6
   },
   "hidrosur": {
    "id": "hidrosur",
@@ -40,7 +44,7 @@
    "filas_nuevas": 0,
    "embalses_casados": 27,
    "fecha_dato": "2026-12-16",
-   "segundos": 1.5
+   "segundos": 0.8
   },
   "segura": {
    "id": "segura",
@@ -51,7 +55,7 @@
    "filas_nuevas": 0,
    "embalses_casados": 5,
    "fecha_dato": "2026-12-11",
-   "segundos": 1.5
+   "segundos": 1.2
   },
   "galicia": {
    "id": "galicia",
@@ -59,10 +63,10 @@
    "url": "https://augasdegalicia.xunta.gal/",
    "ok": true,
    "lecturas": 18,
-   "filas_nuevas": 0,
+   "filas_nuevas": 18,
    "embalses_casados": 11,
-   "fecha_dato": "2026-12-16",
-   "segundos": 0.7
+   "fecha_dato": "2026-12-17",
+   "segundos": 0.5
   },
   "minosil": {
    "id": "minosil",
@@ -72,8 +76,8 @@
    "lecturas": 20,
    "filas_nuevas": 20,
    "embalses_casados": 18,
-   "fecha_dato": "2026-12-16",
-   "segundos": 4.9
+   "fecha_dato": "2026-12-17",
+   "segundos": 4.4
   },
   "jucar": {
    "id": "jucar",
@@ -88,9 +92,9 @@
    "url": "https://www.saihebro.com/tiempo-real/mapa-embalses-HG-toda-la-cuenca",
    "ok": true,
    "lecturas": 69,
-   "filas_nuevas": 0,
+   "filas_nuevas": 69,
    "embalses_casados": 56,
-   "fecha_dato": "2026-12-16",
+   "fecha_dato": "2026-12-17",
    "segundos": 0.0
   }
  },
@@ -122,6 +126,10 @@
   {
    "fuente": "cataluna",
    "nombre": "Central - CHS2289 Embassament de Sant Ponç (Clariana de Cardener)"
+  },
+  {
+   "fuente": "guadalquivir",
+   "nombre": "E53 Peñaflor"
   },
   {
    "fuente": "hidrosur",
@@ -219,6 +227,16 @@
  "descartadas": [
   {
    "fuente": "guadalquivir",
+   "nombre": "E53 Peñaflor",
+   "fecha": "2026-12-17",
+   "vol": 13.43,
+   "pct": 7.62,
+   "cap": 13.66,
+   "cap_fuente": 13.66,
+   "motivo": "el % de la fuente no sale de su volumen y su capacidad"
+  },
+  {
+   "fuente": "guadalquivir",
    "nombre": "guadalquivir:E53 PENAFLOR",
    "fecha": "2026-11-23",
    "vol": 7.1,
@@ -270,6 +288,27 @@
    "Embassament de Susqueda (Osor)": "SUSQUEDA",
    "Embassament de la Baells (Cercs)": "LA BAELLS",
    "Embassament de la Llosa del Cavall (Navès)": "LA LLOSA DEL CAVALL"
+  },
+  "guadalquivir": {
+   "E01 El Tranco de Beas (JA)": "TRANCO DE BEAS",
+   "E04 El Portillo (GR)": "EL PORTILLO",
+   "E06 Negratín (GR)": "NEGRATIN",
+   "E08 Siles (JA)": "SILES",
+   "E13 Guadalén (JA)": "GUADALEN",
+   "E14 La Fernandina (JA)": "FERNANDINA LA",
+   "E15 Guadalmena (JA)": "GUADALMENA",
+   "E16 Giribaile (JA)": "GIRIBAILE",
+   "E23 Jándula (JA)": "JANDULA",
+   "E26 Yeguas (CO)": "YEGUAS",
+   "E28 Arenoso (CO)": "ARENOSO",
+   "E30 San Rafael Navallana (CO)": "SAN RAFAEL DE NAVALLANA",
+   "E32 Vadomojón (CO)": "VADOMOJON",
+   "E34 Puente Nuevo (CO)": "PUENTE NUEVO",
+   "E36 La Breña II (CO)": "BRENA II LA",
+   "E48 Iznájar (CO)": "IZNAJAR",
+   "E54 José Torán (SE)": "JOSE TORAN",
+   "E55 La Puebla de Cazalla (SE)": "PUEBLA DE CAZALLA",
+   "E68 La Torre del Águila (SE)": "TORRE DEL AGUILA"
   },
   "hidrosur": {
    "16 EMBALSE DE LA CONCEPCIÓN": "CONCEPCION",
@@ -404,7 +443,7 @@
    "clave": "SANTA TERESA",
    "nombre": "Santa Teresa",
    "fuente": "duero",
-   "fecha_dato": "2026-12-16",
+   "fecha_dato": "2026-12-17",
    "volumen_hm3": 0.0,
    "vol_boletin_hm3": 351.0,
    "capacidad_hm3": 496.0
@@ -413,7 +452,7 @@
  "fichas_con_diario": 190,
  "salud": {
   "duero": {
-   "ultimo_dato": "2026-12-16",
+   "ultimo_dato": "2026-12-17",
    "dias_sin_dato": 0,
    "umbral_dias": 2,
    "error": null,
@@ -421,41 +460,41 @@
   },
   "cataluna": {
    "ultimo_dato": "2026-12-16",
-   "dias_sin_dato": 0,
+   "dias_sin_dato": 1,
    "umbral_dias": 4,
    "error": null,
    "alerta": false
   },
   "guadalquivir": {
-   "ultimo_dato": "2026-12-16",
+   "ultimo_dato": "2026-12-17",
    "dias_sin_dato": 0,
    "umbral_dias": 2,
-   "error": "HTTPError: 404 Client Error: Not Found for url: https://www.chguadalquivir.es/saih/",
+   "error": null,
    "alerta": false
   },
   "hidrosur": {
    "ultimo_dato": "2026-12-16",
-   "dias_sin_dato": 0,
+   "dias_sin_dato": 1,
    "umbral_dias": 2,
    "error": null,
    "alerta": false
   },
   "segura": {
    "ultimo_dato": "2026-12-11",
-   "dias_sin_dato": 5,
+   "dias_sin_dato": 6,
    "umbral_dias": 7,
    "error": null,
    "alerta": false
   },
   "galicia": {
-   "ultimo_dato": "2026-12-16",
+   "ultimo_dato": "2026-12-17",
    "dias_sin_dato": 0,
    "umbral_dias": 10,
    "error": null,
    "alerta": false
   },
   "minosil": {
-   "ultimo_dato": "2026-12-16",
+   "ultimo_dato": "2026-12-17",
    "dias_sin_dato": 0,
    "umbral_dias": 2,
    "error": null,
@@ -469,7 +508,7 @@
    "alerta": false
   },
   "ebro": {
-   "ultimo_dato": "2026-12-16",
+   "ultimo_dato": "2026-12-17",
    "dias_sin_dato": 0,
    "umbral_dias": 2,
    "error": null,
@@ -479,7 +518,7 @@
  "avisos_enviados": {},
  "extra": {
   "guadalquivir_parte": {
-   "error": "HTTPError: 404 Client Error: Not Found for url: https://www.chguadalquivir.es/saih/Informes.aspx"
+   "error": "ValueError: el parte del 2026-12-17 todavía está vacío (total de cuenca 0,000 hm³): se publica a partir de las 08:00"
   }
  },
  "sin_slug_de_ficha": []
