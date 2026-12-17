@@ -92,3 +92,27 @@ def test_coste():
     assert abs(P.coste("claude-opus-5-5", {"input_tokens": 1_000_000, "output_tokens": 0}) - 4.0) < 1e-9
     assert abs(P.coste("claude-haiku-5-5", {"input_tokens": 0, "output_tokens": 1_000_000,
                                             "server_tool_use": {"web_search_requests": 2}}) - 0.52) < 1e-9
+
+
+def test_bolsa_guarda_candidatas_para_la_siguiente_pasada(tmp_path, monkeypatch):
+    """Una candidata que no se redacta (tope de 1 por pasada) espera en la bolsa del día."""
+    (tmp_path / "docs/prensa").mkdir(parents=True)
+    feeds = [("The Guardian", "https://www.theguardian.com/environment/rss", "en")]
+    monkeypatch.setattr(P, "hechos_espana", lambda *a, **k: [
+        {"dice": "El Mediterráneo español estuvo 1,6 °C por encima de lo normal el 15 de diciembre.", "fuente": "OISST",
+         "enlace": "https://calentamientoglobal.es/temperatura-del-mar/"}])
+    monkeypatch.setattr(P, "preparar_grafico", lambda *a, **k: None)
+
+    def llamar_triaje_sin_redaccion(modelo, sistema, msgs, **k):
+        if "haiku" in modelo:
+            return llamar(modelo, sistema, msgs, **k)
+        return {"content": [{"type": "text", "text": '{"usar": false, "motivo": "prueba"}'}]}, 0.1
+    monkeypatch.setattr(P, "MAX_REDACCIONES_PASADA", 0)
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=False, leer=leer, llamar=llamar_triaje_sin_redaccion, feeds=feeds,
+                 publicar=lambda o, it: {"id": 1})
+    est = json.loads((tmp_path / P.ESTADO).read_text())
+    assert est["dias"]["2026-12-17"]["pendientes"], r
+    monkeypatch.setattr(P, "MAX_REDACCIONES_PASADA", 1)
+    r2 = P.pasada(raiz=tmp_path, ahora=AHORA + timedelta(minutes=30), simular=False, leer=leer, llamar=llamar,
+                  feeds=feeds, publicar=lambda o, it: {"id": 7, "editar": "x", "telegram": "enviado"})
+    assert r2["nuevos"] == 0 and r2["creados"], r2

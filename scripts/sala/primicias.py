@@ -52,7 +52,7 @@ MAX_REDACCIONES_DIA = 10
 MAX_REDACCIONES_PASADA = 1
 MAX_TRIAJE = 220            # titulares nuevos que mira Haiku por pasada
 HORAS = 14                  # solo lo publicado en las últimas 14 horas
-MIN_PUNTOS = 8
+MIN_PUNTOS = 7   # 17-12 (noche): con 8 casi nada pasaba; los 7 son buenas noticias (estudios, fauna, fondos de daños)
 ESTADO = Path("docs/prensa/noticias/primicias.json")
 # 17-12 (David): las de fauna salen también en «Eventos climáticos» (/fenomenos-meteorologicos-extremos/), que es la que
 # está enlazada en la web; «Animales» no tiene enlace en ningún menú.
@@ -828,14 +828,16 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     res["nuevos"] = len(items)
     for it in items:
         est["vistos"][it["id"]] = hoy
-    if not items:
+    if not items and not dia.get("pendientes"):
         res["motivo"] = "nada nuevo desde la última pasada"
         guardar()
         return res
     hechas = [b["titulo"] for d in est["dias"].values() for b in d.get("borradores", [])] + \
              [x.get("historia") or x["titular"] for d in est["dias"].values() for x in d.get("descartes", []) if "ya la tienen" in x.get("motivo", "")]
     try:
-        if forzar:
+        if not items:
+            elegidos, g = [], 0.0
+        elif forzar:
             elegidos, g = [{"it": items[0], "puntos": 10.0, "tipo": "fauna" if re.search(NF.FAUNA, N._norm(items[0]["t"])) else "planeta",
                             "historia": items[0]["t"], "busqueda_es": forzar, "forzada": True}], 0.0
         else:
@@ -845,8 +847,30 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         res["motivo"] = f"triaje: {ex}"
         guardar()
         return res
+    # 17-12 (noche): bolsa de candidatas del día. Antes, una noticia de 7 que no se redactaba en su pasada se perdía
+    # (ya estaba «vista»). Ahora las de MIN_PUNTOS o más esperan en la bolsa hasta que se redactan o caducan.
+    bolsa = dia.setdefault("pendientes", [])
+    vistos_bolsa = {b["it"]["u"] for b in bolsa}
+    for c in elegidos:
+        if c["puntos"] >= MIN_PUNTOS and c["it"]["u"] not in vistos_bolsa:
+            bolsa.append({**{k: c.get(k) for k in ("puntos", "tipo", "historia", "por_que", "busqueda_es", "busqueda_en", "forzada")},
+                          "it": {**c["it"], "d": c["it"]["d"].isoformat()}})
+    vivas = []
+    for b in bolsa:
+        try:
+            d = datetime.fromisoformat(b["it"]["d"])
+        except (TypeError, ValueError):
+            continue
+        if ahora - d <= timedelta(hours=HORAS + 6):
+            vivas.append(b)
+    dia["pendientes"] = bolsa = vivas[-40:]
+    elegidos = sorted([{**b, "it": {**b["it"], "d": datetime.fromisoformat(b["it"]["d"])}} for b in bolsa],
+                      key=lambda c: (c["puntos"], c["it"]["d"]), reverse=True)
     res["elegidos"] = [{"t": c["it"]["t"], "puntos": c["puntos"], "historia": c.get("historia")} for c in elegidos[:8]]
     redactadas = 0
+
+    def sacar_de_bolsa(c):
+        dia["pendientes"] = [b for b in dia.get("pendientes", []) if b["it"]["u"] != c["it"]["u"]]
     for c in elegidos:
         if c["puntos"] < MIN_PUNTOS:
             break
@@ -860,6 +884,7 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             espana_ya = []
             print(f"comprobación en España: {ex}", file=sys.stderr)
         medios = sorted({r["medio"] for r in espana_ya})
+        sacar_de_bolsa(c)
         if not c.get("forzada") and (len(medios) >= 2 or (len(medios) == 1 and c["puntos"] < 9)):
             descartar({**c, "it": {**c["it"]}}, "ya la tienen en España: " + ", ".join(medios[:4]))
             dia["descartes"][-1]["historia"] = c.get("historia")
