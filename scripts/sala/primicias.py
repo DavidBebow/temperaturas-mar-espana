@@ -54,7 +54,9 @@ MAX_TRIAJE = 220            # titulares nuevos que mira Haiku por pasada
 HORAS = 14                  # solo lo publicado en las últimas 14 horas
 MIN_PUNTOS = 8
 ESTADO = Path("docs/prensa/noticias/primicias.json")
-CATEGORIAS = NF.CATEGORIAS
+# 17-12 (David): las de fauna salen también en «Eventos climáticos» (/fenomenos-meteorologicos-extremos/), que es la que
+# está enlazada en la web; «Animales» no tiene enlace en ningún menú.
+CATEGORIAS = {"fauna": "animales,categoria-eventos-climaticos", "planeta": "categoria-eventos-climaticos"}
 ROTULO = {"fauna": "Fauna y clima", "planeta": "El clima en el mundo"}
 
 # Fuentes directas: medios y organismos serios que publican a diario. Si una no responde, se sigue con las demás.

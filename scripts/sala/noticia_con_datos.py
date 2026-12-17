@@ -685,9 +685,9 @@ def subir_imagen(o: dict) -> dict | None:
 def crear_borrador(o: dict, it: dict) -> dict:
     cat = []
     try:   # «_categoria» y «_html»: los ponen las noticias escritas desde la fuente original (noticia_de_fuente.py)
-        cs = _wp("GET", f"categories?slug={o.get('_categoria') or CATEGORIA_SLUG}")
+        cs = _wp("GET", f"categories?slug={o.get('_categoria') or CATEGORIA_SLUG}")   # admite varios slugs separados por comas
         if cs:
-            cat = [cs[0]["id"]]
+            cat = [c["id"] for c in cs]
     except Exception:  # noqa: BLE001
         pass
     clave = secrets.token_hex(24)
