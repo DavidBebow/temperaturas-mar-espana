@@ -30,6 +30,12 @@ import urllib.error
 
 ENDPOINT = "https://api.indexnow.org/indexnow"  # hub compartido; reparte a Bing/Yandex/etc.
 
+# 17-12-2026: la clave que de verdad sirve la web es la de Rank Math (Indexado instantáneo), en
+# https://calentamientoglobal.es/<clave>.txt. Las claves de IndexNow son públicas por diseño (cualquiera puede leer
+# ese fichero). El secreto INDEXNOW_KEY de GitHub tenía una clave antigua sin fichero y Bing contestaba 403.
+# Ahora se usa la clave publicada; si Rank Math la cambia ("Cambiar clave"), hay que actualizarla aquí.
+CLAVE_PUBLICADA = "e668463221fe4d14931f0c6e68cb8a6a"
+
 
 def load_urls(args) -> list[str]:
     urls: list[str] = []
@@ -52,7 +58,7 @@ def main() -> int:
     ap.add_argument("--file", help="fichero con una URL por línea")
     args = ap.parse_args()
 
-    key = os.environ.get("INDEXNOW_KEY", "").strip()
+    key = CLAVE_PUBLICADA or os.environ.get("INDEXNOW_KEY", "").strip()
     host = os.environ.get("INDEXNOW_HOST", "calentamientoglobal.es").strip()
     key_location = os.environ.get(
         "INDEXNOW_KEY_LOCATION", f"https://{host}/{key}.txt"
