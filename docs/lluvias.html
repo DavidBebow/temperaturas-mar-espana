@@ -39,6 +39,25 @@
     0%{box-shadow:0 0 0 0 rgba(63,167,232,.55)}
     70%{box-shadow:0 0 0 9px rgba(63,167,232,0)}
     100%{box-shadow:0 0 0 0 rgba(63,167,232,0)}}
+  /* ---------- Buscador de municipios ---------- */
+  .busca{position:relative;margin:11px 0 2px}
+  .busca input{width:100%;box-sizing:border-box;background:rgba(13,36,55,.85);border:1px solid #2a5577;
+    border-radius:11px;color:#eaf4fc;font:inherit;font-size:14px;padding:9px 32px 9px 34px;outline:none;
+    -webkit-appearance:none;appearance:none}
+  .busca input::placeholder{color:#7e9bb4}
+  .busca input:focus{border-color:#3fa7e8;box-shadow:0 0 0 3px rgba(63,167,232,.22)}
+  .busca .lupa{position:absolute;left:11px;top:50%;width:15px;height:15px;margin-top:-8px;pointer-events:none;
+    stroke:#7fa8c9;fill:none;stroke-width:2;stroke-linecap:round}
+  .busca .bx{position:absolute;right:5px;top:50%;margin-top:-13px;width:26px;height:26px;border:0;background:none;
+    color:#7fa8c9;font-size:14px;cursor:pointer;border-radius:8px;display:none}
+  .busca.con-texto .bx{display:block}
+  .busca .bx:hover{color:#fff;background:#123049}
+  #busca-res{list-style:none;margin:6px 0 0;padding:0;display:none}
+  #busca-res.abierto{display:block}
+  #busca-res li{padding:7px 10px;border-radius:9px;cursor:pointer;font-size:13.5px;color:#dceaf6;line-height:1.25}
+  #busca-res li small{display:block;color:#7e9bb4;font-size:11px}
+  #busca-res li.sel,#busca-res li:hover{background:#123049}
+  #busca-res li.nada{cursor:default;color:#7e9bb4;background:none}
   .hud-fecha{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:#5b7d97;
     font-weight:600;margin-top:5px}
   .hud-big{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.04;margin:8px 0 1px}
@@ -238,6 +257,13 @@
 
 <div id="hud" class="vidrio">
   <div class="hud-tit"><span class="dot"></span>Lluvia en España</div>
+  <div class="busca" id="busca">
+    <svg class="lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="busca-in" type="search" placeholder="Busca tu municipio" autocomplete="off" autocapitalize="off"
+      spellcheck="false" enterkeyhint="search" aria-label="Buscar un municipio" aria-controls="busca-res" disabled>
+    <button class="bx" id="busca-x" type="button" aria-label="Borrar la búsqueda">&#10005;</button>
+    <ul id="busca-res" role="listbox"></ul>
+  </div>
   <div class="hud-fecha" id="hud-fecha">Cargando datos…</div>
   <div class="hud-big" id="hud-big">—</div>
   <div class="hud-cap" id="hud-cap">&nbsp;</div>
@@ -978,7 +1004,28 @@ function abrirMunicipio(f){
   cajonPinta(provs[f[MUN.prov]] || 'España', f[MUN.nombre], fichaMunicipio(f));
 }
 
+// ---- Etiquetas (17-12-2026) ----
+// Los puntos son SVG y al pasar el puntero se suben al frente (bringToFront), que
+// vuelve a insertar el nodo en el DOM: el navegador a veces no avisa de que el
+// puntero ha salido y la etiqueta se quedaba abierta para siempre, sin forma de
+// cerrarla (y en el movil, tras tocar un punto). Regla: como mucho una etiqueta
+// de municipio abierta, y se cierra sola al alejar el puntero, al mover o ampliar
+// el mapa, al hacer clic y al salir del mapa.
+let tipAbierta = null;
+function cerrarEtiquetas(){
+  tipAbierta = null;
+  mapa.eachLayer(l => { if (l instanceof L.Tooltip) mapa.removeLayer(l); });
+}
+mapa.on('zoomstart movestart click', cerrarEtiquetas);
+mapa.on('mousemove', e => {
+  if (!tipAbierta) return;
+  const p = mapa.latLngToContainerPoint(tipAbierta.getLatLng());
+  if (p.distanceTo(e.containerPoint) > tipAbierta.getRadius() + 10) cerrarEtiquetas();
+});
+document.getElementById('mapa').addEventListener('mouseleave', cerrarEtiquetas);
+
 function munPinta(){
+  cerrarEtiquetas();
   if (capaMun) { mapa.removeLayer(capaMun); capaMun = null; }
   if (!munVisible || !munDatos) return;
   const r = munRadio(), w = munBorde();
@@ -1009,10 +1056,16 @@ function munPinta(){
     // Nombre al pasar el puntero. La etiqueta se monta al abrirse, no al pintar:
     // asi lleva lo ultimo medido aunque ese fichero llegue despues que los puntos.
     m.bindTooltip(() => munTip(f), {direction:'top', offset:[0, -r], className:'tip-cg', opacity:1});
+    m.on('tooltipopen', ev => {
+      mapa.eachLayer(l => { if (l instanceof L.Tooltip && l !== ev.tooltip) mapa.removeLayer(l); });
+      tipAbierta = m;
+    });
+    m.on('tooltipclose', () => { if (tipAbierta === m) tipAbierta = null; });
     m.on('mouseover', () => { if (m !== munSel){ m.setStyle({weight:2, color:'#ffd166', opacity:1}); m.bringToFront(); } });
     m.on('mouseout',  () => { if (m !== munSel) munNormal(m); });
     m.on('click', e => {
       L.DomEvent.stopPropagation(e);   // que no se abra tambien la ficha provincial
+      cerrarEtiquetas();
       if (munSel) munNormal(munSel);
       m.setStyle({weight:3, color:'#ffd166', opacity:1});
       m.bringToFront();
@@ -1022,6 +1075,7 @@ function munPinta(){
     return m;
   });
   capaMun = L.layerGroup(marcas).addTo(mapa);
+  if (munSel) munSel.bringToFront();
 }
 
 mapa.on('zoomend', () => {
@@ -1029,6 +1083,84 @@ mapa.on('zoomend', () => {
   const r = munRadio(), w = munBorde();
   capaMun.eachLayer(l => { l.setRadius(r); if (l !== munSel) l.setStyle({weight:w}); });
 });
+
+// ---- Buscador de municipios (17-12-2026) ----
+// Busca por nombre sin distinguir acentos ni mayusculas entre los municipios del
+// mapa; al elegir uno, el mapa va hasta el, lo marca y abre su ficha.
+const buscaCaja = document.getElementById('busca'), buscaIn = document.getElementById('busca-in'),
+      buscaRes = document.getElementById('busca-res');
+let buscaIdx = [], buscaHits = [], buscaSel = -1;
+function sinAcentos(t){
+  return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function buscaPrepara(){
+  const provs = munDatos.provincias || [];
+  buscaIdx = munDatos.municipios.map(f => {
+    const n = sinAcentos(f[MUN.nombre]);
+    // «Coruña, A» / «Palmas de Gran Canaria, Las»: que tambien se encuentre por «a coruña»
+    const partes = String(f[MUN.nombre]).split(',');
+    const alt = partes.length === 2 ? sinAcentos(partes[1] + ' ' + partes[0]) : '';
+    return {n, alt, f, prov: provs[f[MUN.prov]] || ''};
+  });
+  buscaIn.disabled = false;
+}
+function buscaBusca(q){
+  q = sinAcentos(q);
+  if (q.length < 2) return [];
+  const out = [];
+  for (const x of buscaIdx){
+    let p = -1;
+    if (x.n === q || x.alt === q) p = 0;
+    else if (x.n.startsWith(q) || (x.alt && x.alt.startsWith(q))) p = 1;
+    else if ((' ' + x.n).includes(' ' + q)) p = 2;
+    else if (x.n.includes(q)) p = 3;
+    if (p >= 0) out.push([p, x.n.length, x]);
+  }
+  out.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2].n.localeCompare(b[2].n));
+  return out.slice(0, 7).map(o => o[2]);
+}
+function buscaPinta(){
+  const q = buscaIn.value;
+  buscaCaja.classList.toggle('con-texto', q.length > 0);
+  buscaHits = buscaBusca(q); buscaSel = buscaHits.length ? 0 : -1;
+  if (sinAcentos(q).length < 2){ buscaRes.classList.remove('abierto'); buscaRes.innerHTML = ''; return; }
+  buscaRes.innerHTML = buscaHits.length
+    ? buscaHits.map((x, i) => `<li role="option" data-i="${i}" class="${i === 0 ? 'sel' : ''}">${x.f[MUN.nombre]}<small>${x.prov}</small></li>`).join('')
+    : '<li class="nada">No está entre los municipios del mapa</li>';
+  buscaRes.classList.add('abierto');
+}
+function buscaElige(x){
+  if (!x) return;
+  buscaIn.value = x.f[MUN.nombre]; buscaCaja.classList.add('con-texto');
+  buscaRes.classList.remove('abierto'); buscaRes.innerHTML = ''; buscaIn.blur();
+  if (!munVisible){ munVisible = true; document.getElementById('btn-mun').classList.add('activo'); actualizarLeyenda(); }
+  munSel = null; munSelIne = x.f[MUN.ine];
+  munPinta();                               // repinta con el elegido marcado
+  abrirMunicipio(x.f);
+  mapa.flyTo([x.f[MUN.lat], x.f[MUN.lon]], Math.max(mapa.getZoom(), 10), {duration: .9});
+}
+buscaIn.addEventListener('input', buscaPinta);
+buscaIn.addEventListener('focus', () => { if (buscaIn.value) buscaPinta(); });
+buscaIn.addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    if (!buscaHits.length) return;
+    e.preventDefault();
+    buscaSel = (buscaSel + (e.key === 'ArrowDown' ? 1 : -1) + buscaHits.length) % buscaHits.length;
+    [...buscaRes.children].forEach((li, i) => li.classList.toggle('sel', i === buscaSel));
+  } else if (e.key === 'Enter'){
+    e.preventDefault(); buscaElige(buscaHits[buscaSel]);
+  } else if (e.key === 'Escape'){
+    buscaRes.classList.remove('abierto'); buscaIn.blur();
+  }
+});
+buscaRes.addEventListener('mousedown', e => {          // mousedown: antes de que el campo pierda el foco
+  const li = e.target.closest('li[data-i]');
+  if (li){ e.preventDefault(); buscaElige(buscaHits[+li.dataset.i]); }
+});
+document.getElementById('busca-x').addEventListener('click', () => { buscaIn.value = ''; buscaPinta(); buscaIn.focus(); });
+['click', 'dblclick', 'mousedown', 'wheel', 'touchstart'].forEach(ev =>
+  buscaCaja.addEventListener(ev, e => e.stopPropagation(), {passive: true}));
 
 document.getElementById('btn-mun').addEventListener('click', function(){
   munVisible = !munVisible;
@@ -1046,6 +1178,7 @@ fetch(MUNI_URL)
     // La lista de "donde mas llueve" es de municipios: si este fichero llega
     // despues que el de AEMET, hay que rehacerla.
     munPinta(); actualizarLeyenda(); if (aemet) actualizarPanel();
+    buscaPrepara();
     document.getElementById('btn-mun').textContent =
       'Municipios (' + nf.format(d.municipios.length) + ')';
   })
