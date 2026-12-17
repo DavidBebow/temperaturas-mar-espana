@@ -1,0 +1,46 @@
+name: Mapa de lluvias · año hidrológico por municipio
+
+# Pone al día docs/municipios_mapa.json (capa de municipios de lluvias.html) cada vez que
+# la pasada mensual de ERA5-Land publica docs/prensa/municipal/. No llama a ninguna API.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/prensa/municipal/index.json"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mapa-municipios-anio
+  cancel-in-progress: false
+
+jobs:
+  mapa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/mapa_municipios_anio.py
+            docs/prensa/municipal
+            docs/municipios_mapa.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/mapa_municipios_anio.py
+      - name: Publicar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/municipios_mapa.json
+          if git diff --staged --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Mapa de lluvias: año hidrológico por municipio al día"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

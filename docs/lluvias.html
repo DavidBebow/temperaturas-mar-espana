@@ -993,8 +993,10 @@ function fichaMunicipio(f){
       <div class="cj-fila"><span>Ha caído</span><b>${mmTxt(f[MUN.mm])}</b></div>
       <div class="cj-fila"><span>Lo normal a estas alturas</span><b>${mmTxt(f[MUN.mediana])}</b></div>
       <div class="cj-frase">${munPuesto(f[MUN.puesto], f[MUN.de])}</div>
-      <div class="cj-nota">Acumulado del año hidrológico hasta el ${fechaLarga(munDatos.hasta)},
-        comparado con la mediana de ese mismo tramo del año desde ${munDatos.desde_anio || '—'}.
+      <div class="cj-nota">Acumulado del año hidrológico${munDatos.anio_hidrologico ? ' ' + munDatos.anio_hidrologico : ''}, del 1 de octubre al ${fechaLarga(munDatos.hasta)},
+        ${munDatos.referencia
+          ? 'comparado con lo normal a esa misma fecha (1991-2020) y con los años desde ' + (munDatos.desde_anio || '—') + '. Se recalcula una vez al mes.'
+          : 'comparado con la mediana de ese mismo tramo del año desde ' + (munDatos.desde_anio || '—') + '.'}
         Rejilla ERA5-Land.</div>
     </div>`;
 }
