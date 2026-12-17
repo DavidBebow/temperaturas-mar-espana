@@ -338,8 +338,12 @@ def leidas_por_claude(d: dict) -> list[dict]:
             continue
         doc = c.get("content") or {}
         src = doc.get("source") or {}
+        u = c.get("url") or ""
+        tit = str(doc.get("title") or "")
+        if re.search(r"adjust\.com|play\.google|apps\.apple|itunes\.|facebook\.|twitter\.|x\.com|instagram\.|youtube\.|tiktok\.",
+                     NF.dominio(u)) or re.search(r"(?i)apps on google play|app store|download the app", tit):
+            continue   # 17-12: una página de tienda de apps se coló como «fuente» en la noticia del coral
         if src.get("type") == "text" and len(src.get("data") or "") >= 500:
-            u = c.get("url") or ""
             out.append({"url": u, "dominio": NF.dominio(u), "titulo": (doc.get("title") or NF.dominio(u))[:160],
                         "texto": src["data"][:20000]})
     return out
