@@ -50,7 +50,7 @@ TOPE_USD_DIA = float(os.getenv("PRIMICIAS_TOPE_USD_DIA", "3.2"))
 MAX_DIA = 5                 # borradores al día (David, 17-12)
 MAX_REDACCIONES_DIA = 10
 MAX_REDACCIONES_PASADA = 1
-MAX_TRIAJE = 160            # titulares nuevos que mira Haiku por pasada
+MAX_TRIAJE = 220            # titulares nuevos que mira Haiku por pasada
 HORAS = 14                  # solo lo publicado en las últimas 14 horas
 MIN_PUNTOS = 8
 ESTADO = Path("docs/prensa/noticias/primicias.json")
@@ -72,17 +72,28 @@ FEEDS = [
     ("ScienceDaily", "https://www.sciencedaily.com/rss/plants_animals.xml", "en"),
     ("Phys.org", "https://phys.org/rss-feed/earth-news/", "en"),
     ("Phys.org", "https://phys.org/rss-feed/biology-news/ecology/", "en"),
-    ("EurekAlert!", "https://www.eurekalert.org/rss/earth_science.xml", "en"),
-    ("EurekAlert!", "https://www.eurekalert.org/rss/environment.xml", "en"),
-    ("NASA Earth Observatory", "https://earthobservatory.nasa.gov/feeds/earth-observatory.rss", "en"),
-    ("NOAA", "https://www.noaa.gov/news-releases/rss.xml", "en"),
     ("ABC News Australia", "https://www.abc.net.au/news/feed/51120/rss.xml", "en"),
-    ("Down To Earth", "https://www.downtoearth.org.in/rss/climate-change", "en"),
-    ("The Independent", "https://www.independent.co.uk/climate-change/rss", "en"),
     ("CNN", "http://rss.cnn.com/rss/edition_world.rss", "en"),
     ("Severe Weather Europe", "https://www.severe-weather.eu/feed/", "en"),
     ("Le Monde", "https://www.lemonde.fr/planete/rss_full.xml", "fr"),
     ("Mongabay Latam", "https://es.mongabay.com/feed/", "es"),
+    # 17-12: añadidas tras probarlas desde GitHub (responden con noticias)
+    ("NOAA", "https://www.noaa.gov/feed", "en"),
+    ("NOAA Climate.gov", "https://www.climate.gov/feeds/news-features/highlights.rss", "en"),
+    ("NASA", "https://www.nasa.gov/feed/", "en"),
+    ("Copernicus (C3S)", "https://climate.copernicus.eu/rss.xml", "en"),
+    ("Copernicus (CAMS)", "https://atmosphere.copernicus.eu/rss.xml", "en"),
+    ("Nature", "https://www.nature.com/nature.rss", "en"),
+    ("Science", "https://www.science.org/rss/news_current.xml", "en"),
+    ("The New York Times", "https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml", "en"),
+    ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml", "en"),
+    ("NPR", "https://feeds.npr.org/1167/rss.xml", "en"),
+    ("Grist", "https://grist.org/feed/", "en"),
+    ("The Conversation", "https://theconversation.com/global/environment/articles.atom", "en"),
+    ("Smithsonian", "https://www.smithsonianmag.com/rss/science-nature/", "en"),
+    ("Hakai Magazine", "https://hakaimagazine.com/feed/", "en"),
+    ("Reporterre", "https://reporterre.net/spip.php?page=backend", "fr"),
+    ("Der Spiegel", "https://www.spiegel.de/wissenschaft/index.rss", "de"),
 ]
 
 # 17-12: candidatas para ampliar (se prueban con --probar-fuentes; solo pasan a FEEDS las que responden con noticias).
@@ -91,7 +102,6 @@ CANDIDATAS = [
     ("NOAA Climate.gov", "https://www.climate.gov/feeds/news-features/highlights.rss", "en"),
     ("NOAA Climate.gov", "https://www.climate.gov/news-features/feed", "en"),
     ("EurekAlert!", "https://www.eurekalert.org/rss/earth-science.xml", "en"),
-    ("EurekAlert!", "https://www.eurekalert.org/rss/environment.xml", "en"),
     ("EurekAlert!", "https://www.eurekalert.org/rss/rss.xml", "en"),
     ("NASA", "https://science.nasa.gov/feed/", "en"), ("NASA", "https://www.nasa.gov/feed/", "en"),
     ("NASA Earth Observatory", "https://earthobservatory.nasa.gov/feeds/image-of-the-day.rss", "en"),
