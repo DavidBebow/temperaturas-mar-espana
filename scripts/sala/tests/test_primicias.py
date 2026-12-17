@@ -1,0 +1,93 @@
+"""Pruebas de primicias.py sin red ni API (todo simulado)."""
+import json
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import primicias as P  # noqa: E402
+
+AHORA = datetime(2026, 12, 17, 9, 0, tzinfo=timezone.utc)
+ART = ("Researchers from the University of Alberta said the Arctic heatwave pushed temperatures to 14.2C at the station, "
+       "the highest December reading in 70 years of records. ") * 12
+SEG = ("The Norwegian Meteorological Institute confirmed 14.2C, a December record in 70 years, at the Arctic station. ") * 10
+
+RSS = f"""<rss><channel><item><title>Arctic station hits 14.2C in December record</title>
+<link>https://www.theguardian.com/environment/2026/dec/17/arctic-record</link>
+<pubDate>{(AHORA - timedelta(hours=2)).strftime('%a, %d %b %Y %H:%M:%S +0000')}</pubDate>
+<description>Record warmth</description></item>
+<item><title>Old story</title><link>https://www.theguardian.com/old</link>
+<pubDate>{(AHORA - timedelta(hours=40)).strftime('%a, %d %b %Y %H:%M:%S +0000')}</pubDate></item></channel></rss>"""
+
+GN_VACIO = "<rss><channel></channel></rss>"
+
+
+def leer(u, *a, **k):
+    if "news.google" in u:
+        return GN_VACIO
+    if u.endswith("/rss"):
+        return RSS
+    if "arctic-record" in u:
+        return f"<html><body><article><p>{ART}</p></article></body></html>"
+    return ""
+
+
+def llamar(modelo, sistema, msgs, max_tokens=4000, herramientas=None, timeout=300):
+    if "haiku" in modelo:
+        return {"content": [{"type": "text", "text": json.dumps({"elegidos": [
+            {"i": 0, "puntos": 9, "tipo": "planeta", "historia": "Récord de calor en el Ártico", "por_que": "x",
+             "busqueda_es": "ártico récord diciembre", "busqueda_en": "arctic december record"}]})}]}, 0.001
+    o = {"usar": True, "motivo": "", "segunda_fuente": {"url": "https://www.met.no/x", "medio": "MET Norway"},
+         "titulo": "Una estación del Ártico marca 14,2 grados, récord de diciembre en 70 años",
+         "entradilla": "La estación registró 14,2 grados, el valor más alto de un mes de diciembre en 70 años de registros.",
+         "cifras": [{"n": "14,2 °C", "l": "máxima de diciembre"}], "claves": ["Récord de diciembre", "70 años de serie", "Ártico"],
+         "que_ha_pasado": "Investigadores de la Universidad de Alberta informaron del valor, que confirma el instituto noruego.",
+         "cuerpo": ["Párrafo con detalles sobre la medición y el contexto que aportan los investigadores consultados " * 4] * 5,
+         "por_que_importa": ["El Ártico se calienta más deprisa que el resto del planeta según las fuentes consultadas " * 2],
+         "en_espana": ["En España el Mediterráneo estuvo 1,6 °C por encima de lo normal el 15 de diciembre."],
+         "hechos_usados": [0],
+         "preguntas": [{"p": "¿Dónde?", "r": "En una estación del Ártico."}] * 3,
+         "seo_titulo": "Récord de calor en el Ártico en diciembre", "seo_descripcion": "x", "seo_palabra_clave": "récord ártico"}
+    contenido = [{"type": "web_fetch_tool_result", "content": {"type": "web_fetch_result", "url": "https://www.met.no/x",
+                  "content": {"type": "document", "title": "MET", "source": {"type": "text", "data": SEG}}}},
+                 {"type": "text", "text": json.dumps(o, ensure_ascii=False)}]
+    return {"content": contenido}, 0.3
+
+
+def test_pasada_completa(tmp_path, monkeypatch):
+    (tmp_path / "docs/prensa").mkdir(parents=True)
+    (tmp_path / "docs/prensa/portada.json").write_text("{}")
+    monkeypatch.setattr(P, "hechos_espana", lambda *a, **k: [
+        {"dice": "El Mediterráneo español estuvo 1,6 °C por encima de lo normal el 15 de diciembre.", "fuente": "OISST",
+         "enlace": "https://calentamientoglobal.es/temperatura-del-mar/"}])
+    feeds = [("The Guardian", "https://www.theguardian.com/environment/rss", "en")]
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=True, leer=leer, llamar=llamar, feeds=feeds)
+    assert r["nuevos"] == 1, r
+    assert r["creados"], r["descartes"]
+    t = r["creados"][0]["texto_telegram"]
+    assert "Ningún medio de España" in t and "PRIMICIA" in t
+    assert "¿Y en España?" in r["creados"][0]["html"]
+
+
+def test_ya_en_espana_descarta(tmp_path, monkeypatch):
+    (tmp_path / "docs/prensa").mkdir(parents=True)
+    gn = ("<rss><channel><item><title>Récord en el Ártico</title><source url=\"https://elpais.com\">El País</source></item>"
+          "<item><title>Récord en el Ártico</title><source url=\"https://www.europapress.es\">Europa Press</source></item></channel></rss>")
+
+    def leer2(u, *a, **k):
+        return gn if "news.google" in u else leer(u)
+
+    def llamar2(modelo, sistema, msgs, **k):
+        if sistema == P.MISMA:
+            return {"content": [{"type": "text", "text": '{"misma": [0, 1]}'}]}, 0.0
+        return llamar(modelo, sistema, msgs, **k)
+    feeds = [("The Guardian", "https://www.theguardian.com/environment/rss", "en")]
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=True, leer=leer2, llamar=llamar2, feeds=feeds)
+    assert not r["creados"]
+    assert "ya la tienen en España" in r["descartes"][0]["motivo"]
+
+
+def test_coste():
+    assert abs(P.coste("claude-opus-5-5", {"input_tokens": 1_000_000, "output_tokens": 0}) - 4.0) < 1e-9
+    assert abs(P.coste("claude-haiku-5-5", {"input_tokens": 0, "output_tokens": 1_000_000,
+                                            "server_tool_use": {"web_search_requests": 2}}) - 0.52) < 1e-9

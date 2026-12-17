@@ -170,7 +170,7 @@ jobs:
           WP_APP_PASSWORD: ${{ secrets.WP_APP_AGOSTO }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scripts/sala/noticia_con_datos.py
+        run: python scripts/sala/noticia_con_datos.py --solo-avisos
 
       # Motor único de noticias (16-12-2026), EN LA SOMBRA: escribe solo en docs/prensa/motor/ y ninguna página lo lee todavía.
       # Si falla no afecta a nada de lo anterior.

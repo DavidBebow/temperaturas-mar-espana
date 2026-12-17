@@ -959,7 +959,26 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--simular", action="store_true", help="no crea nada en WordPress ni guarda estado")
     ap.add_argument("--prueba", action="store_true", help="un borrador «PRUEBA · …» con Telegram, sin tope ni estado")
+    ap.add_argument("--solo-avisos", action="store_true",
+                    help="17-12: no genera noticias; solo avisa en Telegram de las que ya se publicaron")
     a = ap.parse_args()
+    if a.solo_avisos:
+        # 17-12-2026, decisión de David: fuera las noticias repetidas de embalses y «año más cálido» (y las de fuente
+        # original, que sustituye primicias.py). Solo se sigue avisando de los borradores antiguos que se publiquen.
+        if os.getenv("WP_USER") and os.getenv("WP_APP_PASSWORD"):
+            for nombre in ("con_datos.json", "de_fuente.json"):
+                ruta = RAIZ / "docs" / "prensa" / "noticias" / nombre
+                est = leer(ruta, {})
+                try:
+                    hechas = avisar_publicadas(est)
+                except Exception as e:  # noqa: BLE001
+                    print(f"aviso de publicadas ({nombre}): {e}", file=sys.stderr)
+                    continue
+                if hechas:
+                    ruta.write_text(json.dumps(est, ensure_ascii=False, indent=1), encoding="utf-8")
+                    print(f"{nombre}: enlaces enviados a Telegram de {hechas}")
+        print("Noticias de embalses y año más cálido desactivadas (17-12); las primicias salen de primicias.py.")
+        sys.exit(0)
     r = pasada(simular=a.simular, prueba=a.prueba)
     for x in r["creados"]:
         print(f"BORRADOR: {x['titulo']}  ←  {x['medio']}: {x['titular_medio']}  {x.get('editar') or '(simulado)'}")

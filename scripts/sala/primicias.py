@@ -1,0 +1,713 @@
+#!/usr/bin/env python3
+"""Primicias del mundo, con nuestro toque (17-12-2026).
+
+Lo que pidió David (17-12): que la herramienta de Telegram le mande noticias de TODO tipo que se estén produciendo en el
+mundo (fauna, fenómenos extremos, estudios, hielo, océanos…), con el toque de nuestros datos, para ser los primeros en
+tenerlas en España. Presupuesto: la API de Claude, hasta 100 € al mes. Sustituye a las noticias repetidas de embalses y de
+«año más cálido» (que dejan de salir) y a los avisos del Climate Radar.
+
+Cada pasada (sale tras el flujo de avisos, cada 30 minutos):
+  1. Recoge lo publicado en las últimas horas por medios y organismos de todo el mundo (fuentes RSS directas y los
+     titulares de Clima en directo).
+  2. Claude Haiku puntúa todo lo nuevo: ¿impacta?, ¿es de hoy?, ¿le interesa a un lector en España?
+  3. Para la mejor, mira en Google Noticias en español si un medio de España ya la ha publicado. Si ya la tienen dos o
+     más, se descarta: solo pasa lo que todavía no ha contado nadie aquí.
+  4. Claude Opus lee el artículo, busca y lee una segunda fuente independiente y escribe la noticia con sus palabras,
+     con el apartado «¿Y en España?» hecho con los datos de nuestro observatorio (y GBIF si es un animal).
+  5. Verificación de código: toda cifra del texto está en las fuentes leídas; las del titular y la entradilla, en dos
+     fuentes distintas; ninguna frase copiada; «¿Y en España?» solo con nuestros hechos.
+  6. Borrador en WordPress + Telegram con imagen, texto completo y botones (✅ Publicar · ✏️ Editar · 🗑 Descartar).
+
+Topes: 5 borradores al día (decisión de David), 10 redacciones al día y un tope de gasto diario (PRIMICIAS_TOPE_USD_DIA,
+2,8 $ por defecto ≈ 80 € al mes en el peor caso). El gasto real queda apuntado en docs/prensa/noticias/primicias.json.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import html
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import noticia_con_datos as N  # noqa: E402
+import noticia_de_fuente as NF  # noqa: E402
+
+MODELO_TRIAJE = os.getenv("PRIMICIAS_MODELO_TRIAJE", "claude-haiku-5-5")
+MODELO_REDACCION = os.getenv("PRIMICIAS_MODELO_REDACCION", "claude-opus-5-5")
+PRECIOS = {"haiku": (0.10, 0.50), "sonnet": (2.0, 10.0), "opus": (4.0, 20.0)}   # $ por millón de tokens (entrada, salida)
+USD_BUSQUEDA = 0.01
+TOPE_USD_DIA = float(os.getenv("PRIMICIAS_TOPE_USD_DIA", "2.8"))
+MAX_DIA = 5                 # borradores al día (David, 17-12)
+MAX_REDACCIONES_DIA = 10
+MAX_REDACCIONES_PASADA = 1
+MAX_TRIAJE = 160            # titulares nuevos que mira Haiku por pasada
+HORAS = 14                  # solo lo publicado en las últimas 14 horas
+MIN_PUNTOS = 8
+ESTADO = Path("docs/prensa/noticias/primicias.json")
+CATEGORIAS = NF.CATEGORIAS
+ROTULO = {"fauna": "Fauna y clima", "planeta": "El clima en el mundo"}
+
+# Fuentes directas: medios y organismos serios que publican a diario. Si una no responde, se sigue con las demás.
+FEEDS = [
+    ("The Guardian", "https://www.theguardian.com/environment/rss", "en"),
+    ("The Guardian", "https://www.theguardian.com/world/extreme-weather/rss", "en"),
+    ("The Guardian", "https://www.theguardian.com/environment/wildlife/rss", "en"),
+    ("BBC", "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml", "en"),
+    ("Inside Climate News", "https://insideclimatenews.org/feed/", "en"),
+    ("Carbon Brief", "https://www.carbonbrief.org/feed/", "en"),
+    ("Mongabay", "https://news.mongabay.com/feed/", "en"),
+    ("Yale Environment 360", "https://e360.yale.edu/feed.xml", "en"),
+    ("New Scientist", "https://www.newscientist.com/subject/environment/feed/", "en"),
+    ("ScienceDaily", "https://www.sciencedaily.com/rss/earth_climate.xml", "en"),
+    ("ScienceDaily", "https://www.sciencedaily.com/rss/plants_animals.xml", "en"),
+    ("Phys.org", "https://phys.org/rss-feed/earth-news/", "en"),
+    ("Phys.org", "https://phys.org/rss-feed/biology-news/ecology/", "en"),
+    ("EurekAlert!", "https://www.eurekalert.org/rss/earth_science.xml", "en"),
+    ("EurekAlert!", "https://www.eurekalert.org/rss/environment.xml", "en"),
+    ("NASA Earth Observatory", "https://earthobservatory.nasa.gov/feeds/earth-observatory.rss", "en"),
+    ("NOAA", "https://www.noaa.gov/news-releases/rss.xml", "en"),
+    ("ABC News Australia", "https://www.abc.net.au/news/feed/51120/rss.xml", "en"),
+    ("Down To Earth", "https://www.downtoearth.org.in/rss/climate-change", "en"),
+    ("The Independent", "https://www.independent.co.uk/climate-change/rss", "en"),
+    ("CNN", "http://rss.cnn.com/rss/edition_world.rss", "en"),
+    ("Severe Weather Europe", "https://www.severe-weather.eu/feed/", "en"),
+    ("Le Monde", "https://www.lemonde.fr/planete/rss_full.xml", "fr"),
+    ("Mongabay Latam", "https://es.mongabay.com/feed/", "es"),
+]
+
+# Medios de España: si dos o más ya tienen la historia, no es primicia.
+MEDIOS_ES = (r"\.es$|elpais\.com|lavanguardia\.com|elconfidencial\.com|elperiodico\.com|eldiario\.es|20minutos\.es|abc\.es|"
+             r"europapress\.es|efe\.com|efeverde\.com|rtve\.es|antena3\.com|lasexta\.com|cadenaser\.com|cope\.es|ondacero\.es|"
+             r"huffingtonpost\.es|elespanol\.com|larazon\.es|publico\.es|xataka\.com|muyinteresante\.(es|com)|"
+             r"nationalgeographic\.com\.es|meteored\.com|tiempo\.com|eltiempo\.es|lavozdegalicia\.es|elcorreo\.com|"
+             r"heraldo\.es|levante-emv\.com|lasprovincias\.es|diariodesevilla\.es|ideal\.es|laopiniondemurcia\.es|"
+             r"laverdad\.es|newtral\.es|maldita\.es|climatica\.coop|elplural\.com|okdiario\.com|telecinco\.es|cuatro\.com|"
+             r"infobae\.com/espana|vozpopuli\.com|theobjective\.com|ecoticias\.com|businessinsider\.es|computerhoy|"
+             r"ser\.es|marca\.com|as\.com|mundodeportivo\.com|sport\.es|elnacional\.cat|ara\.cat|naciodigital\.cat")
+NOMBRES_ES = (r"el pa[ií]s|el mundo|la vanguardia|el confidencial|eldiario|20 ?minutos|\babc\b|europa press|\befe\b|rtve|"
+              r"antena ?3|la ?sexta|cadena ser|cope|onda cero|huffpost|el espa[nñ]ol|la raz[oó]n|p[uú]blico|xataka|"
+              r"muy interesante|national geographic espa[nñ]a|meteored|eltiempo\.es|la voz de galicia|el correo|heraldo|"
+              r"levante|las provincias|newtral|maldita|clim[aá]tica|el peri[oó]dico|telecinco|cuatro|ecoticias|okdiario")
+
+UA = NF.UA
+
+
+# --------------------------------------------------------------------------------------------- utilidades
+def _id(url: str) -> str:
+    return hashlib.sha1(url.encode("utf-8", "ignore")).hexdigest()[:16]
+
+
+def _txt(t) -> str:
+    t = html.unescape(re.sub(r"(?s)<[^>]+>", " ", str(t or "")))
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _fecha(e) -> datetime | None:
+    for k in ("published", "updated", "pubDate", "dc_date"):
+        v = e.get(k) if isinstance(e, dict) else None
+        if not v:
+            continue
+        try:
+            d = parsedate_to_datetime(v)
+        except Exception:  # noqa: BLE001
+            try:
+                d = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+            except ValueError:
+                continue
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=timezone.utc)
+        return d.astimezone(timezone.utc)
+    return None
+
+
+def leer_feed(nombre: str, url: str, lang: str, leer=None) -> list[dict]:
+    """Un feed RSS/Atom a la lista de titulares. Con feedparser si está; si no, con un lector mínimo."""
+    leer = leer or (lambda u: NF.bajar(u, max_bytes=3_000_000, timeout=25))
+    crudo = leer(url)
+    if not crudo:
+        return []
+    entradas = []
+    try:
+        import feedparser  # noqa: PLC0415
+        for e in feedparser.parse(crudo).entries:
+            entradas.append({"title": e.get("title"), "link": e.get("link"), "summary": e.get("summary") or e.get("description"),
+                             "published": e.get("published") or e.get("updated")})
+    except ImportError:
+        for bloque in re.findall(r"(?is)<(?:item|entry)\b.*?</(?:item|entry)>", crudo):
+            def g(et):
+                m = re.search(rf"(?is)<{et}\b[^>]*>(.*?)</{et}>", bloque)
+                return re.sub(r"(?s)<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(1)).strip() if m else None
+            link = g("link") or (re.search(r'(?i)<link[^>]+href="([^"]+)"', bloque) or [None, None])[1]
+            entradas.append({"title": g("title"), "link": link, "summary": g("description") or g("summary"),
+                             "published": g("pubDate") or g("published") or g("updated") or g("dc:date")})
+    out = []
+    for e in entradas:
+        u = (e.get("link") or "").strip()
+        t = _txt(e.get("title"))
+        if not u.startswith("http") or not t:
+            continue
+        out.append({"id": _id(u), "t": t, "u": u, "m": nombre, "dom": NF.dominio(u), "lang": lang, "d": _fecha(e),
+                    "resumen": _txt(e.get("summary"))[:400], "via": "rss"})
+    return out
+
+
+def de_clima_directo(raiz: Path) -> list[dict]:
+    """Los titulares de Clima en directo (ya traen medio, idioma y lugar)."""
+    out = []
+    for it in (N.leer(raiz / "estado" / "clima_directo.json", {}) or {}).get("items") or []:
+        u = it.get("u")
+        if not u:
+            continue
+        try:
+            d = datetime.fromisoformat(str(it.get("d")).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        out.append({"id": _id(u), "t": _txt(it.get("o") or it.get("t")), "t_es": _txt(it.get("t")), "u": u, "m": it.get("m"),
+                    "dom": it.get("dom") or NF.dominio(u), "lang": it.get("lang") or "", "d": d, "resumen": "",
+                    "lugar": it.get("lug"), "via": "clima_directo"})
+    return out
+
+
+def recoger(raiz: Path, ahora: datetime, vistos: set[str], leer=None, feeds=FEEDS) -> tuple[list[dict], dict]:
+    estado_feeds, todos = {}, []
+    for nombre, url, lang in feeds:
+        try:
+            its = leer_feed(nombre, url, lang, leer)
+            estado_feeds[url] = len(its)
+            todos += its
+        except Exception as ex:  # noqa: BLE001
+            estado_feeds[url] = f"error: {str(ex)[:80]}"
+    todos += de_clima_directo(raiz)
+    vistos_u, out = set(), []
+    for it in todos:
+        if it["id"] in vistos or it["u"] in vistos_u:
+            continue
+        vistos_u.add(it["u"])
+        if not it.get("d") or ahora - it["d"] > timedelta(hours=HORAS) or it["d"] - ahora > timedelta(hours=2):
+            continue
+        tn = N._norm(f"{it['t']} {it['u']}")
+        if re.search(NF.FUERA, tn) or "news.google." in it["u"]:
+            continue
+        out.append(it)
+    out.sort(key=lambda x: x["d"], reverse=True)
+    return out[:MAX_TRIAJE], estado_feeds
+
+
+# --------------------------------------------------------------------------------------------- API de Claude
+def _familia(modelo: str) -> str:
+    return "haiku" if "haiku" in modelo else ("sonnet" if "sonnet" in modelo else "opus")
+
+
+def coste(modelo: str, uso: dict) -> float:
+    pe, ps = PRECIOS[_familia(modelo)]
+    ent = (uso.get("input_tokens") or 0) + 1.25 * (uso.get("cache_creation_input_tokens") or 0) + 0.1 * (uso.get("cache_read_input_tokens") or 0)
+    busq = ((uso.get("server_tool_use") or {}).get("web_search_requests") or 0) * USD_BUSQUEDA
+    return ent * pe / 1e6 + (uso.get("output_tokens") or 0) * ps / 1e6 + busq
+
+
+def claude(modelo: str, sistema: str, mensajes: list, max_tokens: int = 4000, herramientas: list | None = None,
+           timeout: int = 300) -> tuple[dict, float]:
+    """Una llamada a la API de mensajes. Sigue las pausas de las herramientas del servidor (pause_turn) hasta 3 veces.
+    Devuelve (respuesta final con todo el contenido acumulado, coste en dólares)."""
+    key = (os.getenv("ANTHROPIC_API_KEY") or "").strip()
+    if not key:
+        raise RuntimeError("falta ANTHROPIC_API_KEY")
+    msgs, contenido, gasto = list(mensajes), [], 0.0
+    for _ in range(4):
+        body = {"model": modelo, "max_tokens": max_tokens, "system": sistema, "messages": msgs}
+        if herramientas:
+            body["tools"] = herramientas
+        req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), method="POST",
+                                     headers={"x-api-key": key, "anthropic-version": "2023-06-01",
+                                              "content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                d = json.load(r)
+        except urllib.error.HTTPError as e:
+            raise RuntimeError(f"API {e.code}: {e.read().decode('utf-8', 'ignore')[:300]}") from e
+        gasto += coste(modelo, d.get("usage") or {})
+        contenido += d.get("content") or []
+        if d.get("stop_reason") != "pause_turn":
+            d["content"] = contenido
+            return d, gasto
+        msgs = list(mensajes) + [{"role": "assistant", "content": contenido}]
+    d["content"] = contenido
+    return d, gasto
+
+
+def texto_final(d: dict) -> str:
+    """El último bloque de texto de la respuesta (donde va el JSON)."""
+    ts = [b.get("text") or "" for b in d.get("content") or [] if b.get("type") == "text"]
+    return ts[-1] if ts else ""
+
+
+def leidas_por_claude(d: dict) -> list[dict]:
+    """Las páginas que Claude ha leído con web_fetch, con su texto (para comprobar las cifras)."""
+    out = []
+    for b in d.get("content") or []:
+        if b.get("type") != "web_fetch_tool_result":
+            continue
+        c = b.get("content") or {}
+        if c.get("type") != "web_fetch_result":
+            continue
+        doc = c.get("content") or {}
+        src = doc.get("source") or {}
+        if src.get("type") == "text" and len(src.get("data") or "") >= 500:
+            u = c.get("url") or ""
+            out.append({"url": u, "dominio": NF.dominio(u), "titulo": (doc.get("title") or NF.dominio(u))[:160],
+                        "texto": src["data"][:20000]})
+    return out
+
+
+# --------------------------------------------------------------------------------------------- 1 · triaje (Haiku)
+TRIAJE = """Eres el jefe de mesa de calentamientoglobal.es, un medio español de clima y medio ambiente que quiere dar ANTES que nadie
+en España las noticias del mundo que van a dar que hablar. Te paso titulares publicados en las últimas horas por medios y
+organismos de todo el planeta. Puntúa cada uno de 0 a 10 según lo bueno que sería como primicia para un lector en España
+(y para Google Discover y Google Noticias):
+- 9-10: impacto enorme o muy sorprendente y recién ocurrido: un récord climático, un fenómeno extremo con víctimas o daños
+  grandes, un hallazgo científico llamativo y nuevo, un animal o especie en una situación insólita, un deshielo o un dato
+  del océano fuera de lo normal, una extinción, una alerta de un organismo (OMM, NOAA, NASA, Copernicus, ONU).
+- 7-8: interesante y nuevo, pero de menor alcance.
+- 0-6: rutina, reportaje atemporal, opinión, entrevista, reseña, lista «lo mejor del año», política o economía sin hecho
+  climático, deporte, sucesos sin relación con el clima o la naturaleza, o algo que ya es viejo.
+No puntúes alto lo que pase en España (eso lo cubrimos con nuestros datos) ni lo que repita una de las historias YA HECHAS.
+Devuelve SOLO los de 7 o más, como JSON:
+{"elegidos": [{"i": n, "puntos": n, "tipo": "fauna"|"planeta", "historia": "la historia en 8 palabras en español",
+  "por_que": "por qué engancha, 1 frase", "busqueda_es": "3-5 palabras para buscarla en Google Noticias en español",
+  "busqueda_en": "3-5 palabras en inglés"}]}
+«tipo»: fauna si el protagonista es un animal, una planta o un ecosistema; planeta para todo lo demás."""
+
+
+def triaje(items: list[dict], hechas: list[str], llamar=claude) -> tuple[list[dict], float]:
+    if not items:
+        return [], 0.0
+    lineas = []
+    for n, it in enumerate(items):
+        horas = max(0, round((datetime.now(timezone.utc) - it["d"]).total_seconds() / 3600, 1))
+        extra = f" — {it['resumen'][:180]}" if it.get("resumen") else ""
+        lineas.append(f"{n}. [{it.get('m')} · {it.get('lang') or '?'} · hace {horas} h] {it['t']}{extra}")
+    usuario = "YA HECHAS (no repetir):\n" + ("\n".join("- " + h for h in hechas[-40:]) or "- ninguna") + \
+              "\n\nTITULARES:\n" + "\n".join(lineas)
+    d, gasto = llamar(MODELO_TRIAJE, TRIAJE, [{"role": "user", "content": usuario}], max_tokens=4000)
+    o = N.json_de(texto_final(d)) or {}
+    out = []
+    for e in o.get("elegidos") or []:
+        try:
+            i = int(e.get("i"))
+        except (TypeError, ValueError):
+            continue
+        if 0 <= i < len(items):
+            out.append({**e, "it": items[i], "puntos": float(e.get("puntos") or 0),
+                        "tipo": e.get("tipo") if e.get("tipo") in ROTULO else "planeta"})
+    out.sort(key=lambda c: (c["puntos"], c["it"]["d"]), reverse=True)
+    return out, gasto
+
+
+# --------------------------------------------------------------------------------------------- 2 · ¿ya está en España?
+def google_noticias_es(q: str, leer=None) -> list[dict]:
+    leer = leer or (lambda u: NF.bajar(u, max_bytes=2_000_000, timeout=20))
+    url = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": f"{q} when:3d", "hl": "es", "gl": "ES", "ceid": "ES:es"})
+    crudo = leer(url)
+    out = []
+    for bloque in re.findall(r"(?is)<item\b.*?</item>", crudo or ""):
+        tit = re.search(r"(?is)<title>(.*?)</title>", bloque)
+        src = re.search(r'(?is)<source[^>]*url="([^"]*)"[^>]*>(.*?)</source>', bloque)
+        fec = re.search(r"(?is)<pubDate>(.*?)</pubDate>", bloque)
+        out.append({"t": _txt(tit.group(1)) if tit else "", "medio": _txt(src.group(2)) if src else "",
+                    "dom": NF.dominio(src.group(1)) if src else "", "d": fec.group(1) if fec else ""})
+    return out[:25]
+
+
+def es_de_espana_medio(r: dict) -> bool:
+    return bool(re.search(MEDIOS_ES, r.get("dom") or "") or re.search(NOMBRES_ES, N._norm(r.get("medio") or "")))
+
+
+MISMA = """Te paso una noticia y una lista de titulares de Google Noticias en español. Dime qué titulares cuentan EXACTAMENTE la
+misma noticia (mismo hecho, mismo lugar, mismo estudio), no solo el mismo tema. Responde SOLO JSON: {"misma": [índices]}"""
+
+
+def ya_en_espana(c: dict, leer=None, llamar=claude) -> tuple[list[dict], float]:
+    """Los medios de España que ya han publicado esta historia (según Google Noticias en español)."""
+    res = google_noticias_es(c.get("busqueda_es") or c["it"]["t"], leer)
+    es = [r for r in res if es_de_espana_medio(r)]
+    if not es:
+        return [], 0.0
+    lista = "\n".join(f"{n}. {r['t']} ({r['medio']})" for n, r in enumerate(es))
+    usuario = f"NOTICIA: {c['it']['t']} — {c.get('historia') or ''}\n{c['it'].get('resumen') or ''}\n\nTITULARES:\n{lista}"
+    d, gasto = llamar(MODELO_TRIAJE, MISMA, [{"role": "user", "content": usuario}], max_tokens=300)
+    o = N.json_de(texto_final(d)) or {}
+    idx = {int(i) for i in (o.get("misma") or []) if str(i).lstrip("-").isdigit()}
+    return [es[i] for i in sorted(idx) if 0 <= i < len(es)], gasto
+
+
+# --------------------------------------------------------------------------------------------- 3 · redacción (Opus)
+REDACCION = """Eres redactor de calentamientoglobal.es, un medio español de datos del clima. Escribes en español de España, claro,
+con ritmo de agencia y sin tecnicismos. Vas a dar en España, antes que nadie, una noticia del mundo.
+
+Te doy: el ARTÍCULO por el que nos llega (su texto, o su dirección si no se pudo leer), las FUENTES ORIGINALES que enlaza (si
+las hay) y una lista numerada de HECHOS DE ESPAÑA de nuestro observatorio (y de GBIF si es un animal).
+
+Antes de escribir:
+- Si no tienes el texto del artículo, léelo con web_fetch.
+- Busca con web_search y lee con web_fetch UNA segunda fuente independiente (otro medio serio, una agencia, el organismo o
+  el estudio) que confirme el hecho y las cifras principales. Nada de redes sociales, foros ni vídeos. Sin segunda fuente
+  que lo confirme: usar=false.
+
+Reglas de la noticia, sin excepción:
+1. Solo cuentas lo que dicen las fuentes leídas o los HECHOS DE ESPAÑA. Nada de memoria: ni cifras, ni fechas, ni nombres
+   que no estén ahí. Atribuye siempre: «según The Guardian», «informa la NOAA», «explican los autores del estudio».
+2. Con tus palabras: nada de frases copiadas ni traducidas al pie de la letra; ninguna cita textual de más de 10 palabras.
+3. usar=false si es opinión, rutina, algo viejo, si las fuentes se contradicen en lo esencial o si no tiene relación con el
+   clima, la naturaleza o un fenómeno meteorológico.
+4. Título de máximo 90 caracteres que cuente el hecho con fuerza, sin exagerar, sin interrogaciones ni clickbait, y que no
+   sea la traducción literal del titular del medio. Entradilla de 1 o 2 frases con lo esencial.
+5. «cifras»: hasta 3 datos clave con su número y una etiqueta corta. «claves»: 3 o 4 puntos.
+6. «que_ha_pasado»: 2 o 3 frases (qué, dónde, cuándo, quién lo cuenta). «cuerpo»: 4 a 6 párrafos de 50 a 90 palabras con
+   los detalles, cómo se ha medido o sabido y qué dicen los expertos citados. «por_que_importa»: 1 o 2 párrafos sobre la
+   relación con el clima, solo con lo que digan las fuentes.
+7. «en_espana»: 1 o 2 párrafos que conecten la noticia con España usando SOLO los HECHOS DE ESPAÑA que de verdad tengan
+   relación (mismo fenómeno, misma especie, mismo mar…). Copia sus cifras tal cual. Pon sus números en «hechos_usados».
+   Si ningún hecho tiene relación de verdad, «en_espana» es un párrafo sin cifras que explique qué vigilamos de eso en
+   España, y «hechos_usados» va vacío.
+8. «preguntas»: 3 preguntas de lector con respuesta de 1 a 3 frases sacada de las fuentes.
+9. SEO: «seo_titulo» máx. 60 caracteres, «seo_descripcion» máx. 155, «seo_palabra_clave» de 2 a 4 palabras en minúscula
+   como la buscaría alguien en España.
+Al final responde SOLO con este JSON (sin texto antes ni después):
+{"usar": true|false, "motivo": "…", "segunda_fuente": {"url": "…", "medio": "…"},
+ "titulo": "…", "entradilla": "…", "cifras": [{"n": "…", "l": "…"}], "claves": ["…"], "que_ha_pasado": "…",
+ "cuerpo": ["…"], "por_que_importa": ["…"], "en_espana": ["…"], "hechos_usados": [n],
+ "preguntas": [{"p": "¿…?", "r": "…"}], "seo_titulo": "…", "seo_descripcion": "…", "seo_palabra_clave": "…"}"""
+
+HERRAMIENTAS = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 2},
+                {"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": 3, "max_content_tokens": 7000}]
+
+
+def fuentes_del_articulo(it: dict, leer=None) -> tuple[dict | None, list[dict]]:
+    """El artículo leído por nosotros y las fuentes originales que enlaza (si se dejan leer desde aquí)."""
+    leer = leer or NF.bajar
+    try:
+        pagina = leer(it["u"])
+    except Exception:  # noqa: BLE001
+        return None, []
+    texto = NF.a_texto(pagina)
+    art = {"url": it["u"], "dominio": NF.dominio(it["u"]), "titulo": it["t"][:160], "texto": texto[:16000], "medio": it.get("m")} \
+        if len(texto) >= 1200 else None
+    try:
+        orig = NF.fuentes_originales(pagina, it["u"], leer, maximo=1)
+    except Exception:  # noqa: BLE001
+        orig = []
+    return art, orig
+
+
+def hechos_espana(raiz: Path, art_texto: str, tipo: str, originales: list[dict], leer=None) -> list[dict]:
+    hechos = [{"dice": h["dice"], "fuente": h["fuente"], "enlace": h.get("enlace")}
+              for h in N.hechos_de_portada(N.leer(raiz / "docs" / "prensa" / "portada.json", {}) or {})]
+    if tipo == "fauna":
+        try:
+            fs = originales + ([{"texto": art_texto, "html": ""}] if art_texto else [])
+            esp = NF.especie_de(fs, leer or NF.bajar)
+            if esp:
+                hechos = NF.hechos_gbif(esp, leer or NF.bajar) + hechos
+        except Exception:  # noqa: BLE001
+            pass
+    return hechos[:45]
+
+
+def redactar(c: dict, art: dict | None, originales: list[dict], hechos: list[dict], ahora: datetime,
+             llamar=claude) -> tuple[dict | None, str, float, list[dict]]:
+    it = c["it"]
+    partes = [f"TIPO: {ROTULO[c['tipo']]}", f"ARTÍCULO: {it['t']} — {it.get('m')} — {it['u']}"]
+    if art:
+        partes.append("TEXTO DEL ARTÍCULO:\n" + art["texto"][:14000])
+    else:
+        partes.append("TEXTO DEL ARTÍCULO: no se pudo leer desde nuestro servidor; léelo tú con web_fetch.")
+    for o in originales:
+        partes.append(f"FUENTE ORIGINAL ENLAZADA ({o['dominio']}): {o['titulo']}\n{o['texto'][:7000]}")
+    partes.append("HECHOS DE ESPAÑA:\n" + "\n".join(f"{n}. {h['dice']} ({h['fuente']})" for n, h in enumerate(hechos)))
+    mensajes = [{"role": "user", "content": "\n\n".join(partes)}]
+    gasto_total, aviso = 0.0, ""
+    leidas: list[dict] = []
+    for intento in range(2):
+        msgs = mensajes if not aviso else mensajes + [{"role": "assistant", "content": aviso[0]}, {"role": "user", "content": aviso[1]}]
+        try:
+            d, g = llamar(MODELO_REDACCION, REDACCION, msgs, max_tokens=8000, herramientas=HERRAMIENTAS if intento == 0 else None)
+        except Exception as ex:  # noqa: BLE001
+            return None, f"API: {ex}", gasto_total, leidas
+        gasto_total += g
+        if intento == 0:
+            leidas = leidas_por_claude(d)
+        txt = texto_final(d)
+        o = N.json_de(txt)
+        if not o:
+            aviso = (txt[:6000] or "(vacío)", "Tu respuesta no era el JSON pedido. Responde solo con el JSON.")
+            continue
+        if not o.get("usar"):
+            return None, "Claude no ve noticia: " + str(o.get("motivo") or "")[:200], gasto_total, leidas
+        fuentes = ([art] if art else []) + originales + leidas
+        fallos = comprobar(o, fuentes, hechos, it, ahora)
+        if not fallos:
+            o["_palabras"] = len(NF.texto_de(o).split())
+            o["_modelo"] = MODELO_REDACCION
+            return o, "ok", gasto_total, fuentes
+        if intento == 0:   # una corrección, sin herramientas, con las fuentes que ya leyó a la vista
+            extra = "\n\n".join(f"FUENTE LEÍDA ({f['dominio']}):\n{f['texto'][:6000]}" for f in leidas)
+            aviso = (json.dumps(o, ensure_ascii=False)[:12000],
+                     "Problemas detectados por el verificador: " + "; ".join(fallos) +
+                     ". Corrígelos usando solo las fuentes y los hechos, y responde solo con el JSON corregido." +
+                     (f"\n\nEstas son las fuentes que leíste:\n\n{extra}" if extra else ""))
+            continue
+        return None, "no pasa la verificación: " + "; ".join(fallos)[:300], gasto_total, fuentes
+    return None, "sin JSON válido", gasto_total, leidas
+
+
+def comprobar(o: dict, fuentes: list[dict], hechos: list[dict], it: dict, ahora: datetime) -> list[str]:
+    usados = []
+    for n in o.get("hechos_usados") or []:
+        try:
+            usados.append(hechos[int(n)])
+        except (TypeError, ValueError, IndexError):
+            pass
+    fallos = []
+    doms = {f["dominio"] for f in fuentes if len(f.get("texto") or "") >= 700}
+    if len(doms) < 2:
+        fallos.append("hace falta una segunda fuente leída de otro sitio")
+    if not N._lista(o, "en_espana"):
+        o["en_espana"] = []
+    # NF.verificar exige «en_espana» y comprueba sus cifras contra los hechos usados
+    fallos += NF.verificar(o, fuentes, "", usados if usados else [{"dice": "", "fuente": ""}], it["t"], ahora)
+    o["_hechos_usados"] = usados
+    return fallos
+
+
+# --------------------------------------------------------------------------------------------- HTML y Telegram
+def montar_html(o: dict, it: dict, tipo: str, fuentes: list[dict]) -> str:
+    e = N.esc
+    usados = o.get("_hechos_usados") or []
+    seg = o.get("segunda_fuente") or {}
+    partes = ["<!-- wp:html -->", f'<div class="cgn cgn--{tipo}">', f'<p class="cg-entradilla cgn-lead">{e(o.get("entradilla"))}</p>']
+    cif = [c for c in (o.get("cifras") or []) if isinstance(c, dict) and c.get("n") and c.get("l") and len(str(c["n"])) <= 16][:3]
+    if cif:
+        partes.append('<div class="cgn-cifras">' + "".join(
+            f'<div class="cgn-cifra"><b>{e(c["n"])}</b><span>{e(c["l"])}</span></div>' for c in cif) + "</div>")
+    if N._lista(o, "claves"):
+        partes.append("<h2>Las claves</h2>")
+        partes.append('<div class="cgn-caja"><ul>' + "".join(f"<li>{e(c)}</li>" for c in N._lista(o, "claves")[:5]) + "</ul></div>")
+    partes.append("<h2>Qué ha pasado</h2>")
+    partes.append(f'<div class="cgn-origen"><p>{e(o.get("que_ha_pasado"))}</p>'
+                  f'<a class="cgn-boton" href="{e(it["u"])}" target="_blank" rel="noopener">Ver la fuente ↗</a></div>')
+    partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "cuerpo")]
+    if N._lista(o, "por_que_importa"):
+        partes.append("<h2>Qué tiene que ver con el clima</h2>")
+        partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "por_que_importa")]
+    partes.append("<h2>¿Y en España?</h2>")
+    partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "en_espana")]
+    enl = list(dict.fromkeys(h["enlace"] for h in usados if h.get("enlace")))
+    if enl:
+        pil = []
+        for u in enl[:4]:
+            propio = u.startswith(N.WEB)
+            fuera = "" if propio else ' target="_blank" rel="noopener"'
+            pil.append(f'<li><a href="{e(u)}"{fuera}>{e(N._rotulo_enlace(u) if propio else "Ficha de la especie en GBIF")}</a></li>')
+        partes.append('<ul class="cgn-pildoras">' + "".join(pil) + "</ul>")
+    partes.append("<h2>Fuentes</h2>")
+    lis, vist = [], set()
+    for f in fuentes:
+        if f["url"] in vist:
+            continue
+        vist.add(f["url"])
+        lis.append(f'<li><a href="{e(f["url"])}" target="_blank" rel="noopener">{e(f.get("medio") or f["titulo"])}</a> ({e(f["dominio"])})</li>')
+    if seg.get("url") and seg["url"] not in vist:
+        lis.append(f'<li><a href="{e(seg["url"])}" target="_blank" rel="noopener">{e(seg.get("medio") or NF.dominio(seg["url"]))}</a></li>')
+    lis += [f"<li>{e(x)}</li>" for x in sorted({h["fuente"] for h in usados})]
+    partes.append('<div class="cgn-metodo"><ul>' + "".join(lis) + "</ul><p>Noticia redactada por calentamientoglobal.es a partir "
+                  "de las fuentes citadas y contrastada con al menos dos de ellas. Los datos de España son de nuestro observatorio "
+                  "y de bases públicas.</p></div>")
+    if N._preguntas(o):
+        partes.append("<h2>Preguntas y respuestas</h2>")
+        for n, x in enumerate(N._preguntas(o)):
+            partes.append(f'<details class="cgn-faq"{" open" if n == 0 else ""}><summary>{e(x["p"])}</summary><p>{e(x["r"])}</p></details>')
+    partes += ["</div>", "<!-- /wp:html -->"]
+    return "\n".join(partes)
+
+
+def bloques_telegram(o: dict, c: dict, fuentes: list[dict], espana_ya: list[dict], ahora: datetime) -> list[str]:
+    e = lambda t: html.escape(str(t or ""), quote=False)  # noqa: E731
+    it = c["it"]
+    horas = max(0, round((ahora - it["d"]).total_seconds() / 3600, 1))
+    if espana_ya:
+        estado = "⚠️ Ya la tiene " + ", ".join(sorted({r["medio"] for r in espana_ya})[:3])
+    else:
+        estado = f"⚡ Ningún medio de España la ha publicado (comprobado a las {ahora.astimezone(N.MADRID):%H:%M})"
+    b = [f"📰 <b>PRIMICIA para revisar</b> · {ROTULO[c['tipo']]} · {c['puntos']:.0f}/10",
+         f"{estado}\n🕒 Publicada en origen hace {horas} h por {e(it.get('m'))}",
+         f"<b>{e(o['titulo'])}</b>", f"<i>{e(o.get('entradilla'))}</i>"]
+    if N._lista(o, "claves"):
+        b.append("<b>Las claves</b>\n" + "\n".join("• " + e(x) for x in N._lista(o, "claves")))
+    b.append("<b>Qué ha pasado</b>\n" + e(o.get("que_ha_pasado")))
+    for n, par in enumerate(N._lista(o, "cuerpo")):
+        b.append(e(par))
+    for tit, k in (("Qué tiene que ver con el clima", "por_que_importa"), ("¿Y en España?", "en_espana")):
+        for n, par in enumerate(N._lista(o, k)):
+            b.append((f"<b>{tit}</b>\n" if n == 0 else "") + e(par))
+    for n, x in enumerate(N._preguntas(o)):
+        b.append(("<b>Preguntas y respuestas</b>\n" if n == 0 else "") + f"<i>{e(x['p'])}</i>\n{e(x['r'])}")
+    vist, lin = set(), []
+    for f in fuentes:
+        if f["url"] not in vist:
+            vist.add(f["url"])
+            lin.append(f'• <a href="{html.escape(f["url"])}">{e(f.get("medio") or f["dominio"])}</a>')
+    b.append("<b>Fuentes leídas</b>\n" + "\n".join(lin)
+             + "".join(f"\n• {e(x)}" for x in sorted({h['fuente'] for h in o.get('_hechos_usados') or []})))
+    dato = "con datos de nuestro observatorio" if o.get("_hechos_usados") else "sin dato propio relacionado (solo contexto)"
+    b.append(f"📝 {o.get('_palabras')} palabras · cifras comprobadas en las fuentes · «¿Y en España?» {dato}.")
+    b.append(f"<b>SEO</b>\nTítulo: {e(o.get('seo_titulo'))}\nDescripción: {e(o.get('seo_descripcion'))}\nPalabra clave: {e(o.get('seo_palabra_clave'))}")
+    return b
+
+
+# --------------------------------------------------------------------------------------------- pasada
+def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = False, leer=None, llamar=claude,
+           publicar=None, feeds=FEEDS) -> dict:
+    ahora = ahora or datetime.now(timezone.utc)
+    hoy = ahora.astimezone(N.MADRID).date().isoformat()
+    ruta = raiz / ESTADO
+    est = N.leer(ruta, {})
+    est.setdefault("vistos", {})
+    est.setdefault("dias", {})
+    lim = (ahora.astimezone(N.MADRID).date() - timedelta(days=7)).isoformat()
+    est["dias"] = {k: v for k, v in est["dias"].items() if k >= lim}
+    est["vistos"] = {k: v for k, v in est["vistos"].items() if v >= lim}
+    dia = est["dias"].setdefault(hoy, {"borradores": [], "descartes": [], "gasto_usd": 0.0, "redacciones": 0, "pasadas": 0})
+    dia["pasadas"] = dia.get("pasadas", 0) + 1
+    res = {"fecha": hoy, "creados": [], "descartes": [], "motivo": None, "avisadas": [], "gasto_usd": 0.0}
+    hay_wp = bool(os.getenv("WP_USER") and os.getenv("WP_APP_PASSWORD")) and not simular
+
+    def guardar():
+        est["actualizado"] = ahora.strftime("%Y-%m-%dT%H:%M:%SZ")
+        if not simular:
+            ruta.parent.mkdir(parents=True, exist_ok=True)
+            ruta.write_text(json.dumps(est, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+
+    def gastar(g):
+        dia["gasto_usd"] = round(dia.get("gasto_usd", 0.0) + g, 4)
+        res["gasto_usd"] = round(res["gasto_usd"] + g, 4)
+
+    def descartar(c, motivo):
+        d = {"titular": c["it"]["t"], "medio": c["it"].get("m"), "url": c["it"]["u"], "puntos": c.get("puntos"),
+             "motivo": motivo, "hora": ahora.strftime("%H:%M UTC")}
+        dia["descartes"] = (dia["descartes"] + [d])[-60:]
+        res["descartes"].append(d)
+
+    if hay_wp:
+        try:
+            res["avisadas"] = N.avisar_publicadas(est)
+        except Exception as ex:  # noqa: BLE001
+            print(f"aviso de publicadas: {ex}", file=sys.stderr)
+    if len(dia["borradores"]) >= MAX_DIA:
+        res["motivo"] = f"ya hay {MAX_DIA} primicias hoy"
+        guardar()
+        return res
+    if dia.get("gasto_usd", 0) >= TOPE_USD_DIA:
+        res["motivo"] = f"tope de gasto del día alcanzado ({dia['gasto_usd']:.2f} $)"
+        guardar()
+        return res
+
+    items, estado_feeds = recoger(raiz, ahora, set(est["vistos"]), leer, feeds)
+    est["fuentes"] = estado_feeds
+    res["nuevos"] = len(items)
+    for it in items:
+        est["vistos"][it["id"]] = hoy
+    if not items:
+        res["motivo"] = "nada nuevo desde la última pasada"
+        guardar()
+        return res
+    hechas = [b["titulo"] for d in est["dias"].values() for b in d.get("borradores", [])] + \
+             [x.get("historia") or x["titular"] for d in est["dias"].values() for x in d.get("descartes", []) if "ya la tienen" in x.get("motivo", "")]
+    try:
+        elegidos, g = triaje(items, hechas, llamar)
+        gastar(g)
+    except Exception as ex:  # noqa: BLE001
+        res["motivo"] = f"triaje: {ex}"
+        guardar()
+        return res
+    res["elegidos"] = [{"t": c["it"]["t"], "puntos": c["puntos"], "historia": c.get("historia")} for c in elegidos[:8]]
+    redactadas = 0
+    for c in elegidos:
+        if c["puntos"] < MIN_PUNTOS:
+            break
+        if (redactadas >= MAX_REDACCIONES_PASADA or dia.get("redacciones", 0) >= MAX_REDACCIONES_DIA
+                or len(dia["borradores"]) >= MAX_DIA or dia.get("gasto_usd", 0) >= TOPE_USD_DIA):
+            break
+        try:
+            espana_ya, g = ya_en_espana(c, leer, llamar)
+            gastar(g)
+        except Exception as ex:  # noqa: BLE001
+            espana_ya = []
+            print(f"comprobación en España: {ex}", file=sys.stderr)
+        medios = sorted({r["medio"] for r in espana_ya})
+        if len(medios) >= 2 or (len(medios) == 1 and c["puntos"] < 9):
+            descartar({**c, "it": {**c["it"]}}, "ya la tienen en España: " + ", ".join(medios[:4]))
+            dia["descartes"][-1]["historia"] = c.get("historia")
+            continue
+        art, originales = fuentes_del_articulo(c["it"], leer)
+        hechos = hechos_espana(raiz, (art or {}).get("texto", ""), c["tipo"], originales, leer)
+        redactadas += 1
+        dia["redacciones"] = dia.get("redacciones", 0) + 1
+        o, motivo, g, fuentes = redactar(c, art, [{k: v for k, v in x.items() if k != "html"} for x in originales], hechos, ahora, llamar)
+        gastar(g)
+        if not o:
+            descartar(c, motivo)
+            continue
+        o["_tema"] = c["tipo"]
+        o["_categoria"] = CATEGORIAS[c["tipo"]]
+        o["_html"] = montar_html(o, c["it"], c["tipo"], fuentes)
+        o["_telegram"] = bloques_telegram(o, c, fuentes, espana_ya, ahora)
+        o["_hechos"] = []
+        it_wp = {"u": c["it"]["u"], "m": c["it"].get("m"), "t": c["it"]["t"]}
+        if hay_wp or publicar:
+            try:
+                b = (publicar or N.crear_borrador)(o, it_wp)
+            except Exception as ex:  # noqa: BLE001
+                descartar(c, f"WordPress: {ex}")
+                continue
+        else:
+            b = {"id": None, "simulado": True, "html": o["_html"], "telegram": "\n\n".join(o["_telegram"])}
+        reg = {"tipo": c["tipo"], "titular_medio": c["it"]["t"], "medio": c["it"].get("m"), "url": c["it"]["u"],
+               "puntos": c["puntos"], "titulo": o["titulo"], "post": b.get("id"), "editar": b.get("editar"),
+               "telegram": b.get("telegram") if not b.get("simulado") else "simulado", "palabras": o.get("_palabras"),
+               "hechos_propios": len(o.get("_hechos_usados") or []), "fuentes": [f["url"] for f in fuentes],
+               "en_espana_ya": medios, "hora": ahora.strftime("%H:%M UTC")}
+        dia["borradores"].append(reg)
+        res["creados"].append({**reg, **({"html": b["html"], "texto_telegram": b["telegram"]} if b.get("simulado") else {})})
+    if not res["creados"] and not res["descartes"]:
+        res["motivo"] = "ningún titular nuevo llega a la nota de primicia"
+    guardar()
+    return res
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--simular", action="store_true", help="no crea nada en WordPress ni guarda estado; enseña la noticia")
+    a = ap.parse_args()
+    r = pasada(simular=a.simular)
+    print(f"Nuevos titulares: {r.get('nuevos', 0)} · gasto de la pasada: {r['gasto_usd']:.3f} $")
+    for x in r.get("elegidos") or []:
+        print(f"  candidato {x['puntos']:.0f}/10: {x['t']}")
+    for x in r["creados"]:
+        print(f"PRIMICIA: {x['titulo']}  ←  {x['medio']}  {x.get('editar') or '(simulado)'}")
+        if x.get("texto_telegram"):
+            print("-" * 60 + "\n" + x["texto_telegram"] + "\n" + "-" * 60)
+    for x in r["descartes"]:
+        print(f"descartada: {x['titular']}  ({x['motivo']})")
+    for x in r.get("avisadas") or []:
+        print(f"publicada, enlace enviado a Telegram: entrada {x}")
+    if r.get("motivo"):
+        print(r["motivo"])

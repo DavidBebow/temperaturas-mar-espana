@@ -1,0 +1,69 @@
+name: Primicias del mundo
+
+# 17-12-2026: noticias del mundo que todavía no ha publicado ningún medio de España, escritas con la API de Claude y
+# con el toque de nuestros datos. Borrador en WordPress + Telegram con botón de publicar (scripts/sala/primicias.py).
+# El cron de GitHub apenas sale en este repo: el flujo arranca al terminar el de avisos, que se lanza desde fuera cada
+# 30 minutos. El cron queda de red.
+on:
+  workflow_run:
+    workflows: ["Actualizar avisos meteorológicos"]
+    types: [completed]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: "Simular (no crea borrador ni manda nada a Telegram; enseña la noticia en el registro)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: primicias
+  cancel-in-progress: false
+
+jobs:
+  primicias:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dependencias
+        run: pip install --quiet feedparser numpy pillow
+
+      - name: Buscar y redactar primicias
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_AGOSTO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PRIMICIAS_TOPE_USD_DIA: "2.8"
+        run: |
+          if [ "${{ inputs.simular }}" = "true" ]; then
+            python scripts/sala/primicias.py --simular
+          else
+            python scripts/sala/primicias.py
+          fi
+
+      - name: Guardar estado
+        if: ${{ inputs.simular != true }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/prensa/noticias/primicias.json
+          if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
+          git commit -m "primicias: $(date -u +'%Y-%m-%d %H:%M UTC') [skip ci]"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs --autostash; then git push && exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 7))
+          done
+          exit 1
