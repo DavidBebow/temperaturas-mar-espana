@@ -1,8 +1,8 @@
-# Poca nieve y embalses bajos en Ourense: mala señal para la primavera
+# Poca nieve y embalses bajos en Pontevedra: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 34 % de lo normal a la fecha y los embalses están al 48,9 %, 13,3 puntos por debajo de su media de 10 años (62,2 %).  
+**Dato:** La nieve acumulada este invierno es el 0 % de lo normal a la fecha y los embalses están al 39,4 %, 31,4 puntos por debajo de su media de 10 años (70,8 %).  
 **Fecha del dato:** 15 de diciembre de 2026  
-**Ámbito:** provincial · **Territorio:** Ourense  
+**Ámbito:** provincial · **Territorio:** Pontevedra  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
@@ -18,7 +18,7 @@
 - No predice la primavera: indica menos reserva en la montaña
 
 ## Enlaces
-- Página: https://calentamientoglobal.es/nieve/ourense/
+- Página: https://calentamientoglobal.es/nieve/pontevedra/
 
 ## Atribución
 Observatorio climático de calentamientoglobal.es, a partir de ERA5 (Copernicus/ECMWF) y MITECO (Boletín Hidrológico), cálculo propio de calentamientoglobal.es. Cálculo propio reutilizable con CC BY 4.0 citando a CalentamientoGlobal.es; los datos de origen conservan la licencia de su organismo.

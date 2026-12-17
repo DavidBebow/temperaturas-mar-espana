@@ -1,6 +1,6 @@
 # Poca nieve y embalses bajos en Asturias: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 26 % de lo normal a la fecha y los embalses están al 51,0 %, 19,7 puntos por debajo de su media de 10 años (70,7 %).  
+**Dato:** La nieve acumulada este invierno es el 45 % de lo normal a la fecha y los embalses están al 51,0 %, 19,7 puntos por debajo de su media de 10 años (70,7 %).  
 **Fecha del dato:** 15 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Asturias  
 **Citabilidad:** media · **Exclusivo:** sí
