@@ -27,7 +27,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 BASE = "https://calentamientoglobal.es"
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "docs" / "salud" / "paginas.json"
@@ -77,6 +77,13 @@ FIJAS = [
 MUESTRAS = [  # (grupo, sitemap, cuántas por pasada)
     ("Fichas de lluvias", "/sitemap-lluvias.xml", 30),
     ("Fichas de El tiempo", "/sitemap-el-tiempo.xml", 20),
+]
+
+# Fechas de dato que van DENTRO de un mapa incrustado (el vigilante de páginas no ve los iframes):
+# (fichero del repositorio, campo con la fecha del dato, días admitidos, qué es, página).
+DATOS_INCRUSTADOS = [
+    ("docs/municipios_mapa.json", "hasta", 45, "Mapa de lluvias: año hidrológico por municipio", "/lluvias-en-espana/"),
+    ("docs/prensa/municipal/index.json", "fecha_dato", 45, "Lluvia mensual por municipio (ERA5-Land)", "/lluvias-en-espana/"),
 ]
 
 _FECHA = re.compile(
@@ -216,6 +223,23 @@ def ejecutar(log=print) -> list[dict]:
         log(f"   páginas · {grupo}: {revisadas} leídas, {fallidas} sin leer, {len(malas)} con fecha vieja")
         detalle[grupo] = {"revisadas": revisadas, "sin_leer": fallidas, "con_fecha_vieja": malas}
         entradas.append(_entrada(f"web_{k + 1}", f"{grupo}: fechas a la vista", revisadas, fallidas, malas, ahora))
+
+    # Datos con fecha propia dentro de los mapas incrustados
+    viejos, leidos = [], 0
+    for rel, campo, dias, nombre, pagina in DATOS_INCRUSTADOS:
+        try:
+            f = date.fromisoformat(str(json.load(open(RAIZ / rel, encoding="utf-8"))[campo])[:10])
+        except Exception:
+            continue
+        leidos += 1
+        edad = (hoy - f).days
+        if edad > dias:
+            viejos.append({"ruta": pagina, "hallazgos": [{"fecha": f.isoformat(), "dias": edad, "limite": dias,
+                           "frase": f"{nombre}: dato del {f.isoformat()} ({rel})"}]})
+    log(f"   páginas · datos dentro de los mapas: {leidos} leídos, {len(viejos)} con fecha vieja")
+    detalle["Datos dentro de los mapas"] = {"revisadas": leidos, "sin_leer": len(DATOS_INCRUSTADOS) - leidos, "con_fecha_vieja": viejos}
+    entradas.append(_entrada(f"web_{len(entradas) + 1}", "Datos dentro de los mapas: fecha del dato", leidos,
+                             len(DATOS_INCRUSTADOS) - leidos, viejos, ahora))
 
     try:
         SALIDA.parent.mkdir(parents=True, exist_ok=True)
