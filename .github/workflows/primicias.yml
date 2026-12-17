@@ -16,6 +16,10 @@ on:
         description: "Simular (no crea borrador ni manda nada a Telegram; enseña la noticia en el registro)"
         type: boolean
         default: false
+      forzar:
+        description: "Palabras del titular de una noticia concreta para redactarla ya (opcional)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -46,12 +50,11 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PRIMICIAS_TOPE_USD_DIA: "3.2"
+          FORZAR: ${{ inputs.forzar }}
         run: |
-          if [ "${{ inputs.simular }}" = "true" ]; then
-            python scripts/sala/primicias.py --simular
-          else
-            python scripts/sala/primicias.py
-          fi
+          ARGS=""
+          if [ "${{ inputs.simular }}" = "true" ]; then ARGS="--simular"; fi
+          python scripts/sala/primicias.py $ARGS --forzar "$FORZAR"
 
       - name: Guardar estado
         if: ${{ inputs.simular != true }}

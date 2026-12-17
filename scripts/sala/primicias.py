@@ -578,7 +578,7 @@ def bloques_telegram(o: dict, c: dict, fuentes: list[dict], espana_ya: list[dict
 
 # --------------------------------------------------------------------------------------------- pasada
 def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = False, leer=None, llamar=claude,
-           publicar=None, feeds=FEEDS) -> dict:
+           publicar=None, feeds=FEEDS, forzar: str | None = None) -> dict:
     ahora = ahora or datetime.now(timezone.utc)
     hoy = ahora.astimezone(N.MADRID).date().isoformat()
     ruta = raiz / ESTADO
@@ -614,7 +614,7 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             res["avisadas"] = N.avisar_publicadas(est)
         except Exception as ex:  # noqa: BLE001
             print(f"aviso de publicadas: {ex}", file=sys.stderr)
-    if len(dia["borradores"]) >= MAX_DIA:
+    if len(dia["borradores"]) >= MAX_DIA and not forzar:
         res["motivo"] = f"ya hay {MAX_DIA} primicias hoy"
         guardar()
         return res
@@ -623,7 +623,14 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         guardar()
         return res
 
-    items, estado_feeds = recoger(raiz, ahora, set(est["vistos"]), leer, feeds)
+    items, estado_feeds = recoger(raiz, ahora, set() if forzar else set(est["vistos"]), leer, feeds)
+    if forzar:   # 17-12: David pide una noticia concreta (por palabras de su titular): se salta el triaje y los topes de número
+        palabras = [w for w in N._norm(forzar).split() if len(w) > 2]
+        items = [it for it in items if all(w in N._norm(it["t"] + " " + (it.get("t_es") or "")) for w in palabras)][:1]
+        if not items:
+            res["motivo"] = f"no encuentro ningún titular reciente con «{forzar}»"
+            guardar()
+            return res
     est["fuentes"] = estado_feeds
     res["fuentes"] = estado_feeds
     res["nuevos"] = len(items)
@@ -636,7 +643,11 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     hechas = [b["titulo"] for d in est["dias"].values() for b in d.get("borradores", [])] + \
              [x.get("historia") or x["titular"] for d in est["dias"].values() for x in d.get("descartes", []) if "ya la tienen" in x.get("motivo", "")]
     try:
-        elegidos, g = triaje(items, hechas, llamar)
+        if forzar:
+            elegidos, g = [{"it": items[0], "puntos": 10.0, "tipo": "fauna" if re.search(NF.FAUNA, N._norm(items[0]["t"])) else "planeta",
+                            "historia": items[0]["t"], "busqueda_es": forzar, "forzada": True}], 0.0
+        else:
+            elegidos, g = triaje(items, hechas, llamar)
         gastar(g)
     except Exception as ex:  # noqa: BLE001
         res["motivo"] = f"triaje: {ex}"
@@ -647,7 +658,7 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     for c in elegidos:
         if c["puntos"] < MIN_PUNTOS:
             break
-        if (redactadas >= MAX_REDACCIONES_PASADA or dia.get("redacciones", 0) >= MAX_REDACCIONES_DIA
+        if not c.get("forzada") and (redactadas >= MAX_REDACCIONES_PASADA or dia.get("redacciones", 0) >= MAX_REDACCIONES_DIA
                 or len(dia["borradores"]) >= MAX_DIA or dia.get("gasto_usd", 0) >= TOPE_USD_DIA):
             break
         try:
@@ -657,7 +668,7 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             espana_ya = []
             print(f"comprobación en España: {ex}", file=sys.stderr)
         medios = sorted({r["medio"] for r in espana_ya})
-        if len(medios) >= 2 or (len(medios) == 1 and c["puntos"] < 9):
+        if not c.get("forzada") and (len(medios) >= 2 or (len(medios) == 1 and c["puntos"] < 9)):
             descartar({**c, "it": {**c["it"]}}, "ya la tienen en España: " + ", ".join(medios[:4]))
             dia["descartes"][-1]["historia"] = c.get("historia")
             continue
@@ -700,8 +711,9 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--simular", action="store_true", help="no crea nada en WordPress ni guarda estado; enseña la noticia")
+    ap.add_argument("--forzar", default="", help="palabras del titular de una noticia concreta para redactarla ya")
     a = ap.parse_args()
-    r = pasada(simular=a.simular)
+    r = pasada(simular=a.simular, forzar=a.forzar.strip() or None)
     print(f"Nuevos titulares: {r.get('nuevos', 0)} · gasto de la pasada: {r['gasto_usd']:.3f} $")
     if a.simular:
         for u, n in (N.leer(N.RAIZ / ESTADO, {}).get("fuentes") or r.get("fuentes") or {}).items():
