@@ -527,9 +527,9 @@ def recuadro(e: dict) -> str:
     a = e.get("ancla") or ""
     if a:
         k = t.lower().index(a.lower())
-        cuerpo = esc(t[:k]) + f'<a href="{esc(u)}">{esc(t[k:k + len(a)])}</a>' + esc(t[k + len(a):])
+        cuerpo = esc(t[:k]) + f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(t[k:k + len(a)])}</a>' + esc(t[k + len(a):])
     else:
-        cuerpo = esc(t) + f' <a href="{esc(u)}">{esc(e["h"]["titulo"])}</a>.'
+        cuerpo = esc(t) + f' <a href="{esc(u)}" target="_blank" rel="noopener">{esc(e["h"]["titulo"])}</a>.'
     return f'<p class="cgn-herramienta">{cuerpo}</p>'
 
 
