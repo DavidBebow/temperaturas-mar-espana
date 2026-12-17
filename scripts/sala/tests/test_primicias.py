@@ -47,7 +47,7 @@ def llamar(modelo, sistema, msgs, max_tokens=4000, herramientas=None, timeout=30
          "en_espana": ["En España el Mediterráneo estuvo 1,6 °C por encima de lo normal el 15 de diciembre."],
          "hechos_usados": [0],
          "preguntas": [{"p": "¿Dónde?", "r": "En una estación del Ártico."}] * 3,
-         "seo_titulo": "Récord de calor en el Ártico en diciembre", "seo_descripcion": "x", "seo_palabra_clave": "récord ártico"}
+         "grafico": "hielo_artico", "seo_titulo": "Récord de calor en el Ártico en diciembre", "seo_descripcion": "x", "seo_palabra_clave": "récord ártico"}
     contenido = [{"type": "web_fetch_tool_result", "content": {"type": "web_fetch_result", "url": "https://www.met.no/x",
                   "content": {"type": "document", "title": "MET", "source": {"type": "text", "data": SEG}}}},
                  {"type": "text", "text": json.dumps(o, ensure_ascii=False)}]
@@ -67,6 +67,7 @@ def test_pasada_completa(tmp_path, monkeypatch):
     t = r["creados"][0]["texto_telegram"]
     assert "Ningún medio de España" in t and "PRIMICIA" in t
     assert "¿Y en España?" in r["creados"][0]["html"]
+    assert "cgn-grafico" in r["creados"][0]["html"] and "Lleva gráfico propio" in t
 
 
 def test_ya_en_espana_descarta(tmp_path, monkeypatch):

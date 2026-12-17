@@ -40,6 +40,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import noticia_con_datos as N  # noqa: E402
 import noticia_de_fuente as NF  # noqa: E402
+import graficos_noticia as G  # noqa: E402
 
 MODELO_TRIAJE = os.getenv("PRIMICIAS_MODELO_TRIAJE", "claude-haiku-5-5")
 MODELO_REDACCION = os.getenv("PRIMICIAS_MODELO_REDACCION", "claude-opus-5-5")
@@ -82,6 +83,49 @@ FEEDS = [
     ("Severe Weather Europe", "https://www.severe-weather.eu/feed/", "en"),
     ("Le Monde", "https://www.lemonde.fr/planete/rss_full.xml", "fr"),
     ("Mongabay Latam", "https://es.mongabay.com/feed/", "es"),
+]
+
+# 17-12: candidatas para ampliar (se prueban con --probar-fuentes; solo pasan a FEEDS las que responden con noticias).
+CANDIDATAS = [
+    ("NOAA", "https://www.noaa.gov/feed", "en"), ("NOAA", "https://www.noaa.gov/news-releases/feed", "en"),
+    ("NOAA Climate.gov", "https://www.climate.gov/feeds/news-features/highlights.rss", "en"),
+    ("NOAA Climate.gov", "https://www.climate.gov/news-features/feed", "en"),
+    ("EurekAlert!", "https://www.eurekalert.org/rss/earth-science.xml", "en"),
+    ("EurekAlert!", "https://www.eurekalert.org/rss/environment.xml", "en"),
+    ("EurekAlert!", "https://www.eurekalert.org/rss/rss.xml", "en"),
+    ("NASA", "https://science.nasa.gov/feed/", "en"), ("NASA", "https://www.nasa.gov/feed/", "en"),
+    ("NASA Earth Observatory", "https://earthobservatory.nasa.gov/feeds/image-of-the-day.rss", "en"),
+    ("NASA Earth Observatory", "https://earthobservatory.nasa.gov/feeds/natural-hazards.rss", "en"),
+    ("The Independent", "https://www.independent.co.uk/climate-change/news/rss", "en"),
+    ("The Independent", "https://www.independent.co.uk/environment/rss", "en"),
+    ("Down To Earth", "https://www.downtoearth.org.in/rss/climate-change.xml", "en"),
+    ("Down To Earth", "https://www.downtoearth.org.in/rss", "en"),
+    ("OMM (WMO)", "https://wmo.int/rss.xml", "en"), ("OMM (WMO)", "https://wmo.int/media/news/rss.xml", "en"),
+    ("OMM (WMO)", "https://wmo.int/news/rss.xml", "en"),
+    ("Copernicus", "https://climate.copernicus.eu/rss.xml", "en"), ("Copernicus", "https://atmosphere.copernicus.eu/rss.xml", "en"),
+    ("Copernicus", "https://www.copernicus.eu/en/rss", "en"),
+    ("ESA", "https://www.esa.int/rssfeed/Our_Activities/Observing_the_Earth", "en"),
+    ("Noticias ONU", "https://news.un.org/feed/subscribe/en/news/topic/climate-change/feed/rss.xml", "en"),
+    ("Noticias ONU", "https://news.un.org/feed/subscribe/es/news/topic/climate-change/feed/rss.xml", "es"),
+    ("UNEP", "https://www.unep.org/news-and-stories/rss.xml", "en"),
+    ("Science", "https://www.science.org/rss/news_current.xml", "en"),
+    ("Nature Climate Change", "https://www.nature.com/nclimate.rss", "en"),
+    ("Nature", "https://www.nature.com/nature.rss", "en"),
+    ("Climate Home News", "https://www.climatechangenews.com/feed/", "en"),
+    ("Grist", "https://grist.org/feed/", "en"),
+    ("The Conversation", "https://theconversation.com/global/environment/articles.atom", "en"),
+    ("Euronews Green", "https://www.euronews.com/rss?level=vertical&name=green", "en"),
+    ("DW", "https://rss.dw.com/xml/rss-en-env", "en"), ("DW", "https://rss.dw.com/rdf/rss-en-env", "en"),
+    ("NPR Climate", "https://feeds.npr.org/1167/rss.xml", "en"),
+    ("Washington Post Climate", "https://feeds.washingtonpost.com/rss/climate-environment", "en"),
+    ("The New York Times Climate", "https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml", "en"),
+    ("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml", "en"),
+    ("Hakai Magazine", "https://hakaimagazine.com/feed/", "en"),
+    ("Smithsonian", "https://www.smithsonianmag.com/rss/science-nature/", "en"),
+    ("National Geographic", "https://www.nationalgeographic.com/pages/topic/latest-stories/rss", "en"),
+    ("Reporterre", "https://reporterre.net/spip.php?page=backend", "fr"),
+    ("Der Spiegel Wissenschaft", "https://www.spiegel.de/wissenschaft/index.rss", "de"),
+    ("Corriere Ambiente", "https://xml2.corriereobjects.it/rss/ambiente.xml", "it"),
 ]
 
 # Medios de España: si dos o más ya tienen la historia, no es primicia.
@@ -410,13 +454,15 @@ Reglas de la noticia, sin excepción:
    párrafo más, y que la mencionen con naturalidad diciendo qué puede consultar ahí el lector (p. ej. «En calentamientoglobal.es
    seguimos a diario … en nuestro mapa de …»). «ancla»: 2 a 6 palabras EXACTAS de ese texto sobre las que irá el enlace.
    «donde»: «cuerpo» (en mitad del desarrollo) o «en_espana» (tras el apartado de España). Si ninguna encaja, lista vacía.
-10. SEO: «seo_titulo» máx. 60 caracteres, «seo_descripcion» máx. 155, «seo_palabra_clave» de 2 a 4 palabras en minúscula
+10. «grafico»: el id de UNO de NUESTROS GRÁFICOS si de verdad ilustra la noticia (mismo fenómeno o lugar); si no, "".
+    Si eliges uno, al menos un párrafo de «en_espana» debe hablar de lo que muestra, sin inventar cifras.
+11. SEO: «seo_titulo» máx. 60 caracteres, «seo_descripcion» máx. 155, «seo_palabra_clave» de 2 a 4 palabras en minúscula
    como la buscaría alguien en España.
 Al final responde SOLO con este JSON (sin texto antes ni después):
 {"usar": true|false, "motivo": "…", "segunda_fuente": {"url": "…", "medio": "…"},
  "titulo": "…", "entradilla": "…", "cifras": [{"n": "…", "l": "…"}], "claves": ["…"], "que_ha_pasado": "…",
  "cuerpo": ["…"], "por_que_importa": ["…"], "en_espana": ["…"], "hechos_usados": [n],
- "preguntas": [{"p": "¿…?", "r": "…"}], "herramientas": [{"id": "…", "texto": "…", "ancla": "…", "donde": "cuerpo|en_espana"}],
+ "preguntas": [{"p": "¿…?", "r": "…"}], "herramientas": [{"id": "…", "texto": "…", "ancla": "…", "donde": "cuerpo|en_espana"}], "grafico": "id o vacío",
  "seo_titulo": "…", "seo_descripcion": "…", "seo_palabra_clave": "…"}"""
 
 HERRAMIENTAS = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 2},
@@ -466,6 +512,7 @@ def redactar(c: dict, art: dict | None, originales: list[dict], hechos: list[dic
     for o in originales:
         partes.append(f"FUENTE ORIGINAL ENLAZADA ({o['dominio']}): {o['titulo']}\n{o['texto'][:7000]}")
     partes.append("HECHOS DE ESPAÑA:\n" + "\n".join(f"{n}. {h['dice']} ({h['fuente']})" for n, h in enumerate(hechos)))
+    partes.append("NUESTROS GRÁFICOS:\n" + "\n".join(f"- {g['id']}: {g['que_muestra']}" for g in G.descripciones()))
     if catalogo:
         partes.append("HERRAMIENTAS NUESTRAS:\n" + "\n".join(f"- {h['id']}: {h['titulo']}" for h in catalogo))
     mensajes = [{"role": "user", "content": "\n\n".join(partes)}]
@@ -533,6 +580,55 @@ def recuadro(e: dict) -> str:
     return f'<p class="cgn-herramienta">{cuerpo}</p>'
 
 
+def preparar_grafico(o: dict, subir: bool, raiz: Path) -> dict | None:
+    """Dibuja el gráfico elegido con los datos de hoy y, si hay WordPress, lo sube a la biblioteca."""
+    gid = str(o.get("grafico") or "").strip()
+    if gid not in G.CATALOGO:
+        return None
+    slug = re.sub(r"[^a-z0-9]+", "-", N._norm(o.get("seo_palabra_clave") or gid)).strip("-")[:50] or gid
+    try:
+        g = G.dibujar(gid, raiz / "estado" / "tmp" / f"grafico-{slug}.png")
+    except Exception as ex:  # noqa: BLE001
+        print(f"gráfico {gid}: {ex}", file=sys.stderr)
+        return None
+    if not subir:
+        g["url"] = str(g["ruta"])
+        return g
+    try:
+        import base64  # noqa: PLC0415
+        user, pwd = os.getenv("WP_USER", "").strip(), os.getenv("WP_APP_PASSWORD", "").strip()
+        tok = base64.b64encode(f"{user}:{pwd}".encode()).decode()
+        req = urllib.request.Request(N.WEB + "/wp-json/wp/v2/media", method="POST", data=g["ruta"].read_bytes(),
+                                     headers={"Authorization": "Basic " + tok, "Content-Type": "image/png",
+                                              "Content-Disposition": f'attachment; filename="grafico-{slug}.png"',
+                                              "User-Agent": "calentamientoglobal-sala/1.0"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            m = json.load(r)
+        try:
+            N._wp("POST", f"media/{m['id']}", {"alt_text": g["pie"][:250], "title": g["pie"][:90]})
+        except Exception:  # noqa: BLE001
+            pass
+        g["url"], g["media"] = m.get("source_url"), m.get("id")
+        return g
+    except Exception as ex:  # noqa: BLE001
+        print(f"subir gráfico: {ex}", file=sys.stderr)
+        return None
+    finally:
+        try:
+            g["ruta"].unlink()
+        except OSError:
+            pass
+
+
+def figura(g: dict) -> str:
+    e = N.esc
+    return (f'<figure class="cgn-grafico" style="margin:24px 0"><img src="{e(g["url"])}" alt="{e(g["pie"])}" width="1440" '
+            f'height="810" loading="lazy" style="width:100%;height:auto;border-radius:8px"/>'
+            f'<figcaption style="font-size:14px;color:#56636c;margin-top:8px">{e(g["pie"])} Gráfico: calentamientoglobal.es · '
+            f'datos: {e(g["fuente"])}. <a href="{e(g["pagina"])}" target="_blank" rel="noopener">Ver los datos al día</a>.'
+            f'</figcaption></figure>')
+
+
 def comprobar(o: dict, fuentes: list[dict], hechos: list[dict], it: dict, ahora: datetime) -> list[str]:
     usados = []
     for n in o.get("hechos_usados") or []:
@@ -579,6 +675,8 @@ def montar_html(o: dict, it: dict, tipo: str, fuentes: list[dict]) -> str:
         partes.append("<h2>Qué tiene que ver con el clima</h2>")
         partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "por_que_importa")]
     partes.append("<h2>¿Y en España?</h2>")
+    if (o.get("_grafico") or {}).get("url"):
+        partes.append(figura(o["_grafico"]))
     partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "en_espana")]
     for x in [x for x in enls if x["donde"] == "en_espana"]:
         partes.append(recuadro(x))
@@ -639,6 +737,9 @@ def bloques_telegram(o: dict, c: dict, fuentes: list[dict], espana_ya: list[dict
             lin.append(f'• <a href="{html.escape(f["url"])}">{e(f.get("medio") or f["dominio"])}</a>')
     b.append("<b>Fuentes leídas</b>\n" + "\n".join(lin)
              + "".join(f"\n• {e(x)}" for x in sorted({h['fuente'] for h in o.get('_hechos_usados') or []})))
+    if (o.get("_grafico") or {}).get("url"):
+        g = o["_grafico"]
+        b.append(f'📊 <b>Lleva gráfico propio</b> en «¿Y en España?»: <a href="{html.escape(str(g["url"]))}">{e(g["pie"])}</a>')
     if o.get("_enlaces"):
         b.append("<b>Herramientas mencionadas en el texto</b>\n" + "\n".join(
             f'• {e(x["texto"])} → <a href="{html.escape(x["h"]["pagina"])}">{e(x["h"]["titulo"])}</a>' for x in o["_enlaces"]))
@@ -756,6 +857,7 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             continue
         o["_tema"] = c["tipo"]
         o["_categoria"] = CATEGORIAS[c["tipo"]]
+        o["_grafico"] = preparar_grafico(o, bool(hay_wp or publicar), raiz)
         o["_html"] = montar_html(o, c["it"], c["tipo"], fuentes)
         o["_telegram"] = bloques_telegram(o, c, fuentes, espana_ya, ahora)
         o["_hechos"] = []
@@ -771,7 +873,7 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         reg = {"tipo": c["tipo"], "titular_medio": c["it"]["t"], "medio": c["it"].get("m"), "url": c["it"]["u"],
                "puntos": c["puntos"], "titulo": o["titulo"], "post": b.get("id"), "editar": b.get("editar"),
                "telegram": b.get("telegram") if not b.get("simulado") else "simulado", "palabras": o.get("_palabras"),
-               "hechos_propios": len(o.get("_hechos_usados") or []), "fuentes": [f["url"] for f in fuentes],
+               "hechos_propios": len(o.get("_hechos_usados") or []), "grafico": (o.get("_grafico") or {}).get("id"), "fuentes": [f["url"] for f in fuentes],
                "en_espana_ya": medios, "hora": ahora.strftime("%H:%M UTC")}
         dia["borradores"].append(reg)
         res["creados"].append({**reg, **({"html": b["html"], "texto_telegram": b["telegram"]} if b.get("simulado") else {})})
@@ -784,8 +886,19 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--simular", action="store_true", help="no crea nada en WordPress ni guarda estado; enseña la noticia")
+    ap.add_argument("--probar-fuentes", action="store_true", help="solo prueba las fuentes RSS y sus candidatas")
     ap.add_argument("--forzar", default="", help="palabras del titular de una noticia concreta para redactarla ya")
     a = ap.parse_args()
+    if a.probar_fuentes:
+        for nombre, url, lang in FEEDS + CANDIDATAS:
+            try:
+                its = leer_feed(nombre, url, lang)
+                ahora = datetime.now(timezone.utc)
+                recientes = [x for x in its if x["d"] and ahora - x["d"] < timedelta(hours=48)]
+                print(f"FUENTE\t{len(its)}\t{len(recientes)}\t{nombre}\t{url}")
+            except Exception as ex:  # noqa: BLE001
+                print(f"FUENTE\terror\t-\t{nombre}\t{url}\t{str(ex)[:60]}")
+        sys.exit(0)
     r = pasada(simular=a.simular, forzar=a.forzar.strip() or None)
     print(f"Nuevos titulares: {r.get('nuevos', 0)} · gasto de la pasada: {r['gasto_usd']:.3f} $")
     if a.simular:
