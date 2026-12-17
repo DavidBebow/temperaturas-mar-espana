@@ -354,7 +354,15 @@ def g_episodio(D: Datos, med):
         hechos.append(hecho("lluvia_ayer_1", f"{vp[0].upper() + vp[1:]} (hora peninsular), la estación de AEMET que más recogió fue la de {D.donde(e)}, con {f1(mm)} mm.",
                             "AEMET OpenData", [f"{f1(mm)} mm"], lugar=D.nom(e), superlativo=True, liga=[f"{f1(mm)} mm"]))
     mar = False
-    if med and med["anom"] >= 1.5 and (date.fromisoformat(med["ultimo"]) >= HOY - timedelta(days=4)):
+    # 17-12-2026: el mar solo entra si el episodio toca la costa mediterránea. Antes se pegaba a cualquier aviso rojo
+    # («aviso rojo por fenómenos costeros» en Galicia, Asturias y Cantabria «con el Mediterráneo 1,6 °C más caliente»),
+    # y la cifra destacada y la entradilla salían del mar mientras el titular hablaba del Cantábrico.
+    if rojas or naranjas:
+        toca_med = any(z.get("cod") in MED_COSTA for z in (rojas or naranjas))
+    else:
+        top_e = (filas_h[0][1] if filas_h else None) or (filas_a[0][1] if filas_a else None)
+        toca_med = bool(top_e) and D.E.get(top_e, {}).get("prov") in MED_COSTA
+    if toca_med and med and med["anom"] >= 1.5 and (date.fromisoformat(med["ultimo"]) >= HOY - timedelta(days=4)):
         mar = True
         hechos.extend(hechos_mar(med, corto=True))
         cifras.insert(0, {"n": f"{d1(med['sst'])} °C", "l": f"el Mediterráneo español el {dia(med['ultimo'])}, {f1(med['anom'])} °C por encima de lo normal para ese día", "tono": "calor"})
@@ -396,8 +404,24 @@ def g_episodio(D: Datos, med):
         cifras = lluvia_c + [x for x in cifras if x.get("tono") != "lluvia"]
     if rojas:
         prov_r = lista_y(sorted({z["prov"] for z in rojas}, key=sin_tildes))
-        zcorta = lista_y([zona_txt(z["zona"]) for z in sorted(rojas, key=lambda z: (sin_tildes(z["prov"] or ""), z["zona"]))])
-        tit = f"Aviso rojo por {lista_y(tipos_r)} en {zcorta}" + (f" con el Mediterráneo {f1(med['anom'])} °C más caliente de lo normal" if mar else "")
+        if len(rojas) <= 2:
+            zcorta = lista_y([zona_txt(z["zona"]) for z in sorted(rojas, key=lambda z: (sin_tildes(z["prov"] or ""), z["zona"]))])
+        else:  # 17-12-2026: con tres zonas o más, el titular las cuenta y nombra las provincias (antes salían las nueve, una a una)
+            zcorta = f"{len(rojas)} zonas de {prov_r}" if prov_r else f"{len(rojas)} zonas"
+        # cuándo: si todos los tramos empiezan el mismo día y no es hoy, se dice («para el sábado»)
+        ini_r = {t[0].date() for z in rojas for t in z["tramos"]}
+        cuando = ""
+        if len(ini_r) == 1:
+            d_r = next(iter(ini_r))
+            if d_r == HOY + timedelta(days=1):
+                cuando = " para mañana"
+            elif HOY + timedelta(days=1) < d_r <= HOY + timedelta(days=6):
+                cuando = f" para el {DIAS[d_r.weekday()]}"
+        tit = f"Aviso rojo por {lista_y(tipos_r)}{cuando} en {zcorta}" + (f" con el Mediterráneo {f1(med['anom'])} °C más caliente de lo normal" if mar else "")
+        if not mar and not manda_lluvia:
+            # la cifra destacada tiene que estar en el titular: el número de zonas, no un dato de lluvia de otra parte
+            if len(rojas) > 2:
+                cifras.insert(0, {"n": str(len(rojas)), "l": f"zonas con aviso rojo de AEMET por {lista_y(tipos_r)}{cuando}", "tono": "aviso"})
         kicker = "Última hora · " + ("Lluvia y Mediterráneo" if mar else "Avisos de AEMET")
         puntos = 100 + len(rojas)
         slug_ = f"{HOY.isoformat()}-aviso-rojo-{slugify(prov_r)}"
