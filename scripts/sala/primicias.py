@@ -100,6 +100,29 @@ NOMBRES_ES = (r"el pa[ií]s|el mundo|la vanguardia|el confidencial|eldiario|20 ?
 
 UA = NF.UA
 
+# 17-12: herramientas propias que se pueden enlazar en mitad de la noticia (recuadro con enlace y un par de líneas).
+EXTRA_HERRAMIENTAS = [
+    {"id": "temperatura_global", "titulo": "Temperatura global del planeta", "pagina": "https://calentamientoglobal.es/observatorio-climatico/"},
+    {"id": "prensa", "titulo": "Sala de prensa: noticias con datos del clima en España", "pagina": "https://calentamientoglobal.es/prensa/"},
+    {"id": "tu_vida", "titulo": "El calor a lo largo de tu vida", "pagina": "https://calentamientoglobal.es/tu-vida/"},
+    {"id": "sequia", "titulo": "Monitor de sequía por provincias", "pagina": "https://calentamientoglobal.es/sequia/"},
+    {"id": "nieve", "titulo": "La nieve en las montañas de España", "pagina": "https://calentamientoglobal.es/nieve/"},
+    {"id": "niebla", "titulo": "Niebla en España ahora", "pagina": "https://calentamientoglobal.es/niebla/"},
+    {"id": "heladas", "titulo": "Heladas en España", "pagina": "https://calentamientoglobal.es/heladas/"},
+]
+
+
+def herramientas(raiz: Path) -> list[dict]:
+    """Las herramientas con página propia (catálogo de Reutilizar + algunas más)."""
+    cat = (N.leer(raiz / "docs" / "reutilizar" / "herramientas.json", {}) or {}).get("herramientas") or []
+    out, vistas = [], set()
+    for h in list(cat) + EXTRA_HERRAMIENTAS:
+        u = h.get("pagina")
+        if u and u.startswith(N.WEB) and u not in vistas:
+            vistas.add(u)
+            out.append({"id": h["id"], "titulo": h["titulo"], "pagina": u})
+    return out
+
 
 # --------------------------------------------------------------------------------------------- utilidades
 def _id(url: str) -> str:
@@ -382,13 +405,19 @@ Reglas de la noticia, sin excepción:
    Si ningún hecho tiene relación de verdad, «en_espana» es un párrafo sin cifras que explique qué vigilamos de eso en
    España, y «hechos_usados» va vacío.
 8. «preguntas»: 3 preguntas de lector con respuesta de 1 a 3 frases sacada de las fuentes.
-9. SEO: «seo_titulo» máx. 60 caracteres, «seo_descripcion» máx. 155, «seo_palabra_clave» de 2 a 4 palabras en minúscula
+9. «herramientas»: elige 1 o 2 HERRAMIENTAS NUESTRAS (de la lista que te doy) que de verdad tengan que ver con la noticia.
+   Para cada una escribe «texto»: una o dos frases (máx. 45 palabras, SIN cifras) que formen parte de la noticia, como un
+   párrafo más, y que la mencionen con naturalidad diciendo qué puede consultar ahí el lector (p. ej. «En calentamientoglobal.es
+   seguimos a diario … en nuestro mapa de …»). «ancla»: 2 a 6 palabras EXACTAS de ese texto sobre las que irá el enlace.
+   «donde»: «cuerpo» (en mitad del desarrollo) o «en_espana» (tras el apartado de España). Si ninguna encaja, lista vacía.
+10. SEO: «seo_titulo» máx. 60 caracteres, «seo_descripcion» máx. 155, «seo_palabra_clave» de 2 a 4 palabras en minúscula
    como la buscaría alguien en España.
 Al final responde SOLO con este JSON (sin texto antes ni después):
 {"usar": true|false, "motivo": "…", "segunda_fuente": {"url": "…", "medio": "…"},
  "titulo": "…", "entradilla": "…", "cifras": [{"n": "…", "l": "…"}], "claves": ["…"], "que_ha_pasado": "…",
  "cuerpo": ["…"], "por_que_importa": ["…"], "en_espana": ["…"], "hechos_usados": [n],
- "preguntas": [{"p": "¿…?", "r": "…"}], "seo_titulo": "…", "seo_descripcion": "…", "seo_palabra_clave": "…"}"""
+ "preguntas": [{"p": "¿…?", "r": "…"}], "herramientas": [{"id": "…", "texto": "…", "ancla": "…", "donde": "cuerpo|en_espana"}],
+ "seo_titulo": "…", "seo_descripcion": "…", "seo_palabra_clave": "…"}"""
 
 HERRAMIENTAS = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 2},
                 {"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": 3, "max_content_tokens": 7000}]
@@ -426,8 +455,9 @@ def hechos_espana(raiz: Path, art_texto: str, tipo: str, originales: list[dict],
 
 
 def redactar(c: dict, art: dict | None, originales: list[dict], hechos: list[dict], ahora: datetime,
-             llamar=claude) -> tuple[dict | None, str, float, list[dict]]:
+             llamar=claude, catalogo: list[dict] | None = None) -> tuple[dict | None, str, float, list[dict]]:
     it = c["it"]
+    catalogo = catalogo or []
     partes = [f"TIPO: {ROTULO[c['tipo']]}", f"ARTÍCULO: {it['t']} — {it.get('m')} — {it['u']}"]
     if art:
         partes.append("TEXTO DEL ARTÍCULO:\n" + art["texto"][:14000])
@@ -436,6 +466,8 @@ def redactar(c: dict, art: dict | None, originales: list[dict], hechos: list[dic
     for o in originales:
         partes.append(f"FUENTE ORIGINAL ENLAZADA ({o['dominio']}): {o['titulo']}\n{o['texto'][:7000]}")
     partes.append("HECHOS DE ESPAÑA:\n" + "\n".join(f"{n}. {h['dice']} ({h['fuente']})" for n, h in enumerate(hechos)))
+    if catalogo:
+        partes.append("HERRAMIENTAS NUESTRAS:\n" + "\n".join(f"- {h['id']}: {h['titulo']}" for h in catalogo))
     mensajes = [{"role": "user", "content": "\n\n".join(partes)}]
     gasto_total, aviso = 0.0, ""
     leidas: list[dict] = []
@@ -458,6 +490,7 @@ def redactar(c: dict, art: dict | None, originales: list[dict], hechos: list[dic
         fuentes = ([art] if art else []) + originales + leidas
         fallos = comprobar(o, fuentes, hechos, it, ahora)
         if not fallos:
+            o["_enlaces"] = enlaces_herramientas(o, catalogo)
             o["_palabras"] = len(NF.texto_de(o).split())
             o["_modelo"] = MODELO_REDACCION
             return o, "ok", gasto_total, fuentes
@@ -470,6 +503,34 @@ def redactar(c: dict, art: dict | None, originales: list[dict], hechos: list[dic
             continue
         return None, "no pasa la verificación: " + "; ".join(fallos)[:300], gasto_total, fuentes
     return None, "sin JSON válido", gasto_total, leidas
+
+
+def enlaces_herramientas(o: dict, catalogo: list[dict]) -> list[dict]:
+    """Las 1-2 herramientas elegidas, solo si existen en el catálogo y su texto no trae cifras (no se pueden comprobar)."""
+    por_id = {h["id"]: h for h in catalogo}
+    out = []
+    for x in o.get("herramientas") or []:
+        if not isinstance(x, dict):
+            continue
+        h, t = por_id.get(str(x.get("id"))), re.sub(r"\s+", " ", str(x.get("texto") or "")).strip()
+        ancla = re.sub(r"\s+", " ", str(x.get("ancla") or "")).strip()
+        if not ancla or ancla.lower() not in t.lower():
+            ancla = ""
+        if h and t and not re.search(r"\d", t) and len(t.split()) <= 60 and h not in [e["h"] for e in out]:
+            out.append({"h": h, "texto": t, "ancla": ancla, "donde": "en_espana" if x.get("donde") == "en_espana" else "cuerpo"})
+    return out[:2]
+
+
+def recuadro(e: dict) -> str:
+    """La mención de la herramienta como un párrafo más de la noticia, con el enlace sobre sus propias palabras."""
+    esc, t, u = N.esc, e["texto"], e["h"]["pagina"]
+    a = e.get("ancla") or ""
+    if a:
+        k = t.lower().index(a.lower())
+        cuerpo = esc(t[:k]) + f'<a href="{esc(u)}">{esc(t[k:k + len(a)])}</a>' + esc(t[k + len(a):])
+    else:
+        cuerpo = esc(t) + f' <a href="{esc(u)}">{esc(e["h"]["titulo"])}</a>.'
+    return f'<p class="cgn-herramienta">{cuerpo}</p>'
 
 
 def comprobar(o: dict, fuentes: list[dict], hechos: list[dict], it: dict, ahora: datetime) -> list[str]:
@@ -507,12 +568,20 @@ def montar_html(o: dict, it: dict, tipo: str, fuentes: list[dict]) -> str:
     partes.append("<h2>Qué ha pasado</h2>")
     partes.append(f'<div class="cgn-origen"><p>{e(o.get("que_ha_pasado"))}</p>'
                   f'<a class="cgn-boton" href="{e(it["u"])}" target="_blank" rel="noopener">Ver la fuente ↗</a></div>')
-    partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "cuerpo")]
+    enls = o.get("_enlaces") or []
+    cuerpo = N._lista(o, "cuerpo")
+    corte = min(2, len(cuerpo))
+    partes += [f"<p>{e(p)}</p>" for p in cuerpo[:corte]]
+    for x in [x for x in enls if x["donde"] == "cuerpo"]:   # mencionada en mitad del texto
+        partes.append(recuadro(x))
+    partes += [f"<p>{e(p)}</p>" for p in cuerpo[corte:]]
     if N._lista(o, "por_que_importa"):
         partes.append("<h2>Qué tiene que ver con el clima</h2>")
         partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "por_que_importa")]
     partes.append("<h2>¿Y en España?</h2>")
     partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "en_espana")]
+    for x in [x for x in enls if x["donde"] == "en_espana"]:
+        partes.append(recuadro(x))
     enl = list(dict.fromkeys(h["enlace"] for h in usados if h.get("enlace")))
     if enl:
         pil = []
@@ -570,6 +639,9 @@ def bloques_telegram(o: dict, c: dict, fuentes: list[dict], espana_ya: list[dict
             lin.append(f'• <a href="{html.escape(f["url"])}">{e(f.get("medio") or f["dominio"])}</a>')
     b.append("<b>Fuentes leídas</b>\n" + "\n".join(lin)
              + "".join(f"\n• {e(x)}" for x in sorted({h['fuente'] for h in o.get('_hechos_usados') or []})))
+    if o.get("_enlaces"):
+        b.append("<b>Herramientas mencionadas en el texto</b>\n" + "\n".join(
+            f'• {e(x["texto"])} → <a href="{html.escape(x["h"]["pagina"])}">{e(x["h"]["titulo"])}</a>' for x in o["_enlaces"]))
     dato = "con datos de nuestro observatorio" if o.get("_hechos_usados") else "sin dato propio relacionado (solo contexto)"
     b.append(f"📝 {o.get('_palabras')} palabras · cifras comprobadas en las fuentes · «¿Y en España?» {dato}.")
     b.append(f"<b>SEO</b>\nTítulo: {e(o.get('seo_titulo'))}\nDescripción: {e(o.get('seo_descripcion'))}\nPalabra clave: {e(o.get('seo_palabra_clave'))}")
@@ -676,7 +748,8 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         hechos = hechos_espana(raiz, (art or {}).get("texto", ""), c["tipo"], originales, leer)
         redactadas += 1
         dia["redacciones"] = dia.get("redacciones", 0) + 1
-        o, motivo, g, fuentes = redactar(c, art, [{k: v for k, v in x.items() if k != "html"} for x in originales], hechos, ahora, llamar)
+        o, motivo, g, fuentes = redactar(c, art, [{k: v for k, v in x.items() if k != "html"} for x in originales], hechos, ahora,
+                                         llamar, herramientas(raiz))
         gastar(g)
         if not o:
             descartar(c, motivo)
