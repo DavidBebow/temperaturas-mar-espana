@@ -37,7 +37,7 @@ MAX_LEIDOS = 5         # titulares que se abren por pasada
 MAX_IA_PASADA = 2
 HORAS = 36
 UA = "Mozilla/5.0 (compatible; calentamientoglobal.es; +https://calentamientoglobal.es/prensa/)"
-CATEGORIAS = {"fauna": "animales", "planeta": "categoria-eventos-climaticos"}
+CATEGORIAS = {"fauna": "animales", "planeta": "noticias-del-clima,categoria-eventos-climaticos"}
 ROTULO = {"fauna": "Fauna y clima", "planeta": "El clima en el mundo"}
 
 # Medios de los que nos fiamos como aviso (el texto no sale de ellos).

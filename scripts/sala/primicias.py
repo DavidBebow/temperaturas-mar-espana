@@ -56,7 +56,10 @@ MIN_PUNTOS = 8
 ESTADO = Path("docs/prensa/noticias/primicias.json")
 # 17-12 (David): las de fauna salen también en «Eventos climáticos» (/fenomenos-meteorologicos-extremos/), que es la que
 # está enlazada en la web; «Animales» no tiene enlace en ningún menú.
-CATEGORIAS = {"fauna": "animales,categoria-eventos-climaticos", "planeta": "categoria-eventos-climaticos"}
+# 17-12 (tarde): «Eventos climáticos» pasa a llamarse «Noticias del clima» (slug noticias-del-clima, página
+# /noticias-cambio-climatico/). Se dejan los dos slugs: WordPress devuelve el que exista.
+CATEGORIAS = {"fauna": "animales,noticias-del-clima,categoria-eventos-climaticos",
+              "planeta": "noticias-del-clima,categoria-eventos-climaticos"}
 ROTULO = {"fauna": "Fauna y clima", "planeta": "El clima en el mundo"}
 
 # Fuentes directas: medios y organismos serios que publican a diario. Si una no responde, se sigue con las demás.
