@@ -19,7 +19,7 @@ Cada pasada (sale tras el flujo de avisos, cada 30 minutos):
   6. Borrador en WordPress + Telegram con imagen, texto completo y botones (✅ Publicar · ✏️ Editar · 🗑 Descartar).
 
 Topes: 5 borradores al día (decisión de David), 10 redacciones al día y un tope de gasto diario (PRIMICIAS_TOPE_USD_DIA,
-2,8 $ por defecto ≈ 80 € al mes en el peor caso). El gasto real queda apuntado en docs/prensa/noticias/primicias.json.
+3,2 $ por defecto ≈ 90 € al mes en el peor caso). El gasto real queda apuntado en docs/prensa/noticias/primicias.json.
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ MODELO_TRIAJE = os.getenv("PRIMICIAS_MODELO_TRIAJE", "claude-haiku-5-5")
 MODELO_REDACCION = os.getenv("PRIMICIAS_MODELO_REDACCION", "claude-opus-5-5")
 PRECIOS = {"haiku": (0.10, 0.50), "sonnet": (2.0, 10.0), "opus": (4.0, 20.0)}   # $ por millón de tokens (entrada, salida)
 USD_BUSQUEDA = 0.01
-TOPE_USD_DIA = float(os.getenv("PRIMICIAS_TOPE_USD_DIA", "2.8"))
+TOPE_USD_DIA = float(os.getenv("PRIMICIAS_TOPE_USD_DIA", "3.2"))
 MAX_DIA = 5                 # borradores al día (David, 17-12)
 MAX_REDACCIONES_DIA = 10
 MAX_REDACCIONES_PASADA = 1
