@@ -466,7 +466,8 @@ Reglas de la noticia, sin excepción:
 7. «en_espana»: 1 o 2 párrafos que conecten la noticia con España usando SOLO los HECHOS DE ESPAÑA que de verdad tengan
    relación (mismo fenómeno, misma especie, mismo mar…). Copia sus cifras tal cual. Pon sus números en «hechos_usados».
    Si ningún hecho tiene relación de verdad, «en_espana» es un párrafo sin cifras que explique qué vigilamos de eso en
-   España, y «hechos_usados» va vacío.
+   España, y «hechos_usados» va vacío. Nunca escribas obviedades del tipo «en España no hay canguros» o «en nuestro
+   observatorio no hay datos de esto»: empieza directamente por lo que sí conecta la noticia con España.
 8. «preguntas»: 3 preguntas de lector con respuesta de 1 a 3 frases sacada de las fuentes.
 9. «herramientas»: elige 1 o 2 HERRAMIENTAS NUESTRAS (de la lista que te doy) que de verdad tengan que ver con la noticia.
    Para cada una escribe «texto»: una o dos frases (máx. 45 palabras, SIN cifras) que formen parte de la noticia, como un
