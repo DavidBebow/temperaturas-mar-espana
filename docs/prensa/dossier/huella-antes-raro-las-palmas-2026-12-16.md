@@ -1,6 +1,6 @@
-# Las Palmas lleva en lo que va de diciembre de 2026 con 20,2 °C de media: un mes que en 1961-1990 ocurría una vez cada 60 años y ahora es 18 veces más probable
+# Las Palmas lleva en lo que va de diciembre de 2026 con 20,3 °C de media: un mes que en 1961-1990 ocurría una vez cada 71 años y ahora es 20 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 60 años en 1961-1990 y ahora una vez cada 3,4 años: es 18 veces más probable (intervalo 4,7-137). Serie: serie mensual de la estación de AEMET de aeropuerto de Gran Canaria.  
+**Dato:** Un mes así ocurría una vez cada 71 años en 1961-1990 y ahora una vez cada 3,6 años: es 20 veces más probable (intervalo 5,0-166). Serie: serie mensual de la estación de AEMET de aeropuerto de Gran Canaria.  
 **Fecha del dato:** 16 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Las Palmas  
 **Citabilidad:** alta · **Exclusivo:** sí
@@ -14,7 +14,7 @@
 - **Método:** Compara la probabilidad del valor observado en el clima de 1961-1990 y en el de 1996-2025 de la misma serie (ventana de ±15 días, ajuste normal y GEV en la cola, intervalo del 90 % por remuestreo de años); el índice sale del cociente de probabilidad con los umbrales 1,5 · 2 · 3 · 4 · 5.
 
 ## Límites (decirlos antes de que los descubran)
-- La rareza compara dos climas observados (1961-1990 y 1996-2025) de la misma serie; no atribuye este día a una causa. Intervalo del 90 % por remuestreo de años: 4,7-137.
+- La rareza compara dos climas observados (1961-1990 y 1996-2025) de la misma serie; no atribuye este día a una causa. Intervalo del 90 % por remuestreo de años: 5,0-166.
 - Todavía no es récord ni percentil extremo de la serie: la noticia es lo que ha cambiado, no el valor.
 - Dato validado de la estación (la validación llega con 10-20 días de retraso).
 

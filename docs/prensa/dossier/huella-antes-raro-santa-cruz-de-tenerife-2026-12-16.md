@@ -1,6 +1,6 @@
-# Santa Cruz de Tenerife lleva en lo que va de diciembre de 2026 con 21 °C de media: un mes que en 1961-1990 ocurría una vez cada 72 años y ahora es 9,9 veces más probable
+# Santa Cruz de Tenerife lleva en lo que va de diciembre de 2026 con 21 °C de media: un mes que en 1961-1990 ocurría una vez cada 85 años y ahora es 11 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 72 años en 1961-1990 y ahora una vez cada 7,3 años: es 9,9 veces más probable (intervalo 2,5-90). Serie: serie mensual de la estación de AEMET de Santa Cruz de Tenerife.  
+**Dato:** Un mes así ocurría una vez cada 85 años en 1961-1990 y ahora una vez cada 8,1 años: es 11 veces más probable (intervalo 2,5-106). Serie: serie mensual de la estación de AEMET de Santa Cruz de Tenerife.  
 **Fecha del dato:** 16 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Santa Cruz de Tenerife  
 **Citabilidad:** alta · **Exclusivo:** sí
@@ -14,7 +14,7 @@
 - **Método:** Compara la probabilidad del valor observado en el clima de 1961-1990 y en el de 1996-2025 de la misma serie (ventana de ±15 días, ajuste normal y GEV en la cola, intervalo del 90 % por remuestreo de años); el índice sale del cociente de probabilidad con los umbrales 1,5 · 2 · 3 · 4 · 5.
 
 ## Límites (decirlos antes de que los descubran)
-- La rareza compara dos climas observados (1961-1990 y 1996-2025) de la misma serie; no atribuye este día a una causa. Intervalo del 90 % por remuestreo de años: 2,5-90.
+- La rareza compara dos climas observados (1961-1990 y 1996-2025) de la misma serie; no atribuye este día a una causa. Intervalo del 90 % por remuestreo de años: 2,5-106.
 - Todavía no es récord ni percentil extremo de la serie: la noticia es lo que ha cambiado, no el valor.
 - Dato validado de la estación (la validación llega con 10-20 días de retraso).
 
