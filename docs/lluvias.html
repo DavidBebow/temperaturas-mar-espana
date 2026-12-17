@@ -40,7 +40,9 @@
     70%{box-shadow:0 0 0 9px rgba(63,167,232,0)}
     100%{box-shadow:0 0 0 0 rgba(63,167,232,0)}}
   /* ---------- Buscador de municipios ---------- */
-  .busca{position:relative;margin:11px 0 2px}
+  .busca{margin:11px 0 2px}
+  .busca-campo{position:relative}
+  .busca input::-webkit-search-cancel-button,.busca input::-webkit-search-decoration{-webkit-appearance:none;display:none}
   .busca input{width:100%;box-sizing:border-box;background:rgba(13,36,55,.85);border:1px solid #2a5577;
     border-radius:11px;color:#eaf4fc;font:inherit;font-size:14px;padding:9px 32px 9px 34px;outline:none;
     -webkit-appearance:none;appearance:none}
@@ -258,10 +260,12 @@
 <div id="hud" class="vidrio">
   <div class="hud-tit"><span class="dot"></span>Lluvia en España</div>
   <div class="busca" id="busca">
+    <div class="busca-campo">
     <svg class="lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
     <input id="busca-in" type="search" placeholder="Busca tu municipio" autocomplete="off" autocapitalize="off"
       spellcheck="false" enterkeyhint="search" aria-label="Buscar un municipio" aria-controls="busca-res" disabled>
     <button class="bx" id="busca-x" type="button" aria-label="Borrar la búsqueda">&#10005;</button>
+    </div>
     <ul id="busca-res" role="listbox"></ul>
   </div>
   <div class="hud-fecha" id="hud-fecha">Cargando datos…</div>
