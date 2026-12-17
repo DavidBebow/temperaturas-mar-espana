@@ -146,7 +146,8 @@ def disco(tema, rng, xx, yy):
 
 def generar(o: dict, ruta: Path, tema: str | None = None) -> Path:
     tema = tema if tema in T else tema_de(o)
-    titulo = str(o.get("titulo") or "")
+    # 17-12: Poppins no tiene subíndices (CO₂ salía con un cuadrado): se pasan a cifras normales.
+    titulo = str(o.get("titulo") or "").translate(str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789"))
     t = T[tema]
     rng = np.random.default_rng({"calor": 3, "lluvia": 8, "agua": 5, "mar": 11, "fauna": 17, "planeta": 23}[tema])
     yy, xx = np.mgrid[0:H * S, 0:W * S].astype(float)
