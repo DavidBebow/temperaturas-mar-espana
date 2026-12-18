@@ -1,6 +1,6 @@
 # Poca nieve y embalses bajos en Huesca: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 41 % de lo normal a la fecha y los embalses están al 50,4 %, 11,9 puntos por debajo de su media de 10 años (62,3 %).  
+**Dato:** La nieve acumulada este invierno es el 47 % de lo normal a la fecha y los embalses están al 50,4 %, 11,9 puntos por debajo de su media de 10 años (62,3 %).  
 **Fecha del dato:** 15 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Huesca  
 **Citabilidad:** media · **Exclusivo:** sí
