@@ -1,12 +1,12 @@
-# La estación de AEMET de Hoyos (Cáceres) lleva 30,8 mm el 18 de diciembre hasta las 12:00; la de Tornavacas (Cáceres), 29,6 mm
+# La estación de AEMET de Hoyos (Cáceres) lleva 30,8 mm el 18 de diciembre hasta las 13:00; la de Tornavacas (Cáceres), 29,6 mm
 
-**Dato:** 30,8 mm de 0:00 a 12:00 (hora local) del 18 de diciembre, la cifra más alta de las 371 estaciones de AEMET que sigue el mapa con todas esas horas  
+**Dato:** 30,8 mm de 0:00 a 13:00 (hora local) del 18 de diciembre, la cifra más alta de las 371 estaciones de AEMET que sigue el mapa con todas esas horas  
 **Fecha del dato:** 18 de diciembre de 2026  
 **Ámbito:** nacional · **Territorio:** España  
 **Citabilidad:** alta · **Exclusivo:** sí
 
 ## Contexto
-- Las que más: Hoyos (Cáceres): 30,8 mm · Tornavacas (Cáceres): 29,6 mm · Vinuesa (Soria): 25,8 mm · Navalmoral de la Mata (Cáceres): 23,8 mm · Madrigal de la Vera (Cáceres): 21,4 mm.
+- Las que más: Hoyos (Cáceres): 30,8 mm · Tornavacas (Cáceres): 29,6 mm · Vinuesa (Soria): 26 mm · Navalmoral de la Mata (Cáceres): 23,8 mm · Madrigal de la Vera (Cáceres): 21,4 mm.
 
 ## Fuente y método
 - **Fuente:** AEMET OpenData · observación convencional
@@ -14,7 +14,7 @@
 - **Método:** Suma de la precipitación horaria que publica AEMET OpenData en cada estación, desde las 0:00 hasta la última hora cerrada en toda la red. Solo estaciones con todas esas horas.
 
 ## Límites (decirlos antes de que los descubran)
-- Día en curso: la cifra sube a medida que entran horas. Citar siempre con la hora («hasta las 12:00»).
+- Día en curso: la cifra sube a medida que entran horas. Citar siempre con la hora («hasta las 13:00»).
 - La comparación es entre las 371 estaciones de AEMET que usa de referencia el mapa de lluvia de calentamientoglobal.es (2965 municipios); AEMET tiene más estaciones y en alguna pudo llover más.
 - Dato de observación en tiempo real; AEMET lo valida después y puede corregirlo.
 
