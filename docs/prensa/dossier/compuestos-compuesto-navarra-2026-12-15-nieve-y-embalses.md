@@ -1,8 +1,8 @@
-# Poca nieve y embalses bajos en Huesca: mala señal para la primavera
+# Poca nieve y embalses bajos en Navarra: mala señal para la primavera
 
-**Dato:** La nieve acumulada este invierno es el 48 % de lo normal a la fecha y los embalses están al 50,4 %, 11,9 puntos por debajo de su media de 10 años (62,3 %).  
+**Dato:** La nieve acumulada este invierno es el 49 % de lo normal a la fecha y los embalses están al 32,3 %, 26,8 puntos por debajo de su media de 10 años (59,1 %).  
 **Fecha del dato:** 15 de diciembre de 2026  
-**Ámbito:** provincial · **Territorio:** Huesca  
+**Ámbito:** provincial · **Territorio:** Navarra  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
@@ -18,7 +18,7 @@
 - No predice la primavera: indica menos reserva en la montaña
 
 ## Enlaces
-- Página: https://calentamientoglobal.es/nieve/huesca/
+- Página: https://calentamientoglobal.es/nieve/navarra/
 
 ## Atribución
 Observatorio climático de calentamientoglobal.es, a partir de ERA5 (Copernicus/ECMWF) y MITECO (Boletín Hidrológico), cálculo propio de calentamientoglobal.es. Cálculo propio reutilizable con CC BY 4.0 citando a CalentamientoGlobal.es; los datos de origen conservan la licencia de su organismo.
