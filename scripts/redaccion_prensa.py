@@ -1892,12 +1892,14 @@ def main():
         with open(SALIDA / "historias" / f"{h['id']}.json", "w", encoding="utf-8") as f:
             json.dump(pub, f, ensure_ascii=False, separators=(",", ":"))
         resumen.append({"id": h["id"], "tipo": h["tipo"], "seccion": h["seccion"], "fecha": h["fecha"], "kicker": h["kicker"], "tono": h["tono"],
-                        "puntos": h["puntos"], "titular": h["texto"]["titular"], "subtitulo": h["texto"].get("subtitulo", ""), "cifras": h["cifras"],
+                        "puntos": h["puntos"], "titular": h["texto"]["titular"], "subtitulo": h["texto"].get("subtitulo", ""),
+                        # 19-12-2026: la entradilla viaja en hoy.json; sin ella la portada ponía el subtítulo (vacío o de otro tema)
+                        "entradilla": h["texto"].get("entradilla", ""), "cifras": h["cifras"],
                         "grafico": h.get("grafico"), "redaccion": h["redaccion"].get("modo"), "provincias": sorted(h["provincias"]), "clave": h.get("clave")})
         for cod, v in h["provincias"].items():
             por_prov.setdefault(cod, []).append({"id": h["id"], "tipo": h["tipo"], "seccion": h["seccion"], "fecha": h["fecha"], "kicker": v.get("kicker") or h["kicker"],
                                                  "tono": v.get("tono") or h["tono"], "puntos": round(v.get("puntos", 0), 1), "titular": v["texto"]["titular"],
-                                                 "subtitulo": v["texto"].get("subtitulo", ""), "cifras": v.get("cifras", []),
+                                                 "subtitulo": v["texto"].get("subtitulo", ""), "entradilla": v["texto"].get("entradilla", ""), "cifras": v.get("cifras", []),
                                                  "grafico": v.get("grafico") or h.get("grafico"), "propio": bool(v.get("grafico")), "nivel": v.get("nivel"),
                                                  "clave": v.get("clave") or h.get("clave")})
     for cod in por_prov:
