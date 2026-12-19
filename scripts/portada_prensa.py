@@ -295,7 +295,7 @@ def elemento(c: dict, hoy: date, raiz: Path, completo: bool) -> dict:
     p = c["puntuacion"]
     o = c.get("_orig") or {}
     it = {"clave": c.get("_k"), "id": ident(c), "origen": c.get("origen"), "tipo": c.get("tipo_mesa") or c.get("tipo"),
-          "titular": c.get("titular"), "entradilla": c.get("entradilla") or o.get("subtitulo") or "",
+          "titular": c.get("titular"), "entradilla": c.get("entradilla") or o.get("entradilla") or o.get("subtitulo") or "",
           "kicker": o.get("kicker"), "tono": o.get("tono"), "cifras": _cifras(c), "corte": c.get("fecha_dato"),
           "calidad": c["rasgos"].get("calidad"), "fuente": c.get("fuente") or ("" if not o else "AEMET y organismos oficiales, ver la nota"),
           "invalidar": c.get("invalidar") or "", "ambito": c["rasgos"].get("ambito"), "medio": p["medio"],

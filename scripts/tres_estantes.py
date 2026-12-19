@@ -280,7 +280,7 @@ def tarjeta(c: dict, hoy: date, familia: str | None = None) -> dict:
     ident = _id_de(c)
     noticia = c.get("noticia_id") or o.get("id")
     t = {"id": ident, "familia": fam, "origen": c.get("origen"), "tipo": c.get("tipo_mesa") or c.get("tipo"), "titular": c.get("titular"),
-         "cifra_grande": _cifra_grande(c), "linea": _primera_frase(c.get("entradilla") or o.get("subtitulo") or ""), "dato_hasta": _fecha_dato(c),
+         "cifra_grande": _cifra_grande(c), "linea": _primera_frase(c.get("entradilla") or o.get("entradilla") or o.get("subtitulo") or ""), "dato_hasta": _fecha_dato(c),
          "puntos": round(_puntos(c), 1), "noticia_id": noticia, "enlace": f"/prensa/noticia/{noticia}/" if noticia else None,
          "kicker": c.get("kicker") or o.get("kicker"), "fuente": c.get("fuente") or ""}
     if c.get("fundida"):
