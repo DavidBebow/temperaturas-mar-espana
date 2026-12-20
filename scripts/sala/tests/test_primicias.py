@@ -173,3 +173,16 @@ def test_reserva_de_huecos_para_las_de_nota_alta(tmp_path, monkeypatch):
     (tmp_path / P.ESTADO).write_text(json.dumps(previo))
     r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=False, leer=leer, llamar=con_nota(9), feeds=feeds, publicar=pub)
     assert r["creados"], r
+
+
+def test_si_el_triaje_falla_los_titulares_no_se_pierden(tmp_path):
+    """20-12: una respuesta cortada del triaje no puede dar por vistos los titulares; se reintenta y, si no, quedan para la siguiente."""
+    (tmp_path / "docs/prensa").mkdir(parents=True)
+    feeds = [("The Guardian", "https://www.theguardian.com/environment/rss", "en")]
+    cortada = lambda modelo, sistema, msgs, **k: ({"content": [{"type": "text", "text": '```json\n{"elegidos": [\n  {"i": 5, "tipo":'}],  # noqa: E731
+                                                   "stop_reason": "max_tokens"}, 0.001)
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=False, leer=leer, llamar=cortada, feeds=feeds, publicar=lambda o, it: {"id": 1})
+    assert "triaje" in r["motivo"] and not json.loads((tmp_path / P.ESTADO).read_text())["vistos"]
+    r = P.pasada(raiz=tmp_path, ahora=AHORA + timedelta(minutes=30), simular=False, leer=leer, llamar=llamar, feeds=feeds,
+                 publicar=lambda o, it: {"id": 7, "editar": "x", "telegram": "enviado"})
+    assert r["nuevos"] == 1 and json.loads((tmp_path / P.ESTADO).read_text())["vistos"]
