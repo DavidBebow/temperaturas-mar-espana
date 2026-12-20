@@ -1,0 +1,87 @@
+name: El tiempo en Navidad
+
+# Página /tiempo-navidad/ de calentamientoglobal.es (scripts/navidad.py): Nochebuena, Navidad, Nochevieja, Año Nuevo y
+# Reyes, capital a capital. Sale detrás de «Actualizar modelos por municipio» (dos veces al día) para llevar la pasada
+# recién bajada. Fuera de la temporada (1 de diciembre a 10 de enero) el trabajo ni arranca: no gasta minutos.
+# Necesita los secretos WP_USER y WP_APP_AGOSTO, los mismos que «Heladas en cada capital».
+
+on:
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Reescribir la página aunque no haya cambiado (también fuera de temporada)"
+        type: boolean
+        default: false
+  workflow_run:
+    workflows: ["Actualizar modelos por municipio"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: navidad
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  temporada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      activa: ${{ steps.t.outputs.activa }}
+    steps:
+      - id: t
+        run: |
+          MD=$(TZ=Europe/Madrid date +%m%d)
+          if [ "$MD" -ge 1201 ] || [ "$MD" -le 0110 ] || [ "${{ github.event.inputs.forzar }}" = "true" ]; then
+            echo "activa=si" >> "$GITHUB_OUTPUT"
+          else
+            echo "activa=no" >> "$GITHUB_OUTPUT"
+          fi
+
+  navidad:
+    needs: temporada
+    if: needs.temporada.outputs.activa == 'si'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Calcular y publicar
+        env:
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_AGOSTO }}
+          FORZAR: ${{ github.event.inputs.forzar }}
+        run: |
+          ARGS="--publicar"
+          if [ "$FORZAR" = "true" ]; then ARGS="$ARGS --forzar"; fi
+          python scripts/navidad.py $ARGS
+
+      - name: Guardar
+        if: always()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A docs/navidad
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git commit -m "navidad: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase --autostash && git push && exit 0
+            echo "Push rechazado (intento $i), reintento en $((i*5)) s"
+            sleep $((i*5))
+          done
+          echo "No se pudo publicar tras 6 intentos"
+          exit 1
