@@ -481,8 +481,13 @@ def bajar_feed(url: str, timeout: int = 25) -> str:
     req = urllib.request.Request(url, headers={
         "User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5",
         "Accept-Language": "en,es;q=0.8"})
+    import http.client  # noqa: PLC0415
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read(3_000_000).decode("utf-8", "ignore")
+        try:
+            cuerpo = r.read(3_000_000)
+        except http.client.IncompleteRead as ex:   # el servidor corta antes de tiempo: vale lo que haya llegado
+            cuerpo = ex.partial
+        return cuerpo.decode("utf-8", "ignore")
 
 
 def leer_feed(nombre: str, url: str, lang: str, leer=None) -> list[dict]:
@@ -1234,6 +1239,11 @@ if __name__ == "__main__":
                 utiles = [x for x in recientes if pasa_filtro(x, url)]
                 fechas = [x["d"] for x in its if x["d"]]
                 ultima = max(fechas).strftime("%d-%m %H:%M") if fechas else "sin fecha"
+                if os.getenv("PRIMICIAS_DEPURAR") and (not fechas or "gdacs" in url):
+                    crudo = bajar_feed(url, timeout=15)
+                    m = re.search(r"(?is)<(?:item|entry)\b.*?</(?:item|entry)>", crudo)
+                    print("DEPURAR", url, re.sub(r"\s+", " ", m.group(0))[:900] if m else crudo[:300])
+                    print("DEPURAR titulares", [x["t"][:90] for x in its[:6]])
                 return f"FUENTE\t{len(its)}\t{len(recientes)}\t{len(utiles)}\t{ultima}\t{nombre}\t{url}"
             except Exception as ex:  # noqa: BLE001
                 return f"FUENTE\terror\t-\t-\t{nombre}\t{url}\t{str(ex)[:60]}"
