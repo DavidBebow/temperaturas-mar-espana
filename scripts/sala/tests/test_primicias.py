@@ -186,3 +186,16 @@ def test_si_el_triaje_falla_los_titulares_no_se_pierden(tmp_path):
     r = P.pasada(raiz=tmp_path, ahora=AHORA + timedelta(minutes=30), simular=False, leer=leer, llamar=llamar, feeds=feeds,
                  publicar=lambda o, it: {"id": 7, "editar": "x", "telegram": "enviado"})
     assert r["nuevos"] == 1 and json.loads((tmp_path / P.ESTADO).read_text())["vistos"]
+
+
+def test_subtitulo_del_clima_propio_de_cada_noticia():
+    """20-12: «Qué tiene que ver con el clima» ya no se repite en todas las entradas."""
+    assert P.rotulo_clima({"titulo_clima": "por qué un mar más cálido alimenta tifones como este."}) == \
+        "Por qué un mar más cálido alimenta tifones como este"
+    a = P.rotulo_clima({"titulo": "Noticia A", "titulo_clima": "Qué tiene que ver con el clima"})
+    assert a in P.ROTULOS_CLIMA and a == P.rotulo_clima({"titulo": "Noticia A"})
+    assert len({P.rotulo_clima({"titulo": f"Noticia {i}"}) for i in range(40)}) >= 5
+    h = P.montar_html({"titulo": "x", "entradilla": "e", "que_ha_pasado": "q", "cuerpo": ["c"], "por_que_importa": ["p"],
+                       "en_espana": ["s"], "titulo_clima": "El deshielo que deja sin presas a las orcas"},
+                      {"u": "https://a.b/c", "t": "t"}, "fauna", [])
+    assert "<h2>El deshielo que deja sin presas a las orcas</h2>" in h and "Qué tiene que ver con el clima" not in h

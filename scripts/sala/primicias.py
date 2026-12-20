@@ -789,7 +789,10 @@ Reglas de la noticia, sin excepción:
 5. «cifras»: hasta 3 datos clave con su número y una etiqueta corta. «claves»: 3 o 4 puntos.
 6. «que_ha_pasado»: 2 o 3 frases (qué, dónde, cuándo, quién lo cuenta). «cuerpo»: 4 a 6 párrafos de 50 a 90 palabras con
    los detalles, cómo se ha medido o sabido y qué dicen los expertos citados. «por_que_importa»: 1 o 2 párrafos sobre la
-   relación con el clima, solo con lo que digan las fuentes.
+   relación con el clima, solo con lo que digan las fuentes. «titulo_clima»: el subtítulo de ese apartado, escrito para
+   ESTA noticia: de 5 a 12 palabras, que nombre el fenómeno, la especie o el lugar concretos (p. ej. «Por qué un mar más
+   cálido alimenta tifones como este»), sin cifras, sin punto final y sin fórmulas genéricas como «Qué tiene que ver
+   con el clima» o «Por qué importa».
 7. «en_espana»: 1 o 2 párrafos que conecten la noticia con España usando SOLO los HECHOS DE ESPAÑA que de verdad tengan
    relación (mismo fenómeno, misma especie, mismo mar…). Copia sus cifras tal cual. Pon sus números en «hechos_usados».
    Si ningún hecho tiene relación de verdad, «en_espana» es un párrafo sin cifras que explique qué vigilamos de eso en
@@ -808,7 +811,7 @@ Reglas de la noticia, sin excepción:
 Al final responde SOLO con este JSON (sin texto antes ni después):
 {"usar": true|false, "motivo": "…", "segunda_fuente": {"url": "…", "medio": "…"},
  "titulo": "…", "entradilla": "…", "cifras": [{"n": "…", "l": "…"}], "claves": ["…"], "que_ha_pasado": "…",
- "cuerpo": ["…"], "por_que_importa": ["…"], "en_espana": ["…"], "hechos_usados": [n],
+ "cuerpo": ["…"], "titulo_clima": "…", "por_que_importa": ["…"], "en_espana": ["…"], "hechos_usados": [n],
  "preguntas": [{"p": "¿…?", "r": "…"}], "herramientas": [{"id": "…", "texto": "…", "ancla": "…", "donde": "cuerpo|en_espana"}], "grafico": "id o vacío",
  "seo_titulo": "…", "seo_descripcion": "…", "seo_palabra_clave": "…"}"""
 
@@ -996,6 +999,24 @@ def comprobar(o: dict, fuentes: list[dict], hechos: list[dict], it: dict, ahora:
 
 
 # --------------------------------------------------------------------------------------------- HTML y Telegram
+# 20-12 (David): «Qué tiene que ver con el clima» salía igual en todas las entradas, y repetir tanto un patrón no ayuda a
+# posicionar. Ahora el subtítulo lo escribe Claude para cada noticia («titulo_clima»). Si no llega uno válido, se toma uno
+# de esta lista, siempre el mismo para la misma noticia y distinto entre noticias.
+ROTULOS_CLIMA = ["La huella del calentamiento en esta historia", "El papel del clima en lo ocurrido",
+                 "Lo que el calentamiento global cambia aquí", "Dónde entra el cambio climático",
+                 "El clima, detrás de la noticia", "La conexión con un planeta más cálido",
+                 "Cómo influye el calentamiento del planeta", "Qué parte explica el cambio climático"]
+
+
+def rotulo_clima(o: dict) -> str:
+    t = re.sub(r"\s+", " ", str(o.get("titulo_clima") or "")).strip().rstrip(".:")
+    generico = N._norm(t) in {"que tiene que ver con el clima", "por que importa", "por que es importante"}
+    if 12 <= len(t) <= 95 and not generico and not re.search(r"\d", t):
+        return t[0].upper() + t[1:]
+    n = int(hashlib.sha1(str(o.get("titulo") or "").encode("utf-8")).hexdigest(), 16)
+    return ROTULOS_CLIMA[n % len(ROTULOS_CLIMA)]
+
+
 def montar_html(o: dict, it: dict, tipo: str, fuentes: list[dict]) -> str:
     e = N.esc
     usados = o.get("_hechos_usados") or []
@@ -1019,7 +1040,7 @@ def montar_html(o: dict, it: dict, tipo: str, fuentes: list[dict]) -> str:
         partes.append(recuadro(x))
     partes += [f"<p>{e(p)}</p>" for p in cuerpo[corte:]]
     if N._lista(o, "por_que_importa"):
-        partes.append("<h2>Qué tiene que ver con el clima</h2>")
+        partes.append(f"<h2>{e(rotulo_clima(o))}</h2>")
         partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "por_que_importa")]
     partes.append("<h2>¿Y en España?</h2>")
     if (o.get("_grafico") or {}).get("url"):
@@ -1072,7 +1093,7 @@ def bloques_telegram(o: dict, c: dict, fuentes: list[dict], espana_ya: list[dict
     b.append("<b>Qué ha pasado</b>\n" + e(o.get("que_ha_pasado")))
     for n, par in enumerate(N._lista(o, "cuerpo")):
         b.append(e(par))
-    for tit, k in (("Qué tiene que ver con el clima", "por_que_importa"), ("¿Y en España?", "en_espana")):
+    for tit, k in ((e(rotulo_clima(o)), "por_que_importa"), ("¿Y en España?", "en_espana")):
         for n, par in enumerate(N._lista(o, k)):
             b.append((f"<b>{tit}</b>\n" if n == 0 else "") + e(par))
     for n, x in enumerate(N._preguntas(o)):
