@@ -86,7 +86,7 @@ import nieve_puertos  # noqa: E402  (lector de las incidencias de la DGT)
 import nieve_aludes  # noqa: E402  (lector de los boletines de peligro de aludes de AEMET)
 import nieve_finde  # noqa: E402  (¿Subo este fin de semana?: veredicto por perfil de los macizos activados)
 
-VERSION = "2.0.2"
+VERSION = "2.0.3"
 RAIZ = Path(os.environ.get("CG_RAIZ") or Path(__file__).resolve().parent.parent)
 ARCHIVO = RAIZ / "archivo" / "nieve"
 ERA = ARCHIVO / "era5land"
@@ -1657,6 +1657,12 @@ background:radial-gradient(1100px 520px at 88% -12%,#1d4a6e 0,#0c2133 58%);color
 .cgnv-perfil,.cgnv-tira{background:var(--p-hondo);border-radius:22px;padding:22px 24px 18px}
 .cgnv-perfil{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px 32px;align-items:center}
 .cgnv-perfil .cgnv-panel-h2,.cgnv-tira .cgnv-panel-h2{grid-column:1/-1;margin:0 0 4px}
+.cgnv-pf{position:relative}
+.cgnv-pf-c{position:absolute;left:0;top:0;width:100%;border-bottom:2px dashed #ff7a45;box-sizing:border-box}
+.cgnv-pf-r{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden}
+.cgnv-pf-b{width:100%;background-size:100% 100%;background-repeat:no-repeat}
+.cgnv-pf-e{position:absolute;right:8px;bottom:5px;font-size:13px;line-height:1.2;font-weight:700;color:#ff9a70;white-space:nowrap}
+.cgnv-pf-e-izq{right:auto;left:8px}.cgnv-pf-e-bajo{bottom:auto;top:100%;margin-top:6px}
 .cgnv-perfil-l{display:block;margin:0 0 14px}
 .cgnv-perfil-l b{display:block;font-family:"Bricolage Grotesque",-apple-system,"Segoe UI",sans-serif;font-size:21px;line-height:1.2;font-weight:720;color:#fff}
 .cgnv-perfil-l span{display:block;font-size:15.5px;line-height:1.5;color:var(--p-sub);margin-top:2px}
@@ -2530,13 +2536,18 @@ PERFIL = [(0, 0.0), (70, 0.03), (150, 0.16), (220, 0.38), (290, 0.74), (340, 1.0
           (570, 0.22), (640, 0.12)]
 
 
-def svg_perfil(x: dict, ca: dict | None) -> str:
-    """Esquema de la montaña con la cota de nieve: las altitudes van a escala; la forma de la sierra, no."""
+def svg_perfil(x: dict, ca: dict | None) -> tuple:
+    """Esquema de la montaña: las altitudes van a escala; la forma de la sierra, no.
+
+    Devuelve (svg de la montaña, el mismo en blanco para la parte nevada, función altitud -> y en la caja de 300).
+    v2.0.3: el dibujo ya no lleva la cota ni la nieve, solo lo que no cambia. La imagen sale de GitHub Pages, que tarda
+    unos minutos en publicar cada pasada y sirve la vieja mientras tanto: la ficha decía «ha nevado» con la montaña del
+    día anterior, sin nieve. La línea de la cota y el blanco los pone el bloque del día encima, en HTML.
+    """
     alt = x["alt"]
-    cota, etq, nevo = cota_perfil(x)
     pico = alt * 1.08
     base = min(ca["alt"], 0.6 * alt) if ca else 0.55 * alt
-    techo = max(pico, (cota or 0) + 80) * 1.04
+    techo = pico * 1.04
     suelo = max(0.0, base - 0.12 * (techo - base))
     y = lambda a: 268 - (a - suelo) / (techo - suelo) * 236
     pts = [(px, base + f * (pico - base)) for px, f in PERFIL]
@@ -2549,32 +2560,39 @@ def svg_perfil(x: dict, ca: dict | None) -> str:
         return tramo[0][0] if lado == "izq" else tramo[-1][0]
 
     camino = "M0 300 " + " ".join(f"L{px} {y(a):.1f}" for px, a in pts) + " L640 300 Z"
-    s = ['<svg viewBox="0 0 640 300" role="img">',
-         f'<path d="{camino}" fill="#1d3f5a"/>']
-    if cota is not None:
-        yc = max(14.0, min(288.0, y(cota)))
-        if nevo and cota < pico:
-            s.append(f'<clipPath id="n"><rect x="0" y="0" width="640" height="{yc:.1f}"/></clipPath>'
-                     f'<path d="{camino}" fill="#eaf3fa" clip-path="url(#n)"/>')
-        s.append(f'<line x1="0" y1="{yc:.1f}" x2="640" y2="{yc:.1f}" stroke="#ff7a45" stroke-width="2" stroke-dasharray="7 6"/>')
     xp, yp = x_de(alt, "der"), y(alt)
-    s.append(f'<circle cx="{xp:.1f}" cy="{yp:.1f}" r="5" fill="#0a1b2a" stroke="#fff" stroke-width="2"/>'
-             f'<text x="{xp + 12:.1f}" y="{yp + 5:.1f}" font-size="15" font-weight="700" fill="#fff">'
-             f'{esc(x["nombre"][:26])} · {esc(entero(alt))} m</text>')
-    if cota is not None:
-        izq = abs(yc - yp) < 26
-        ty = yc - 8 if yc > 30 else yc + 20
-        s.append(f'<text x="{8 if izq else 632}" y="{ty:.1f}" font-size="15" font-weight="700" fill="#ff9a70"'
-                 f'{"" if izq else " text-anchor=" + chr(34) + "end" + chr(34)}>{esc(etq)} · {esc(entero(cota))} m</text>')
+    marcas = [f'<circle cx="{xp:.1f}" cy="{yp:.1f}" r="5" fill="#0a1b2a" stroke="#fff" stroke-width="2"/>'
+              f'<text x="{xp + 12:.1f}" y="{yp + 5:.1f}" font-size="15" font-weight="700" fill="#fff">'
+              f'{esc(x["nombre"][:26])} · {esc(entero(alt))} m</text>']
     if ca:
         xc = x_de(ca["alt"], "izq") if ca["alt"] > base else 34
         ycap = y(max(ca["alt"], base))
-        arriba = cota is not None and abs((yc - 8) - (ycap - 12)) < 22 and abs(yc - yp) < 26
-        s.append(f'<circle cx="{xc:.1f}" cy="{ycap:.1f}" r="5" fill="#bfe6ff"/>'
-                 f'<text x="{xc + (12 if xc < 300 else -12):.1f}" y="{ycap + (22 if arriba else -12):.1f}" font-size="15" '
-                 f'font-weight="700" fill="#e8f1f8">{esc(ca["nombre"])} · {esc(entero(ca["alt"]))} m</text>')
-    s.append("</svg>")
-    return "".join(s)
+        marcas.append(f'<circle cx="{xc:.1f}" cy="{ycap:.1f}" r="5" fill="#bfe6ff"/>'
+                      f'<text x="{xc + (12 if xc < 300 else -12):.1f}" y="{ycap - 12:.1f}" font-size="15" '
+                      f'font-weight="700" fill="#e8f1f8">{esc(ca["nombre"])} · {esc(entero(ca["alt"]))} m</text>')
+    dib = lambda color, extra: ('<svg viewBox="0 0 640 300" role="img" preserveAspectRatio="none">'
+                                f'<path d="{camino}" fill="{color}"/>' + extra + "</svg>")
+    punto = f'<circle cx="{xp:.1f}" cy="{yp:.1f}" r="5" fill="#0a1b2a" stroke="#fff" stroke-width="2"/>'
+    return dib("#1d3f5a", "".join(marcas)), dib("#eaf3fa", punto), y, yp
+
+
+def perfil_html(x: dict, ca: dict | None, slug: str, alt_txt: str) -> str:
+    """El esquema (imagen fija) con la cota de nieve y la parte nevada puestas encima en HTML, al día con el texto."""
+    cota, etq, nevo = cota_perfil(x)
+    monte, blanco, y, yp = svg_perfil(x, ca)
+    p = ['<div class="cgnv-pf">', img_svg(f"{slug}-perfil", monte, alt_txt)]
+    import re as _re
+    fondo = _re.search(r'style="(background-image:url\([^)]+\))', img_svg(f"{slug}-perfil-nieve", blanco, alt_txt)).group(1)
+    if cota is not None:
+        yc = max(12.0, min(288.0, y(cota)))
+        frac = yc / 300
+        cls = "cgnv-pf-e" + (" cgnv-pf-e-izq" if abs(yc - yp) < 30 else "") + (" cgnv-pf-e-bajo" if yc < 34 else "")
+        p.append(f'<div class="cgnv-pf-c" style="height:{100 * frac:.2f}%">')
+        if nevo:
+            p.append(f'<div class="cgnv-pf-r"><div class="cgnv-pf-b" style="{fondo};height:{100 / frac:.1f}%"></div></div>')
+        p.append(f'<span class="{cls}">{esc(etq)} · {esc(entero(cota))} m</span></div>')
+    p.append("</div>")
+    return "".join(p)
 
 
 def bloque_vis(x: dict, ca: dict | None, slug: str, extra_tira: str = "") -> str:
@@ -2585,7 +2603,7 @@ def bloque_vis(x: dict, ca: dict | None, slug: str, extra_tira: str = "") -> str
     alt_txt = (f"Esquema de {x['nombre']} ({entero(x['alt'])} m)"
                + (f" con la cota de nieve en {entero(cota)} m" if cota is not None else ", sin cota de nieve estos días")
                + (f" y {ca['nombre']} a {entero(ca['alt'])} m" if ca else ""))
-    p.append(img_svg(f"{slug}-perfil", svg_perfil(x, ca), alt_txt))
+    p.append(perfil_html(x, ca, slug, alt_txt))
     p.append('<p class="cgnv-pie">Esquema: las altitudes van a escala; la forma de la sierra, no.</p></div><div>')
     if cota is not None:
         if nevo:
