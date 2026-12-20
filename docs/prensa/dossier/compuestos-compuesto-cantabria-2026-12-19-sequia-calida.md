@@ -1,6 +1,6 @@
-# Sequía cálida en Cantabria: sequía severa y 1,5 °C más que lo normal en diciembre de 2026
+# Sequía cálida en Cantabria: sequía severa y 1,6 °C más que lo normal en diciembre de 2026
 
-**Dato:** Cantabria está en «sequía severa» en el Monitor de sequía (SPI-12 de -0,2) y la media de diciembre de 2026 hasta el 19 de diciembre de 2026 es de 12,0 °C, 1,5 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
+**Dato:** Cantabria está en «sequía severa» en el Monitor de sequía (SPI-12 de -0,2) y la media de diciembre de 2026 hasta el 19 de diciembre de 2026 es de 12,1 °C, 1,6 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
 **Fecha del dato:** 19 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Cantabria  
 **Citabilidad:** media · **Exclusivo:** sí
