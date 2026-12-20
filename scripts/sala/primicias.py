@@ -287,6 +287,8 @@ FILTRO = {"https://www.gdacs.org/xml/rss.xml": r"\b(orange|red)\b.*\b(flood|cycl
 # 20-12: las que respondieron con noticias y fecha legible en las dos pruebas hechas desde GitHub. Se SUMAN a las 34 de
 # antes (no se quita ninguna). El estado de cada una queda cada pasada en primicias.json › fuentes.
 ACTIVAS_MUNDO = {
+    "https://earthobservatory.nasa.gov/feeds/natural-hazards.rss",
+    "https://earthobservatory.nasa.gov/feeds/earth-observatory.rss",
     "https://www.gdacs.org/xml/rss.xml",
     "https://www.worldweatherattribution.org/feed/",
     "https://yaleclimateconnections.org/feed/",
@@ -456,8 +458,9 @@ def _fecha(e) -> datetime | None:
         try:
             d = parsedate_to_datetime(v)
         except Exception:  # noqa: BLE001
-            try:
-                d = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+            try:   # Science escribe «2026-12-18 T05:55:55 Z», con espacios: por eso no entraba ninguna de las suyas
+                iso = re.sub(r"\s*Z$", "+00:00", re.sub(r"(\d)\s*T\s*(\d)", r"\1T\2", str(v).strip()))
+                d = datetime.fromisoformat(iso)
             except ValueError:
                 d = _fecha_suelta(str(v))
                 if not d:
@@ -487,6 +490,12 @@ def bajar_feed(url: str, timeout: int = 25) -> str:
             cuerpo = r.read(3_000_000)
         except http.client.IncompleteRead as ex:   # el servidor corta antes de tiempo: vale lo que haya llegado
             cuerpo = ex.partial
+        if cuerpo[:2] == b"\x1f\x8b":   # algunos servidores mandan el feed comprimido aunque no se pida
+            import gzip  # noqa: PLC0415
+            try:
+                cuerpo = gzip.decompress(cuerpo)
+            except Exception:  # noqa: BLE001
+                return ""
         return cuerpo.decode("utf-8", "ignore")
 
 
@@ -505,22 +514,30 @@ def leer_feed(nombre: str, url: str, lang: str, leer=None) -> list[dict]:
                              or e.get("prism_publicationdate") or e.get("prism_coverdate") or e.get("date")
                              or next((v for k, v in e.items() if "date" in k and isinstance(v, str) and v), None)})
     except ImportError:
-        for bloque in re.findall(r"(?is)<(?:item|entry)\b.*?</(?:item|entry)>", crudo):
-            def g(et):
-                m = re.search(rf"(?is)<{et}\b[^>]*>(.*?)</{et}>", bloque)
-                return re.sub(r"(?s)<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(1)).strip() if m else None
-            link = g("link") or (re.search(r'(?i)<link[^>]+href="([^"]+)"', bloque) or [None, None])[1]
-            entradas.append({"title": g("title"), "link": link, "summary": g("description") or g("summary"),
-                             "published": g("pubDate") or g("published") or g("updated") or g("dc:date")})
-    out = []
-    for e in entradas:
-        u = (e.get("link") or "").strip()
-        t = _txt(e.get("title"))
-        if not u.startswith("http") or not t:
-            continue
-        out.append({"id": _id(u), "t": t, "u": u, "m": nombre, "dom": NF.dominio(u), "lang": lang, "d": _fecha(e),
-                    "resumen": _txt(e.get("summary"))[:400], "via": "rss"})
-    return out
+        pass
+    def limpiar(entradas):
+        out = []
+        for e in entradas:
+            u = (e.get("link") or "").strip()
+            t = _txt(e.get("title"))
+            if not u.startswith("http") or not t:
+                continue
+            out.append({"id": _id(u), "t": t, "u": u, "m": nombre, "dom": NF.dominio(u), "lang": lang, "d": _fecha(e),
+                        "resumen": _txt(e.get("summary"))[:400], "via": "rss"})
+        return out
+    out = limpiar(entradas)
+    if out:
+        return out
+    # Sin feedparser, o cuando feedparser no saca nada útil de un feed que sí trae noticias (20-12: NASA Earth Observatory)
+    entradas = []
+    for bloque in re.findall(r"(?is)<(?:item|entry)\b.*?</(?:item|entry)>", crudo):
+        def g(et):
+            m = re.search(rf"(?is)<{et}\b[^>]*>(.*?)</{et}>", bloque)
+            return re.sub(r"(?s)<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(1)).strip() if m else None
+        link = g("link") or (re.search(r'(?i)<link[^>]+href="([^"]+)"', bloque) or [None, None])[1]
+        entradas.append({"title": g("title"), "link": link, "summary": g("description") or g("summary"),
+                         "published": g("pubDate") or g("published") or g("updated") or g("dc:date")})
+    return limpiar(entradas)
 
 
 def de_clima_directo(raiz: Path) -> list[dict]:
