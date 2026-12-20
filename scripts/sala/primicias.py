@@ -52,6 +52,12 @@ MAX_REDACCIONES_DIA = 10
 MAX_REDACCIONES_PASADA = 1
 MAX_TRIAJE = 220            # titulares nuevos que mira Haiku por pasada
 HORAS = 14                  # solo lo publicado en las últimas 14 horas
+# 20-12 (David): reserva de huecos. El 18-12 los cinco borradores, todos de nota 7, salieron de madrugada y ya no cupo
+# nada el resto del día. Antes de las 18:00 (hora de Madrid) las noticias de menos de 8 ocupan como mucho 2 de los 5
+# huecos; las demás esperan en la bolsa y entran por la tarde si no ha llegado nada mejor.
+NOTA_ALTA = 8
+MAX_BAJAS_ANTES = 2
+HORA_LIBRE = 18
 MIN_PUNTOS = 7   # 17-12 (noche): con 8 casi nada pasaba; los 7 son buenas noticias (estudios, fauna, fondos de daños)
 ESTADO = Path("docs/prensa/noticias/primicias.json")
 # 17-12 (David): las de fauna salen también en «Eventos climáticos» (/fenomenos-meteorologicos-extremos/), que es la que
@@ -1188,6 +1194,11 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         if not c.get("forzada") and (redactadas >= MAX_REDACCIONES_PASADA or dia.get("redacciones", 0) >= MAX_REDACCIONES_DIA
                 or len(dia["borradores"]) >= MAX_DIA or dia.get("gasto_usd", 0) >= TOPE_USD_DIA):
             break
+        bajas = sum(1 for b in dia["borradores"] if float(b.get("puntos") or 0) < NOTA_ALTA)
+        if (not c.get("forzada") and c["puntos"] < NOTA_ALTA and ahora.astimezone(N.MADRID).hour < HORA_LIBRE
+                and bajas >= MAX_BAJAS_ANTES):
+            res["reserva"] = f"{len(dia.get('pendientes') or [])} de nota 7 esperan a las {HORA_LIBRE}:00 (huecos guardados para las de {NOTA_ALTA} o más)"
+            break   # van ordenadas de mayor a menor: las que quedan también son de menos de 8 y siguen en la bolsa
         try:
             espana_ya, g = ya_en_espana(c, leer, llamar)
             gastar(g)
@@ -1288,5 +1299,7 @@ if __name__ == "__main__":
         print(f"descartada: {x['titular']}  ({x['motivo']})")
     for x in r.get("avisadas") or []:
         print(f"publicada, enlace enviado a Telegram: entrada {x}")
+    if r.get("reserva"):
+        print(r["reserva"])
     if r.get("motivo"):
         print(r["motivo"])
