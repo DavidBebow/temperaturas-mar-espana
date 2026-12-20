@@ -55,7 +55,6 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PRIMICIAS_TOPE_USD_DIA: "3.2"
           FORZAR: ${{ inputs.forzar }}
-          PRIMICIAS_DEPURAR: "1"
         run: |
           if [ "${{ inputs.probar_fuentes }}" = "true" ]; then python scripts/sala/primicias.py --probar-fuentes; exit 0; fi
           ARGS=""
