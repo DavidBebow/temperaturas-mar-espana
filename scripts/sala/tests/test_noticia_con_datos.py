@@ -264,6 +264,17 @@ class Pruebas(unittest.TestCase):
             self.assertEqual(im.size, (1600, 900))
             self.assertEqual(im.format, "JPEG")
         self.assertTrue(I.texto_alt({"titulo": "Los embalses, al 58,5 %"}).startswith("Agua y embalses: "))
+        # 20-12: escena por el título y tope de 100 KB
+        self.assertLessEqual(ruta.stat().st_size, I.PESO_MAX)
+        for tit, tema, escena in (("Nepal rechazó la ayuda exterior tras la riada glaciar", "planeta", "riada"),
+                                  ("Los incendios de Sudamérica provocaron la mayor subida de CO₂", "planeta", "incendio"),
+                                  ("Quitar el azufre a los barcos calentó el planeta", "planeta", "mar"),
+                                  ("Drones térmicos localizan 54 canguros arborícolas", "fauna", "bosque"),
+                                  ("Un titular sin pistas", "planeta", "horizonte")):
+            self.assertEqual(I.escena_de({"titulo": tit, "_tema": tema}), escena)
+        for escena in I.ESCENAS:
+            r = I.generar({"titulo": "Un titular de prueba bastante largo para ocupar varias líneas de la imagen", "_escena": escena}, self.r / f"{escena}.jpg")
+            self.assertLessEqual(r.stat().st_size, I.PESO_MAX)
 
     def test_ampliacion_con_historia_tabla_y_embalses(self):
         d = self.r / "docs"

@@ -1,0 +1,41 @@
+name: Rehacer imágenes de noticias
+
+# 20-12-2026: pasa al diseño nuevo (escena ilustrada, 100 KB como mucho) la imagen destacada de las noticias ya creadas.
+# Solo a mano. La imagen antigua no se borra. scripts/sala/rehacer_imagenes.py
+on:
+  workflow_dispatch:
+    inputs:
+      simular:
+        description: "Simular (no sube ni cambia nada; enseña la lista en el registro)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  rehacer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/sala
+          sparse-checkout-cone-mode: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Dependencias
+        run: pip install --quiet numpy pillow
+
+      - name: Rehacer imágenes
+        env:
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_AGOSTO }}
+        run: |
+          ARGS=""
+          if [ "${{ inputs.simular }}" = "true" ]; then ARGS="--simular"; fi
+          python scripts/sala/rehacer_imagenes.py $ARGS

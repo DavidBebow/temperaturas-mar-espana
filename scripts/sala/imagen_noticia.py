@@ -1,39 +1,40 @@
 #!/usr/bin/env python3
-"""Imagen destacada de «La noticia, con nuestros datos» (10-12-2026, diseño aprobado por David).
+"""Imagen destacada de las noticias (rediseño del 20-12-2026, línea «escena ilustrada» elegida por David).
 
-1600 × 900 (16:9, lo que pide Google Discover), JPEG. Papel claro y un gran disco-símbolo por tema: sol (calor), lluvia,
-vaso con olas (agua y embalses) y bandas de ola (mar). La plantilla es fija por tema: solo cambia el título.
+1600 × 900 (16:9, lo que pide Google Discover), JPEG de como mucho 100 KB. Un paisaje plano por capas según el
+asunto de la noticia (riada, incendio, tormenta, hielo, sequía, embalse, mar, bosque, ciudad con calor u horizonte),
+con el título arriba a la izquierda. La escena se elige por las palabras del título; la etiqueta, por el tema.
+Sin grano ni texturas: el ruido es lo que hacía pesar 300 KB a la imagen anterior (disco con grano, calidad 90).
 Poppins (OFL) en scripts/sala/fuentes/. Solo necesita Pillow y numpy. Nunca se usa la foto del medio.
 """
 from __future__ import annotations
 
+import io
+import math
 import re
 import unicodedata
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 FUENTES = Path(__file__).resolve().parent / "fuentes"
 W, H, S = 1600, 900, 2
-PAPEL = np.array([245, 239, 229], float)
 TINTA = (26, 21, 18)
-CX, CY, R = 1205 * S, 452 * S, 396 * S
+CREMA = (255, 250, 240)
+PESO_MAX = 100_000          # bytes: se baja la calidad hasta caber
+CALIDADES = (84, 80, 76, 72, 68, 62)
 
-T = {
-    "calor": dict(rotulo="Calor", acento=(205, 58, 18), anillos=6,
-                  rampa=[(255, 214, 120), (255, 160, 52), (238, 96, 26), (198, 50, 16), (128, 22, 10)]),
-    "lluvia": dict(rotulo="Lluvia", acento=(28, 92, 190), anillos=2,
-                   rampa=[(10, 26, 66), (18, 58, 132), (32, 104, 200), (86, 160, 236), (170, 212, 250)]),
-    "agua": dict(rotulo="Agua y embalses", acento=(12, 120, 112), anillos=2,
-                 rampa=[(160, 236, 216), (64, 196, 176), (20, 142, 136), (10, 92, 100), (6, 50, 62)]),
-    "fauna": dict(rotulo="Fauna y clima", acento=(46, 125, 62), anillos=2,
-                  rampa=[(196, 232, 150), (120, 196, 96), (52, 150, 78), (22, 104, 62), (10, 62, 44)]),
-    "planeta": dict(rotulo="El clima en el mundo", acento=(78, 70, 190), anillos=3,
-                    rampa=[(255, 178, 96), (226, 96, 96), (140, 80, 190), (62, 66, 170), (22, 28, 92)]),
-    "mar": dict(rotulo="Mar", acento=(16, 96, 160), anillos=2,
-                rampa=[(255, 206, 128), (255, 160, 76), (244, 110, 62), (110, 200, 200), (50, 150, 196), (22, 100, 164), (10, 50, 108)]),
+T = {   # etiqueta y color por tema (el tema lo fija el tipo de noticia o el título, como hasta ahora)
+    "calor": dict(rotulo="Calor", acento=(196, 50, 16), escena="ciudad"),
+    "lluvia": dict(rotulo="Lluvia", acento=(28, 92, 190), escena="tormenta"),
+    "agua": dict(rotulo="Agua y embalses", acento=(12, 120, 112), escena="embalse"),
+    "fauna": dict(rotulo="Fauna y clima", acento=(30, 112, 66), escena="bosque"),
+    "planeta": dict(rotulo="El clima en el mundo", acento=(78, 70, 190), escena="horizonte"),
+    "mar": dict(rotulo="Mar", acento=(16, 96, 160), escena="mar"),
 }
+
+
 def _f(peso, tam):
     return ImageFont.truetype(str(FUENTES / f"Poppins-{peso}.ttf"), tam)
 
@@ -50,158 +51,490 @@ def _lineas(d, texto, fuente, ancho):
     return out + ([cur] if cur else [])
 
 
-def rampa(cols, f):
-    f = np.clip(f, 0, 1) * (len(cols) - 1)
-    i = np.minimum(f.astype(int), len(cols) - 2)
-    t = (f - i)[..., None]
-    c = np.array(cols, dtype=float)
-    return c[i] * (1 - t) + c[i + 1] * t
+# ------------------------------------------------------------------ lienzo: formas planas con borde suave (se dibuja al doble)
+class Lienzo:
+    def __init__(self):
+        self.img = Image.new("RGB", (W * S, H * S), (250, 244, 234))
+        self.d = ImageDraw.Draw(self.img)
+
+    def cielo(self, paradas):
+        ys = np.linspace(0, 1, H * S)
+        col = np.stack([np.interp(ys, [p for p, _ in paradas], [c[i] for _, c in paradas]) for i in range(3)], 1)
+        self.img.paste(Image.fromarray(col.astype(np.uint8)[:, None, :]).resize((W * S, H * S)))
+        self.d = ImageDraw.Draw(self.img)
+
+    def _forma(self, caja, pintar, col, a, recorte):
+        """Pinta una forma con transparencia o recortada, trabajando solo en su caja."""
+        x0, y0 = max(0, int(caja[0] * S) - 2), max(0, int(caja[1] * S) - 2)
+        x1, y1 = min(W * S, int(caja[2] * S) + 3), min(H * S, int(caja[3] * S) + 3)
+        if x1 <= x0 or y1 <= y0:
+            return
+        m = Image.new("L", (x1 - x0, y1 - y0), 0)
+        pintar(ImageDraw.Draw(m), x0, y0, int(255 * a))
+        if recorte is not None:
+            m = ImageChops.multiply(m, recorte.crop((x0, y0, x1, y1)))
+        self.img.paste(tuple(int(v) for v in col), (x0, y0), m)
+
+    def poli(self, pts, col, a=1.0, recorte=None):
+        if a >= 1 and recorte is None:
+            self.d.polygon([(x * S, y * S) for x, y in pts], fill=tuple(int(v) for v in col))
+            return
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        self._forma((min(xs), min(ys), max(xs), max(ys)),
+                    lambda d, ox, oy, f: d.polygon([(x * S - ox, y * S - oy) for x, y in pts], fill=f), col, a, recorte)
+
+    def circ(self, x, y, r, col, a=1.0, recorte=None):
+        if a >= 1 and recorte is None:
+            self.d.ellipse(((x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S), fill=tuple(int(v) for v in col))
+            return
+        self._forma((x - r, y - r, x + r, y + r),
+                    lambda d, ox, oy, f: d.ellipse(((x - r) * S - ox, (y - r) * S - oy, (x + r) * S - ox, (y + r) * S - oy), fill=f), col, a, recorte)
+
+    def rect(self, x0, y0, x1, y1, col, a=1.0, recorte=None, radio=0):
+        if a >= 1 and recorte is None:
+            self.d.rounded_rectangle((x0 * S, y0 * S, x1 * S, y1 * S), radius=radio * S, fill=tuple(int(v) for v in col))
+            return
+        self._forma((x0, y0, x1, y1),
+                    lambda d, ox, oy, f: d.rounded_rectangle((x0 * S - ox, y0 * S - oy, x1 * S - ox, y1 * S - oy), radius=radio * S, fill=f), col, a, recorte)
+
+    def linea(self, pts, col, ancho, a=1.0):
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        g = ancho * S
+
+        def pintar(d, ox, oy, f):
+            q = [(x * S - ox, y * S - oy) for x, y in pts]
+            d.line(q, fill=f, width=max(1, int(round(g))), joint="curve")
+            for x, y in (q[0], q[-1]):
+                d.ellipse((x - g / 2, y - g / 2, x + g / 2, y + g / 2), fill=f)
+        self._forma((min(xs) - ancho, min(ys) - ancho, max(xs) + ancho, max(ys) + ancho), pintar, col, a, None)
+
+    def mascara(self, pts=None, circulo=None):
+        m = Image.new("L", (W * S, H * S), 0)
+        d = ImageDraw.Draw(m)
+        if pts:
+            d.polygon([(x * S, y * S) for x, y in pts], fill=255)
+        if circulo:
+            x, y, r = circulo
+            d.ellipse(((x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S), fill=255)
+        return m
+
+    def circ_degradado(self, x, y, r, paradas):
+        n = int(2 * r * S)
+        ys = np.linspace(0, 1, n)
+        col = np.stack([np.interp(ys, [p for p, _ in paradas], [c[i] for _, c in paradas]) for i in range(3)], 1)
+        g = Image.fromarray(col.astype(np.uint8)[:, None, :]).resize((n, n))
+        m = Image.new("L", (n, n), 0)
+        ImageDraw.Draw(m).ellipse((0, 0, n - 1, n - 1), fill=255)
+        self.img.paste(g, (int((x - r) * S), int((y - r) * S)), m)
+
+    def fin(self):
+        return self.img.resize((W, H), Image.LANCZOS)
 
 
-def ola(xx, base, amp, largo, fase):
-    return base + amp * S * np.sin(xx / (largo * S) + fase) + 0.4 * amp * S * np.sin(xx / (largo * 0.41 * S) + 2.1 * fase)
+def _ola(y, amp, largo, fase, x0=0, x1=W, paso=8):
+    pts, x = [], x0
+    while x <= x1 + paso:
+        pts.append((x, y + amp * math.sin(x / largo + fase) + 0.35 * amp * math.sin(x / (largo * 0.43) + 2 * fase)))
+        x += paso
+    return pts
 
 
-def disco(tema, rng, xx, yy):
-    """Color de cada píxel del disco (se recorta fuera)."""
-    t = T[tema]
-    if tema == "calor":
-        f = np.hypot(xx - (CX - 0.30 * R), yy - (CY - 0.34 * R)) / (1.72 * R)
-        col = rampa(t["rampa"], f ** 0.9)
-    elif tema == "lluvia":
-        col = rampa(t["rampa"], 0.04 + 0.70 * (yy - (CY - R)) / (2 * R) + 0.10 * (xx - (CX - R)) / (2 * R))
-        capa = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
-        d = ImageDraw.Draw(capa)
-        for _ in range(230):
-            x0, y0 = rng.uniform(CX - R - 60 * S, CX + R + 160 * S), rng.uniform(CY - R - 80 * S, CY + R)
-            lon, an = rng.uniform(46, 170) * S, rng.uniform(2.2, 5.4) * S
-            x1, y1 = x0 - 0.36 * lon, y0 + lon
-            d.line((x0, y0, x1, y1), fill=(214, 234, 255, int(rng.uniform(70, 235))), width=int(an))
-            d.ellipse((x0 - an / 2, y0 - an / 2, x0 + an / 2, y0 + an / 2), fill=(214, 234, 255, 160))
-            d.ellipse((x1 - an / 2, y1 - an / 2, x1 + an / 2, y1 + an / 2), fill=(214, 234, 255, 160))
-        c = np.asarray(capa).astype(float)
-        al = c[..., 3:4] / 255
-        col = col * (1 - al) + c[..., :3] * al
-    elif tema == "agua":
-        col = np.empty(xx.shape + (3,))
-        col[:] = (228, 236, 228)                                     # aire dentro del vaso
-        capas = [(0.02, 20, 96, 0.4, 0.10), (0.11, 16, 70, 1.9, 0.34), (0.22, 13, 54, 3.3, 0.56)]
-        for base, amp, largo, fase, tono in capas:
-            o = ola(xx, CY + base * R, amp, largo, fase)
-            m = yy > o
-            prof = np.clip((yy - o) / (1.0 * R), 0, 1)
-            c = rampa(t["rampa"], tono + 0.55 * prof)
-            col[m] = c[m]
-            cresta = np.abs(yy - o) < 1.5 * S
-            col[cresta] = col[cresta] * 0.35 + 255 * 0.65
-    elif tema == "fauna":   # un rastro de huellas que cruza el disco
-        f = np.hypot(xx - (CX - 0.30 * R), yy - (CY - 0.34 * R)) / (1.72 * R)
-        col = rampa(t["rampa"], f ** 0.9)
-        capa = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0))
-        d = ImageDraw.Draw(capa)
-        n = 7
-        for k in range(n):
-            u = k / (n - 1)
-            px = CX - 0.58 * R + u * 1.16 * R + (0.11 * R if k % 2 else -0.11 * R) * 0.6
-            py = CY + 0.52 * R - u * 1.04 * R + (0.11 * R if k % 2 else -0.11 * R)
-            e = R * (0.085 + 0.012 * u)
-            al = int(110 + 130 * u)
-            tinta = (8, 44, 32, al)
-            huella = Image.new("RGBA", (int(e * 6), int(e * 6)), (0, 0, 0, 0))
-            dh = ImageDraw.Draw(huella)
-            c0 = e * 3
-            dh.ellipse((c0 - e, c0 - 0.55 * e, c0 + e, c0 + 1.25 * e), fill=tinta)                    # almohadilla
-            for dx, dy, r_ in ((-1.05, -0.95, 0.42), (-0.38, -1.55, 0.46), (0.38, -1.55, 0.46), (1.05, -0.95, 0.42)):
-                dh.ellipse((c0 + dx * e - r_ * e, c0 + dy * e - r_ * 1.25 * e, c0 + dx * e + r_ * e, c0 + dy * e + r_ * 1.25 * e), fill=tinta)
-            huella = huella.rotate(-48, resample=Image.BICUBIC)
-            capa.alpha_composite(huella, (int(px - huella.width / 2), int(py - huella.height / 2)))
-        c = np.asarray(capa).astype(float)
-        al = c[..., 3:4] / 255
-        col = col * (1 - al) + c[..., :3] * al
-    elif tema == "planeta":   # un globo: meridianos y paralelos sobre un degradado cálido-frío
-        rx, ry = (xx - CX) / R, (yy - CY) / R
-        f = np.clip(0.50 + 0.42 * ry + 0.25 * rx, 0, 1)
-        col = rampa(t["rampa"], f)
-        lin = np.zeros(xx.shape)
-        g = 1.6 * S / R
-        for lat in (-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75):                                        # paralelos, algo curvados
-            yl = lat + 0.10 * (1 - lat * lat) * (1 - rx * rx)
-            lin = np.maximum(lin, np.clip(1 - np.abs(ry - yl) / g, 0, 1))
-        raiz = np.sqrt(np.clip(1 - ry * ry, 1e-6, 1))
-        for m in (-0.85, -0.55, -0.22, 0.15, 0.5, 0.8):                                            # meridianos
-            lin = np.maximum(lin, np.clip(1 - np.abs(rx - m * raiz) / g, 0, 1))
-        col = col * (1 - 0.42 * lin[..., None]) + 255 * 0.42 * lin[..., None]
-    else:  # mar: bandas de ola, del naranja de la superficie al azul del fondo
-        n = 9
-        col = np.empty(xx.shape + (3,))
-        col[:] = t["rampa"][0]
-        for k in range(1, n):
-            o = ola(xx, CY - R + k * 2 * R / n, 15, 84 - 3 * k, 1.7 * k)
-            m = yy > o
-            col[m] = rampa(t["rampa"], np.array(k / (n - 1)))
-            cresta = np.abs(yy - o) < 1.3 * S
-            col[cresta] = col[cresta] * 0.55 + 255 * 0.45
-    return col
+def _agua(L, bandas, amp=13, largo=74, cresta=0.55):
+    """Bandas de agua: [(y, color, fase)], de la más lejana a la más cercana."""
+    for y, col, fase in bandas:
+        o = _ola(y, amp, largo, fase)
+        L.poli(o + [(W + 8, H), (0, H)], col)
+        if cresta:
+            L.linea(o, (255, 255, 255), 2.6, cresta)
 
 
-def generar(o: dict, ruta: Path, tema: str | None = None) -> Path:
+def _loma(L, f, col, x0=0, x1=W, paso=8):
+    pts, x = [], x0
+    while x <= x1 + paso:
+        pts.append((x, f(x)))
+        x += paso
+    L.poli(pts + [(x1 + 8, H), (x0, H)], col)
+    return pts
+
+
+def _sol(L, x, y, r, col=(255, 250, 240), halos=((1.67, 0.16), (1.33, 0.22))):
+    for k, a in halos:
+        L.circ(x, y, r * k, (255, 250, 238), a)
+    L.circ(x, y, r, col)
+
+
+def _sube(x, x0=150, ancho=950):
+    """0 a la izquierda (donde va el título) y 1 a la derecha: el paisaje crece hacia la derecha."""
+    u = min(1.0, max(0.0, (x - x0) / ancho))
+    return u * u * (3 - 2 * u)
+
+
+def _abeto(L, x, y, h, col):
+    for k in range(3):
+        w = h * (0.22 + 0.11 * k)
+        y0 = y - h + k * h * 0.26
+        L.poli([(x, y0), (x + w, y0 + h * 0.46), (x - w, y0 + h * 0.46)], col)
+    L.rect(x - h * 0.035, y - h * 0.1, x + h * 0.035, y + 6, col)
+
+
+def _ave(L, x, y, s, col=(30, 54, 40)):
+    def bez(p0, p1, p2, p3, n=10):
+        return [tuple((1 - t) ** 3 * p0[i] + 3 * (1 - t) ** 2 * t * p1[i] + 3 * (1 - t) * t * t * p2[i] + t ** 3 * p3[i] for i in (0, 1))
+                for t in (k / n for k in range(n + 1))]
+    pts = bez((x - s, y - s * 0.15), (x - s * 0.6, y - s * 0.6), (x - s * 0.2, y - s * 0.35), (x, y))
+    pts += bez((x, y), (x + s * 0.2, y - s * 0.4), (x + s * 0.65, y - s * 0.7), (x + s * 1.05, y - s * 0.3))[1:]
+    L.linea(pts, col, max(2.2, s * 0.12))
+
+
+def _nube(L, x, y, s, col, a=1.0):
+    for dx, dy, r in ((0, 0, 1.0), (1.1, -0.35, 1.3), (2.4, -0.1, 1.1), (3.4, 0.15, 0.8)):
+        L.circ(x + dx * s, y + dy * s, r * s, col, a)
+    L.rect(x - s * 0.2, y, x + 3.6 * s, y + s, col, a, radio=s * 0.5)
+
+
+# ------------------------------------------------------------------ escenas
+def _cordillera(L, picos, col, sombra, nieve=None, alto_nieve=70):
+    """Sierra de aristas rectas con una cara en sombra y, si se pide, nieve en las cumbres."""
+    contorno = [(picos[0][0], H)] + list(picos) + [(picos[-1][0], H)]
+    L.poli(contorno, col)
+    rec = L.mascara(contorno)
+    cumbres = [i for i in range(1, len(picos) - 1) if picos[i][1] < picos[i - 1][1] and picos[i][1] < picos[i + 1][1]]
+    for i in cumbres:
+        (px, py), (vx, vy) = picos[i], picos[i + 1]
+        L.poli([(px, py), (px + 26, py + 80), (px - 6, py + 150), (px + 34, py + 240), (px + 4, py + 330), (px + 40, H), (vx + 60, H), (vx, vy)], sombra, recorte=rec)
+    if nieve:
+        for i in cumbres:
+            (lx, ly), (px, py), (vx, vy) = picos[i - 1], picos[i], picos[i + 1]
+            t = alto_nieve / max(60, min(ly, vy) - py) * (1.5 if py < 330 else 1.0)
+            izq = (px + (lx - px) * t, py + (ly - py) * t)
+            der = (px + (vx - px) * t, py + (vy - py) * t)
+            z = [izq, (px, py), der]
+            for k in range(1, 6):
+                u = k / 6
+                z.append((der[0] + (izq[0] - der[0]) * u, der[1] + (izq[1] - der[1]) * u + (34 if k % 2 else -22) * (0.5 + 0.5 * t)))
+            L.poli(z, nieve)
+            cara = L.mascara([(px, py), (px + 26, py + 80), (px - 6, py + 150), (px + 34, py + 240), (vx + 300, py + 240), (vx + 300, py)])
+            L.poli(z, (226, 220, 232), recorte=cara)
+
+
+def escena_riada(L, rng, n):
+    L.cielo([(0, (252, 240, 222)), (0.55, (250, 214, 184)), (1, (236, 170, 160))])
+    _sol(L, 1190, 330, 150)
+    _cordillera(L, [(560, 900), (700, 640), (790, 700), (960, 430), (1060, 520), (1180, 400), (1320, 560), (1450, 380), (1600, 520), (1700, 900)],
+                (222, 176, 186), (206, 158, 176))
+    _cordillera(L, [(760, 900), (900, 620), (1010, 500), (1090, 590), (1280, 250), (1420, 470), (1500, 400), (1640, 560), (1700, 900)],
+                (146, 124, 176), (116, 98, 156), nieve=(255, 250, 246))
+    _cordillera(L, [(380, 900), (560, 730), (680, 780), (860, 610), (980, 720), (1130, 640), (1260, 760), (1420, 600), (1600, 700), (1700, 900)],
+                (74, 66, 128), (56, 50, 108))
+    _agua(L, [(742, (52, 108, 178), 0.4), (792, (34, 82, 152), 1.9), (846, (22, 56, 118), 3.1)])
+
+
+def escena_bosque(L, rng, n):
+    L.cielo([(0, (246, 244, 222)), (0.6, (226, 238, 196)), (1, (190, 222, 170))])
+    _sol(L, 1250, 300, 130, (255, 252, 226), ((1.77, 0.22), (1.38, 0.3)))
+    for y, amp, largo, fase, col, copa, r in ((600, 22, 210, 0.3, (168, 208, 140), (150, 196, 128), 36),
+                                              (668, 26, 170, 1.7, (104, 176, 104), (84, 160, 94), 48),
+                                              (744, 22, 230, 2.6, (46, 132, 82), (36, 116, 74), 62)):
+        def yy(x, y=y, amp=amp, largo=largo, fase=fase):
+            return y + 190 * (1 - _sube(x)) + amp * math.sin(x / largo + fase)
+        x = -20
+        while x < W + 60:
+            rr = r * rng.uniform(0.75, 1.25)
+            cx, cy = x, yy(x) + rr * 0.5 - rr * 0.6
+            L.circ(cx, cy, rr, copa)
+            L.circ(cx + rr * 0.55, cy + rr * 0.25, rr, (0, 30, 20), 0.16, recorte=None if rr < 1 else _recorte_circ(L, cx, cy, rr))
+            x += rr * rng.uniform(1.1, 1.9)
+        _loma(L, yy, col)
+    _loma(L, lambda x: 858 - 0.03 * x + 10 * math.sin(x / 190 + 1), (16, 70, 52))
+    for x in (990, 1075, 1150, 1262, 1340, 1432, 1505, 1570):
+        _abeto(L, x, 858 - 0.03 * x + 14, rng.uniform(120, 210), (16, 70, 52))
+    for x, y, s in ((930, 250, 30), (1000, 205, 22), (1030, 290, 18), (1085, 170, 26), (1440, 170, 20), (1490, 215, 15)):
+        _ave(L, x, y, s)
+
+
+def _recorte_circ(L, x, y, r):
+    """Máscara de un círculo, solo del tamaño que hace falta (se devuelve a tamaño de lienzo perezoso)."""
+    class _M:   # imita Image.crop sobre una máscara completa sin crearla entera
+        def crop(self, caja):
+            x0, y0, x1, y1 = caja
+            m = Image.new("L", (x1 - x0, y1 - y0), 0)
+            ImageDraw.Draw(m).ellipse(((x - r) * S - x0, (y - r) * S - y0, (x + r) * S - x0, (y + r) * S - y0), fill=255)
+            return m
+    return _M()
+
+
+def escena_ciudad(L, rng, n):
+    L.cielo([(0, (255, 236, 196)), (0.5, (255, 196, 120)), (1, (246, 132, 70))])
+    cx, cy, r = 1180, 420, 300
+    for k, a in ((r + 170, 0.10), (r + 110, 0.13), (r + 55, 0.17)):
+        L.circ(cx, cy, k, (255, 247, 220), a)
+    L.circ_degradado(cx, cy, r, [(0, (255, 238, 170)), (0.55, (255, 150, 60)), (1, (222, 70, 28))])
+    rec = _recorte_circ(L, cx, cy, r)
+    y, k = cy + 10, 0
+    while y < cy + r:                                   # el sol cortado en franjas: el aire que tiembla
+        g = 7 + k * 5.5
+        L.rect(cx - r, y, cx + r, y + g, (252, 170, 100), recorte=rec)
+        y += g + max(40 - k * 4, 16)
+        k += 1
+    for base, col, alt in ((716, (206, 86, 44), (60, 200)), (772, (150, 46, 30), (40, 150))):
+        x = -10
+        while x < W:
+            w = rng.uniform(46, 110)
+            h = rng.uniform(*alt) * (0.12 + 0.88 * min(1, max(0, (x - 250) / 700)) ** 1.2)
+            L.rect(x, base - h, x + w + 1, H, col)
+            if rng.uniform() < 0.3:
+                L.rect(x + w * 0.42, base - h - min(34, h * 0.4), x + w * 0.42 + 5, base - h + 2, col)
+            x += w
+    _loma(L, lambda x: 842 - 0.045 * x + 8 * math.sin(x / 230), (92, 22, 20))
+
+
+def escena_horizonte(L, rng, n):
+    L.cielo([(0, (252, 240, 222)), (0.55, (250, 214, 184)), (1, (236, 170, 160))])
+    _sol(L, 1190, 350, 150)
+    _nube(L, 1010, 215, 30, (255, 250, 240), 0.75)
+    _nube(L, 1390, 150, 24, (255, 250, 240), 0.6)
+    capas = ((560, 30, 260, 0.6, (226, 182, 190)), (622, 26, 200, 2.0, (184, 150, 186)), (690, 24, 240, 3.4, (128, 108, 168)),
+             (760, 20, 210, 1.1, (82, 72, 134)), (836, 12, 260, 2.5, (46, 42, 98)))
+    for i, (y, amp, largo, fase, col) in enumerate(capas):
+        def yy(x, y=y, amp=amp, largo=largo, fase=fase, i=i):
+            return y + (200 - 34 * i) * (1 - _sube(x)) * (1 if i < 4 else 0.25) + amp * math.sin(x / largo + fase)
+        if i == 3:                                     # tres aerogeneradores sobre la tercera loma
+            for x, h in ((1250, 170), (1385, 210), (1500, 150)):
+                b = capas[2][0] + capas[2][1] * math.sin(x / capas[2][2] + capas[2][3]) + (200 - 68) * (1 - _sube(x)) + 10
+                L.poli([(x - 4, b), (x + 4, b), (x + 2, b - h), (x - 2, b - h)], (255, 250, 244))
+                for k in range(3):
+                    an = math.radians(-90 + 120 * k + 18 * (x % 7))
+                    L.linea([(x, b - h), (x + h * 0.42 * math.cos(an), b - h + h * 0.42 * math.sin(an))], (255, 250, 244), 5)
+                L.circ(x, b - h, 6, (255, 250, 244))
+        _loma(L, yy, col)
+
+
+def escena_mar(L, rng, n):
+    L.cielo([(0, (238, 246, 240)), (0.42, (252, 230, 200)), (0.72, (250, 192, 150)), (1, (250, 192, 150))])
+    _sol(L, 1210, 560, 140, (255, 246, 224))
+    L.poli([(1020, 650), (1100, 618), (1190, 604), (1290, 628), (1350, 650)], (206, 170, 180))
+    L.poli([(1260, 650), (1330, 592), (1420, 572), (1490, 536), (1560, 548), (1600, 520), (1600, 650)], (150, 130, 172))
+    L.rect(0, 640, W, H, (72, 152, 176))
+    for k in range(7):                                  # el reflejo del sol
+        w = 150 - k * 17
+        L.rect(1210 - w, 650 + k * 15, 1210 + w, 656 + k * 15, (255, 240, 214), 0.75, radio=3)
+    if re.search(r"barco|buque|navier|naval|carguero|flota|puerto|petroler", n):
+        x, y = 880, 668
+        for i, (dx, r) in enumerate(((0, 14), (20, 19), (48, 24), (84, 30))):      # humo de la chimenea
+            L.circ(x + 62 + dx, y - 108 - i * 24, r, (120, 110, 130), 0.5)
+        L.poli([(x, y - 30), (x + 330, y - 30), (x + 300, y + 8), (x + 22, y + 8)], (34, 40, 86))
+        L.rect(x + 34, y - 74, x + 92, y - 30, (250, 244, 236))
+        L.rect(x + 54, y - 100, x + 72, y - 74, (206, 70, 40))
+        for i, col in enumerate(((214, 84, 44), (236, 170, 70), (40, 140, 150), (214, 84, 44), (60, 100, 170), (236, 170, 70))):
+            L.rect(x + 108 + i * 34, y - 52 - (14 if i % 2 else 0), x + 138 + i * 34, y - 30, col)
+    else:
+        for x, y, s in ((880, 380, 26), (950, 330, 20), (1010, 410, 16)):
+            _ave(L, x, y, s, (60, 70, 110))
+    _agua(L, [(692, (48, 124, 162), 0.4), (742, (32, 98, 148), 1.9), (798, (20, 72, 126), 3.1), (852, (14, 50, 102), 0.9)], amp=11)
+
+
+def escena_incendio(L, rng, n):
+    L.cielo([(0, (255, 240, 206)), (0.5, (255, 200, 126)), (0.8, (246, 130, 66)), (1, (206, 66, 38))])
+    _sol(L, 1150, 300, 105, (255, 226, 170), ((1.6, 0.18), (1.3, 0.24)))
+    for t in np.linspace(0, 1, 16):                     # la columna de humo, que se abre hacia arriba
+        x = 1230 + 330 * t + rng.uniform(-26, 26)
+        y = 610 - 500 * t ** 0.85 + rng.uniform(-18, 18)
+        r = 58 + 130 * t
+        L.circ(x + r * 0.5, y + r * 0.2, r, (120, 84, 84), 0.5)
+        L.circ(x, y, r * 0.86, (172, 132, 122), 0.55)
+
+    def cresta(x):
+        return 640 + 170 * (1 - _sube(x)) + 18 * math.sin(x / 150 + 0.7)
+    x = 820
+    while x < W + 40:                                   # llamas tras la cresta
+        h, w = rng.uniform(70, 170), rng.uniform(30, 52)
+        y = cresta(x) + 16
+        for esc, col in ((1.0, (250, 120, 30)), (0.62, (255, 190, 70)), (0.3, (255, 236, 150))):
+            hh, ww = h * esc, w * esc
+            L.poli([(x - ww, y), (x - ww * 0.75, y - hh * 0.45), (x - ww * 0.1, y - hh), (x + ww * 0.25, y - hh * 0.6), (x + ww * 0.75, y - hh * 0.72), (x + ww, y)], col)
+        x += w * rng.uniform(1.0, 1.7)
+    _loma(L, cresta, (150, 40, 26))
+
+    def media(x):
+        return 730 + 110 * (1 - _sube(x)) + 14 * math.sin(x / 210 + 2)
+    for x in np.arange(700, W + 40, 46):
+        _abeto(L, x + rng.uniform(-10, 10), media(x) + 12, rng.uniform(70, 130), (98, 24, 22))
+    _loma(L, media, (98, 24, 22))
+    _loma(L, lambda x: 846 - 0.02 * x + 8 * math.sin(x / 260), (52, 12, 16))
+    for x, h in ((1010, 150), (1100, 230), (1215, 180), (1330, 260), (1455, 200), (1550, 240)):
+        _abeto(L, x, 846 - 0.02 * x + 10, h, (52, 12, 16))
+    for _ in range(26):                                 # pavesas
+        L.circ(rng.uniform(900, 1580), rng.uniform(300, 620), rng.uniform(2.2, 4.6), (255, 214, 110), 0.85)
+
+
+def escena_tormenta(L, rng, n):
+    L.cielo([(0, (238, 242, 248)), (0.6, (204, 214, 232)), (1, (160, 176, 208))])
+    for dx, dy, col in ((-46, -30, (150, 160, 196)), (0, 0, (60, 68, 112))):         # nubarrón en dos capas
+        for x, y, r in ((1040, 262, 92), (1160, 212, 132), (1322, 176, 156), (1480, 206, 142), (1600, 250, 124)):
+            L.circ(x + dx, y + dy, r, col)
+        L.rect(960 + dx, 250 + dy, W + 60, 352 + dy, col, radio=50)
+    for _ in range(64):                                 # la lluvia
+        x, y = rng.uniform(980, 1640), rng.uniform(372, 640)
+        lon = rng.uniform(38, 84)
+        L.linea([(x, y), (x - 0.34 * lon, y + lon)], (70, 92, 150), 3.6, rng.uniform(0.45, 0.85))
+    L.poli([(1318, 350), (1240, 478), (1288, 478), (1226, 610), (1350, 448), (1298, 448), (1366, 350)], (255, 216, 96))
+    _agua(L, [(672, (72, 98, 150), 0.4), (724, (52, 76, 128), 1.9), (782, (34, 54, 102), 3.1), (844, (20, 34, 76), 0.9)], amp=20, largo=92, cresta=0.5)
+
+
+def escena_embalse(L, rng, n):
+    L.cielo([(0, (240, 246, 236)), (0.6, (218, 238, 226)), (1, (188, 224, 214))])
+    _sol(L, 1130, 250, 110, (255, 252, 232), ((1.7, 0.2), (1.35, 0.28)))
+    _loma(L, lambda x: 520 + 150 * (1 - _sube(x)) + 26 * math.sin(x / 170 + 0.4), (164, 204, 184))
+    # la presa, de frente, entre dos laderas: muro de hormigón con contrafuertes y compuertas
+    L.rect(880, 536, 1500, 800, (234, 228, 214))
+    L.rect(880, 536, 1500, 556, (206, 198, 182))
+    for k in range(9):
+        x = 930 + k * 64
+        L.poli([(x, 556), (x + 14, 556), (x + 24, 800), (x - 10, 800)], (214, 206, 192))
+    for k in range(4):
+        x = 1078 + k * 64 * 1.5
+        L.rect(x, 580, x + 34, 632, (70, 96, 104), radio=4)
+    L.rect(880, 690, 1500, 800, (198, 184, 162))                                       # la marca del agua que hubo
+    izq = _loma(L, lambda x: 790 - 270 * math.exp(-((x - 850) / 190) ** 2) + 10 * math.sin(x / 90), (88, 164, 132), x1=1100)
+    _loma(L, lambda x: 770 - 420 * _sube(x, 1330, 300) + 12 * math.sin(x / 110 + 1.2), (60, 140, 116), x0=1300)
+    for x in (1440, 1492, 1546, 1592):
+        _abeto(L, x, 770 - 420 * _sube(x, 1330, 300) + 26, rng.uniform(84, 124), (36, 104, 88))
+    for x in (770, 836, 905):
+        _abeto(L, x, 790 - 270 * math.exp(-((x - 850) / 190) ** 2) + 22, rng.uniform(64, 92), (52, 124, 100))
+    _agua(L, [(748, (44, 150, 152), 0.4), (790, (26, 122, 132), 1.9), (836, (14, 94, 110), 3.1), (876, (8, 68, 88), 0.9)], amp=8, largo=88, cresta=0.5)
+
+
+def escena_hielo(L, rng, n):
+    L.cielo([(0, (242, 247, 250)), (0.6, (216, 234, 246)), (1, (188, 216, 238))])
+    _sol(L, 1220, 280, 120, (255, 251, 238), ((1.7, 0.3), (1.35, 0.4)))
+    L.poli([(620, 650), (700, 618), (860, 606), (980, 622), (1100, 600), (1300, 612), (1460, 596), (W, 606), (W, 650)], (226, 240, 250))
+    L.poli([(980, 622), (1100, 600), (1130, 650), (1000, 650)], (198, 220, 240))
+    L.poli([(1460, 596), (W, 606), (W, 650), (1490, 650)], (198, 220, 240))
+    L.rect(0, 640, W, H, (64, 134, 174))
+
+    def tempano(pts, base, sombras):
+        L.poli([(x, 2 * base - y) for x, y in pts], (150, 200, 226), 0.55)          # el reflejo
+        L.poli(pts, (250, 252, 255))
+        rec = L.mascara(pts)
+        for s in sombras:
+            L.poli(s, (190, 216, 238), recorte=rec)
+    tempano([(1010, 672), (1056, 540), (1124, 574), (1206, 404), (1296, 474), (1356, 372), (1452, 520), (1522, 498), (1572, 672)], 672,
+            [[(1206, 404), (1236, 480), (1210, 560), (1250, 672), (1340, 672), (1296, 474)],
+             [(1356, 372), (1388, 470), (1366, 560), (1400, 672), (1572, 672), (1522, 498), (1452, 520)],
+             [(1056, 540), (1080, 600), (1066, 672), (1150, 672), (1124, 574)]])
+    tempano([(690, 700), (724, 640), (770, 662), (820, 626), (872, 700)], 700, [[(820, 626), (836, 662), (826, 700), (872, 700)]])
+    _agua(L, [(716, (40, 104, 152), 1.9), (772, (24, 78, 128), 3.1), (836, (12, 54, 100), 0.9)], amp=9, largo=96, cresta=0.5)
+
+
+def escena_sequia(L, rng, n):
+    L.cielo([(0, (255, 244, 214)), (0.6, (255, 222, 160)), (1, (246, 186, 110))])
+    _sol(L, 1180, 330, 170, (255, 247, 218), ((1.55, 0.2), (1.27, 0.28)))
+    _loma(L, lambda x: 590 + 150 * (1 - _sube(x)) + 30 * math.sin(x / 230 + 0.5), (236, 176, 104))
+    _loma(L, lambda x: 660 + 110 * (1 - _sube(x)) + 22 * math.sin(x / 170 + 2.4), (212, 142, 78))
+    L.poli([(0, 772), (W, 720), (W, H), (0, H)], (156, 88, 48))
+    filas = 6                                            # tierra cuarteada: una malla irregular en perspectiva
+    malla = []
+    for j in range(filas + 1):
+        v = (j / filas) ** 1.7
+        cols = 9 + j * 2
+        fila = []
+        for i in range(cols + 1):
+            x = -60 + (W + 120) * i / cols + rng.uniform(-0.3, 0.3) * (W / cols)
+            y = (772 - 52 * x / W) + (H + 30 - 772) * v + rng.uniform(-0.25, 0.25) * 30 * (0.4 + v)
+            fila.append((x, y))
+        malla.append(fila)
+    for j, fila in enumerate(malla):
+        if j:
+            L.linea(fila, (98, 48, 28), 2 + 2.4 * j / filas)
+        if j < filas:
+            sig = malla[j + 1]
+            for i, p in enumerate(fila):
+                q = sig[min(len(sig) - 1, int(round(i * (len(sig) - 1) / (len(fila) - 1))))]
+                L.linea([p, ((p[0] + q[0]) / 2 + rng.uniform(-14, 14), (p[1] + q[1]) / 2), q], (98, 48, 28), 2 + 2.4 * j / filas)
+    tx, ty, col = 1400, 760, (84, 42, 30)               # un árbol seco
+    L.poli([(tx - 16, ty), (tx + 16, ty), (tx + 7, ty - 250), (tx - 7, ty - 250)], col)
+    for y0, dx, dy, g in ((120, -120, -110, 9), (160, 130, -120, 9), (210, -80, -120, 7), (236, 96, -100, 6), (250, -10, -100, 6)):
+        fin = (tx + dx, ty - y0 + dy)
+        L.linea([(tx, ty - y0), (tx + dx * 0.55, ty - y0 + dy * 0.45), fin], col, g)
+        L.linea([(tx + dx * 0.55, ty - y0 + dy * 0.45), (tx + dx * 0.62, ty - y0 + dy * 1.05)], col, g * 0.6)
+
+
+ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
+           "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia}
+
+_RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena del tema
+    ("riada", r"riada|inundac|aluvi|\balud|lodo|desbord|crecida|monzon|anega"),
+    ("incendio", r"incendi|fuego|\barde|ardio|ardie|quema|\bhumo|llamas"),
+    ("tormenta", r"huracan|ciclon|tifon|tormenta|borrasca|\bdana\b|temporal|lluvi|tromba|precipitac|granizo|tornado|\brayo|\bmm\b|\bl/m"),
+    ("hielo", r"hielo|glaciar|artico|antarti|\bpolar|nieve|nevad|iceberg|permafrost|groenlandia|helada|\bfrio|pinguin|deshielo"),
+    ("sequia", r"sequia|desiert|\barid|desertific|sin agua|\bsed\b|cosecha"),
+    ("embalse", r"embalse|pantano|\bpresa\b|reserva de agua|reserva hidrica|acuifero|hidrolog|\bagua\b|\bhm"),
+    ("mar", r"\bmar\b|\bmares\b|mediterraneo|cantabrico|atlantico|pacifico|oceano|oceanic|marin|\bcosta|coster|coral|arrecife|barco|buque|ballena|pesca|"
+            r"\bpez\b|peces|tiburon|playa|el nino|la nina|anchoa"),
+    ("bosque", r"bosque|selva|arbol|manglar|amazon|forestal|\bave\b|\baves\b|abeja|insecto|especie"),
+    ("ciudad", r"calor|calid|temperatura|\bgrados\b|\bciudad"),
+)
+
+
+def _norm(s) -> str:
+    n = unicodedata.normalize("NFD", str(s or "").lower())
+    return "".join(c for c in n if unicodedata.category(c) != "Mn")
+
+
+def escena_de(o: dict, tema: str | None = None) -> str:
+    """Qué paisaje toca: por las palabras del título y, si no dicen nada, el del tema."""
+    if o.get("_escena") in ESCENAS:
+        return o["_escena"]
+    n = _norm(o.get("titulo"))
+    for escena, rx in _RX_ESCENA:
+        if re.search(rx, n):
+            return escena
+    return T[tema if tema in T else tema_de(o)]["escena"]
+
+
+def componer(o: dict, tema: str | None = None) -> Image.Image:
     tema = tema if tema in T else tema_de(o)
     # 17-12: Poppins no tiene subíndices (CO₂ salía con un cuadrado): se pasan a cifras normales.
     titulo = str(o.get("titulo") or "").translate(str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789"))
     t = T[tema]
-    rng = np.random.default_rng({"calor": 3, "lluvia": 8, "agua": 5, "mar": 11, "fauna": 17, "planeta": 23}[tema])
-    yy, xx = np.mgrid[0:H * S, 0:W * S].astype(float)
-    r = np.hypot(xx - CX, yy - CY)
-    arr = np.empty((H * S, W * S, 3))
-    arr[:] = PAPEL
-    # sombra del disco sobre el papel
-    m_s = Image.fromarray(((np.hypot(xx - CX - 10 * S, yy - CY - 30 * S) <= R) * 255).astype(np.uint8))
-    sombra = np.asarray(m_s.filter(ImageFilter.GaussianBlur(26 * S))).astype(float) / 255
-    arr *= (1 - 0.26 * sombra)[..., None]
-    # anillos que se desvanecen
-    for k in range(1, t["anillos"] + 1):
-        rr = R + k * 30 * S
-        fuerza = 0.80 * (1 - k / (t["anillos"] + 1.5))
-        m = np.clip(1 - np.abs(r - rr) / (1.5 * S), 0, 1)[..., None] * fuerza
-        arr = arr * (1 - m) + np.array(t["acento"], float) * m
-    # disco con borde suavizado
-    col = disco(tema, rng, xx, yy)
-    luz = np.clip(1 - np.hypot(xx - (CX - 0.38 * R), yy - (CY - 0.42 * R)) / (1.1 * R), 0, 1)[..., None] ** 2
-    col = col + 26 * luz                                              # brillo suave arriba a la izquierda
-    borde = np.clip((r - (R - 14 * S)) / (14 * S), 0, 1)[..., None]
-    col = col * (1 - 0.16 * borde)                                    # canto algo más oscuro: volumen
-    col = col + rng.normal(0, 10, col.shape[:2] + (1,))               # grano de imprenta dentro del disco
-    a = np.clip((R - r) / (1.2 * S) + 0.5, 0, 1)[..., None]
-    arr = arr * (1 - a) + col * a
-    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).resize((W, H), Image.LANCZOS)
-    g = np.asarray(img).astype(float) + rng.normal(0, 2.6, (H, W, 1))
-    img = Image.fromarray(np.clip(g, 0, 255).astype(np.uint8))
-
+    escena = escena_de(o, tema)
+    L = Lienzo()
+    ESCENAS[escena](L, np.random.default_rng(sum(map(ord, escena))), _norm(titulo))
+    img = L.fin()
     d = ImageDraw.Draw(img)
-    x, ancho = 96, 650
-    for tam in (86, 80, 74, 68, 62, 56, 50):
-        ft = _f("Bold", tam)
-        ls = _lineas(d, titulo, ft, ancho)
-        inter = int(tam * 1.06)
-        if len(ls) <= 6 and len(ls) * inter <= 520:
-            break
-    y = H - 166 - len(ls) * inter
-    # etiqueta del tema
+    x = 96
     fr = _f("SemiBold", 26)
     an = d.textlength(t["rotulo"], font=fr)
-    d.rounded_rectangle((x, y - 78, x + an + 44, y - 26), radius=26, fill=t["acento"])
-    d.text((x + 22, y - 71), t["rotulo"], font=fr, fill=(255, 252, 246))
-    for l in ls:
+    d.rounded_rectangle((x, 84, x + an + 44, 136), radius=26, fill=t["acento"])
+    d.text((x + 22, 91), t["rotulo"], font=fr, fill=(255, 252, 246))
+    for tam in (78, 72, 66, 60, 54, 50, 46, 42):
+        ft = _f("Bold", tam)
+        ls = _lineas(d, titulo, ft, 760)
+        inter = int(tam * 1.08)
+        if len(ls) <= 6 and len(ls) * inter <= 410:
+            break
+    y = 172
+    for l in ls[:7]:
         d.text((x, y), l, font=ft, fill=TINTA)
         y += inter
-    d.line((x, H - 118, x + 64, H - 118), fill=TINTA, width=3)
-    d.text((x, H - 100), "calentamientoglobal.es", font=_f("SemiBold", 26), fill=TINTA)
+    d.text((x, H - 62), "calentamientoglobal.es", font=_f("SemiBold", 26), fill=CREMA)
+    return img
+
+
+def generar(o: dict, ruta: Path, tema: str | None = None) -> Path:
+    img = componer(o, tema)
+    ruta = Path(ruta)
     ruta.parent.mkdir(parents=True, exist_ok=True)
-    img.save(ruta, "JPEG", quality=90, optimize=True, progressive=True)
+    for q in CALIDADES:                                  # tope de peso: se baja la calidad hasta caber en 100 KB
+        b = io.BytesIO()
+        img.save(b, "JPEG", quality=q, optimize=True, progressive=True)
+        if b.tell() <= PESO_MAX:
+            break
+    ruta.write_bytes(b.getvalue())
     return ruta
 
 
-# ------------------------------------------------------------------ qué plantilla toca
+# ------------------------------------------------------------------ qué etiqueta toca
 _RX = {   # de más concreto a más general: «temperatura del mar» es mar, no calor
     "mar": r"\bmar\b|mediterraneo|cantabrico|atlantico|oceano|marina|\bcosta",
     "agua": r"embalse|sequia|reserva de agua|pantano|acuifero|\bagua\b|hidrolog",
@@ -214,8 +547,7 @@ def tema_de(o: dict) -> str:
     """Tema de la imagen: primero por el título; si no dice nada, por los temas del titular de origen."""
     if o.get("_tema") in T:   # el tipo de noticia ya lo fija (fauna, planeta)
         return o["_tema"]
-    n = unicodedata.normalize("NFD", str(o.get("titulo") or "").lower())
-    n = "".join(c for c in n if unicodedata.category(c) != "Mn")
+    n = _norm(o.get("titulo"))
     for tema, rx in _RX.items():
         if re.search(rx, n):
             return tema
@@ -227,3 +559,11 @@ def tema_de(o: dict) -> str:
 
 def texto_alt(o: dict) -> str:
     return f"{T[tema_de(o)]['rotulo']}: {o.get('titulo') or ''}"[:250]
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) < 3:
+        sys.exit('Uso: imagen_noticia.py "Título de la noticia" salida.jpg [tema]')
+    p = generar({"titulo": sys.argv[1], "_tema": sys.argv[3] if len(sys.argv) > 3 else None}, Path(sys.argv[2]))
+    print(p, p.stat().st_size, "bytes")
