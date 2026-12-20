@@ -14,6 +14,7 @@ Cada pasada (detrás de «Actualizar modelos por municipio», dos veces al día)
     cg_ssr_html (mismo mecanismo que /heladas/). Necesita WP_USER y WP_APP_PASSWORD.
 Fuera de la temporada (1 de diciembre a 10 de enero) no hace nada: la página queda como registro.
 
+Versión 1.1.1 · 20-12-2026 · quita la franja en blanco entre el titular y los botones de fecha (la dejaba el texto del ancla).
 Versión 1.1.0 · 20-12-2026 · maquetación nueva: un mapa por fecha (un punto por capital, color según lo normal), un solo
 cuadro «Tu capital, fecha a fecha» en vez de cinco tablas, y el histórico en franjas (una raya por Navidad); las tablas
 de detalle quedan plegadas. El histórico guarda la serie año a año (v 2).
@@ -42,7 +43,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 RAIZ = Path(os.environ.get("CG_RAIZ") or Path(__file__).resolve().parent.parent)
 MODELOS = RAIZ / "docs" / "modelos"
 DIARIO = RAIZ / "archivo" / "aemet_diario"
@@ -458,7 +459,7 @@ font:17px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Aria
 .cgnav-conf .b{display:inline-flex;gap:3px;flex:none}.cgnav-conf .b span{display:block;width:14px;height:5px;border-radius:3px;background:rgba(191,230,255,.2)}
 .cgnav-conf .b span.on{background:var(--oro)}
 .cgnav-tab{position:absolute;opacity:0;pointer-events:none}
-.cgnav-flujo{display:flex;flex-direction:column}.cgnav-flujo>*{order:9}
+.cgnav-flujo{display:flex;flex-direction:column;font-size:0;line-height:0}.cgnav-flujo>*{order:9}.cgnav-flujo>div{font-size:17px;line-height:1.62}
 .cgnav-flujo>.cgnav-labs{order:1;margin:0;padding:18px 44px 10px;background:#0c2133}
 .cgnav-flujo>.cgnav-labs label{background:transparent;border-color:rgba(191,230,255,.25);color:var(--p-sub)}
 .cgnav-flujo>.cgnav-labs label:hover{border-color:#fff;color:#fff}.cgnav-flujo>.cgnav-labs label small{font-weight:500;opacity:.8;margin-left:4px}
@@ -504,7 +505,7 @@ font:17px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Aria
 .cgnav-mas a{display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:8px 16px;text-decoration:none;font-size:15px;font-weight:600}
 .cgnav-mas a:hover{border-color:var(--hielo)}
 @media(max-width:980px){.cgnav-ts{grid-template-columns:repeat(2,minmax(0,1fr))}.cgnav-t:first-child{grid-column:1/-1}}
-@media(max-width:700px){.cgnav{padding:12px 12px 8px;font-size:16.5px}.cgnav .cg-ssr-slot>div{font-size:16.5px}.cgnav-panel{padding:26px 20px 2px;border-radius:22px 22px 0 0}
+@media(max-width:700px){.cgnav{padding:12px 12px 8px;font-size:16.5px}.cgnav .cg-ssr-slot>div,.cgnav-flujo>div{font-size:16.5px}.cgnav-panel{padding:26px 20px 2px;border-radius:22px 22px 0 0}
 .cgnav h1{font-size:36px}.cgnav h2{font-size:25px;margin-top:44px}.cgnav-hoy{font-size:18.5px}.cgnav-n{font-size:38px}
 .cgnav-ts{gap:10px}.cgnav-t{padding:15px 14px}.cgnav-t b{font-size:21px}.cgnav-labs label{padding:7px 13px;font-size:14.5px}
 .cgnav-dato b{font-size:32px}.cgnav-metodo{padding:18px 16px 6px}}
