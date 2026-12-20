@@ -703,7 +703,17 @@ def triaje(items: list[dict], hechas: list[str], llamar=claude) -> tuple[list[di
     crudo = texto_final(d)
     o = N.json_de(crudo) or {}
     if not o.get("elegidos"):
-        print("triaje sin elegidos; respuesta:", crudo[:800], file=sys.stderr)
+        # 20-12: una respuesta llegó cortada («"tipo":» y nada más) y se perdieron 14 titulares, uno de nota 8. Se repite
+        # una vez con más margen; si tampoco sale, la pasada no da esos titulares por vistos (ver pasada()).
+        print("triaje sin elegidos; fin:", d.get("stop_reason"), "uso:", d.get("usage"), "respuesta:", crudo[:800], file=sys.stderr)
+        d, g2 = llamar(MODELO_TRIAJE, TRIAJE + "\nResponde directamente con el JSON, sin explicaciones.",
+                       [{"role": "user", "content": usuario}], max_tokens=12000)
+        gasto += g2
+        crudo = texto_final(d)
+        o = N.json_de(crudo) or {}
+        if not o.get("elegidos"):
+            print("triaje (segundo intento) sin elegidos; fin:", d.get("stop_reason"), "uso:", d.get("usage"),
+                  "respuesta:", crudo[:800], file=sys.stderr)
     out = []
     for e in o.get("elegidos") or []:
         try:
@@ -1143,8 +1153,6 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     est["fuentes"] = estado_feeds
     res["fuentes"] = estado_feeds
     res["nuevos"] = len(items)
-    for it in items:
-        est["vistos"][it["id"]] = hoy
     if not items and not dia.get("pendientes"):
         res["motivo"] = "nada nuevo desde la última pasada"
         guardar()
@@ -1162,6 +1170,13 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         gastar(g)
     except Exception as ex:  # noqa: BLE001
         res["motivo"] = f"triaje: {ex}"
+        guardar()
+        return res
+    if elegidos or not items:   # 20-12: solo se dan por vistos si el triaje ha respondido; si falla, se reintentan en la siguiente pasada
+        for it in items:
+            est["vistos"][it["id"]] = hoy
+    else:
+        res["motivo"] = "el triaje no ha respondido bien; estos titulares se vuelven a mirar en la siguiente pasada"
         guardar()
         return res
     # 17-12 (noche): bolsa de candidatas del día. Antes, una noticia de 7 que no se redactaba en su pasada se perdía
