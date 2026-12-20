@@ -14,6 +14,7 @@ Cada pasada (detrás de «Actualizar modelos por municipio», dos veces al día)
     cg_ssr_html (mismo mecanismo que /heladas/). Necesita WP_USER y WP_APP_PASSWORD.
 Fuera de la temporada (1 de diciembre a 10 de enero) no hace nada: la página queda como registro.
 
+Versión 1.0.2 · 20-12-2026 · las tablas anulan los bordes y el fondo de cabecera que les pone el tema.
 Versión 1.0.1 · 20-12-2026 · el bloque del día solo usa las etiquetas que admite cg-ssr-bloque (sin input, label ni sub):
 los botones de fecha van en el contenido fijo y el bloque trae los paneles.
 Versión 1.0.0 · 20-12-2026.
@@ -38,7 +39,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 RAIZ = Path(os.environ.get("CG_RAIZ") or Path(__file__).resolve().parent.parent)
 MODELOS = RAIZ / "docs" / "modelos"
 DIARIO = RAIZ / "archivo" / "aemet_diario"
@@ -472,10 +473,11 @@ font:17px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Aria
 #cgnav-h1:checked~.cgnav-pan.k1,#cgnav-h2:checked~.cgnav-pan.k2,#cgnav-h3:checked~.cgnav-pan.k3,#cgnav-h4:checked~.cgnav-pan.k4,#cgnav-h5:checked~.cgnav-pan.k5{display:block}
 .cgnav-tab:focus-visible~.cgnav-labs{outline:2px solid var(--brasa);outline-offset:4px;border-radius:999px}
 .cgnav-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.cgnav-tabla{width:100%;border-collapse:collapse;font-size:15.5px;margin:4px 0 8px;min-width:640px}
-.cgnav-tabla th,.cgnav-tabla td{border-bottom:1px solid var(--linea);padding:10px 12px 10px 0;text-align:left;vertical-align:top}
-.cgnav-tabla th{font-size:13.5px;color:var(--gris);font-weight:600;line-height:1.3}
-.cgnav-tabla tbody tr:hover{background:var(--escarcha)}
+.cgnav .cgnav-tabla{width:100%;border-collapse:collapse;border:0;font-size:15.5px;margin:4px 0 8px;min-width:640px;background:transparent}
+.cgnav .cgnav-tabla th,.cgnav .cgnav-tabla td{border:0;border-bottom:1px solid var(--linea);padding:10px 12px 10px 0;text-align:left;vertical-align:top;background:transparent}
+.cgnav .cgnav-tabla th{font-size:13.5px;color:var(--gris);font-weight:600;line-height:1.3}
+.cgnav .cgnav-tabla td a{font-weight:600}
+.cgnav .cgnav-tabla tbody tr:hover td{background:var(--escarcha)}
 .cgnav-tabla td small{display:block;font-size:13px;color:var(--gris);line-height:1.35}
 .cgnav-tabla td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .cgnav-pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;background:#eef1f4;color:var(--tinta)}
