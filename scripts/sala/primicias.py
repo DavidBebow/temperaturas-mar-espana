@@ -143,6 +143,140 @@ CANDIDATAS = [
     ("Corriere Ambiente", "https://xml2.corriereobjects.it/rss/ambiente.xml", "it"),
 ]
 
+# 20-12 (David): «a nivel mundial se nos están escapando noticias de fauna, gentes o eventos climáticos». En los cuatro
+# primeros días, 9 de los 15 borradores salieron de Phys.org o ScienceDaily y ninguno de un medio de Asia, África,
+# América Latina, Oceanía o el Ártico. Estas son las candidatas para cubrir esos huecos. Se prueban con --probar-fuentes;
+# a FEEDS solo pasan las que responden con noticias recientes (ver FEEDS_MUNDO más abajo).
+NUEVAS = [
+    # Alertas y organismos: el fenómeno, antes de que llegue a los medios
+    ("GDACS (alertas ONU-UE)", "https://www.gdacs.org/xml/rss.xml", "en"),
+    ("ReliefWeb (ONU)", "https://reliefweb.int/disasters/rss.xml", "en"),
+    ("NASA Earth Observatory", "https://earthobservatory.nasa.gov/feeds/earth-observatory.rss", "en"),
+    ("NASA Earth Observatory", "https://science.nasa.gov/earth/earth-observatory/feed/", "en"),
+    ("NSIDC (hielo)", "https://nsidc.org/arcticseaicenews/feed/", "en"),
+    ("NSIDC (hielo)", "https://nsidc.org/sea-ice-today/feed", "en"),
+    ("World Weather Attribution", "https://www.worldweatherattribution.org/feed/", "en"),
+    ("Yale Climate Connections", "https://yaleclimateconnections.org/feed/", "en"),
+    ("The Watchers", "https://watchers.news/feed/", "en"),
+    ("Met Office", "https://blog.metoffice.gov.uk/feed/", "en"),
+    ("PreventionWeb (ONU)", "https://www.preventionweb.net/rss/news.xml", "en"),
+    ("Eos (AGU)", "https://eos.org/feed", "en"),
+    ("British Antarctic Survey", "https://www.bas.ac.uk/feed/", "en"),
+    ("BirdLife", "https://www.birdlife.org/feed/", "en"),
+    ("UICN", "https://iucn.org/rss.xml", "en"),
+    # Medios del mundo: fenómenos extremos y gentes
+    ("The Guardian", "https://www.theguardian.com/world/natural-disasters/rss", "en"),
+    ("The Guardian", "https://www.theguardian.com/global-development/rss", "en"),
+    ("The Guardian", "https://www.theguardian.com/science/rss", "en"),
+    ("BBC", "https://feeds.bbci.co.uk/news/world/rss.xml", "en"),
+    ("BBC África", "https://feeds.bbci.co.uk/news/world/africa/rss.xml", "en"),
+    ("BBC Asia", "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "en"),
+    ("BBC América Latina", "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml", "en"),
+    ("France 24", "https://www.france24.com/en/environment/rss", "en"),
+    ("France 24", "https://www.france24.com/es/medio-ambiente/rss", "es"),
+    ("The New Humanitarian", "https://www.thenewhumanitarian.org/rss/all.xml", "en"),
+    ("IPS", "https://www.ipsnews.net/news/environment/feed/", "en"),
+    ("Survival International", "https://www.survivalinternational.org/news.rss", "en"),
+    ("Context (Fundación Thomson Reuters)", "https://www.context.news/rss/latest", "en"),
+    ("High Country News", "https://www.hcn.org/feed/", "en"),
+    ("CBC", "https://www.cbc.ca/webfeed/rss/rss-technology", "en"),
+    ("Canada's National Observer", "https://www.nationalobserver.com/front/rss", "en"),
+    # Ciencia y fauna
+    ("Scientific American", "https://www.scientificamerican.com/platform/syndication/rss/", "en"),
+    ("Live Science", "https://www.livescience.com/feeds/all", "en"),
+    ("Science News", "https://www.sciencenews.org/feed", "en"),
+    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/science", "en"),
+    ("IFLScience", "https://www.iflscience.com/rss/ifls-latest.rss", "en"),
+    ("Popular Science", "https://www.popsci.com/feed/", "en"),
+    ("BBC Wildlife", "https://www.discoverwildlife.com/feed", "en"),
+    ("The Revelator", "https://therevelator.org/feed/", "en"),
+    ("bioGraphic", "https://www.biographic.com/feed/", "en"),
+    ("Oceanographic", "https://oceanographicmagazine.com/feed/", "en"),
+    ("Earth.org", "https://earth.org/feed/", "en"),
+    ("Cosmos", "https://cosmosmagazine.com/feed/", "en"),
+    # Asia
+    ("Mongabay India", "https://india.mongabay.com/feed/", "en"),
+    ("Mongabay Indonesia", "https://www.mongabay.co.id/feed/", "id"),
+    ("The Hindu", "https://www.thehindu.com/sci-tech/energy-and-environment/feeder/default.rss", "en"),
+    ("Dialogue Earth", "https://dialogue.earth/en/feed/", "en"),
+    ("Eco-Business", "https://www.eco-business.com/feeds/news/", "en"),
+    ("The Japan Times", "https://www.japantimes.co.jp/environment/feed/", "en"),
+    ("The Japan Times", "https://www.japantimes.co.jp/feed/", "en"),
+    ("South China Morning Post", "https://www.scmp.com/rss/3/feed", "en"),
+    ("Channel News Asia", "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511", "en"),
+    ("The Straits Times", "https://www.straitstimes.com/news/asia/rss.xml", "en"),
+    ("Rappler", "https://www.rappler.com/environment/feed/", "en"),
+    # África
+    ("The Conversation África", "https://theconversation.com/africa/environment/articles.atom", "en"),
+    ("AllAfrica", "https://allafrica.com/tools/headlines/rdf/environment/headlines.rdf", "en"),
+    ("AllAfrica", "https://allafrica.com/tools/headlines/rdf/climate/headlines.rdf", "en"),
+    ("Africanews", "https://www.africanews.com/feed/rss", "en"),
+    ("Mail & Guardian", "https://mg.co.za/environment/feed/", "en"),
+    ("Mongabay Afrique", "https://fr.mongabay.com/feed/", "fr"),
+    # América Latina
+    ("Mongabay Brasil", "https://brasil.mongabay.com/feed/", "pt"),
+    ("Dialogue Earth", "https://dialogue.earth/es/feed/", "es"),
+    ("G1 (Globo)", "https://g1.globo.com/rss/g1/natureza/", "pt"),
+    ("G1 (Globo)", "https://g1.globo.com/rss/g1/meio-ambiente/", "pt"),
+    ("Folha de S.Paulo", "https://feeds.folha.uol.com.br/ambiente/rss091.xml", "pt"),
+    ("O Eco", "https://oeco.org.br/feed/", "pt"),
+    ("El Espectador", "https://www.elespectador.com/arc/outboundfeeds/rss/category/ambiente/?outputType=xml", "es"),
+    # Oceanía y el Pacífico
+    ("RNZ", "https://www.rnz.co.nz/rss/environment.xml", "en"),
+    ("RNZ Pacífico", "https://www.rnz.co.nz/rss/pacific.xml", "en"),
+    ("The Sydney Morning Herald", "https://www.smh.com.au/rss/environment.xml", "en"),
+    # Ártico
+    ("Arctic Today", "https://www.arctictoday.com/feed/", "en"),
+    ("The Barents Observer", "https://www.thebarentsobserver.com/rss", "en"),
+    ("High North News", "https://www.highnorthnews.com/en/rss.xml", "en"),
+    ("Eye on the Arctic", "https://www.rcinet.ca/eye-on-the-arctic/feed/", "en"),
+    ("Nunatsiaq News", "https://nunatsiaq.com/feed/", "en"),
+    ("Polar Journal", "https://polarjournal.net/feed/", "en"),
+    # Europa
+    ("ANSA", "https://www.ansa.it/canale_ambiente/notizie/ambiente_rss.xml", "it"),
+    ("Tagesschau", "https://www.tagesschau.de/wissen/klima/index~rss2.xml", "de"),
+]
+
+# Fuentes generalistas (no son de medio ambiente): de ellas solo pasa al triaje lo que hable de tiempo, clima,
+# naturaleza o fauna. Así no desplazan a las demás ni gastan sitio en política o sucesos.
+TEMA = (r"\b(flood|storm|cyclon|typhoon|hurricane|tornado|heat ?wave|heat\b|drought|wildfire|bushfire|landslide|mudslide|"
+        r"blizzard|snow|monsoon|rain|hail|glacier|ice\b|iceberg|sea level|climat|weather|temperature|el nino|la nina|"
+        r"species|wildlife|animal|whale|shark|dolphin|bird|coral|reef|forest|extinct|endangered|ocean|river|lake|island|"
+        r"herder|fisher|indigenous|crop|harvest|famine|"
+        r"inundac|enchente|inondation|tormenta|tempestade|tempete|ciclon|tifon|huracan|furac|ouragan|ola de calor|"
+        r"onda de calor|canicule|sequia|secheresse|incendio|incendie|deslizam|deslizamiento|nevada|lluvia|chuva|pluie|"
+        r"granizo|glaciar|geleira|clima|especie|fauna|ballena|baleia|tiburon|tubarao|bosque|floresta|foret|oceano|"
+        r"amazon|indigena|cosecha|hambruna)")
+GENERALISTAS = {
+    "https://feeds.bbci.co.uk/news/world/rss.xml", "https://feeds.bbci.co.uk/news/world/africa/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml",
+    "https://www.theguardian.com/global-development/rss", "https://www.theguardian.com/science/rss",
+    "https://www.thenewhumanitarian.org/rss/all.xml", "https://www.context.news/rss/latest", "https://www.hcn.org/feed/",
+    "https://www.cbc.ca/webfeed/rss/rss-technology", "https://www.nationalobserver.com/front/rss",
+    "https://www.scientificamerican.com/platform/syndication/rss/", "https://www.livescience.com/feeds/all",
+    "https://www.sciencenews.org/feed", "https://feeds.arstechnica.com/arstechnica/science",
+    "https://www.iflscience.com/rss/ifls-latest.rss", "https://www.popsci.com/feed/", "https://cosmosmagazine.com/feed/",
+    "https://www.japantimes.co.jp/feed/", "https://www.scmp.com/rss/3/feed",
+    "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511",
+    "https://www.straitstimes.com/news/asia/rss.xml", "https://www.africanews.com/feed/rss",
+    "https://www.rnz.co.nz/rss/pacific.xml", "https://www.arctictoday.com/feed/", "https://www.thebarentsobserver.com/rss",
+    "https://www.highnorthnews.com/en/rss.xml", "https://www.rcinet.ca/eye-on-the-arctic/feed/", "https://nunatsiaq.com/feed/",
+    "https://polarjournal.net/feed/", "https://reliefweb.int/disasters/rss.xml", "https://watchers.news/feed/",
+}
+# GDACS avisa de todo (también de terremotos y de alertas verdes): solo interesan las naranjas y rojas de tiempo y fuego.
+FILTRO = {"https://www.gdacs.org/xml/rss.xml": r"\b(orange|red)\b.*\b(flood|cyclone|drought|fire|storm)"}
+
+
+def pasa_filtro(it: dict, url_feed: str) -> bool:
+    """¿Este titular de esta fuente merece llegar al triaje?"""
+    t = N._norm(f"{it.get('t')} {it.get('resumen') or ''}")
+    if url_feed in FILTRO:
+        return bool(re.search(FILTRO[url_feed], t))
+    if url_feed in GENERALISTAS:
+        return bool(re.search(TEMA, t))
+    return True
+
+
 # Medios de España: si dos o más ya tienen la historia, no es primicia.
 MEDIOS_ES = (r"\.es$|elpais\.com|lavanguardia\.com|elconfidencial\.com|elperiodico\.com|eldiario\.es|20minutos\.es|abc\.es|"
              r"europapress\.es|efe\.com|efeverde\.com|rtve\.es|antena3\.com|lasexta\.com|cadenaser\.com|cope\.es|ondacero\.es|"
@@ -265,7 +399,7 @@ def recoger(raiz: Path, ahora: datetime, vistos: set[str], leer=None, feeds=FEED
         try:
             its = leer_feed(nombre, url, lang, leer)
             estado_feeds[url] = len(its)
-            todos += its
+            todos += [it for it in its if pasa_filtro(it, url)]
         except Exception as ex:  # noqa: BLE001
             estado_feeds[url] = f"error: {str(ex)[:80]}"
     todos += de_clima_directo(raiz)
@@ -361,10 +495,14 @@ organismos de todo el planeta. Puntúa cada uno de 0 a 10 según lo bueno que se
 (y para Google Discover y Google Noticias):
 - 9-10: impacto enorme o muy sorprendente y recién ocurrido: un récord climático, un fenómeno extremo con víctimas o daños
   grandes, un hallazgo científico llamativo y nuevo, un animal o especie en una situación insólita, un deshielo o un dato
-  del océano fuera de lo normal, una extinción, una alerta de un organismo (OMM, NOAA, NASA, Copernicus, ONU).
+  del océano fuera de lo normal, una extinción, una alerta de un organismo (OMM, NOAA, NASA, Copernicus, ONU), o un
+  pueblo o una comunidad (indígenas, isleños, pastores, pescadores, agricultores…) a la que el clima obliga a marcharse,
+  a cambiar de vida o a inventar una forma de resistir.
 - 7-8: interesante y nuevo, pero de menor alcance.
 - 0-6: rutina, reportaje atemporal, opinión, entrevista, reseña, lista «lo mejor del año», política o economía sin hecho
   climático, deporte, sucesos sin relación con el clima o la naturaleza, o algo que ya es viejo.
+Puntúa igual de alto lo que pase en Asia, África, América Latina, Oceanía o el Ártico que lo de Europa o Estados Unidos:
+de allí es de donde menos cuentan los medios españoles, y a igual interés es más fácil que seamos los primeros.
 No puntúes alto lo que pase en España (eso lo cubrimos con nuestros datos) ni lo que repita una de las historias YA HECHAS.
 Devuelve los 12 mejores (aunque tengan menos de 7), ordenados de mayor a menor, como JSON:
 {"elegidos": [{"i": n, "puntos": n, "tipo": "fauna"|"planeta", "historia": "la historia en 8 palabras en español",
@@ -935,14 +1073,26 @@ if __name__ == "__main__":
     ap.add_argument("--forzar", default="", help="palabras del titular de una noticia concreta para redactarla ya")
     a = ap.parse_args()
     if a.probar_fuentes:
-        for nombre, url, lang in FEEDS + CANDIDATAS:
+        from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+        def probar(f):
+            nombre, url, lang = f
             try:
-                its = leer_feed(nombre, url, lang)
+                its = leer_feed(nombre, url, lang, lambda u: NF.bajar(u, max_bytes=3_000_000, timeout=15))
                 ahora = datetime.now(timezone.utc)
                 recientes = [x for x in its if x["d"] and ahora - x["d"] < timedelta(hours=48)]
-                print(f"FUENTE\t{len(its)}\t{len(recientes)}\t{nombre}\t{url}")
+                utiles = [x for x in recientes if pasa_filtro(x, url)]
+                return f"FUENTE\t{len(its)}\t{len(recientes)}\t{len(utiles)}\t{nombre}\t{url}"
             except Exception as ex:  # noqa: BLE001
-                print(f"FUENTE\terror\t-\t{nombre}\t{url}\t{str(ex)[:60]}")
+                return f"FUENTE\terror\t-\t-\t{nombre}\t{url}\t{str(ex)[:60]}"
+        vistas, lista = set(), []
+        for f in FEEDS + NUEVAS + CANDIDATAS:
+            if f[1] not in vistas:
+                vistas.add(f[1])
+                lista.append(f)
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            for linea in ex.map(probar, lista):
+                print(linea)
         sys.exit(0)
     r = pasada(simular=a.simular, forzar=a.forzar.strip() or None)
     print(f"Nuevos titulares: {r.get('nuevos', 0)} · gasto de la pasada: {r['gasto_usd']:.3f} $")
