@@ -699,7 +699,8 @@ def triaje(items: list[dict], hechas: list[str], llamar=claude) -> tuple[list[di
         lineas.append(f"{n}. [{it.get('m')} · {it.get('lang') or '?'} · hace {horas} h] {it['t']}{extra}")
     usuario = "YA HECHAS (no repetir):\n" + ("\n".join("- " + h for h in hechas[-40:]) or "- ninguna") + \
               "\n\nTITULARES:\n" + "\n".join(lineas)
-    d, gasto = llamar(MODELO_TRIAJE, TRIAJE, [{"role": "user", "content": usuario}], max_tokens=4000)
+    # 20-12: Haiku gasta parte de la respuesta en pensar (2.818 de 4.000 en la pasada que falló); se le da margen de sobra
+    d, gasto = llamar(MODELO_TRIAJE, TRIAJE, [{"role": "user", "content": usuario}], max_tokens=12000)
     crudo = texto_final(d)
     o = N.json_de(crudo) or {}
     if not o.get("elegidos"):
@@ -707,7 +708,7 @@ def triaje(items: list[dict], hechas: list[str], llamar=claude) -> tuple[list[di
         # una vez con más margen; si tampoco sale, la pasada no da esos titulares por vistos (ver pasada()).
         print("triaje sin elegidos; fin:", d.get("stop_reason"), "uso:", d.get("usage"), "respuesta:", crudo[:800], file=sys.stderr)
         d, g2 = llamar(MODELO_TRIAJE, TRIAJE + "\nResponde directamente con el JSON, sin explicaciones.",
-                       [{"role": "user", "content": usuario}], max_tokens=12000)
+                       [{"role": "user", "content": usuario}], max_tokens=16000)
         gasto += g2
         crudo = texto_final(d)
         o = N.json_de(crudo) or {}
