@@ -14,6 +14,8 @@ Cada pasada (detrás de «Actualizar modelos por municipio», dos veces al día)
     cg_ssr_html (mismo mecanismo que /heladas/). Necesita WP_USER y WP_APP_PASSWORD.
 Fuera de la temporada (1 de diciembre a 10 de enero) no hace nada: la página queda como registro.
 
+Versión 1.0.1 · 20-12-2026 · el bloque del día solo usa las etiquetas que admite cg-ssr-bloque (sin input, label ni sub):
+los botones de fecha van en el contenido fijo y el bloque trae los paneles.
 Versión 1.0.0 · 20-12-2026.
 Uso: python scripts/navidad.py [--publicar] [--forzar] [--html DIR]      Ensayos: NAVIDAD_HOY=AAAA-MM-DD
 """
@@ -36,7 +38,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 RAIZ = Path(os.environ.get("CG_RAIZ") or Path(__file__).resolve().parent.parent)
 MODELOS = RAIZ / "docs" / "modelos"
 DIARIO = RAIZ / "archivo" / "aemet_diario"
@@ -447,21 +449,26 @@ font:17px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Aria
 .cgnav-t b{display:block;font-size:24px;line-height:1.1;color:#fff;font-weight:740;letter-spacing:-.01em;margin:0 0 2px}
 .cgnav-n{font-size:44px;line-height:1;font-weight:760;letter-spacing:-.02em;margin:14px 0 2px;color:#fff}
 .cgnav-n.c{color:var(--p-brasa)}.cgnav-n.f{color:var(--p-cristal)}
-.cgnav-n sub{display:block;font-size:13.5px;line-height:1.3;font-weight:600;letter-spacing:0;color:var(--p-sub);margin-top:6px;bottom:0}
+.cgnav-n span{display:block;font-size:13.5px;line-height:1.3;font-weight:600;letter-spacing:0;color:var(--p-sub);margin-top:6px;bottom:0}
 .cgnav-t p{font-size:14.5px;line-height:1.45;color:var(--p-sub);margin:8px 0 0}
 .cgnav-t ul{list-style:none;margin:10px 0 0;padding:0;font-size:13.5px;color:var(--p-sub)}
 .cgnav-t li{padding:5px 0;border-top:1px solid rgba(191,230,255,.12)}
 .cgnav-conf{margin-top:auto;padding-top:12px;font-size:12.5px;color:var(--p-mut);display:flex;align-items:center;gap:7px}
-.cgnav-conf i{display:inline-flex;gap:3px}.cgnav-conf i span{width:14px;height:5px;border-radius:3px;background:rgba(191,230,255,.2)}
-.cgnav-conf i span.on{background:var(--oro)}
+.cgnav-conf .b{display:inline-flex;gap:3px;flex:none}.cgnav-conf .b span{display:block;width:14px;height:5px;border-radius:3px;background:rgba(191,230,255,.2)}
+.cgnav-conf .b span.on{background:var(--oro)}
 .cgnav-tab{position:absolute;opacity:0;pointer-events:none}
+.cgnav-flujo{display:flex;flex-direction:column}.cgnav-flujo>*{order:9}.cgnav-flujo>.cgnav-labs{order:3;margin-top:6px}
+.cgnav .cg-ssr-slot{display:contents;visibility:hidden;font-size:0;line-height:0}
+.cgnav .cg-ssr-slot>div{visibility:visible;font-size:17px;line-height:1.62}
+.cgnav .cgnav-dia{order:1}.cgnav .cgnav-capi{order:2}.cgnav .cgnav-pans{order:4}
+.cgnav-capi h2{margin-top:52px}
 .cgnav-labs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
 .cgnav-labs label{cursor:pointer;border:1px solid var(--linea);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:600;color:var(--gris);background:#fff}
 .cgnav-labs label:hover{border-color:var(--hielo);color:var(--hielo)}
 .cgnav-pan{display:none}
 #cgnav-p1:checked~.cgnav-labs label[for=cgnav-p1],#cgnav-p2:checked~.cgnav-labs label[for=cgnav-p2],#cgnav-p3:checked~.cgnav-labs label[for=cgnav-p3],#cgnav-p4:checked~.cgnav-labs label[for=cgnav-p4],#cgnav-p5:checked~.cgnav-labs label[for=cgnav-p5],
 #cgnav-h1:checked~.cgnav-labs label[for=cgnav-h1],#cgnav-h2:checked~.cgnav-labs label[for=cgnav-h2],#cgnav-h3:checked~.cgnav-labs label[for=cgnav-h3],#cgnav-h4:checked~.cgnav-labs label[for=cgnav-h4],#cgnav-h5:checked~.cgnav-labs label[for=cgnav-h5]{background:var(--noche);border-color:var(--noche);color:#fff}
-#cgnav-p1:checked~.cgnav-pan.k1,#cgnav-p2:checked~.cgnav-pan.k2,#cgnav-p3:checked~.cgnav-pan.k3,#cgnav-p4:checked~.cgnav-pan.k4,#cgnav-p5:checked~.cgnav-pan.k5,
+#cgnav-p1:checked~.cg-ssr-slot .cgnav-pan.k1,#cgnav-p2:checked~.cg-ssr-slot .cgnav-pan.k2,#cgnav-p3:checked~.cg-ssr-slot .cgnav-pan.k3,#cgnav-p4:checked~.cg-ssr-slot .cgnav-pan.k4,#cgnav-p5:checked~.cg-ssr-slot .cgnav-pan.k5,
 #cgnav-h1:checked~.cgnav-pan.k1,#cgnav-h2:checked~.cgnav-pan.k2,#cgnav-h3:checked~.cgnav-pan.k3,#cgnav-h4:checked~.cgnav-pan.k4,#cgnav-h5:checked~.cgnav-pan.k5{display:block}
 .cgnav-tab:focus-visible~.cgnav-labs{outline:2px solid var(--brasa);outline-offset:4px;border-radius:999px}
 .cgnav-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -494,7 +501,7 @@ font:17px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Aria
 .cgnav-mas a{display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:8px 16px;text-decoration:none;font-size:15px;font-weight:600}
 .cgnav-mas a:hover{border-color:var(--hielo)}
 @media(max-width:980px){.cgnav-ts{grid-template-columns:repeat(2,minmax(0,1fr))}.cgnav-t:first-child{grid-column:1/-1}}
-@media(max-width:700px){.cgnav{padding:12px 12px 8px;font-size:16.5px}.cgnav-panel{padding:26px 20px 2px;border-radius:22px 22px 0 0}.cgnav-dia{padding:1px 20px 24px;border-radius:0 0 22px 22px}
+@media(max-width:700px){.cgnav{padding:12px 12px 8px;font-size:16.5px}.cgnav .cg-ssr-slot>div{font-size:16.5px}.cgnav-panel{padding:26px 20px 2px;border-radius:22px 22px 0 0}.cgnav-dia{padding:1px 20px 24px;border-radius:0 0 22px 22px}
 .cgnav h1{font-size:36px}.cgnav h2{font-size:25px;margin-top:44px}.cgnav-hoy{font-size:18.5px}.cgnav-n{font-size:38px}
 .cgnav-ts{gap:10px}.cgnav-t{padding:15px 14px}.cgnav-t b{font-size:21px}.cgnav-labs label{padding:7px 13px;font-size:14.5px}
 .cgnav-dato b{font-size:32px}.cgnav-metodo{padding:18px 16px 6px}}
@@ -519,13 +526,13 @@ def tarjeta(k: str, est: dict, hist: dict) -> str:
     cls = "c" if a >= 1.5 else "f" if a <= -1.5 else ""
     nivel, txt = confianza(d)
     on = {"alta": 4, "media": 3, "baja": 2, "minima": 1, "pasada": 0}[nivel]
-    barras = "".join(f'<span class="{"on" if i < on else ""}"></span>' for i in range(4))
+    barras = "".join(f'<span class="{"on" if i < on else "off"}"></span>' for i in range(4))
     if nivel == "pasada":
         pie = f'<div class="cgnav-conf">Última previsión, del {esc(dia_corto(date.fromisoformat(e["dia"])))}</div>'
     else:
-        pie = f'<div class="cgnav-conf"><i>{barras}</i>{esc(txt)} · {r["modelos"]} {"modelo" if r["modelos"] == 1 else "modelos"}</div>'
+        pie = f'<div class="cgnav-conf"><span class="b">{barras}</span>{esc(txt)} · {r["modelos"]} {"modelo" if r["modelos"] == 1 else "modelos"}</div>'
     fr, ca = r["fria"], r["calida"]
-    return (f'<div class="cgnav-t">{cab}<div class="cgnav-n {cls}">{esc(sig(a))}<sub>°C de media frente a lo normal</sub></div>'
+    return (f'<div class="cgnav-t">{cab}<div class="cgnav-n {cls}">{esc(sig(a))}<span>°C de media frente a lo normal</span></div>'
             f'<p>{esc(mayus(frase_lluvia(r)))}.</p>'
             f'<ul><li>La más fría: {esc(CIUDAD[fr[0]])}, mínima de {esc(f1(fr[1]))} °C</li>'
             f'<li>La más templada: {esc(CIUDAD[ca[0]])}, máxima de {esc(f1(ca[1]))} °C</li>'
@@ -585,15 +592,15 @@ def ssr(est: dict, hist: dict) -> str:
            f'<p class="cgnav-act">Actualizado el {esc(dia_corto(act.date()))} de {act.year} a las {act:%H:%M} · '
            f'pasadas: {esc(pasada_txt(est.get("pasadas") or {}))}</p>'
            '<div class="cgnav-ts">' + "".join(tarjeta(k, est, hist) for k in ORDEN) + "</div>")
-    prox = next((i for i, k in enumerate(ORDEN) if fecha_de(k) >= HOY and est["fechas"].get(k)), 0)
-    radios = "".join(f'<input class="cgnav-tab" type="radio" name="cgnav-p" id="cgnav-p{i + 1}"{" checked" if i == prox else ""}>'
-                     for i in range(5))
-    labs = '<div class="cgnav-labs">' + "".join(f'<label for="cgnav-p{i + 1}">{esc(NOMBRES[k])}</label>'
-                                                 for i, k in enumerate(ORDEN)) + "</div>"
     pans = "".join(f'<div class="cgnav-pan k{i + 1}">{tabla_prevision(k, est, hist)}</div>' for i, k in enumerate(ORDEN))
-    return cab + "</div>" + ('<h2 id="capitales">La previsión de cada fecha, capital a capital</h2>'
-                             '<p>Pulsa en una fecha para ver sus 52 capitales, y en una capital para ir a la previsión '
-                             'de todos los municipios de su provincia.</p><div class="cgnav-tabs">' + radios + labs + pans + "</div>")
+    return (cab + "</div>" + '<div class="cgnav-capi"><h2 id="capitales">La previsión de cada fecha, capital a capital</h2>'
+            '<p>Pulsa en una fecha para ver sus 52 capitales, y en una capital para ir a la previsión de todos los '
+            'municipios de su provincia.</p></div>' + '<div class="cgnav-pans">' + pans + "</div>")
+
+
+def proxima(est: dict) -> int:
+    """Índice de la fecha que sale abierta: la primera que queda por llegar y tiene previsión."""
+    return next((i for i, k in enumerate(ORDEN) if fecha_de(k) >= HOY and est["fechas"].get(k)), 0)
 
 
 # ------------------------------------------------------------------------------------------------- el contenido fijo
@@ -654,7 +661,7 @@ def tabla_historico(k: str, hist: dict) -> str:
             f'<th>La última ({ult})</th></tr></thead><tbody>' + "".join(filas) + "</tbody></table></div>")
 
 
-def contenido(hist: dict) -> str:
+def contenido(hist: dict, prox: int = 0) -> str:
     cs = hist["capitales"]
     primer = min(cs[c]["f"]["12-25"]["desde"] for c in cs if cs[c]["fuente"] == "aemet")
     naemet = sum(1 for c in cs if cs[c]["fuente"] == "aemet")
@@ -678,7 +685,11 @@ def contenido(hist: dict) -> str:
            f'<h1>El tiempo en Navidad {a1}:<span> Nochebuena, Navidad, Nochevieja, Año Nuevo y Reyes, capital a capital</span></h1>',
            f'<p class="lede">Qué tiempo hará en cada fecha señalada en las 52 capitales, según cuatro modelos de previsión que se '
            f'actualizan dos veces al día, y cómo han sido esas mismas fechas desde que hay registros: datos de AEMET desde {primer}.</p>',
-           "</div>", f'<div class="cg-ssr-slot">{ANCLA}</div>',
+           "</div>",
+           '<div class="cgnav-flujo">'
+           + "".join(f'<input class="cgnav-tab" type="radio" name="cgnav-p" id="cgnav-p{i + 1}"{" checked" if i == prox else ""}>' for i in range(5))
+           + '<div class="cgnav-labs">' + "".join(f'<label for="cgnav-p{i + 1}">{esc(NOMBRES[k])}</label>' for i, k in enumerate(ORDEN)) + "</div>"
+           + f'<div class="cg-ssr-slot">{ANCLA}</div></div>',
            '<h2 id="historico">Cómo han sido las Navidades desde que hay registros</h2>',
            f'<p>Lo que ha pasado cada 24, 25 y 31 de diciembre, cada 1 y cada 6 de enero en la estación de AEMET de cada capital, '
            f'desde el primer año con dato ({primer} en Madrid) hasta la Navidad pasada. En las cinco capitales sin serie larga '
@@ -850,7 +861,7 @@ def main() -> None:
         e = est["fechas"].get(k)
         log(f"  {NOMBRES[k]:<11} " + (f"{e['resumen']['n']} capitales · {sig(e['resumen']['anom'])} °C · lluvia en "
                                       f"{len(e['resumen']['lluvia'])} · del {e['dia']}" if e else "sin previsión"))
-    cont, bloque = contenido(hist), ssr(est, hist)
+    cont, bloque = contenido(hist, proxima(est)), ssr(est, hist)
     if a.html:
         d = Path(a.html)
         d.mkdir(parents=True, exist_ok=True)
