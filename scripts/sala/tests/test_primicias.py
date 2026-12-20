@@ -116,3 +116,60 @@ def test_bolsa_guarda_candidatas_para_la_siguiente_pasada(tmp_path, monkeypatch)
     r2 = P.pasada(raiz=tmp_path, ahora=AHORA + timedelta(minutes=30), simular=False, leer=leer, llamar=llamar,
                   feeds=feeds, publicar=lambda o, it: {"id": 7, "editar": "x", "telegram": "enviado"})
     assert r2["nuevos"] == 0 and r2["creados"], r2
+
+
+def test_fuentes_del_mundo_se_suman_sin_quitar_ninguna():
+    """20-12: se amplían las fuentes; las 34 de antes siguen, en el mismo orden y al principio."""
+    assert P.FEEDS[:len(P.FEEDS_BASE)] == P.FEEDS_BASE and len(P.FEEDS_BASE) == 34
+    assert len(P.FEEDS) > 80 and len({f[1] for f in P.FEEDS}) == len(P.FEEDS)
+    assert all(len(f) == 3 for f in P.FEEDS)
+
+
+def test_fechas_que_no_siguen_la_norma():
+    f = lambda v: P._fecha({"published": v})  # noqa: E731
+    assert f("18 Dic 2026 22:20:50 +0000") == datetime(2026, 12, 18, 22, 20, 50, tzinfo=timezone.utc)   # Mongabay Latam
+    assert f("Sat, 19 Dec 2026 10:00:00 GMT") == datetime(2026, 12, 19, 10, tzinfo=timezone.utc)
+    assert f("Kamis, 17 Desember 2026 08:00:00 +0700") == datetime(2026, 12, 17, 1, tzinfo=timezone.utc)
+    assert f("no es una fecha") is None
+
+
+def test_filtro_de_fuentes_generalistas_y_gdacs():
+    gd, bbc = "https://www.gdacs.org/xml/rss.xml", "https://feeds.bbci.co.uk/news/world/asia/rss.xml"
+    assert P.pasa_filtro({"t": "Red tropical cyclone alert in the Philippines"}, gd)
+    assert not P.pasa_filtro({"t": "Green earthquake alert (Magnitude 5.1M) in Chile"}, gd)
+    assert P.pasa_filtro({"t": "Thousands flee as floods hit Jakarta"}, bbc)
+    assert not P.pasa_filtro({"t": "President wins second term"}, bbc)
+    assert P.pasa_filtro({"t": "Cualquier titular"}, "https://www.theguardian.com/environment/rss")   # las de antes, sin filtro
+
+
+def test_reserva_de_huecos_para_las_de_nota_alta(tmp_path, monkeypatch):
+    """20-12: con dos borradores de nota 7 ya hechos, otra de 7 espera hasta las 18:00; una de 9 entra a cualquier hora."""
+    (tmp_path / "docs/prensa/noticias").mkdir(parents=True)
+    feeds = [("The Guardian", "https://www.theguardian.com/environment/rss", "en")]
+    monkeypatch.setattr(P, "hechos_espana", lambda *a, **k: [
+        {"dice": "El Mediterráneo español estuvo 1,6 °C por encima de lo normal el 15 de diciembre.", "fuente": "OISST",
+         "enlace": "https://calentamientoglobal.es/temperatura-del-mar/"}])
+    monkeypatch.setattr(P, "preparar_grafico", lambda *a, **k: None)
+    previo = {"vistos": {}, "dias": {"2026-12-17": {"borradores": [{"titulo": "a", "puntos": 7.0}, {"titulo": "b", "puntos": 7.0}],
+                                                    "descartes": [], "gasto_usd": 0.0, "redacciones": 2, "pasadas": 2}}}
+
+    def con_nota(n):
+        def f(modelo, sistema, msgs, **k):
+            d, g = llamar(modelo, sistema, msgs, **k)
+            if "haiku" in modelo:
+                o = json.loads(d["content"][0]["text"])
+                o["elegidos"][0]["puntos"] = n
+                d = {"content": [{"type": "text", "text": json.dumps(o)}]}
+            return d, g
+        return f
+    pub = lambda o, it: {"id": 7, "editar": "x", "telegram": "enviado"}  # noqa: E731
+    (tmp_path / P.ESTADO).write_text(json.dumps(previo))
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=False, leer=leer, llamar=con_nota(7), feeds=feeds, publicar=pub)   # 10:00 en Madrid
+    assert not r["creados"] and r.get("reserva"), r
+    assert json.loads((tmp_path / P.ESTADO).read_text())["dias"]["2026-12-17"]["pendientes"]
+    r = P.pasada(raiz=tmp_path, ahora=AHORA + timedelta(hours=8, minutes=30), simular=False, leer=leer, llamar=con_nota(7),
+                 feeds=feeds, publicar=pub)   # 18:30 en Madrid: ya entra
+    assert r["creados"], r
+    (tmp_path / P.ESTADO).write_text(json.dumps(previo))
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=False, leer=leer, llamar=con_nota(9), feeds=feeds, publicar=pub)
+    assert r["creados"], r

@@ -52,6 +52,12 @@ MAX_REDACCIONES_DIA = 10
 MAX_REDACCIONES_PASADA = 1
 MAX_TRIAJE = 220            # titulares nuevos que mira Haiku por pasada
 HORAS = 14                  # solo lo publicado en las últimas 14 horas
+# 20-12 (David): reserva de huecos. El 18-12 los cinco borradores, todos de nota 7, salieron de madrugada y ya no cupo
+# nada el resto del día. Antes de las 18:00 (hora de Madrid) las noticias de menos de 8 ocupan como mucho 2 de los 5
+# huecos; las demás esperan en la bolsa y entran por la tarde si no ha llegado nada mejor.
+NOTA_ALTA = 8
+MAX_BAJAS_ANTES = 2
+HORA_LIBRE = 18
 MIN_PUNTOS = 7   # 17-12 (noche): con 8 casi nada pasaba; los 7 son buenas noticias (estudios, fauna, fondos de daños)
 ESTADO = Path("docs/prensa/noticias/primicias.json")
 # 17-12 (David): las de fauna salen también en «Eventos climáticos» (/fenomenos-meteorologicos-extremos/), que es la que
@@ -143,6 +149,228 @@ CANDIDATAS = [
     ("Corriere Ambiente", "https://xml2.corriereobjects.it/rss/ambiente.xml", "it"),
 ]
 
+# 20-12 (David): «a nivel mundial se nos están escapando noticias de fauna, gentes o eventos climáticos». En los cuatro
+# primeros días, 9 de los 15 borradores salieron de Phys.org o ScienceDaily y ninguno de un medio de Asia, África,
+# América Latina, Oceanía o el Ártico. Estas son las candidatas para cubrir esos huecos. Se prueban con --probar-fuentes;
+# a FEEDS solo pasan las que responden con noticias recientes (ver FEEDS_MUNDO más abajo).
+NUEVAS = [
+    # Alertas y organismos: el fenómeno, antes de que llegue a los medios
+    ("GDACS (alertas ONU-UE)", "https://www.gdacs.org/xml/rss.xml", "en"),
+    ("ReliefWeb (ONU)", "https://reliefweb.int/disasters/rss.xml", "en"),
+    ("NASA Earth Observatory", "https://earthobservatory.nasa.gov/feeds/earth-observatory.rss", "en"),
+    ("NASA Earth Observatory", "https://science.nasa.gov/earth/earth-observatory/feed/", "en"),
+    ("NSIDC (hielo)", "https://nsidc.org/arcticseaicenews/feed/", "en"),
+    ("NSIDC (hielo)", "https://nsidc.org/sea-ice-today/feed", "en"),
+    ("World Weather Attribution", "https://www.worldweatherattribution.org/feed/", "en"),
+    ("Yale Climate Connections", "https://yaleclimateconnections.org/feed/", "en"),
+    ("The Watchers", "https://watchers.news/feed/", "en"),
+    ("Met Office", "https://blog.metoffice.gov.uk/feed/", "en"),
+    ("PreventionWeb (ONU)", "https://www.preventionweb.net/rss/news.xml", "en"),
+    ("Eos (AGU)", "https://eos.org/feed", "en"),
+    ("British Antarctic Survey", "https://www.bas.ac.uk/feed/", "en"),
+    ("BirdLife", "https://www.birdlife.org/feed/", "en"),
+    ("UICN", "https://iucn.org/rss.xml", "en"),
+    # Medios del mundo: fenómenos extremos y gentes
+    ("The Guardian", "https://www.theguardian.com/world/natural-disasters/rss", "en"),
+    ("The Guardian", "https://www.theguardian.com/global-development/rss", "en"),
+    ("The Guardian", "https://www.theguardian.com/science/rss", "en"),
+    ("BBC", "https://feeds.bbci.co.uk/news/world/rss.xml", "en"),
+    ("BBC África", "https://feeds.bbci.co.uk/news/world/africa/rss.xml", "en"),
+    ("BBC Asia", "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "en"),
+    ("BBC América Latina", "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml", "en"),
+    ("France 24", "https://www.france24.com/en/environment/rss", "en"),
+    ("France 24", "https://www.france24.com/es/medio-ambiente/rss", "es"),
+    ("The New Humanitarian", "https://www.thenewhumanitarian.org/rss/all.xml", "en"),
+    ("IPS", "https://www.ipsnews.net/news/environment/feed/", "en"),
+    ("Survival International", "https://www.survivalinternational.org/news.rss", "en"),
+    ("Context (Fundación Thomson Reuters)", "https://www.context.news/rss/latest", "en"),
+    ("High Country News", "https://www.hcn.org/feed/", "en"),
+    ("CBC", "https://www.cbc.ca/webfeed/rss/rss-technology", "en"),
+    ("Canada's National Observer", "https://www.nationalobserver.com/front/rss", "en"),
+    # Ciencia y fauna
+    ("Scientific American", "https://www.scientificamerican.com/platform/syndication/rss/", "en"),
+    ("Live Science", "https://www.livescience.com/feeds/all", "en"),
+    ("Science News", "https://www.sciencenews.org/feed", "en"),
+    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/science", "en"),
+    ("IFLScience", "https://www.iflscience.com/rss/ifls-latest.rss", "en"),
+    ("Popular Science", "https://www.popsci.com/feed/", "en"),
+    ("BBC Wildlife", "https://www.discoverwildlife.com/feed", "en"),
+    ("The Revelator", "https://therevelator.org/feed/", "en"),
+    ("bioGraphic", "https://www.biographic.com/feed/", "en"),
+    ("Oceanographic", "https://oceanographicmagazine.com/feed/", "en"),
+    ("Earth.org", "https://earth.org/feed/", "en"),
+    ("Cosmos", "https://cosmosmagazine.com/feed/", "en"),
+    # Asia
+    ("Mongabay India", "https://india.mongabay.com/feed/", "en"),
+    ("Mongabay Indonesia", "https://www.mongabay.co.id/feed/", "id"),
+    ("The Hindu", "https://www.thehindu.com/sci-tech/energy-and-environment/feeder/default.rss", "en"),
+    ("Dialogue Earth", "https://dialogue.earth/en/feed/", "en"),
+    ("Eco-Business", "https://www.eco-business.com/feeds/news/", "en"),
+    ("The Japan Times", "https://www.japantimes.co.jp/environment/feed/", "en"),
+    ("The Japan Times", "https://www.japantimes.co.jp/feed/", "en"),
+    ("South China Morning Post", "https://www.scmp.com/rss/3/feed", "en"),
+    ("Channel News Asia", "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511", "en"),
+    ("The Straits Times", "https://www.straitstimes.com/news/asia/rss.xml", "en"),
+    ("Rappler", "https://www.rappler.com/environment/feed/", "en"),
+    # África
+    ("The Conversation África", "https://theconversation.com/africa/environment/articles.atom", "en"),
+    ("AllAfrica", "https://allafrica.com/tools/headlines/rdf/environment/headlines.rdf", "en"),
+    ("AllAfrica", "https://allafrica.com/tools/headlines/rdf/climate/headlines.rdf", "en"),
+    ("Africanews", "https://www.africanews.com/feed/rss", "en"),
+    ("Mail & Guardian", "https://mg.co.za/environment/feed/", "en"),
+    ("Mongabay Afrique", "https://fr.mongabay.com/feed/", "fr"),
+    # América Latina
+    ("Mongabay Brasil", "https://brasil.mongabay.com/feed/", "pt"),
+    ("Dialogue Earth", "https://dialogue.earth/es/feed/", "es"),
+    ("G1 (Globo)", "https://g1.globo.com/rss/g1/natureza/", "pt"),
+    ("G1 (Globo)", "https://g1.globo.com/rss/g1/meio-ambiente/", "pt"),
+    ("Folha de S.Paulo", "https://feeds.folha.uol.com.br/ambiente/rss091.xml", "pt"),
+    ("O Eco", "https://oeco.org.br/feed/", "pt"),
+    ("El Espectador", "https://www.elespectador.com/arc/outboundfeeds/rss/category/ambiente/?outputType=xml", "es"),
+    # Oceanía y el Pacífico
+    ("RNZ", "https://www.rnz.co.nz/rss/environment.xml", "en"),
+    ("RNZ Pacífico", "https://www.rnz.co.nz/rss/pacific.xml", "en"),
+    ("The Sydney Morning Herald", "https://www.smh.com.au/rss/environment.xml", "en"),
+    # Ártico
+    ("Arctic Today", "https://www.arctictoday.com/feed/", "en"),
+    ("The Barents Observer", "https://www.thebarentsobserver.com/rss", "en"),
+    ("High North News", "https://www.highnorthnews.com/en/rss.xml", "en"),
+    ("Eye on the Arctic", "https://www.rcinet.ca/eye-on-the-arctic/feed/", "en"),
+    ("Nunatsiaq News", "https://nunatsiaq.com/feed/", "en"),
+    ("Polar Journal", "https://polarjournal.net/feed/", "en"),
+    # Europa
+    ("ANSA", "https://www.ansa.it/canale_ambiente/notizie/ambiente_rss.xml", "it"),
+    ("Tagesschau", "https://www.tagesschau.de/wissen/klima/index~rss2.xml", "de"),
+    # segunda tanda de direcciones (las primeras daban 404)
+    ("The Barents Observer", "https://www.thebarentsobserver.com/rss.xml", "en"),
+    ("The Barents Observer", "https://www.thebarentsobserver.com/feed", "en"),
+    ("High North News", "https://www.highnorthnews.com/en/rss", "en"),
+    ("High North News", "https://www.highnorthnews.com/rss.xml", "en"),
+    ("El Espectador", "https://www.elespectador.com/arc/outboundfeeds/rss/section/ambiente/?outputType=xml", "es"),
+    ("El Tiempo (Colombia)", "https://www.eltiempo.com/rss/vida_medio-ambiente.xml", "es"),
+    ("Agência Brasil", "https://agenciabrasil.ebc.com.br/rss/meio-ambiente/feed.xml", "pt"),
+    ("Mail & Guardian", "https://mg.co.za/section/environment/feed/", "en"),
+    ("Daily Maverick", "https://www.dailymaverick.co.za/dmrss/", "en"),
+    ("BBC Wildlife", "https://www.discoverwildlife.com/feed/", "en"),
+    ("BBC Wildlife", "https://www.discoverwildlife.com/rss", "en"),
+    ("Context (Fundación Thomson Reuters)", "https://www.context.news/feed", "en"),
+    ("The Times of India", "https://timesofindia.indiatimes.com/rssfeeds/2647163.cms", "en"),
+    ("Euronews Green", "https://www.euronews.com/rss?format=mrss&level=vertical&name=green", "en"),
+]
+
+# Fuentes generalistas (no son de medio ambiente): de ellas solo pasa al triaje lo que hable de tiempo, clima,
+# naturaleza o fauna. Así no desplazan a las demás ni gastan sitio en política o sucesos.
+TEMA = (r"\b(flood|storm|cyclon|typhoon|hurricane|tornado|heat ?wave|heat\b|drought|wildfire|bushfire|landslide|mudslide|"
+        r"blizzard|snow|monsoon|rain|hail|glacier|ice\b|iceberg|sea level|climat|weather|temperature|el nino|la nina|"
+        r"species|wildlife|animal|whale|shark|dolphin|bird|coral|reef|forest|extinct|endangered|ocean|river|lake|island|"
+        r"herder|fisher|indigenous|crop|harvest|famine|"
+        r"inundac|enchente|inondation|tormenta|tempestade|tempete|ciclon|tifon|huracan|furac|ouragan|ola de calor|"
+        r"onda de calor|canicule|sequia|secheresse|incendio|incendie|deslizam|deslizamiento|nevada|lluvia|chuva|pluie|"
+        r"granizo|glaciar|geleira|clima|especie|fauna|ballena|baleia|tiburon|tubarao|bosque|floresta|foret|oceano|"
+        r"amazon|indigena|cosecha|hambruna)")
+GENERALISTAS = {
+    "https://feeds.bbci.co.uk/news/world/rss.xml", "https://feeds.bbci.co.uk/news/world/africa/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/asia/rss.xml", "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml",
+    "https://www.theguardian.com/global-development/rss", "https://www.theguardian.com/science/rss",
+    "https://www.thenewhumanitarian.org/rss/all.xml", "https://www.context.news/rss/latest", "https://www.hcn.org/feed/",
+    "https://www.cbc.ca/webfeed/rss/rss-technology", "https://www.nationalobserver.com/front/rss",
+    "https://www.scientificamerican.com/platform/syndication/rss/", "https://www.livescience.com/feeds/all",
+    "https://www.sciencenews.org/feed", "https://feeds.arstechnica.com/arstechnica/science",
+    "https://www.iflscience.com/rss/ifls-latest.rss", "https://www.popsci.com/feed/", "https://cosmosmagazine.com/feed/",
+    "https://www.japantimes.co.jp/feed/", "https://www.scmp.com/rss/3/feed",
+    "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511",
+    "https://www.straitstimes.com/news/asia/rss.xml", "https://www.africanews.com/feed/rss",
+    "https://www.rnz.co.nz/rss/pacific.xml", "https://www.arctictoday.com/feed/", "https://www.thebarentsobserver.com/rss",
+    "https://www.highnorthnews.com/en/rss.xml", "https://www.rcinet.ca/eye-on-the-arctic/feed/", "https://nunatsiaq.com/feed/",
+    "https://polarjournal.net/feed/", "https://reliefweb.int/disasters/rss.xml", "https://watchers.news/feed/",
+    "https://www.thebarentsobserver.com/rss.xml", "https://www.thebarentsobserver.com/feed",
+    "https://www.highnorthnews.com/en/rss", "https://www.highnorthnews.com/rss.xml", "https://www.dailymaverick.co.za/dmrss/",
+    "https://www.context.news/feed",
+}
+# GDACS avisa de todo (también de terremotos y de alertas verdes): solo interesan las naranjas y rojas de tiempo y fuego.
+FILTRO = {"https://www.gdacs.org/xml/rss.xml": r"\b(orange|red)\b.*\b(flood|cyclone|drought|fire|storm)"}
+
+# 20-12: las que respondieron con noticias y fecha legible en las dos pruebas hechas desde GitHub. Se SUMAN a las 34 de
+# antes (no se quita ninguna). El estado de cada una queda cada pasada en primicias.json › fuentes.
+ACTIVAS_MUNDO = {
+    "https://earthobservatory.nasa.gov/feeds/natural-hazards.rss",
+    "https://earthobservatory.nasa.gov/feeds/earth-observatory.rss",
+    "https://www.gdacs.org/xml/rss.xml",
+    "https://www.worldweatherattribution.org/feed/",
+    "https://yaleclimateconnections.org/feed/",
+    "https://watchers.news/feed/",
+    "https://eos.org/feed",
+    "https://www.birdlife.org/feed/",
+    "https://nsidc.org/arcticseaicenews/feed/",
+    "https://www.survivalinternational.org/news.rss",
+    "https://www.theguardian.com/global-development/rss",
+    "https://www.theguardian.com/science/rss",
+    "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/africa/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/asia/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml",
+    "https://www.france24.com/en/environment/rss",
+    "https://www.france24.com/es/medio-ambiente/rss",
+    "https://www.thenewhumanitarian.org/rss/all.xml",
+    "https://www.ipsnews.net/news/environment/feed/",
+    "https://www.hcn.org/feed/",
+    "https://www.nationalobserver.com/front/rss",
+    "https://www.scientificamerican.com/platform/syndication/rss/",
+    "https://www.livescience.com/feeds/all",
+    "https://www.sciencenews.org/feed",
+    "https://feeds.arstechnica.com/arstechnica/science",
+    "https://www.popsci.com/feed/",
+    "https://therevelator.org/feed/",
+    "https://www.biographic.com/feed/",
+    "https://earth.org/feed/",
+    "https://india.mongabay.com/feed/",
+    "https://www.mongabay.co.id/feed/",
+    "https://www.thehindu.com/sci-tech/energy-and-environment/feeder/default.rss",
+    "https://dialogue.earth/en/feed/",
+    "https://www.eco-business.com/feeds/news/",
+    "https://www.japantimes.co.jp/environment/feed/",
+    "https://www.japantimes.co.jp/feed/",
+    "https://www.scmp.com/rss/3/feed",
+    "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511",
+    "https://www.straitstimes.com/news/asia/rss.xml",
+    "https://www.rappler.com/environment/feed/",
+    "https://timesofindia.indiatimes.com/rssfeeds/2647163.cms",
+    "https://theconversation.com/africa/environment/articles.atom",
+    "https://allafrica.com/tools/headlines/rdf/environment/headlines.rdf",
+    "https://allafrica.com/tools/headlines/rdf/climate/headlines.rdf",
+    "https://www.africanews.com/feed/rss",
+    "https://www.dailymaverick.co.za/dmrss/",
+    "https://fr.mongabay.com/feed/",
+    "https://brasil.mongabay.com/feed/",
+    "https://dialogue.earth/es/feed/",
+    "https://g1.globo.com/rss/g1/meio-ambiente/",
+    "https://feeds.folha.uol.com.br/ambiente/rss091.xml",
+    "https://oeco.org.br/feed/",
+    "https://www.eltiempo.com/rss/vida_medio-ambiente.xml",
+    "https://agenciabrasil.ebc.com.br/rss/meio-ambiente/feed.xml",
+    "https://www.rnz.co.nz/rss/environment.xml",
+    "https://www.rnz.co.nz/rss/pacific.xml",
+    "https://www.smh.com.au/rss/environment.xml",
+    "https://www.rcinet.ca/eye-on-the-arctic/feed/",
+    "https://nunatsiaq.com/feed/",
+    "https://polarjournal.net/feed/",
+    "https://www.tagesschau.de/wissen/klima/index~rss2.xml",
+    "https://news.un.org/feed/subscribe/es/news/topic/climate-change/feed/rss.xml",
+}
+FEEDS_BASE = list(FEEDS)
+FEEDS = FEEDS_BASE + [f for f in NUEVAS + CANDIDATAS if f[1] in ACTIVAS_MUNDO and f[1] not in {x[1] for x in FEEDS_BASE}]
+
+
+def pasa_filtro(it: dict, url_feed: str) -> bool:
+    """¿Este titular de esta fuente merece llegar al triaje?"""
+    t = N._norm(f"{it.get('t')} {it.get('resumen') or ''}")
+    if url_feed in FILTRO:
+        return bool(re.search(FILTRO[url_feed], t))
+    if url_feed in GENERALISTAS:
+        return bool(re.search(TEMA, t))
+    return True
+
+
 # Medios de España: si dos o más ya tienen la historia, no es primicia.
 MEDIOS_ES = (r"\.es$|elpais\.com|lavanguardia\.com|elconfidencial\.com|elperiodico\.com|eldiario\.es|20minutos\.es|abc\.es|"
              r"europapress\.es|efe\.com|efeverde\.com|rtve\.es|antena3\.com|lasexta\.com|cadenaser\.com|cope\.es|ondacero\.es|"
@@ -193,6 +421,41 @@ def _txt(t) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+MESES = {"ene": "Jan", "enero": "Jan", "janv": "Jan", "janvier": "Jan", "jan": "Jan", "janeiro": "Jan", "januari": "Jan",
+         "feb": "Feb", "febrero": "Feb", "fev": "Feb", "fevr": "Feb", "fevrier": "Feb", "fevereiro": "Feb", "februari": "Feb",
+         "mar": "Mar", "marzo": "Mar", "mars": "Mar", "marco": "Mar", "maret": "Mar",
+         "abr": "Apr", "abril": "Apr", "avr": "Apr", "avril": "Apr", "apr": "Apr", "april": "Apr",
+         "may": "May", "mayo": "May", "mai": "May", "maio": "May", "mei": "May",
+         "jun": "Jun", "junio": "Jun", "juin": "Jun", "junho": "Jun", "juni": "Jun",
+         "jul": "Jul", "julio": "Jul", "juil": "Jul", "juillet": "Jul", "julho": "Jul", "juli": "Jul",
+         "ago": "Aug", "agosto": "Aug", "aout": "Aug", "agu": "Aug", "agustus": "Aug", "aug": "Aug",
+         "sep": "Sep", "sept": "Sep", "septiembre": "Sep", "setiembre": "Sep", "set": "Sep", "setembro": "Sep",
+         "septembre": "Sep", "september": "Sep",
+         "oct": "Oct", "octubre": "Oct", "out": "Oct", "outubro": "Oct", "octobre": "Oct", "okt": "Oct", "oktober": "Oct",
+         "nov": "Nov", "noviembre": "Nov", "novembro": "Nov", "novembre": "Nov", "november": "Nov", "nop": "Nov",
+         "dic": "Dec", "diciembre": "Dec", "dez": "Dec", "dezembro": "Dec", "dec": "Dec", "decembre": "Dec", "des": "Dec",
+         "desember": "Dec", "january": "Jan", "february": "Feb", "march": "Mar", "june": "Jun", "july": "Jul",
+         "august": "Aug", "october": "Oct", "december": "Dec"}
+
+
+def _fecha_suelta(v: str) -> datetime | None:
+    """Fechas que no siguen la norma (20-12: Mongabay Latam escribe «18 Dic 2026 22:20:50 +0000» y por eso ninguna de
+    sus noticias entraba). Traduce el mes, quita el día de la semana y prueba los formatos habituales."""
+    t = N._norm(v).replace(",", " ")
+    t = re.sub(r"\b[a-z]+\b", lambda m: MESES.get(m.group(0), m.group(0)), t)
+    t = re.sub(r"\b(?!Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|gmt|utc|[tz]\b)[A-Za-z]{2,}\b\.?", " ", t)   # días de la semana y otras palabras
+    t = re.sub(r"\s+-\s+", " ", t)
+    t = re.sub(r"\s+", " ", t).strip().replace("gmt", "+0000").replace("utc", "+0000")
+    for f in ("%d %b %Y %H:%M:%S %z", "%d %b %Y %H:%M %z", "%d %b %Y %H:%M:%S", "%d %b %Y %H:%M", "%d %b %Y",
+              "%b %d %Y %H:%M:%S %z", "%b %d %Y %H:%M", "%b %d %Y", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d",
+              "%m/%d/%Y %H:%M", "%m/%d/%Y", "%d/%m/%Y %H:%M", "%Y/%m/%d %H:%M:%S"):
+        try:
+            return datetime.strptime(t, f)
+        except ValueError:
+            continue
+    return None
+
+
 def _fecha(e) -> datetime | None:
     for k in ("published", "updated", "pubDate", "dc_date"):
         v = e.get(k) if isinstance(e, dict) else None
@@ -201,19 +464,50 @@ def _fecha(e) -> datetime | None:
         try:
             d = parsedate_to_datetime(v)
         except Exception:  # noqa: BLE001
-            try:
-                d = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+            try:   # Science escribe «2026-12-18 T05:55:55 Z», con espacios: por eso no entraba ninguna de las suyas
+                iso = re.sub(r"\s*Z$", "+00:00", re.sub(r"(\d)\s*T\s*(\d)", r"\1T\2", str(v).strip()))
+                d = datetime.fromisoformat(iso)
             except ValueError:
-                continue
+                d = _fecha_suelta(str(v))
+                if not d:
+                    continue
         if d.tzinfo is None:
             d = d.replace(tzinfo=timezone.utc)
         return d.astimezone(timezone.utc)
     return None
 
 
+def bajar_feed(url: str, timeout: int = 25) -> str:
+    """El feed como siempre (NF.bajar); si el servidor lo rechaza o no devuelve un feed, un segundo intento pidiéndolo
+    como RSS (20-12: GDACS y otros responden 406 o una página vacía a quien pide HTML)."""
+    crudo = ""
+    try:
+        crudo = NF.bajar(url, max_bytes=3_000_000, timeout=timeout)
+    except Exception:  # noqa: BLE001
+        crudo = ""
+    if re.search(r"(?i)<(item|entry)\b", crudo or ""):
+        return crudo
+    req = urllib.request.Request(url, headers={
+        "User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5",
+        "Accept-Language": "en,es;q=0.8"})
+    import http.client  # noqa: PLC0415
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        try:
+            cuerpo = r.read(3_000_000)
+        except http.client.IncompleteRead as ex:   # el servidor corta antes de tiempo: vale lo que haya llegado
+            cuerpo = ex.partial
+        if cuerpo[:2] == b"\x1f\x8b":   # algunos servidores mandan el feed comprimido aunque no se pida
+            import gzip  # noqa: PLC0415
+            try:
+                cuerpo = gzip.decompress(cuerpo)
+            except Exception:  # noqa: BLE001
+                return ""
+        return cuerpo.decode("utf-8", "ignore")
+
+
 def leer_feed(nombre: str, url: str, lang: str, leer=None) -> list[dict]:
     """Un feed RSS/Atom a la lista de titulares. Con feedparser si está; si no, con un lector mínimo."""
-    leer = leer or (lambda u: NF.bajar(u, max_bytes=3_000_000, timeout=25))
+    leer = leer or bajar_feed
     crudo = leer(url)
     if not crudo:
         return []
@@ -222,24 +516,34 @@ def leer_feed(nombre: str, url: str, lang: str, leer=None) -> list[dict]:
         import feedparser  # noqa: PLC0415
         for e in feedparser.parse(crudo).entries:
             entradas.append({"title": e.get("title"), "link": e.get("link"), "summary": e.get("summary") or e.get("description"),
-                             "published": e.get("published") or e.get("updated")})
+                             "published": e.get("published") or e.get("updated") or e.get("created") or e.get("dc_date")
+                             or e.get("prism_publicationdate") or e.get("prism_coverdate") or e.get("date")
+                             or next((v for k, v in e.items() if "date" in k and isinstance(v, str) and v), None)})
     except ImportError:
-        for bloque in re.findall(r"(?is)<(?:item|entry)\b.*?</(?:item|entry)>", crudo):
-            def g(et):
-                m = re.search(rf"(?is)<{et}\b[^>]*>(.*?)</{et}>", bloque)
-                return re.sub(r"(?s)<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(1)).strip() if m else None
-            link = g("link") or (re.search(r'(?i)<link[^>]+href="([^"]+)"', bloque) or [None, None])[1]
-            entradas.append({"title": g("title"), "link": link, "summary": g("description") or g("summary"),
-                             "published": g("pubDate") or g("published") or g("updated") or g("dc:date")})
-    out = []
-    for e in entradas:
-        u = (e.get("link") or "").strip()
-        t = _txt(e.get("title"))
-        if not u.startswith("http") or not t:
-            continue
-        out.append({"id": _id(u), "t": t, "u": u, "m": nombre, "dom": NF.dominio(u), "lang": lang, "d": _fecha(e),
-                    "resumen": _txt(e.get("summary"))[:400], "via": "rss"})
-    return out
+        pass
+    def limpiar(entradas):
+        out = []
+        for e in entradas:
+            u = (e.get("link") or "").strip()
+            t = _txt(e.get("title"))
+            if not u.startswith("http") or not t:
+                continue
+            out.append({"id": _id(u), "t": t, "u": u, "m": nombre, "dom": NF.dominio(u), "lang": lang, "d": _fecha(e),
+                        "resumen": _txt(e.get("summary"))[:400], "via": "rss"})
+        return out
+    out = limpiar(entradas)
+    if out:
+        return out
+    # Sin feedparser, o cuando feedparser no saca nada útil de un feed que sí trae noticias (20-12: NASA Earth Observatory)
+    entradas = []
+    for bloque in re.findall(r"(?is)<(?:item|entry)\b.*?</(?:item|entry)>", crudo):
+        def g(et):
+            m = re.search(rf"(?is)<{et}\b[^>]*>(.*?)</{et}>", bloque)
+            return re.sub(r"(?s)<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(1)).strip() if m else None
+        link = g("link") or (re.search(r'(?i)<link[^>]+href="([^"]+)"', bloque) or [None, None])[1]
+        entradas.append({"title": g("title"), "link": link, "summary": g("description") or g("summary"),
+                         "published": g("pubDate") or g("published") or g("updated") or g("dc:date")})
+    return limpiar(entradas)
 
 
 def de_clima_directo(raiz: Path) -> list[dict]:
@@ -260,14 +564,22 @@ def de_clima_directo(raiz: Path) -> list[dict]:
 
 
 def recoger(raiz: Path, ahora: datetime, vistos: set[str], leer=None, feeds=FEEDS) -> tuple[list[dict], dict]:
-    estado_feeds, todos = {}, []
-    for nombre, url, lang in feeds:
+    from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+    def una(f):   # 20-12: con casi cien fuentes se leen de diez en diez, para que la pasada dure lo mismo que antes
         try:
-            its = leer_feed(nombre, url, lang, leer)
-            estado_feeds[url] = len(its)
-            todos += its
+            return leer_feed(f[0], f[1], f[2], leer)
         except Exception as ex:  # noqa: BLE001
-            estado_feeds[url] = f"error: {str(ex)[:80]}"
+            return f"error: {str(ex)[:80]}"
+    estado_feeds, todos = {}, []
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        resultados = list(pool.map(una, feeds))
+    for (nombre, url, lang), its in zip(feeds, resultados):
+        if isinstance(its, str):
+            estado_feeds[url] = its
+            continue
+        estado_feeds[url] = len(its)
+        todos += [it for it in its if pasa_filtro(it, url)]
     todos += de_clima_directo(raiz)
     vistos_u, out = set(), []
     for it in todos:
@@ -361,10 +673,14 @@ organismos de todo el planeta. Puntúa cada uno de 0 a 10 según lo bueno que se
 (y para Google Discover y Google Noticias):
 - 9-10: impacto enorme o muy sorprendente y recién ocurrido: un récord climático, un fenómeno extremo con víctimas o daños
   grandes, un hallazgo científico llamativo y nuevo, un animal o especie en una situación insólita, un deshielo o un dato
-  del océano fuera de lo normal, una extinción, una alerta de un organismo (OMM, NOAA, NASA, Copernicus, ONU).
+  del océano fuera de lo normal, una extinción, una alerta de un organismo (OMM, NOAA, NASA, Copernicus, ONU), o un
+  pueblo o una comunidad (indígenas, isleños, pastores, pescadores, agricultores…) a la que el clima obliga a marcharse,
+  a cambiar de vida o a inventar una forma de resistir.
 - 7-8: interesante y nuevo, pero de menor alcance.
 - 0-6: rutina, reportaje atemporal, opinión, entrevista, reseña, lista «lo mejor del año», política o economía sin hecho
   climático, deporte, sucesos sin relación con el clima o la naturaleza, o algo que ya es viejo.
+Puntúa igual de alto lo que pase en Asia, África, América Latina, Oceanía o el Ártico que lo de Europa o Estados Unidos:
+de allí es de donde menos cuentan los medios españoles, y a igual interés es más fácil que seamos los primeros.
 No puntúes alto lo que pase en España (eso lo cubrimos con nuestros datos) ni lo que repita una de las historias YA HECHAS.
 Devuelve los 12 mejores (aunque tengan menos de 7), ordenados de mayor a menor, como JSON:
 {"elegidos": [{"i": n, "puntos": n, "tipo": "fauna"|"planeta", "historia": "la historia en 8 palabras en español",
@@ -878,6 +1194,11 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         if not c.get("forzada") and (redactadas >= MAX_REDACCIONES_PASADA or dia.get("redacciones", 0) >= MAX_REDACCIONES_DIA
                 or len(dia["borradores"]) >= MAX_DIA or dia.get("gasto_usd", 0) >= TOPE_USD_DIA):
             break
+        bajas = sum(1 for b in dia["borradores"] if float(b.get("puntos") or 0) < NOTA_ALTA)
+        if (not c.get("forzada") and c["puntos"] < NOTA_ALTA and ahora.astimezone(N.MADRID).hour < HORA_LIBRE
+                and bajas >= MAX_BAJAS_ANTES):
+            res["reserva"] = f"{len(dia.get('pendientes') or [])} de nota 7 esperan a las {HORA_LIBRE}:00 (huecos guardados para las de {NOTA_ALTA} o más)"
+            break   # van ordenadas de mayor a menor: las que quedan también son de menos de 8 y siguen en la bolsa
         try:
             espana_ya, g = ya_en_espana(c, leer, llamar)
             gastar(g)
@@ -935,14 +1256,33 @@ if __name__ == "__main__":
     ap.add_argument("--forzar", default="", help="palabras del titular de una noticia concreta para redactarla ya")
     a = ap.parse_args()
     if a.probar_fuentes:
-        for nombre, url, lang in FEEDS + CANDIDATAS:
+        from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+        def probar(f):
+            nombre, url, lang = f
             try:
-                its = leer_feed(nombre, url, lang)
+                its = leer_feed(nombre, url, lang, lambda u: bajar_feed(u, timeout=15))
                 ahora = datetime.now(timezone.utc)
                 recientes = [x for x in its if x["d"] and ahora - x["d"] < timedelta(hours=48)]
-                print(f"FUENTE\t{len(its)}\t{len(recientes)}\t{nombre}\t{url}")
+                utiles = [x for x in recientes if pasa_filtro(x, url)]
+                fechas = [x["d"] for x in its if x["d"]]
+                ultima = max(fechas).strftime("%d-%m %H:%M") if fechas else "sin fecha"
+                if os.getenv("PRIMICIAS_DEPURAR") and (not fechas or "gdacs" in url):
+                    crudo = bajar_feed(url, timeout=15)
+                    m = re.search(r"(?is)<(?:item|entry)\b.*?</(?:item|entry)>", crudo)
+                    print("DEPURAR", url, re.sub(r"\s+", " ", m.group(0))[:900] if m else crudo[:300])
+                    print("DEPURAR titulares", [x["t"][:90] for x in its[:6]])
+                return f"FUENTE\t{len(its)}\t{len(recientes)}\t{len(utiles)}\t{ultima}\t{nombre}\t{url}"
             except Exception as ex:  # noqa: BLE001
-                print(f"FUENTE\terror\t-\t{nombre}\t{url}\t{str(ex)[:60]}")
+                return f"FUENTE\terror\t-\t-\t{nombre}\t{url}\t{str(ex)[:60]}"
+        vistas, lista = set(), []
+        for f in FEEDS + NUEVAS + CANDIDATAS:
+            if f[1] not in vistas:
+                vistas.add(f[1])
+                lista.append(f)
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            for linea in ex.map(probar, lista):
+                print(linea)
         sys.exit(0)
     r = pasada(simular=a.simular, forzar=a.forzar.strip() or None)
     print(f"Nuevos titulares: {r.get('nuevos', 0)} · gasto de la pasada: {r['gasto_usd']:.3f} $")
@@ -959,5 +1299,7 @@ if __name__ == "__main__":
         print(f"descartada: {x['titular']}  ({x['motivo']})")
     for x in r.get("avisadas") or []:
         print(f"publicada, enlace enviado a Telegram: entrada {x}")
+    if r.get("reserva"):
+        print(r["reserva"])
     if r.get("motivo"):
         print(r["motivo"])
