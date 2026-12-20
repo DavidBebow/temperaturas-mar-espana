@@ -235,6 +235,21 @@ NUEVAS = [
     # Europa
     ("ANSA", "https://www.ansa.it/canale_ambiente/notizie/ambiente_rss.xml", "it"),
     ("Tagesschau", "https://www.tagesschau.de/wissen/klima/index~rss2.xml", "de"),
+    # segunda tanda de direcciones (las primeras daban 404)
+    ("The Barents Observer", "https://www.thebarentsobserver.com/rss.xml", "en"),
+    ("The Barents Observer", "https://www.thebarentsobserver.com/feed", "en"),
+    ("High North News", "https://www.highnorthnews.com/en/rss", "en"),
+    ("High North News", "https://www.highnorthnews.com/rss.xml", "en"),
+    ("El Espectador", "https://www.elespectador.com/arc/outboundfeeds/rss/section/ambiente/?outputType=xml", "es"),
+    ("El Tiempo (Colombia)", "https://www.eltiempo.com/rss/vida_medio-ambiente.xml", "es"),
+    ("Agência Brasil", "https://agenciabrasil.ebc.com.br/rss/meio-ambiente/feed.xml", "pt"),
+    ("Mail & Guardian", "https://mg.co.za/section/environment/feed/", "en"),
+    ("Daily Maverick", "https://www.dailymaverick.co.za/dmrss/", "en"),
+    ("BBC Wildlife", "https://www.discoverwildlife.com/feed/", "en"),
+    ("BBC Wildlife", "https://www.discoverwildlife.com/rss", "en"),
+    ("Context (Fundación Thomson Reuters)", "https://www.context.news/feed", "en"),
+    ("The Times of India", "https://timesofindia.indiatimes.com/rssfeeds/2647163.cms", "en"),
+    ("Euronews Green", "https://www.euronews.com/rss?format=mrss&level=vertical&name=green", "en"),
 ]
 
 # Fuentes generalistas (no son de medio ambiente): de ellas solo pasa al triaje lo que hable de tiempo, clima,
@@ -262,6 +277,9 @@ GENERALISTAS = {
     "https://www.rnz.co.nz/rss/pacific.xml", "https://www.arctictoday.com/feed/", "https://www.thebarentsobserver.com/rss",
     "https://www.highnorthnews.com/en/rss.xml", "https://www.rcinet.ca/eye-on-the-arctic/feed/", "https://nunatsiaq.com/feed/",
     "https://polarjournal.net/feed/", "https://reliefweb.int/disasters/rss.xml", "https://watchers.news/feed/",
+    "https://www.thebarentsobserver.com/rss.xml", "https://www.thebarentsobserver.com/feed",
+    "https://www.highnorthnews.com/en/rss", "https://www.highnorthnews.com/rss.xml", "https://www.dailymaverick.co.za/dmrss/",
+    "https://www.context.news/feed",
 }
 # GDACS avisa de todo (también de terremotos y de alertas verdes): solo interesan las naranjas y rojas de tiempo y fuego.
 FILTRO = {"https://www.gdacs.org/xml/rss.xml": r"\b(orange|red)\b.*\b(flood|cyclone|drought|fire|storm)"}
@@ -345,9 +363,26 @@ def _fecha(e) -> datetime | None:
     return None
 
 
+def bajar_feed(url: str, timeout: int = 25) -> str:
+    """El feed como siempre (NF.bajar); si el servidor lo rechaza o no devuelve un feed, un segundo intento pidiéndolo
+    como RSS (20-12: GDACS y otros responden 406 o una página vacía a quien pide HTML)."""
+    crudo = ""
+    try:
+        crudo = NF.bajar(url, max_bytes=3_000_000, timeout=timeout)
+    except Exception:  # noqa: BLE001
+        crudo = ""
+    if re.search(r"(?i)<(item|entry)\b", crudo or ""):
+        return crudo
+    req = urllib.request.Request(url, headers={
+        "User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*;q=0.5",
+        "Accept-Language": "en,es;q=0.8"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read(3_000_000).decode("utf-8", "ignore")
+
+
 def leer_feed(nombre: str, url: str, lang: str, leer=None) -> list[dict]:
     """Un feed RSS/Atom a la lista de titulares. Con feedparser si está; si no, con un lector mínimo."""
-    leer = leer or (lambda u: NF.bajar(u, max_bytes=3_000_000, timeout=25))
+    leer = leer or bajar_feed
     crudo = leer(url)
     if not crudo:
         return []
@@ -1078,11 +1113,13 @@ if __name__ == "__main__":
         def probar(f):
             nombre, url, lang = f
             try:
-                its = leer_feed(nombre, url, lang, lambda u: NF.bajar(u, max_bytes=3_000_000, timeout=15))
+                its = leer_feed(nombre, url, lang, lambda u: bajar_feed(u, timeout=15))
                 ahora = datetime.now(timezone.utc)
                 recientes = [x for x in its if x["d"] and ahora - x["d"] < timedelta(hours=48)]
                 utiles = [x for x in recientes if pasa_filtro(x, url)]
-                return f"FUENTE\t{len(its)}\t{len(recientes)}\t{len(utiles)}\t{nombre}\t{url}"
+                fechas = [x["d"] for x in its if x["d"]]
+                ultima = max(fechas).strftime("%d-%m %H:%M") if fechas else "sin fecha"
+                return f"FUENTE\t{len(its)}\t{len(recientes)}\t{len(utiles)}\t{ultima}\t{nombre}\t{url}"
             except Exception as ex:  # noqa: BLE001
                 return f"FUENTE\terror\t-\t-\t{nombre}\t{url}\t{str(ex)[:60]}"
         vistas, lista = set(), []
