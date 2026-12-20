@@ -284,6 +284,74 @@ GENERALISTAS = {
 # GDACS avisa de todo (también de terremotos y de alertas verdes): solo interesan las naranjas y rojas de tiempo y fuego.
 FILTRO = {"https://www.gdacs.org/xml/rss.xml": r"\b(orange|red)\b.*\b(flood|cyclone|drought|fire|storm)"}
 
+# 20-12: las que respondieron con noticias y fecha legible en las dos pruebas hechas desde GitHub. Se SUMAN a las 34 de
+# antes (no se quita ninguna). El estado de cada una queda cada pasada en primicias.json › fuentes.
+ACTIVAS_MUNDO = {
+    "https://www.gdacs.org/xml/rss.xml",
+    "https://www.worldweatherattribution.org/feed/",
+    "https://yaleclimateconnections.org/feed/",
+    "https://watchers.news/feed/",
+    "https://eos.org/feed",
+    "https://www.birdlife.org/feed/",
+    "https://nsidc.org/arcticseaicenews/feed/",
+    "https://www.survivalinternational.org/news.rss",
+    "https://www.theguardian.com/global-development/rss",
+    "https://www.theguardian.com/science/rss",
+    "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/africa/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/asia/rss.xml",
+    "https://feeds.bbci.co.uk/news/world/latin_america/rss.xml",
+    "https://www.france24.com/en/environment/rss",
+    "https://www.france24.com/es/medio-ambiente/rss",
+    "https://www.thenewhumanitarian.org/rss/all.xml",
+    "https://www.ipsnews.net/news/environment/feed/",
+    "https://www.hcn.org/feed/",
+    "https://www.nationalobserver.com/front/rss",
+    "https://www.scientificamerican.com/platform/syndication/rss/",
+    "https://www.livescience.com/feeds/all",
+    "https://www.sciencenews.org/feed",
+    "https://feeds.arstechnica.com/arstechnica/science",
+    "https://www.popsci.com/feed/",
+    "https://therevelator.org/feed/",
+    "https://www.biographic.com/feed/",
+    "https://earth.org/feed/",
+    "https://india.mongabay.com/feed/",
+    "https://www.mongabay.co.id/feed/",
+    "https://www.thehindu.com/sci-tech/energy-and-environment/feeder/default.rss",
+    "https://dialogue.earth/en/feed/",
+    "https://www.eco-business.com/feeds/news/",
+    "https://www.japantimes.co.jp/environment/feed/",
+    "https://www.japantimes.co.jp/feed/",
+    "https://www.scmp.com/rss/3/feed",
+    "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6511",
+    "https://www.straitstimes.com/news/asia/rss.xml",
+    "https://www.rappler.com/environment/feed/",
+    "https://timesofindia.indiatimes.com/rssfeeds/2647163.cms",
+    "https://theconversation.com/africa/environment/articles.atom",
+    "https://allafrica.com/tools/headlines/rdf/environment/headlines.rdf",
+    "https://allafrica.com/tools/headlines/rdf/climate/headlines.rdf",
+    "https://www.africanews.com/feed/rss",
+    "https://www.dailymaverick.co.za/dmrss/",
+    "https://fr.mongabay.com/feed/",
+    "https://brasil.mongabay.com/feed/",
+    "https://dialogue.earth/es/feed/",
+    "https://g1.globo.com/rss/g1/meio-ambiente/",
+    "https://feeds.folha.uol.com.br/ambiente/rss091.xml",
+    "https://oeco.org.br/feed/",
+    "https://www.eltiempo.com/rss/vida_medio-ambiente.xml",
+    "https://agenciabrasil.ebc.com.br/rss/meio-ambiente/feed.xml",
+    "https://www.rnz.co.nz/rss/environment.xml",
+    "https://www.rnz.co.nz/rss/pacific.xml",
+    "https://www.smh.com.au/rss/environment.xml",
+    "https://www.rcinet.ca/eye-on-the-arctic/feed/",
+    "https://nunatsiaq.com/feed/",
+    "https://polarjournal.net/feed/",
+    "https://www.tagesschau.de/wissen/klima/index~rss2.xml",
+    "https://news.un.org/feed/subscribe/es/news/topic/climate-change/feed/rss.xml",
+}
+FEEDS_BASE = list(FEEDS)
+FEEDS = FEEDS_BASE + [f for f in NUEVAS + CANDIDATAS if f[1] in ACTIVAS_MUNDO and f[1] not in {x[1] for x in FEEDS_BASE}]
+
 
 def pasa_filtro(it: dict, url_feed: str) -> bool:
     """¿Este titular de esta fuente merece llegar al triaje?"""
@@ -345,6 +413,41 @@ def _txt(t) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+MESES = {"ene": "Jan", "enero": "Jan", "janv": "Jan", "janvier": "Jan", "jan": "Jan", "janeiro": "Jan", "januari": "Jan",
+         "feb": "Feb", "febrero": "Feb", "fev": "Feb", "fevr": "Feb", "fevrier": "Feb", "fevereiro": "Feb", "februari": "Feb",
+         "mar": "Mar", "marzo": "Mar", "mars": "Mar", "marco": "Mar", "maret": "Mar",
+         "abr": "Apr", "abril": "Apr", "avr": "Apr", "avril": "Apr", "apr": "Apr", "april": "Apr",
+         "may": "May", "mayo": "May", "mai": "May", "maio": "May", "mei": "May",
+         "jun": "Jun", "junio": "Jun", "juin": "Jun", "junho": "Jun", "juni": "Jun",
+         "jul": "Jul", "julio": "Jul", "juil": "Jul", "juillet": "Jul", "julho": "Jul", "juli": "Jul",
+         "ago": "Aug", "agosto": "Aug", "aout": "Aug", "agu": "Aug", "agustus": "Aug", "aug": "Aug",
+         "sep": "Sep", "sept": "Sep", "septiembre": "Sep", "setiembre": "Sep", "set": "Sep", "setembro": "Sep",
+         "septembre": "Sep", "september": "Sep",
+         "oct": "Oct", "octubre": "Oct", "out": "Oct", "outubro": "Oct", "octobre": "Oct", "okt": "Oct", "oktober": "Oct",
+         "nov": "Nov", "noviembre": "Nov", "novembro": "Nov", "novembre": "Nov", "november": "Nov", "nop": "Nov",
+         "dic": "Dec", "diciembre": "Dec", "dez": "Dec", "dezembro": "Dec", "dec": "Dec", "decembre": "Dec", "des": "Dec",
+         "desember": "Dec", "january": "Jan", "february": "Feb", "march": "Mar", "june": "Jun", "july": "Jul",
+         "august": "Aug", "october": "Oct", "december": "Dec"}
+
+
+def _fecha_suelta(v: str) -> datetime | None:
+    """Fechas que no siguen la norma (20-12: Mongabay Latam escribe «18 Dic 2026 22:20:50 +0000» y por eso ninguna de
+    sus noticias entraba). Traduce el mes, quita el día de la semana y prueba los formatos habituales."""
+    t = N._norm(v).replace(",", " ")
+    t = re.sub(r"\b[a-z]+\b", lambda m: MESES.get(m.group(0), m.group(0)), t)
+    t = re.sub(r"\b(?!Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|gmt|utc|[tz]\b)[A-Za-z]{2,}\b\.?", " ", t)   # días de la semana y otras palabras
+    t = re.sub(r"\s+-\s+", " ", t)
+    t = re.sub(r"\s+", " ", t).strip().replace("gmt", "+0000").replace("utc", "+0000")
+    for f in ("%d %b %Y %H:%M:%S %z", "%d %b %Y %H:%M %z", "%d %b %Y %H:%M:%S", "%d %b %Y %H:%M", "%d %b %Y",
+              "%b %d %Y %H:%M:%S %z", "%b %d %Y %H:%M", "%b %d %Y", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d",
+              "%m/%d/%Y %H:%M", "%m/%d/%Y", "%d/%m/%Y %H:%M", "%Y/%m/%d %H:%M:%S"):
+        try:
+            return datetime.strptime(t, f)
+        except ValueError:
+            continue
+    return None
+
+
 def _fecha(e) -> datetime | None:
     for k in ("published", "updated", "pubDate", "dc_date"):
         v = e.get(k) if isinstance(e, dict) else None
@@ -356,7 +459,9 @@ def _fecha(e) -> datetime | None:
             try:
                 d = datetime.fromisoformat(str(v).replace("Z", "+00:00"))
             except ValueError:
-                continue
+                d = _fecha_suelta(str(v))
+                if not d:
+                    continue
         if d.tzinfo is None:
             d = d.replace(tzinfo=timezone.utc)
         return d.astimezone(timezone.utc)
@@ -391,7 +496,9 @@ def leer_feed(nombre: str, url: str, lang: str, leer=None) -> list[dict]:
         import feedparser  # noqa: PLC0415
         for e in feedparser.parse(crudo).entries:
             entradas.append({"title": e.get("title"), "link": e.get("link"), "summary": e.get("summary") or e.get("description"),
-                             "published": e.get("published") or e.get("updated")})
+                             "published": e.get("published") or e.get("updated") or e.get("created") or e.get("dc_date")
+                             or e.get("prism_publicationdate") or e.get("prism_coverdate") or e.get("date")
+                             or next((v for k, v in e.items() if "date" in k and isinstance(v, str) and v), None)})
     except ImportError:
         for bloque in re.findall(r"(?is)<(?:item|entry)\b.*?</(?:item|entry)>", crudo):
             def g(et):
@@ -429,14 +536,22 @@ def de_clima_directo(raiz: Path) -> list[dict]:
 
 
 def recoger(raiz: Path, ahora: datetime, vistos: set[str], leer=None, feeds=FEEDS) -> tuple[list[dict], dict]:
-    estado_feeds, todos = {}, []
-    for nombre, url, lang in feeds:
+    from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
+
+    def una(f):   # 20-12: con casi cien fuentes se leen de diez en diez, para que la pasada dure lo mismo que antes
         try:
-            its = leer_feed(nombre, url, lang, leer)
-            estado_feeds[url] = len(its)
-            todos += [it for it in its if pasa_filtro(it, url)]
+            return leer_feed(f[0], f[1], f[2], leer)
         except Exception as ex:  # noqa: BLE001
-            estado_feeds[url] = f"error: {str(ex)[:80]}"
+            return f"error: {str(ex)[:80]}"
+    estado_feeds, todos = {}, []
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        resultados = list(pool.map(una, feeds))
+    for (nombre, url, lang), its in zip(feeds, resultados):
+        if isinstance(its, str):
+            estado_feeds[url] = its
+            continue
+        estado_feeds[url] = len(its)
+        todos += [it for it in its if pasa_filtro(it, url)]
     todos += de_clima_directo(raiz)
     vistos_u, out = set(), []
     for it in todos:

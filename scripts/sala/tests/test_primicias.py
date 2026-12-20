@@ -116,3 +116,27 @@ def test_bolsa_guarda_candidatas_para_la_siguiente_pasada(tmp_path, monkeypatch)
     r2 = P.pasada(raiz=tmp_path, ahora=AHORA + timedelta(minutes=30), simular=False, leer=leer, llamar=llamar,
                   feeds=feeds, publicar=lambda o, it: {"id": 7, "editar": "x", "telegram": "enviado"})
     assert r2["nuevos"] == 0 and r2["creados"], r2
+
+
+def test_fuentes_del_mundo_se_suman_sin_quitar_ninguna():
+    """20-12: se amplían las fuentes; las 34 de antes siguen, en el mismo orden y al principio."""
+    assert P.FEEDS[:len(P.FEEDS_BASE)] == P.FEEDS_BASE and len(P.FEEDS_BASE) == 34
+    assert len(P.FEEDS) > 80 and len({f[1] for f in P.FEEDS}) == len(P.FEEDS)
+    assert all(len(f) == 3 for f in P.FEEDS)
+
+
+def test_fechas_que_no_siguen_la_norma():
+    f = lambda v: P._fecha({"published": v})  # noqa: E731
+    assert f("18 Dic 2026 22:20:50 +0000") == datetime(2026, 12, 18, 22, 20, 50, tzinfo=timezone.utc)   # Mongabay Latam
+    assert f("Sat, 19 Dec 2026 10:00:00 GMT") == datetime(2026, 12, 19, 10, tzinfo=timezone.utc)
+    assert f("Kamis, 17 Desember 2026 08:00:00 +0700") == datetime(2026, 12, 17, 1, tzinfo=timezone.utc)
+    assert f("no es una fecha") is None
+
+
+def test_filtro_de_fuentes_generalistas_y_gdacs():
+    gd, bbc = "https://www.gdacs.org/xml/rss.xml", "https://feeds.bbci.co.uk/news/world/asia/rss.xml"
+    assert P.pasa_filtro({"t": "Red tropical cyclone alert in the Philippines"}, gd)
+    assert not P.pasa_filtro({"t": "Green earthquake alert (Magnitude 5.1M) in Chile"}, gd)
+    assert P.pasa_filtro({"t": "Thousands flee as floods hit Jakarta"}, bbc)
+    assert not P.pasa_filtro({"t": "President wins second term"}, bbc)
+    assert P.pasa_filtro({"t": "Cualquier titular"}, "https://www.theguardian.com/environment/rss")   # las de antes, sin filtro
