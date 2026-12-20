@@ -25,6 +25,7 @@ import noticia_con_datos as N   # noqa: E402
 
 DESDE = "2026-12-09T00:00:00"
 ROTULOS = {t["rotulo"]: k for k, t in IMG.T.items()}
+SIN_PADRE = {23959: 23833, 23958: 23938}   # las dos primeras se subieron a mano, sin unir a su entrada
 
 
 def candidatas() -> list[dict]:
@@ -62,6 +63,7 @@ def main() -> int:
         if det.get("filesize") and det["filesize"] <= IMG.PESO_MAX + 2000:
             saltadas.append(f"{ident}: ya es ligera ({det['filesize'] // 1024} KB)")
             continue
+        m["post"] = m.get("post") or SIN_PADRE.get(m["id"])
         if not m.get("post"):
             saltadas.append(f"{ident}: no está unida a ninguna entrada")
             continue
