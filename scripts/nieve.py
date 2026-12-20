@@ -86,7 +86,7 @@ import nieve_puertos  # noqa: E402  (lector de las incidencias de la DGT)
 import nieve_aludes  # noqa: E402  (lector de los boletines de peligro de aludes de AEMET)
 import nieve_finde  # noqa: E402  (¿Subo este fin de semana?: veredicto por perfil de los macizos activados)
 
-VERSION = "2.0.1"
+VERSION = "2.0.2"
 RAIZ = Path(os.environ.get("CG_RAIZ") or Path(__file__).resolve().parent.parent)
 ARCHIVO = RAIZ / "archivo" / "nieve"
 ERA = ARCHIVO / "era5land"
@@ -142,6 +142,8 @@ MIN_NORMAL = 24
 MIN_TRAMO = 16
 COBERTURA = 0.95
 UMBRAL_DIA = 1.0                  # cm de nieve nueva para contar un día de nieve
+UMBRAL_DEBIL = 0.3                # cm para decir «ha nevado» en la cabecera (v2.0.2): con 0,9 cm estimados las cumbres
+                                  # blanquean y la ficha decía «sin nevadas». Los «días de nieve» de la temporada siguen en 1 cm
 SAT_DESDE = 2005                  # primer invierno completo del IMS de 4 km
 
 MODELOS = [  # id de Open-Meteo, nombre corto, quién lo hace, alcance en días
@@ -2410,8 +2412,10 @@ def estado_punto(x: dict) -> dict:
     días, próximos 7 días). Los próximos 7 días empiezan mañana: hoy ya cuenta en los últimos 7."""
     o, pv, nom = x["temporada"], x["prevision"], x["nombre"]
     d7, c7 = o.get("dias7") or [], o.get("cota7") or []
-    nev = [(date.fromisoformat(f), v, c7[k] if k < len(c7) else None) for k, (f, v) in enumerate(d7) if v >= UMBRAL_DIA]
+    nev = [(date.fromisoformat(f), v, c7[k] if k < len(c7) else None) for k, (f, v) in enumerate(d7) if v >= UMBRAL_DEBIL]
     tot = round(sum(z[1] for z in nev), 1)
+    debil = bool(nev) and max(z[1] for z in nev) < UMBRAL_DIA      # ningún día llega a 1 cm: nevada débil
+    flojo = " débilmente" if debil else ""
     esp = o.get("esp") or 0
     dias, cons, cotas = pv.get("dias") or [], pv.get("consenso") or [], pv.get("cota") or []
     fut = [(date.fromisoformat(dias[j]), cons[j] or 0, cotas[j] if j < len(cotas) else None)
@@ -2424,9 +2428,9 @@ def estado_punto(x: dict) -> dict:
     # titular
     if reciente:
         if len(nev) == 1:
-            tit = f"Ha nevado {_cuando(nev[0][0])} en {nom}: {cm(tot)}"
+            tit = f"Ha nevado{flojo} {_cuando(nev[0][0])} en {nom}: {'unos ' if debil else ''}{cm(tot)}"
         else:
-            tit = f"Ha nevado en {nom}: {cm(tot)} entre {_cuando(nev[0][0])} y {_cuando(nev[-1][0])}"
+            tit = f"Ha nevado{flojo} en {nom}: {'unos ' if debil else ''}{cm(tot)} entre {_cuando(nev[0][0])} y {_cuando(nev[-1][0])}"
         if cota_ult is not None and cota_ult <= x["alt"]:
             tit += f", por encima de unos {entero(cota_ult)} m"
         clase = "nevado"
@@ -2434,7 +2438,7 @@ def estado_punto(x: dict) -> dict:
         tit = f"Hay nieve en {nom}: {cm(esp)} de espesor estimado"
         clase = "suelo"
     elif nev:
-        tit = f"Nevó en {nom} {_cuando(nev[-1][0])}: {cm(tot)} esta semana, ya sin nieve en el suelo según el modelo"
+        tit = f"Nevó{flojo} en {nom} {_cuando(nev[-1][0])}: {cm(tot)} esta semana, ya sin nieve en el suelo según el modelo"
         clase = "nevo"
     elif fnev:
         tit = f"Viene nieve a {nom}: {cm(ftot)} en los próximos 7 días"
@@ -2463,7 +2467,7 @@ def estado_punto(x: dict) -> dict:
         ahora = ("Sin nieve", f"Lo normal hoy: {cm(en)} de espesor." if en is not None and en >= 1
                  else "Como es normal en esta fecha.")
     if nev:
-        t = "Nevó " + lista([_cuando(z[0]) for z in nev[-4:]]) + "."
+        t = f"Nevó{flojo} " + lista([_cuando(z[0]) for z in nev[-4:]]) + "."
         if o.get("primera") and d7 and o["primera"] >= d7[0][0]:
             t += " Es la primera nevada de la temporada."
         pasado = (f"{cm(tot)} en {len(nev)} {'día' if len(nev) == 1 else 'días'}", t)
@@ -2513,7 +2517,7 @@ def cota_perfil(x: dict) -> tuple:
     o, pv = x["temporada"], x["prevision"]
     d7, c7 = o.get("dias7") or [], o.get("cota7") or []
     for k in range(len(d7) - 1, -1, -1):
-        if d7[k][1] >= UMBRAL_DIA and k < len(c7) and c7[k] is not None:
+        if d7[k][1] >= UMBRAL_DEBIL and k < len(c7) and c7[k] is not None:
             return c7[k], f"Cota de nieve {_cuando(date.fromisoformat(d7[k][0]))}", True
     dias, cotas = pv.get("dias") or [], pv.get("cota") or []
     for j in range(0, min(8, len(dias), len(cotas))):
