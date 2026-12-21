@@ -1,17 +1,17 @@
 {
- "generado": "2026-12-21T06:32:06+00:00",
- "duracion_s": 2.38,
+ "generado": "2026-12-21T16:21:58+00:00",
+ "duracion_s": 2.21,
  "comprobaciones": [
   {
    "id": "clave",
    "descripcion": "Misma clave (indicador+territorio+periodo+corte), mismo valor en todos los JSON",
-   "evaluadas": 60,
+   "evaluadas": 66,
    "fallos": 0
   },
   {
    "id": "agrupadas",
    "descripcion": "Las historias agrupadas: lugares del titular = miembros, y misma clave que cada miembro",
-   "evaluadas": 6,
+   "evaluadas": 7,
    "fallos": 0
   },
   {
@@ -23,17 +23,37 @@
   {
    "id": "hoy",
    "descripcion": "Ningún bloque «hoy» con fecha_dato anterior a ayer",
-   "evaluadas": 72,
+   "evaluadas": 73,
    "fallos": 0
   },
   {
    "id": "niveles",
    "descripcion": "Las listas por nivel solo contienen elementos de su nivel",
    "evaluadas": 1,
-   "fallos": 0
+   "fallos": 1
   }
  ],
- "n_fallos": 0,
- "fallos": [],
+ "n_fallos": 1,
+ "fallos": [
+  {
+   "comprobacion": "niveles",
+   "clave": "Avisos amarillos de AEMET",
+   "valores": [
+    {
+     "ruta": "https://calentamientoglobal.es/el-tiempo/",
+     "valor": "Bizkaia: #f2c94c"
+    },
+    {
+     "ruta": "https://calentamientoglobal.es/el-tiempo/",
+     "valor": "Gipuzkoa: #f2c94c"
+    },
+    {
+     "ruta": "https://calentamientoglobal.es/el-tiempo/",
+     "valor": "Cantabria: #f2c94c"
+    }
+   ],
+   "detalle": "«Avisos amarillos de AEMET» contiene elementos de otro nivel"
+  }
+ ],
  "bloqueados": []
 }
