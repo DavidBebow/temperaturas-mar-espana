@@ -58,6 +58,16 @@ HORAS = 14                  # solo lo publicado en las últimas 14 horas
 NOTA_ALTA = 8
 MAX_BAJAS_ANTES = 2
 HORA_LIBRE = 18
+# 21-12 (David): «tenemos que poner nuestros esfuerzos en optimizar el presupuesto». El 20 y el 21 se pagaron 9 redacciones
+# al día y 5 se descartaron después (historias antiguas que Mongabay Indonesia vuelve a publicar, entrevistas, reportajes,
+# un accidente de mina): el tope del día se alcanzó a las 05:32 y no entró nada más. Tres cambios:
+#  1) CRIBA: antes de pagar la redacción, Haiku lee el artículo (céntimos) y descarta lo que no es noticia de hoy.
+#  2) REPARTO: el dinero del día se libera por tramos horarios; solo las de 9 o más pueden adelantarlo.
+#  3) No se empieza una redacción que no cabe en lo que queda (antes el día acababa en 3,4-3,7 $ con tope de 3,2).
+COSTE_REDACCION = 0.45      # lo que viene costando una redacción con Opus
+TRAMOS = ((8, 0.35), (14, 0.65), (19, 0.85), (24, 1.0))   # hasta las 8:00, el 35 % del tope; hasta las 14:00, el 65 %…
+NOTA_URGENTE = 9            # estas pueden gastar por delante del tramo (nunca por encima del tope del día)
+MARGEN_FORZADA = 1.0        # una noticia que David pide a mano puede pasar el tope del día hasta en 1 $
 MIN_PUNTOS = 7   # 17-12 (noche): con 8 casi nada pasaba; los 7 son buenas noticias (estudios, fauna, fondos de daños)
 ESTADO = Path("docs/prensa/noticias/primicias.json")
 # 17-12 (David): las de fauna salen también en «Eventos climáticos» (/fenomenos-meteorologicos-extremos/), que es la que
@@ -766,6 +776,46 @@ def ya_en_espana(c: dict, leer=None, llamar=claude) -> tuple[list[dict], float]:
 
 
 # --------------------------------------------------------------------------------------------- 3 · redacción (Opus)
+CRIBA = """Eres el filtro previo de calentamientoglobal.es, un medio español de clima y medio ambiente. Te paso un artículo que el
+jefe de mesa ha elegido SOLO por su titular. Redactarlo cuesta dinero, así que antes dime si de verdad es una noticia de
+ahora. Hoy es {hoy}. Responde «noticia»: false SOLO si ocurre claramente una de estas cosas:
+- ANTIGUA: el hecho ocurrió, o el estudio se publicó, hace más de 15 días (el medio lo recupera o lo vuelve a publicar ahora).
+- NO ES NOTICIA: entrevista, perfil, opinión, reportaje explicativo o de divulgación, lista, texto de servicio o
+  recopilación, sin un hecho nuevo y concreto.
+- FUERA DE TEMA: no tiene relación con el clima, el tiempo, la naturaleza, la fauna o el medio ambiente (un accidente
+  laboral, política, un proceso de laboratorio sin consecuencia ambiental).
+- SIN TEXTO: es un vídeo, una galería o una página sin texto suficiente para contar la noticia.
+En caso de duda, «noticia»: true: es preferible dejar pasar una dudosa que perder una buena.
+Responde SOLO con este JSON: {{"noticia": true|false, "causa": "antigua|no_es_noticia|fuera_de_tema|sin_texto|", "fecha_del_hecho": "…", "motivo": "una frase"}}"""
+
+
+def criba(c: dict, art: dict | None, ahora: datetime, llamar=claude) -> tuple[bool, str, float]:
+    """¿Merece la pena pagar la redacción? Haiku lee el artículo. Si no se pronuncia con claridad, pasa."""
+    if not art:
+        return True, "", 0.0
+    usuario = f"TITULAR: {c['it']['t']}\nMEDIO: {c['it'].get('m')}\nFECHA DEL FEED: {c['it']['d']:%Y-%m-%d}\n\nTEXTO:\n{art['texto'][:7000]}"
+    try:
+        d, g = llamar(MODELO_TRIAJE, CRIBA.format(hoy=f"{ahora.astimezone(N.MADRID):%Y-%m-%d}"),
+                      [{"role": "user", "content": usuario}], max_tokens=6000)
+    except Exception as ex:  # noqa: BLE001
+        print(f"criba: {ex}", file=sys.stderr)
+        return True, "", 0.0
+    o = N.json_de(texto_final(d)) or {}
+    if o.get("noticia") is False and o.get("causa") in ("antigua", "no_es_noticia", "fuera_de_tema", "sin_texto"):
+        return False, f"{o['causa'].replace('_', ' ')}: {str(o.get('motivo') or '')[:160]}", g
+    return True, "", g
+
+
+def tope_a_esta_hora(ahora: datetime, puntos: float = 0, forzada: bool = False) -> float:
+    """Cuánto se puede llevar gastado a esta hora del día (hora de Madrid)."""
+    if forzada:
+        return TOPE_USD_DIA + MARGEN_FORZADA
+    if puntos >= NOTA_URGENTE:
+        return TOPE_USD_DIA
+    h = ahora.astimezone(N.MADRID).hour
+    return TOPE_USD_DIA * next(f for hasta, f in TRAMOS if h < hasta)
+
+
 REDACCION = """Eres redactor de calentamientoglobal.es, un medio español de datos del clima. Escribes en español de España, claro,
 con ritmo de agencia y sin tecnicismos. Vas a dar en España, antes que nadie, una noticia del mundo.
 
@@ -1129,7 +1179,13 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     lim = (ahora.astimezone(N.MADRID).date() - timedelta(days=7)).isoformat()
     est["dias"] = {k: v for k, v in est["dias"].items() if k >= lim}
     est["vistos"] = {k: v for k, v in est["vistos"].items() if v >= lim}
-    dia = est["dias"].setdefault(hoy, {"borradores": [], "descartes": [], "gasto_usd": 0.0, "redacciones": 0, "pasadas": 0})
+    if hoy not in est["dias"]:   # 21-12: la bolsa de ayer no se pierde a medianoche; lo que siga vigente pasa al día nuevo
+        ayer = max(est["dias"], default=None)
+        heredadas = list((est["dias"].get(ayer) or {}).get("pendientes") or []) if ayer else []
+        est["dias"][hoy] = {"borradores": [], "descartes": [], "gasto_usd": 0.0, "redacciones": 0, "pasadas": 0, "pendientes": heredadas}
+        if ayer:
+            est["dias"][ayer]["pendientes"] = []
+    dia = est["dias"][hoy]
     dia["pasadas"] = dia.get("pasadas", 0) + 1
     res = {"fecha": hoy, "creados": [], "descartes": [], "motivo": None, "avisadas": [], "gasto_usd": 0.0}
     hay_wp = bool(os.getenv("WP_USER") and os.getenv("WP_APP_PASSWORD")) and not simular
@@ -1159,13 +1215,22 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         res["motivo"] = f"ya hay {MAX_DIA} primicias hoy"
         guardar()
         return res
-    if dia.get("gasto_usd", 0) >= TOPE_USD_DIA:
+    if dia.get("gasto_usd", 0) + COSTE_REDACCION > tope_a_esta_hora(ahora, NOTA_URGENTE, bool(forzar)):
         res["motivo"] = f"tope de gasto del día alcanzado ({dia['gasto_usd']:.2f} $)"
         guardar()
         return res
 
     items, estado_feeds = recoger(raiz, ahora, set() if forzar else set(est["vistos"]), leer, feeds)
-    if forzar:   # 17-12: David pide una noticia concreta (por palabras de su titular): se salta el triaje y los topes de número
+    de_bolsa = None
+    if forzar:   # 21-12: lo pedido puede estar esperando en la bolsa (se busca también por su resumen en español)
+        pal = [w for w in N._norm(forzar).split() if len(w) > 2]
+        de_bolsa = next((b for b in dia.get("pendientes") or []
+                         if all(w in N._norm(f"{b['it']['t']} {b.get('historia') or ''}") for w in pal)), None)
+    if de_bolsa:
+        de_bolsa["forzada"] = True
+        de_bolsa["puntos"] = max(float(de_bolsa.get("puntos") or 0), 10.0)
+        items = []
+    elif forzar:   # 17-12: David pide una noticia concreta (por palabras de su titular): se salta el triaje y los topes de número
         palabras = [w for w in N._norm(forzar).split() if len(w) > 2]
         items = [it for it in items if all(w in N._norm(it["t"] + " " + (it.get("t_es") or "")) for w in palabras)][:1]
         if not items:
@@ -1215,7 +1280,7 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             d = datetime.fromisoformat(b["it"]["d"])
         except (TypeError, ValueError):
             continue
-        if ahora - d <= timedelta(hours=HORAS + 6):
+        if ahora - d <= timedelta(hours=HORAS + 6) or b.get("forzada"):
             vivas.append(b)
     dia["pendientes"] = bolsa = vivas[-40:]
     elegidos = sorted([{**b, "it": {**b["it"], "d": datetime.fromisoformat(b["it"]["d"])}} for b in bolsa],
@@ -1229,8 +1294,15 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         if c["puntos"] < MIN_PUNTOS:
             break
         if not c.get("forzada") and (redactadas >= MAX_REDACCIONES_PASADA or dia.get("redacciones", 0) >= MAX_REDACCIONES_DIA
-                or len(dia["borradores"]) >= MAX_DIA or dia.get("gasto_usd", 0) >= TOPE_USD_DIA):
+                or len(dia["borradores"]) >= MAX_DIA):
             break
+        if redactadas and c.get("forzada"):
+            break
+        limite = tope_a_esta_hora(ahora, c["puntos"], bool(c.get("forzada")))
+        if dia.get("gasto_usd", 0) + COSTE_REDACCION > limite:
+            res["reparto"] = (f"gastado {dia.get('gasto_usd', 0):.2f} $ de {limite:.2f} $ disponibles a esta hora; "
+                              f"{len(dia.get('pendientes') or [])} esperan al siguiente tramo")
+            break   # las que quedan tienen menos nota y el mismo límite o uno menor
         bajas = sum(1 for b in dia["borradores"] if float(b.get("puntos") or 0) < NOTA_ALTA)
         if (not c.get("forzada") and c["puntos"] < NOTA_ALTA and ahora.astimezone(N.MADRID).hour < HORA_LIBRE
                 and bajas >= MAX_BAJAS_ANTES):
@@ -1249,6 +1321,14 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             dia["descartes"][-1]["historia"] = c.get("historia")
             continue
         art, originales = fuentes_del_articulo(c["it"], leer)
+        if not art and not originales and c["puntos"] < NOTA_URGENTE and not c.get("forzada"):
+            descartar(c, "no se pudo leer el artículo desde nuestro servidor (no se paga la redacción a ciegas)")
+            continue
+        vale, por_que, g = criba(c, art, ahora, llamar)
+        gastar(g)
+        if not vale:
+            descartar(c, "criba previa (sin coste de redacción) — " + por_que)
+            continue
         hechos = hechos_espana(raiz, (art or {}).get("texto", ""), c["tipo"], originales, leer)
         redactadas += 1
         dia["redacciones"] = dia.get("redacciones", 0) + 1
@@ -1338,5 +1418,7 @@ if __name__ == "__main__":
         print(f"publicada, enlace enviado a Telegram: entrada {x}")
     if r.get("reserva"):
         print(r["reserva"])
+    if r.get("reparto"):
+        print(r["reparto"])
     if r.get("motivo"):
         print(r["motivo"])

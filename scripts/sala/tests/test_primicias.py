@@ -199,3 +199,68 @@ def test_subtitulo_del_clima_propio_de_cada_noticia():
                        "en_espana": ["s"], "titulo_clima": "El deshielo que deja sin presas a las orcas"},
                       {"u": "https://a.b/c", "t": "t"}, "fauna", [])
     assert "<h2>El deshielo que deja sin presas a las orcas</h2>" in h and "Qué tiene que ver con el clima" not in h
+
+
+def _con_criba(respuesta):
+    def f(modelo, sistema, msgs, **k):
+        if "haiku" in modelo and sistema.startswith("Eres el filtro previo"):
+            return {"content": [{"type": "text", "text": json.dumps(respuesta)}]}, 0.002
+        return llamar(modelo, sistema, msgs, **k)
+    return f
+
+
+def test_criba_previa_ahorra_la_redaccion(tmp_path, monkeypatch):
+    """21-12: una historia antigua se descarta por céntimos, sin pagar a Opus."""
+    (tmp_path / "docs/prensa").mkdir(parents=True)
+    feeds = [("The Guardian", "https://www.theguardian.com/environment/rss", "en")]
+    monkeypatch.setattr(P, "preparar_grafico", lambda *a, **k: None)
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=False, leer=leer, feeds=feeds, publicar=lambda o, it: {"id": 1},
+                 llamar=_con_criba({"noticia": False, "causa": "antigua", "motivo": "El estudio es de 2023."}))
+    assert not r["creados"] and "criba previa" in r["descartes"][0]["motivo"] and r["gasto_usd"] < 0.05, r
+    assert P.criba({"it": {"t": "x", "m": "y", "d": AHORA}}, {"texto": "t"}, AHORA, _con_criba({"noticia": False, "causa": "otra"}))[0]
+    assert P.criba({"it": {"t": "x", "m": "y", "d": AHORA}}, None, AHORA, llamar) == (True, "", 0.0)
+
+
+def test_reparto_del_gasto_por_tramos(tmp_path, monkeypatch):
+    """21-12: de madrugada solo se puede llevar gastado el 35 % del tope; una de 9 o más sí puede adelantarlo."""
+    assert P.tope_a_esta_hora(AHORA.replace(hour=3)) == P.TOPE_USD_DIA * 0.35           # 04:00 en Madrid
+    assert P.tope_a_esta_hora(AHORA.replace(hour=20)) == P.TOPE_USD_DIA
+    assert P.tope_a_esta_hora(AHORA.replace(hour=3), 9) == P.TOPE_USD_DIA
+    assert P.tope_a_esta_hora(AHORA, forzada=True) == P.TOPE_USD_DIA + P.MARGEN_FORZADA
+    (tmp_path / "docs/prensa/noticias").mkdir(parents=True)
+    feeds = [("The Guardian", "https://www.theguardian.com/environment/rss", "en")]
+    monkeypatch.setattr(P, "preparar_grafico", lambda *a, **k: None)
+    monkeypatch.setattr(P, "hechos_espana", lambda *a, **k: [
+        {"dice": "El Mediterráneo español estuvo 1,6 °C por encima de lo normal el 15 de diciembre.", "fuente": "OISST",
+         "enlace": "https://calentamientoglobal.es/temperatura-del-mar/"}])
+    previo = {"vistos": {}, "dias": {"2026-12-17": {"borradores": [], "descartes": [], "gasto_usd": 1.8, "redacciones": 4, "pasadas": 2}}}
+
+    def de_ocho(modelo, sistema, msgs, **k):
+        d, g = llamar(modelo, sistema, msgs, **k)
+        if "haiku" in modelo and "elegidos" in d["content"][0]["text"]:
+            o = json.loads(d["content"][0]["text"])
+            o["elegidos"][0]["puntos"] = 8
+            d = {"content": [{"type": "text", "text": json.dumps(o)}]}
+        return d, g
+    madrugada = AHORA   # 10:00 en Madrid: tramo del 65 % (2,08 $); con 1,80 $ gastados no cabe otra redacción
+    (tmp_path / P.ESTADO).write_text(json.dumps(previo))
+    r = P.pasada(raiz=tmp_path, ahora=madrugada, simular=False, leer=leer, llamar=de_ocho, feeds=feeds, publicar=lambda o, it: {"id": 1})
+    assert not r["creados"] and r.get("reparto"), r
+    assert json.loads((tmp_path / P.ESTADO).read_text())["dias"]["2026-12-17"]["pendientes"]      # espera al siguiente tramo
+    (tmp_path / P.ESTADO).write_text(json.dumps(previo))
+    r = P.pasada(raiz=tmp_path, ahora=madrugada, simular=False, leer=leer, llamar=llamar, feeds=feeds,
+                 publicar=lambda o, it: {"id": 7, "editar": "x", "telegram": "enviado"})
+    assert r["creados"], r     # la de 9 entra aunque el tramo esté agotado
+
+
+def test_la_bolsa_pasa_al_dia_siguiente(tmp_path):
+    (tmp_path / "docs/prensa/noticias").mkdir(parents=True)
+    pend = {"puntos": 8.0, "tipo": "fauna", "historia": "Nuevo gobi de Maluku", "it": {"t": "Ikan baru", "u": "https://m.co.id/a", "m": "Mongabay",
+            "id": "x", "d": (AHORA - timedelta(hours=3)).isoformat(), "dom": "m.co.id", "lang": "id"}}
+    previo = {"vistos": {}, "dias": {"2026-12-16": {"borradores": [], "descartes": [], "gasto_usd": 3.4, "redacciones": 9, "pasadas": 50,
+                                                    "pendientes": [pend]}}}
+    (tmp_path / P.ESTADO).write_text(json.dumps(previo))
+    P.pasada(raiz=tmp_path, ahora=AHORA.replace(hour=0, minute=5), simular=False, leer=lambda u, *a, **k: "", llamar=llamar, feeds=[],
+             publicar=lambda o, it: {"id": 1})
+    est = json.loads((tmp_path / P.ESTADO).read_text())
+    assert not est["dias"]["2026-12-16"]["pendientes"] and "2026-12-17" in est["dias"]
