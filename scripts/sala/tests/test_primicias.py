@@ -264,3 +264,23 @@ def test_la_bolsa_pasa_al_dia_siguiente(tmp_path):
              publicar=lambda o, it: {"id": 1})
     est = json.loads((tmp_path / P.ESTADO).read_text())
     assert not est["dias"]["2026-12-16"]["pendientes"] and "2026-12-17" in est["dias"]
+
+
+def test_noticia_manual_sin_api(tmp_path, monkeypatch):
+    """21-12: una noticia escrita en el chat entra como JSON: borrador y Telegram sin llamar a la API."""
+    (tmp_path / "docs/prensa/noticias").mkdir(parents=True)
+    monkeypatch.setattr(P, "preparar_grafico", lambda *a, **k: None)
+    monkeypatch.setattr(P, "herramientas", lambda raiz: [])
+    u = "https://a.b/noticia"
+    (tmp_path / P.ESTADO).write_text(json.dumps({"vistos": {}, "dias": {"2026-12-17": {
+        "borradores": [], "descartes": [], "gasto_usd": 3.4, "redacciones": 9, "pasadas": 9,
+        "pendientes": [{"puntos": 7.0, "tipo": "planeta", "it": {"t": "x", "u": u, "d": AHORA.isoformat()}}]}}}))
+    j = {"tipo": "planeta", "puntos": 7, "it": {"t": "Title", "m": "Medio", "u": u}, "fuentes": [{"url": u, "medio": "Medio"}],
+         "o": {"titulo": "Un título", "entradilla": "e", "que_ha_pasado": "q", "cuerpo": ["c"], "por_que_importa": ["p"],
+               "en_espana": ["s"], "titulo_clima": "Un subtítulo propio de la noticia", "preguntas": []}}
+    (tmp_path / "n.json").write_text(json.dumps(j))
+    visto = {}
+    b = P.manual(tmp_path / "n.json", raiz=tmp_path, ahora=AHORA, publicar=lambda o, it: visto.update(o=o) or {"id": 9, "telegram": "enviado"})
+    est = json.loads((tmp_path / P.ESTADO).read_text())["dias"]["2026-12-17"]
+    assert b["id"] == 9 and est["manuales"][0]["post"] == 9 and not est["pendientes"] and not est["borradores"]
+    assert est["gasto_usd"] == 3.4 and "<h2>Un subtítulo propio de la noticia</h2>" in visto["o"]["_html"]

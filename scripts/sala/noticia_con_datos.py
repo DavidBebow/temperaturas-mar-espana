@@ -740,7 +740,7 @@ def avisar_publicadas(est: dict) -> list[int]:
         return []
     hechas = []
     for dia in est.get("dias", {}).values():
-        for b in dia.get("borradores", []):
+        for b in dia.get("borradores", []) + dia.get("manuales", []):   # 21-12: también las escritas en el chat
             pid = b.get("post")
             if not pid or b.get("avisada"):
                 continue

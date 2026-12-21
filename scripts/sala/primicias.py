@@ -1366,12 +1366,59 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     return res
 
 
+def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = False, publicar=None) -> dict:
+    """21-12 (David: «¿no lo puedes hacer tú sin gastar presupuesto?»). Una noticia que Claude ha escrito en el chat,
+    leyendo él las fuentes, entra aquí como JSON y sigue el camino de siempre —maquetación, imagen, metas SEO, borrador
+    en WordPress y Telegram con el botón de publicar— sin una sola llamada a la API. El JSON lleva: «o» (los mismos
+    campos que devuelve la redacción), «it» (t, u, m), «tipo», «puntos» y «fuentes» (url, medio, titulo)."""
+    ahora = ahora or datetime.now(timezone.utc)
+    hoy = ahora.astimezone(N.MADRID).date().isoformat()
+    j = json.loads(Path(ruta).read_text(encoding="utf-8"))
+    o, tipo = dict(j["o"]), j.get("tipo") if j.get("tipo") in ROTULO else "planeta"
+    it = {**j["it"], "d": ahora}
+    c = {"it": it, "tipo": tipo, "puntos": float(j.get("puntos") or 0)}
+    fuentes = [{"url": f["url"], "medio": f.get("medio"), "titulo": f.get("titulo") or f.get("medio") or f["url"],
+                "dominio": NF.dominio(f["url"]), "texto": ""} for f in j.get("fuentes") or []]
+    o["_hechos_usados"] = j.get("hechos_usados") or []
+    o["_enlaces"] = enlaces_herramientas(o, herramientas(raiz))
+    o["_palabras"] = len(NF.texto_de(o).split())
+    o["_modelo"] = "Claude, en el chat (sin coste de API)"
+    o["_tema"], o["_categoria"] = tipo, CATEGORIAS[tipo]
+    o["_grafico"] = preparar_grafico(o, not simular, raiz)
+    o["_html"] = montar_html(o, it, tipo, fuentes)
+    o["_telegram"] = bloques_telegram(o, c, fuentes, [], ahora)
+    o["_telegram"][0] = f"📰 <b>Noticia para revisar</b> · {ROTULO[tipo]} · escrita en el chat, sin gasto de API"
+    o["_telegram"][1] = f"🔎 Sin rastro en medios de España al escribirla · Origen: {html.escape(str(it.get('m') or ''))}"
+    o["_hechos"] = []
+    if simular:
+        return {"simulado": True, "html": o["_html"], "telegram": "\n\n".join(o["_telegram"]), "palabras": o["_palabras"]}
+    b = (publicar or N.crear_borrador)(o, {"u": it["u"], "m": it.get("m"), "t": it["t"]})
+    est = N.leer(raiz / ESTADO, {})
+    dia = est.setdefault("dias", {}).setdefault(hoy, {"borradores": [], "descartes": [], "gasto_usd": 0.0, "redacciones": 0, "pasadas": 0})
+    dia["pendientes"] = [x for x in dia.get("pendientes") or [] if x["it"]["u"] != it["u"]]   # ya no hay que redactarla
+    est.setdefault("vistos", {})[_id(it["u"])] = hoy
+    # «manual»: no ocupa uno de los cinco huecos del día (ver pasada), pero sí avisa del enlace cuando se publique
+    dia.setdefault("manuales", []).append({"tipo": tipo, "titular_medio": it["t"], "medio": it.get("m"), "url": it["u"], "puntos": c["puntos"],
+                                           "titulo": o["titulo"], "post": b.get("id"), "editar": b.get("editar"), "telegram": b.get("telegram"),
+                                           "palabras": o["_palabras"], "fuentes": [f["url"] for f in fuentes], "hora": ahora.strftime("%H:%M UTC"),
+                                           "manual": True})
+    est["actualizado"] = ahora.strftime("%Y-%m-%dT%H:%M:%SZ")
+    (raiz / ESTADO).parent.mkdir(parents=True, exist_ok=True)
+    (raiz / ESTADO).write_text(json.dumps(est, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    return b
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
+    ap.add_argument("--manual", default="", help="JSON de una noticia escrita en el chat: borrador y Telegram sin llamar a la API")
     ap.add_argument("--simular", action="store_true", help="no crea nada en WordPress ni guarda estado; enseña la noticia")
     ap.add_argument("--probar-fuentes", action="store_true", help="solo prueba las fuentes RSS y sus candidatas")
     ap.add_argument("--forzar", default="", help="palabras del titular de una noticia concreta para redactarla ya")
     a = ap.parse_args()
+    if a.manual:
+        rb = manual(Path(a.manual), simular=a.simular)
+        print("MANUAL:", {k: (str(v)[:3000] if k in ("html", "telegram") else v) for k, v in rb.items() if k not in ("publicar", "descartar")})
+        sys.exit(0)
     if a.probar_fuentes:
         from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
 

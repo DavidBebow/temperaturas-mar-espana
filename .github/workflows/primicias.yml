@@ -24,6 +24,10 @@ on:
         description: "Palabras del titular de una noticia concreta para redactarla ya (opcional)"
         type: string
         default: ""
+      manual:
+        description: "Ruta de un JSON con una noticia escrita en el chat (borrador y Telegram sin gastar API)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -55,9 +59,14 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PRIMICIAS_TOPE_USD_DIA: "3.2"
           FORZAR: ${{ inputs.forzar }}
+          MANUAL: ${{ inputs.manual }}
         run: |
           if [ "${{ inputs.probar_fuentes }}" = "true" ]; then python scripts/sala/primicias.py --probar-fuentes; exit 0; fi
           ARGS=""
+          if [ -n "$MANUAL" ]; then
+            if [ "${{ inputs.simular }}" = "true" ]; then python scripts/sala/primicias.py --manual "$MANUAL" --simular; else python scripts/sala/primicias.py --manual "$MANUAL"; fi
+            exit 0
+          fi
           if [ "${{ inputs.simular }}" = "true" ]; then ARGS="--simular"; fi
           python scripts/sala/primicias.py $ARGS --forzar "$FORZAR"
 
