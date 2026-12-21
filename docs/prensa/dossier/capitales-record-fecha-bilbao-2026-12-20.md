@@ -1,6 +1,6 @@
-# Bilbao recogió el 20 de diciembre 42,7 mm, la mayor lluvia para esa fecha desde 1940
+# Bilbao recogió el 20 de diciembre 43,5 mm, la mayor lluvia para esa fecha desde 1940
 
-**Dato:** 42,7 mm en un día · récord anterior para la fecha 30,8 mm (2019)  
+**Dato:** 43,5 mm en un día · récord anterior para la fecha 30,8 mm (2019)  
 **Fecha del dato:** 20 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Bilbao  
 **Citabilidad:** media · **Exclusivo:** sí

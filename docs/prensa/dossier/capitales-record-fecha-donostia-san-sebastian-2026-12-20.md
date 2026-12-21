@@ -1,6 +1,6 @@
-# Donostia/San Sebastián recogió el 20 de diciembre 48,2 mm, la mayor lluvia para esa fecha desde 1940
+# Donostia/San Sebastián recogió el 20 de diciembre 47,3 mm, la mayor lluvia para esa fecha desde 1940
 
-**Dato:** 48,2 mm en un día · récord anterior para la fecha 29,8 mm (2019)  
+**Dato:** 47,3 mm en un día · récord anterior para la fecha 29,8 mm (2019)  
 **Fecha del dato:** 20 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Donostia/San Sebastián  
 **Citabilidad:** media · **Exclusivo:** sí
