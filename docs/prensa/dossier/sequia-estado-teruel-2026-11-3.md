@@ -1,4 +1,4 @@
-# Teruel está en sequía severa a cierre de noviembre: SPI a 6 meses de −1,58, el 100 % de la lluvia normal del año hidrológico
+# Teruel está en sequía severa a cierre de noviembre: SPI a 6 meses de −1,58, el 99 % de la lluvia normal del año hidrológico
 
 **Dato:** Nivel 3 (Sequía severa); SPI-3 −0,16, SPI-6 −1,58, SPI-12 −0,98.  
 **Fecha del dato:** 30 de noviembre de 2026  
@@ -6,8 +6,8 @@
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Lluvia desde el 1 de octubre en Teruel: 74.3 mm.
-- Días sin lluvia de 1 mm en la capital: 0.
+- Lluvia desde el 1 de octubre en Teruel: 74.0 mm.
+- Días sin lluvia de 1 mm en la capital: 1.
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es
