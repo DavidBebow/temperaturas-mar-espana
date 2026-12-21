@@ -1,12 +1,12 @@
-# Santa Cruz de Tenerife lleva en lo que va de diciembre de 2026 con 21 °C de media: un mes que en 1961-1990 ocurría una vez cada 138 años y ahora es 17 veces más probable
+# Las Palmas lleva en lo que va de diciembre de 2026 con 20,1 °C de media: un mes que en 1961-1990 ocurría una vez cada 98 años y ahora es 32 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 138 años en 1961-1990 y ahora una vez cada 8,2 años: es 17 veces más probable (intervalo 4,4-117). Serie: serie mensual de la estación de AEMET de Santa Cruz de Tenerife.  
-**Fecha del dato:** 19 de diciembre de 2026  
-**Ámbito:** provincial · **Territorio:** Santa Cruz de Tenerife  
+**Dato:** Un mes así ocurría una vez cada 98 años en 1961-1990 y ahora una vez cada 3,1 años: es 32 veces más probable (intervalo 11-233). Serie: serie mensual de la estación de AEMET de aeropuerto de Gran Canaria.  
+**Fecha del dato:** 20 de diciembre de 2026  
+**Ámbito:** provincial · **Territorio:** Las Palmas  
 **Citabilidad:** alta · **Exclusivo:** sí
 
 ## Contexto
-- Serie: Santa Cruz de Tenerife · climas 1961-1990 y 1996-2025.
+- Serie: aeropuerto de Gran Canaria · climas 1961-1990 y 1996-2025.
 
 ## Fuente y método
 - **Fuente:** AEMET (serie mensual de la estación) · cálculo propio de calentamientoglobal.es
@@ -14,12 +14,12 @@
 - **Método:** Compara la probabilidad del valor observado en el clima de 1961-1990 y en el de 1996-2025 de la misma serie (ventana de ±15 días, ajuste normal y GEV en la cola, intervalo del 90 % por remuestreo de años); el índice sale del cociente de probabilidad con los umbrales 1,5 · 2 · 3 · 4 · 5.
 
 ## Límites (decirlos antes de que los descubran)
-- La rareza compara dos climas observados (1961-1990 y 1996-2025) de la misma serie; no atribuye este día a una causa. Intervalo del 90 % por remuestreo de años: 4,4-117.
+- La rareza compara dos climas observados (1961-1990 y 1996-2025) de la misma serie; no atribuye este día a una causa. Intervalo del 90 % por remuestreo de años: 11-233.
 - Todavía no es récord ni percentil extremo de la serie: la noticia es lo que ha cambiado, no el valor.
 - Dato validado de la estación (la validación llega con 10-20 días de retraso).
 
 ## Enlaces
-- Página: https://calentamientoglobal.es/cambio-climatico-en-santa-cruz-de-tenerife/
+- Página: https://calentamientoglobal.es/cambio-climatico-en-las-palmas/
 
 ## Atribución
 Observatorio climático de calentamientoglobal.es, a partir de AEMET (serie mensual de la estación) · cálculo propio de calentamientoglobal.es. Cálculo propio reutilizable con CC BY 4.0 citando a CalentamientoGlobal.es; los datos de origen conservan la licencia de su organismo.
