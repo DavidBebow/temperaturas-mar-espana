@@ -284,3 +284,21 @@ def test_noticia_manual_sin_api(tmp_path, monkeypatch):
     est = json.loads((tmp_path / P.ESTADO).read_text())["dias"]["2026-12-17"]
     assert b["id"] == 9 and est["manuales"][0]["post"] == 9 and not est["pendientes"] and not est["borradores"]
     assert est["gasto_usd"] == 3.4 and "<h2>Un subtítulo propio de la noticia</h2>" in visto["o"]["_html"]
+
+
+def test_resumen_de_la_cola_dos_veces_al_dia_y_sin_repetir():
+    """21-12: aviso a Telegram de lo que sigue sin redactar; como mucho 8, y nunca la misma noticia dos veces."""
+    pend = [{"puntos": 7.0 + (i % 3), "historia": f"Noticia {i}", "por_que": "porque sí",
+             "it": {"t": f"T{i}", "u": f"https://a.b/{i}", "m": "Medio", "d": AHORA.isoformat()}} for i in range(11)]
+    dia = {"borradores": [], "descartes": [{"motivo": "criba previa (sin coste de redacción) — antigua: x"}], "gasto_usd": 3.4, "pendientes": pend}
+    est, enviados = {}, []
+    envia = lambda t: enviados.append(t) or "enviado"  # noqa: E731
+    assert P.resumen_cola(est, dia, AHORA, envia) is None                         # 10:00 en Madrid: aún no toca
+    t = P.resumen_cola(est, dia, AHORA + timedelta(hours=4, minutes=5), envia)    # 14:05
+    assert t and t.count("https://a.b/") == 8 and "… y 3 más" in t and "presupuesto de hoy está gastado" in t and "1 por el filtro previo" in t
+    assert t.index("<b>9</b>") < t.index("<b>7</b>")
+    assert P.resumen_cola(est, dia, AHORA + timedelta(hours=5), envia) is None    # ya enviado el de las 14
+    t2 = P.resumen_cola(est, dia, AHORA + timedelta(hours=11, minutes=5), envia)  # 21:05: solo las tres que faltaban
+    assert t2 and t2.count("https://a.b/") == 3 and len(enviados) == 2
+    dia2 = {"pendientes": pend[:1]}
+    assert P.resumen_cola({}, dia2, AHORA + timedelta(hours=4, minutes=5), lambda t: "") is None and not dia2["resumenes"]

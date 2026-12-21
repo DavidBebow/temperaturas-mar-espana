@@ -1169,7 +1169,7 @@ def bloques_telegram(o: dict, c: dict, fuentes: list[dict], espana_ya: list[dict
 
 # --------------------------------------------------------------------------------------------- pasada
 def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = False, leer=None, llamar=claude,
-           publicar=None, feeds=FEEDS, forzar: str | None = None) -> dict:
+           publicar=None, feeds=FEEDS, forzar: str | None = None, avisar=None) -> dict:
     ahora = ahora or datetime.now(timezone.utc)
     hoy = ahora.astimezone(N.MADRID).date().isoformat()
     ruta = raiz / ESTADO
@@ -1211,6 +1211,8 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             res["avisadas"] = N.avisar_publicadas(est)
         except Exception as ex:  # noqa: BLE001
             print(f"aviso de publicadas: {ex}", file=sys.stderr)
+    if hay_wp or avisar:
+        res["resumen"] = resumen_cola(est, dia, ahora, avisar or enviar_telegram)
     if len(dia["borradores"]) >= MAX_DIA and not forzar:
         res["motivo"] = f"ya hay {MAX_DIA} primicias hoy"
         guardar()
@@ -1364,6 +1366,78 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         res["motivo"] = "ningún titular nuevo llega a la nota de primicia"
     guardar()
     return res
+
+
+# 21-12 (David): «¿me puedes enviar a Telegram noticias que han sido descartadas…? Pero con algún filtro para que no me
+# lleguen miles». Dos veces al día, un solo mensaje con lo que el triaje puntuó con 7 o más y sigue sin redactar (por
+# presupuesto, por cupo o por la reserva de huecos): como mucho 8, de mayor a menor nota, y nunca la misma dos veces.
+# No cuesta nada. La que le interese la pide en el chat y Claude la escribe sin gasto de API (--manual).
+HORAS_RESUMEN = (14, 21)
+MAX_RESUMEN = 8
+
+
+def enviar_telegram(texto: str) -> str:
+    tok, chat = os.getenv("TELEGRAM_BOT_TOKEN"), os.getenv("TELEGRAM_CHAT_ID")
+    if not tok or not chat:
+        return ""
+    datos = {"chat_id": chat, "text": texto[:4000], "parse_mode": "HTML", "disable_web_page_preview": True}
+    req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage", data=json.dumps(datos).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return "enviado" if json.loads(r.read().decode()).get("ok") else ""
+
+
+def resumen_cola(est: dict, dia: dict, ahora: datetime, enviar=enviar_telegram) -> str | None:
+    """El aviso de «en cola sin redactar», si toca. Devuelve el texto enviado (o None)."""
+    h = ahora.astimezone(N.MADRID).hour
+    tocan = [x for x in HORAS_RESUMEN if h >= x and x not in (dia.get("resumenes") or [])]
+    if not tocan:
+        return None
+    ya = est.setdefault("resumidas", {})
+    hoy = ahora.astimezone(N.MADRID).date().isoformat()
+    lim = (ahora.astimezone(N.MADRID).date() - timedelta(days=7)).isoformat()
+    for k in [k for k, v in ya.items() if v < lim]:
+        ya.pop(k)
+    cola = sorted([b for b in dia.get("pendientes") or [] if b["it"]["u"] not in ya and float(b.get("puntos") or 0) >= MIN_PUNTOS],
+                  key=lambda b: (float(b.get("puntos") or 0), str(b["it"].get("d"))), reverse=True)
+    dia["resumenes"] = sorted(set((dia.get("resumenes") or []) + tocan))
+    if not cola:
+        return None
+    e = lambda t: html.escape(str(t or ""), quote=False)  # noqa: E731
+    gasto, nb = float(dia.get("gasto_usd") or 0), len(dia.get("borradores") or [])
+    if gasto + COSTE_REDACCION > TOPE_USD_DIA:
+        por_que = "el presupuesto de hoy está gastado"
+    elif nb >= MAX_DIA:
+        por_que = f"ya hay {MAX_DIA} borradores hoy"
+    else:
+        por_que = "esperan su turno (reparto del gasto por horas)"
+    lin = [f"📋 <b>En cola sin redactar</b> · {ahora.astimezone(N.MADRID):%H:%M}",
+           f"{len(cola)} noticia{'s' if len(cola) != 1 else ''} de nota {MIN_PUNTOS} o más: {por_que}. "
+           f"Hoy: {nb} borradores y {gasto:.2f} $ de {TOPE_USD_DIA:.2f} $."]
+    for n, b in enumerate(cola[:MAX_RESUMEN], 1):
+        lin.append(f"{n}. <b>{float(b.get('puntos') or 0):.0f}</b> · {e(b.get('historia') or b['it']['t'])} — "
+                   f"<a href=\"{html.escape(b['it']['u'])}\">{e(b['it'].get('m') or 'fuente')}</a>"
+                   + (f"\n    <i>{e(b['por_que'])}</i>" if b.get("por_que") else ""))
+    if len(cola) > MAX_RESUMEN:
+        lin.append(f"… y {len(cola) - MAX_RESUMEN} más con menos nota.")
+    des = dia.get("descartes") or []
+    cr = sum(1 for d in des if "criba previa" in d.get("motivo", ""))
+    es = sum(1 for d in des if "ya la tienen" in d.get("motivo", ""))
+    if des:
+        lin.append(f"Descartadas hoy: {len(des)} ({cr} por el filtro previo, {es} ya publicadas en España, {len(des) - cr - es} por otros motivos).")
+    lin.append("Si quieres alguna, pídemela en el chat de Claude y la escribo sin gastar presupuesto.")
+    texto = "\n\n".join(lin[:2]) + "\n\n" + "\n".join(lin[2:-1]) + "\n\n" + lin[-1]
+    try:
+        if not enviar(texto):
+            dia["resumenes"] = [x for x in dia["resumenes"] if x not in tocan]   # sin Telegram: se reintenta en la siguiente pasada
+            return None
+    except Exception as ex:  # noqa: BLE001
+        print(f"resumen de la cola: {ex}", file=sys.stderr)
+        dia["resumenes"] = [x for x in dia["resumenes"] if x not in tocan]
+        return None
+    for b in cola[:MAX_RESUMEN]:
+        ya[b["it"]["u"]] = hoy
+    return texto
 
 
 def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = False, publicar=None) -> dict:
