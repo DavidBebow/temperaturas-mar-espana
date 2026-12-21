@@ -1469,7 +1469,11 @@ def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simul
     b = (publicar or N.crear_borrador)(o, {"u": it["u"], "m": it.get("m"), "t": it["t"]})
     est = N.leer(raiz / ESTADO, {})
     dia = est.setdefault("dias", {}).setdefault(hoy, {"borradores": [], "descartes": [], "gasto_usd": 0.0, "redacciones": 0, "pasadas": 0})
-    dia["pendientes"] = [x for x in dia.get("pendientes") or [] if x["it"]["u"] != it["u"]]   # ya no hay que redactarla
+    limpia = lambda u: str(u).split("?")[0].split("#")[0].rstrip("/")  # noqa: E731  (el feed añade «?traffic_source=rss» y similares)
+    for x in dia.get("pendientes") or []:
+        if limpia(x["it"]["u"]) == limpia(it["u"]):
+            est.setdefault("vistos", {})[_id(x["it"]["u"])] = hoy
+    dia["pendientes"] = [x for x in dia.get("pendientes") or [] if limpia(x["it"]["u"]) != limpia(it["u"])]   # ya no hay que redactarla
     est.setdefault("vistos", {})[_id(it["u"])] = hoy
     # «manual»: no ocupa uno de los cinco huecos del día (ver pasada), pero sí avisa del enlace cuando se publique
     dia.setdefault("manuales", []).append({"tipo": tipo, "titular_medio": it["t"], "medio": it.get("m"), "url": it["u"], "puntos": c["puntos"],
