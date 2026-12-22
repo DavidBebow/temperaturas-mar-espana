@@ -39,8 +39,8 @@ jobs:
       - name: Generar superficie_incendios.json
         env:
           # El script vive en clima-scripts/ y lee clima-scripts/datos/,
-          # pero escribe el JSON en la raiz del repo publico.
-          SALIDA_JSON: ${{ github.workspace }}/superficie_incendios.json
+          # pero escribe el JSON en docs/, que es lo que sirve GitHub Pages.
+          SALIDA_JSON: ${{ github.workspace }}/docs/superficie_incendios.json
         run: python clima-scripts/superficie_generar.py
 
       - name: Guardar cambios
@@ -48,7 +48,7 @@ jobs:
           git config --local user.email "accion@github.com"
           git config --local user.name "GitHub Actions Bot"
           git pull --rebase --autostash
-          git add superficie_incendios.json
+          git add docs/superficie_incendios.json
           if git diff --staged --quiet; then
             echo "No hay cambios que guardar"
           else

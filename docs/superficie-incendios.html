@@ -97,21 +97,32 @@ const GEOJSON_URL = 'https://raw.githubusercontent.com/codeforgermany/click_that
 
 /* Vista previa embebida (se sustituye por JSON_URL en cuanto responde). */
 const PREVIEW = {
-  "actualizado":"2026-07-27","fuente_actual":"EFFIS · Copernicus EMS",
-  "temporada_actual":{"anio":2026,"a_fecha":"2026-07-23","total_ha":124800,"n_incendios":343,
-    "media_misma_fecha_ha":41000,"comentario":"Casi el triple que en la misma fecha de 2025.",
-    "provincias":{"ourense":38200,"leon":21500,"zamora":15400,"caceres":9200,"salamanca":6100,"asturias":4800}},
+  "actualizado":"2026-12-22","fuente_actual":"EFFIS · Copernicus EMS",
+  "temporada_actual":{"anio":2026,"a_fecha":"2026-12-22","total_ha":302131,"n_incendios":478,"fuente":"EFFIS","media_misma_fecha_ha":95246},
   "historico_nacional":[
-    {"anio":1985,"ha":484476,"fuente":"EGIF/WWF","hito":"Uno de los peores años"},
-    {"anio":1994,"ha":437635,"fuente":"EGIF/WWF","hito":"Gran año mediterráneo"},
-    {"anio":2006,"ha":118368,"fuente":"EFFIS"},
-    {"anio":2012,"ha":189376,"fuente":"EFFIS","hito":"Sequía y calor extremos"},
-    {"anio":2017,"ha":130925,"fuente":"EFFIS","hito":"Incendios de octubre en Galicia"},
-    {"anio":2022,"ha":306555,"fuente":"EFFIS","hito":"Récord del siglo hasta entonces"},
-    {"anio":2023,"ha":89250,"fuente":"EFFIS"},
-    {"anio":2024,"ha":75000,"fuente":"EFFIS","aprox":true},
-    {"anio":2025,"ha":343862,"fuente":"EFFIS","hito":"Año con más superficie del registro EFFIS"},
-    {"anio":2026,"ha":124800,"fuente":"EFFIS","parcial":true,"hito":"En curso, a 23-jul"}
+    {"anio":1985,"ha":484476,"fuente":"EGIF/WWF","hito":"Uno de los peores anos registrados"},
+    {"anio":1994,"ha":437635,"fuente":"EGIF/WWF","hito":"Gran ano de incendios mediterraneos"},
+    {"anio":2006,"ha":118368,"fuente":"EFFIS","n_incendios":219},
+    {"anio":2007,"ha":56539,"fuente":"EFFIS","n_incendios":58},
+    {"anio":2008,"ha":10073,"fuente":"EFFIS","n_incendios":33},
+    {"anio":2009,"ha":88845,"fuente":"EFFIS","n_incendios":160},
+    {"anio":2010,"ha":19770,"fuente":"EFFIS","n_incendios":74},
+    {"anio":2011,"ha":60060,"fuente":"EFFIS","n_incendios":288},
+    {"anio":2012,"ha":189376,"fuente":"EFFIS","n_incendios":255,"hito":"Sequia y calor extremos"},
+    {"anio":2013,"ha":37069,"fuente":"EFFIS","n_incendios":115},
+    {"anio":2014,"ha":22001,"fuente":"EFFIS","n_incendios":60},
+    {"anio":2015,"ha":63560,"fuente":"EFFIS","n_incendios":110},
+    {"anio":2016,"ha":52644,"fuente":"EFFIS","n_incendios":124},
+    {"anio":2017,"ha":130925,"fuente":"EFFIS","n_incendios":317,"hito":"Incendios de octubre en Galicia"},
+    {"anio":2018,"ha":12433,"fuente":"EFFIS","n_incendios":91},
+    {"anio":2019,"ha":63853,"fuente":"EFFIS","n_incendios":320},
+    {"anio":2020,"ha":61099,"fuente":"EFFIS","n_incendios":250},
+    {"anio":2021,"ha":84827,"fuente":"EFFIS","n_incendios":311},
+    {"anio":2022,"ha":306555,"fuente":"EFFIS","n_incendios":493,"hito":"Record del siglo hasta entonces"},
+    {"anio":2023,"ha":91220,"fuente":"EFFIS","n_incendios":371},
+    {"anio":2024,"ha":42615,"fuente":"EFFIS","n_incendios":219},
+    {"anio":2025,"ha":393079,"fuente":"EFFIS","n_incendios":350,"hito":"Año con más superficie quemada del registro EFFIS"},
+    {"anio":2026,"ha":302131,"fuente":"EFFIS","n_incendios":478,"parcial":true,"hito":"En curso, a 22 de dic"}
   ],
   "historico_provincias":{"referencia":"2022-verano-CCAA","ccaa_2022":{"castilla y leon":86567,"galicia":51459,"comunitat valenciana":34257}},
   "proyeccion_fwi":{"zonas":{
@@ -227,7 +238,7 @@ function renderPanel(){
     h+='<h3>Temporada '+t.anio+'</h3>'+
        '<div class="big">'+fmt(t.total_ha)+' ha<small>quemadas'+(t.a_fecha?' · a '+t.a_fecha:'')+vs+'</small></div>';
     h+=rankHtml(t.provincias||{});
-    h+=legHtml+'<p class="note">En vista previa aparecen solo las provincias con dato. El pipeline completa las 50.</p>';
+    h+=legHtml+'<p class="note">Total nacional de EFFIS (incendios de 30 ha o más), actualizado a diario. EFFIS no publica en esta estadística el reparto por provincia de la temporada en curso; el de años anteriores está en la pestaña «Histórico».</p>';
   }else if(VIEW==="proyeccion"){
     h+='<h3>Peligro de incendio a futuro</h3>'+
        '<p>Cambio del índice meteorológico <b>FWI</b> respecto a 1981-2010 (SSP5-8.5). Es peligro meteorológico, no hectáreas.</p>'+
