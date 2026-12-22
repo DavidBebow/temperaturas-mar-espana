@@ -459,10 +459,99 @@ def escena_sequia(L, rng, n):
         L.linea([(tx + dx * 0.55, ty - y0 + dy * 0.45), (tx + dx * 0.62, ty - y0 + dy * 1.05)], col, g * 0.6)
 
 
+# 22-12 (David): «me gustaría que estuviesen más relacionadas con cada tema… sale un sol con aves volando, parece una
+# imagen alegre cuando en verdad es muy triste». Tres escenas más, sin sol amable: vertido de petróleo, mina y planeta.
+def _arao(L, x, y, s, col=(24, 22, 26)):
+    """Un ave marina posada, de pie y encogida (silueta de arao): cuerpo, cabeza gacha, pico y patas."""
+    L.poli([(x - s * 0.30, y), (x - s * 0.36, y - s * 0.75), (x - s * 0.20, y - s * 1.30), (x + s * 0.10, y - s * 1.36),
+            (x + s * 0.30, y - s * 0.95), (x + s * 0.34, y - s * 0.30), (x + s * 0.20, y)], col)
+    L.circ(x + s * 0.10, y - s * 1.42, s * 0.25, col)
+    L.poli([(x + s * 0.28, y - s * 1.46), (x + s * 0.72, y - s * 1.20), (x + s * 0.26, y - s * 1.30)], col)     # pico, hacia abajo
+    L.poli([(x - s * 0.34, y - s * 0.70), (x - s * 0.62, y - s * 0.05), (x - s * 0.28, y - s * 0.20)], col)     # ala caída
+    L.rect(x - s * 0.12, y - 2, x - s * 0.04, y + s * 0.16, col)
+    L.rect(x + s * 0.08, y - 2, x + s * 0.16, y + s * 0.16, col)
+
+
+def escena_vertido(L, rng, n):
+    L.cielo([(0, (236, 238, 236)), (0.40, (222, 224, 222)), (0.70, (196, 198, 200)), (1, (196, 198, 200))])
+    for x, y, s, a in ((930, 250, 46, 0.55), (1180, 170, 62, 0.6), (1400, 300, 50, 0.5)):                 # cielo cerrado, sin sol
+        _nube(L, x, y, s, (168, 170, 176), a)
+    L.poli([(1180, 650), (1290, 600), (1400, 584), (1500, 556), (1600, 566), (1600, 650)], (132, 136, 146))   # cabo lejano
+    L.rect(0, 640, W, H, (96, 124, 134))
+    x, y = 930, 676                                                                                           # el carguero, hundiéndose de popa
+    L.poli([(x, y + 30), (x + 250, y - 122), (x + 292, y - 96), (x + 120, y + 30)], (70, 44, 40))
+    L.poli([(x + 250, y - 122), (x + 292, y - 96), (x + 272, y - 84), (x + 232, y - 110)], (150, 60, 44))
+    L.poli([(x + 96, y - 20), (x + 150, y - 54), (x + 176, y - 22), (x + 128, y + 8)], (210, 204, 196))        # el puente
+    L.poli([(x + 150, y - 54), (x + 168, y - 96), (x + 186, y - 86), (x + 172, y - 44)], (120, 50, 40))        # la chimenea
+    _agua(L, [(690, (78, 106, 118), 0.4), (742, (58, 84, 98), 1.9)], amp=10, cresta=0.35)
+    for cx, cy, rx, ry in ((1030, 762, 250, 34), (1290, 800, 230, 30), (840, 812, 170, 22), (1160, 848, 300, 30)):   # la mancha
+        pts = [(cx + rx * math.cos(t) * (1 + 0.16 * math.sin(3 * t + cx)), cy + ry * math.sin(t) * (1 + 0.2 * math.cos(2 * t + cy)))
+               for t in (k * math.tau / 40 for k in range(40))]
+        L.poli([(a + 5, b + 5) for a, b in pts], (150, 120, 160), 0.55)                                        # irisación del borde
+        L.poli([(a - 4, b - 3) for a, b in pts], (190, 160, 90), 0.45)
+        L.poli(pts, (20, 18, 22))
+    _agua(L, [(872, (34, 52, 66), 3.1)], amp=9, cresta=0.25)
+    L.poli([(1330, H), (1350, 800), (1420, 770), (1500, 778), (1560, 760), (1600, 772), (1600, H)], (54, 50, 56))   # la roca
+    L.poli([(1350, 800), (1420, 770), (1500, 778), (1470, 800), (1400, 812)], (84, 78, 86))
+    _arao(L, 1470, 772, 74)
+    for dx, dy in ((-14, 14), (8, 26), (-30, 34)):                                                             # el fuel gotea del ave
+        L.circ(1470 + dx, 772 + dy, 6, (20, 18, 22))
+
+
+def escena_mina(L, rng, n):
+    L.cielo([(0, (240, 238, 228)), (0.45, (236, 222, 200)), (0.75, (224, 200, 176)), (1, (224, 200, 176))])
+    _cordillera(L, [(700, 720), (900, 520), (980, 580), (1130, 360), (1250, 500), (1380, 400), (1500, 540), (1600, 480), (1600, 720)],
+                (150, 138, 150), (120, 108, 126), nieve=(250, 248, 244), alto_nieve=60)
+    _loma(L, lambda x: 690 - 70 * _sube(x, 300, 900) + 10 * math.sin(x / 130), (134, 112, 98))                # la ladera
+    cx, cy = 1300, 690                                                                                        # el tajo, en bancos
+    for k, col in enumerate(((204, 156, 108), (182, 132, 88), (158, 110, 72), (132, 88, 58), (104, 66, 46))):
+        rx, ry = 270 - k * 46, 74 - k * 12
+        L.poli([(cx + rx * math.cos(t), cy + k * 15 + ry * math.sin(t)) for t in (j * math.tau / 60 for j in range(60))], col)
+    for x, h in ((1000, 40), (1040, 56)):                                                                     # la planta
+        L.rect(x, 668 - h, x + 30, 676, (60, 54, 64))
+    L.rect(1084, 590, 1096, 676, (60, 54, 64))
+    for i, (dx, r) in enumerate(((0, 14), (16, 20), (40, 26))):
+        L.circ(1090 + dx, 574 - i * 28, r, (150, 146, 150), 0.55)
+    eje = [(1160 - 190 * t + 42 * math.sin(6.2 * t), 746 + 166 * t) for t in (k / 28 for k in range(29))]   # el río, teñido, ensanchándose
+    def cauce(ancho0, ancho1):
+        izq = [(x - (ancho0 + (ancho1 - ancho0) * k / (len(eje) - 1)), y) for k, (x, y) in enumerate(eje)]
+        der = [(x + (ancho0 + (ancho1 - ancho0) * k / (len(eje) - 1)), y) for k, (x, y) in enumerate(eje)]
+        return izq + der[::-1]
+    L.poli(cauce(16, 150), (150, 66, 28))
+    L.poli(cauce(9, 110), (220, 122, 38))
+    L.poli(cauce(3, 50), (246, 190, 92), 0.85)
+    L.linea([(1250, 720), (1200, 734), (1160, 746)], (150, 66, 28), 14)                                       # el reguero que baja del tajo
+    L.linea([(1250, 720), (1200, 734), (1160, 746)], (220, 122, 38), 7)
+    _loma(L, lambda x: 884 - 20 * _sube(x, 1100, 400) + 6 * math.sin(x / 70 + 1), (84, 68, 66), x0=1180)     # orilla en primer término
+
+
+def escena_planeta(L, rng, n):
+    L.cielo([(0, (250, 240, 226)), (0.40, (250, 214, 176)), (0.75, (240, 150, 104)), (1, (214, 96, 70))])
+    cx, cy, r = 1230, 520, 300
+    for k, a in ((1.42, 0.10), (1.26, 0.16), (1.12, 0.24)):                                                   # el halo de calor
+        L.circ(cx, cy, r * k, (255, 236, 200), a)
+    L.circ_degradado(cx, cy, r, [(0, (238, 120, 60)), (0.5, (206, 70, 48)), (1, (140, 40, 50))])
+    rec = L.mascara(circulo=(cx, cy, r))
+    for pts in ([(1010, 330), (1100, 300), (1170, 340), (1190, 420), (1140, 470), (1150, 540), (1090, 620), (1040, 560), (1050, 470), (990, 410)],
+                [(1260, 300), (1350, 280), (1440, 330), (1480, 420), (1430, 450), (1380, 420), (1330, 450), (1290, 400), (1240, 380)],
+                [(1300, 520), (1390, 500), (1450, 560), (1440, 660), (1380, 740), (1330, 700), (1340, 620), (1290, 580)],
+                [(1120, 700), (1190, 680), (1230, 730), (1190, 790), (1130, 770)]):
+        L.poli(pts, (96, 28, 44), 0.85, recorte=rec)
+    for y in (400, 520, 640):                                                                                 # paralelos
+        L.linea([(cx - r + 6, y), (cx + r - 6, y)], (255, 226, 190), 2, 0.25)
+    for i in range(5):                                                                                        # calima que sube
+        x = 980 + i * 126
+        L.linea([(x + 16 * math.sin(k / 3 + i), 150 - k * 9) for k in range(12)], (255, 246, 230), 5, 0.5)
+    _loma(L, lambda x: 860 - 30 * _sube(x, 300, 1000), (120, 36, 50))
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
-           "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia}
+           "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
+           "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta}
 
 _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena del tema
+    ("vertido", r"petrole|\bfuel|\bcrudo|marea negra|chapapote|naufrag|\bpecio|hidrocarbur|oleoducto|derrame de"),
+    ("mina", r"\bmina\b|\bminas\b|miner|relave|\bcobre|\blitio|vertido acido|vertido toxico"),
     ("riada", r"riada|inundac|aluvi|\balud|lodo|desbord|crecida|monzon|anega"),
     ("incendio", r"incendi|fuego|\barde|ardio|ardie|quema|\bhumo|llamas"),
     ("tormenta", r"huracan|ciclon|tifon|tormenta|borrasca|\bdana\b|temporal|lluvi|tromba|precipitac|granizo|tornado|\brayo|\bmm\b|\bl/m"),
@@ -472,6 +561,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("mar", r"\bmar\b|\bmares\b|mediterraneo|cantabrico|atlantico|pacifico|oceano|oceanic|marin|\bcosta|coster|coral|arrecife|barco|buque|ballena|pesca|"
             r"\bpez\b|peces|tiburon|playa|el nino|la nina|anchoa"),
     ("bosque", r"bosque|selva|arbol|manglar|amazon|forestal|\bave\b|\baves\b|abeja|insecto|especie"),
+    ("planeta", r"la tierra|\bplaneta|calentamiento|preindustrial|temperatura global|temperatura mundial|\bglobal"),
     ("ciudad", r"calor|calid|temperatura|\bgrados\b|\bciudad"),
 )
 
