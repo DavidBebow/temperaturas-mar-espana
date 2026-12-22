@@ -1,0 +1,72 @@
+name: Lluvia SiAR - pluviometros del Ministerio de Agricultura
+
+# Va en el repo PUBLICO (temperaturas-mar-espana): .github/workflows/
+# Una vez al dia: baja del SiAR la lluvia diaria de los pluviometros que quedan
+# mas cerca de una ficha de /lluvias-en-espana/ que el de AEMET, y va rellenando
+# su historico poco a poco (la cuenta admite 100 registros por minuto y 10.000
+# al dia; la pasada gasta 6.500 como mucho y tarda algo mas de una hora).
+#
+# NO toca nada de AEMET ni de MeteoGalicia. Solo escribe docs/lluvia_siar/ y
+# archivo/lluvia_siar/. El token (secreto SIAR_TOKEN) no se escribe en ningun sitio.
+
+on:
+  schedule:
+    - cron: '17 8 * * *'      # 09:17 en invierno, 10:17 en verano
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/lluvia-siar.yml'
+      - 'scripts/lluvia_siar.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lluvia-siar
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  siar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lluvia del SiAR
+        env:
+          SIAR_TOKEN: ${{ secrets.SIAR_TOKEN }}
+          AEMET_API_KEY: ${{ secrets.AEMET_API_KEY_PREDICCION }}
+          SIAR_MAX_REGISTROS: "6500"
+        run: python scripts/lluvia_siar.py
+
+      - name: Publicar cambios
+        if: always()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/lluvia_siar archivo/lluvia_siar archivo/lluvia_mg/aemet.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git commit -m "Lluvia SiAR: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase -X theirs --autostash && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            echo "Push rechazado (intento $i), reintento en $((i*5)) s"
+            sleep $((i*5))
+          done
+          echo "No se pudo publicar tras 6 intentos"
+          exit 1
