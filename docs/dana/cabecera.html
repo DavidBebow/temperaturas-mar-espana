@@ -213,7 +213,7 @@
         (y.max?'<span class="ex" style="right:0">récord: '+y.max[0]+' en '+y.max[1]+'</span>':'');
 
       const o=T.otono_hasta_hoy, mm=T.mensual_1991_2020||[];
-      $('oV').innerHTML=o.dias+'<small> '+(o.dias===1?'día':'días')+' este otoño</small>';
+      $('oV').innerHTML=o.dias+'<small> '+(o.dias===1?'día':'días')+' desde el 1 de septiembre</small>';
       const od=o.dias-o.media_1991_2020;
       $('oTag').hidden=false; $('oTag').textContent=(od>=0?'+':'−')+ni(Math.abs(od)); if(od>0)$('oTag').classList.remove('frio');
       // meses pico
