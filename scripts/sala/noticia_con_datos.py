@@ -818,6 +818,20 @@ def texto_telegram(o: dict, it: dict) -> list[str]:
     return trozos
 
 
+def _tg_abrir(req, timeout=30, intentos=3):
+    """22-12: Telegram cortó la conexión una vez («Connection reset by peer») y el borrador se quedó sin aviso. Se reintenta."""
+    for n in range(intentos):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.load(r)
+        except urllib.error.HTTPError:
+            raise
+        except Exception:  # noqa: BLE001
+            if n == intentos - 1:
+                raise
+            time.sleep(4 * (n + 1))
+
+
 def avisar_telegram(o: dict, it: dict, b: dict) -> str:
     tok, chat = os.getenv("TELEGRAM_BOT_TOKEN", "").strip(), os.getenv("TELEGRAM_CHAT_ID", "").strip()
     if not tok or not chat:
@@ -834,8 +848,7 @@ def avisar_telegram(o: dict, it: dict, b: dict) -> str:
             req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendPhoto", method="POST",
                                          data=json.dumps({"chat_id": chat, "photo": b["imagen"]}).encode(),
                                          headers={"Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                json.load(r)
+            _tg_abrir(req, 60)
         except Exception as ex:  # noqa: BLE001
             print(f"foto a Telegram: {ex}", file=sys.stderr)
     for i, t in enumerate(trozos):
@@ -844,8 +857,7 @@ def avisar_telegram(o: dict, it: dict, b: dict) -> str:
             datos["reply_markup"] = {"inline_keyboard": [botones]}
         req = urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage", data=json.dumps(datos).encode(),
                                      method="POST", headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            json.load(r)
+        _tg_abrir(req)
     return "enviado" + ("" if b.get("publicar") else " (sin botón de publicar: falta el plugin cg-noticia-publicar)")
 
 

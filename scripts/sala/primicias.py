@@ -1447,7 +1447,26 @@ def resumen_cola(est: dict, dia: dict, ahora: datetime, enviar=enviar_telegram) 
     return texto
 
 
-def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = False, publicar=None) -> dict:
+def reenviar(o: dict, it: dict, pid: int) -> dict:
+    """Vuelve a mandar a Telegram un borrador que ya existe (el aviso falló). La clave del botón es de un solo uso y solo
+    se guarda su huella, así que se le pone una nueva."""
+    import secrets  # noqa: PLC0415
+    clave = secrets.token_hex(24)
+    r = N._wp("POST", f"posts/{pid}", {"meta": {"cg_ncd_huella": hashlib.sha256(clave.encode()).hexdigest()}})
+    b = {"id": pid, "editar": f"{N.WEB}/wp-admin/post.php?post={pid}&action=edit", "reenviado": True}
+    try:
+        b["imagen"] = N._wp("GET", f"media/{r['featured_media']}").get("source_url") if r.get("featured_media") else None
+    except Exception:  # noqa: BLE001
+        b["imagen"] = None
+    if (r.get("meta") or {}).get("cg_ncd_huella"):
+        b["publicar"] = f"{N.WEB}/wp-json/cg-noticia/v1/publicar?p={pid}&t={clave}"
+        b["descartar"] = f"{N.WEB}/wp-json/cg-noticia/v1/descartar?p={pid}&t={clave}"
+    b["telegram"] = N.avisar_telegram(o, it, b)
+    return b
+
+
+def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = False, publicar=None,
+           post: int | None = None) -> dict:
     """21-12 (David: «¿no lo puedes hacer tú sin gastar presupuesto?»). Una noticia que Claude ha escrito en el chat,
     leyendo él las fuentes, entra aquí como JSON y sigue el camino de siempre —maquetación, imagen, metas SEO, borrador
     en WordPress y Telegram con el botón de publicar— sin una sola llamada a la API. El JSON lleva: «o» (los mismos
@@ -1473,6 +1492,8 @@ def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simul
     o["_hechos"] = []
     if simular:
         return {"simulado": True, "html": o["_html"], "telegram": "\n\n".join(o["_telegram"]), "palabras": o["_palabras"]}
+    if post:   # el borrador ya existe: solo falta el aviso
+        return reenviar(o, {"u": it["u"], "m": it.get("m"), "t": it["t"]}, int(post))
     b = (publicar or N.crear_borrador)(o, {"u": it["u"], "m": it.get("m"), "t": it["t"]})
     est = N.leer(raiz / ESTADO, {})
     dia = est.setdefault("dias", {}).setdefault(hoy, {"borradores": [], "descartes": [], "gasto_usd": 0.0, "redacciones": 0, "pasadas": 0})
@@ -1501,7 +1522,7 @@ if __name__ == "__main__":
     ap.add_argument("--forzar", default="", help="palabras del titular de una noticia concreta para redactarla ya")
     a = ap.parse_args()
     if a.manual:
-        rb = manual(Path(a.manual), simular=a.simular)
+        rb = manual(Path(a.manual), simular=a.simular, post=int(os.getenv("REENVIAR") or 0) or None)
         print("MANUAL:", {k: (str(v)[:3000] if k in ("html", "telegram") else v) for k, v in rb.items() if k not in ("publicar", "descartar")})
         sys.exit(0)
     if a.probar_fuentes:

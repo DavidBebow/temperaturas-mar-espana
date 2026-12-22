@@ -28,6 +28,10 @@ on:
         description: "Ruta de un JSON con una noticia escrita en el chat (borrador y Telegram sin gastar API)"
         type: string
         default: ""
+      reenviar:
+        description: "Con «manual»: id de un borrador que ya existe, para volver a mandar solo el aviso a Telegram"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -60,6 +64,7 @@ jobs:
           PRIMICIAS_TOPE_USD_DIA: "3.2"
           FORZAR: ${{ inputs.forzar }}
           MANUAL: ${{ inputs.manual }}
+          REENVIAR: ${{ inputs.reenviar }}
         run: |
           if [ "${{ inputs.probar_fuentes }}" = "true" ]; then python scripts/sala/primicias.py --probar-fuentes; exit 0; fi
           ARGS=""
