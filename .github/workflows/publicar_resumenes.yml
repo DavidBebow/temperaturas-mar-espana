@@ -18,6 +18,11 @@ on:
     # Despues de los flujos de datos de la manana y de la tarde (UTC).
     - cron: '0 8 * * *'
     - cron: '0 16 * * *'
+  workflow_run:
+    # 22-12-2026: el flujo de DANA sale tarde (GitHub lo retrasa horas) y la
+    # frase de /dana/ se quedaba un dia atras. Se publica en cuanto termina.
+    workflows: ['Actualizar temporada de DANAs']
+    types: [completed]
   workflow_dispatch:
   push:
     paths:
