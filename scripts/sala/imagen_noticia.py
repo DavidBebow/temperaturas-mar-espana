@@ -545,13 +545,76 @@ def escena_planeta(L, rng, n):
     _loma(L, lambda x: 860 - 30 * _sube(x, 300, 1000), (120, 36, 50))
 
 
+# 22-12 (noche): dos escenas más para que la imagen cuente la noticia: tala (bosque arrasado) y reciclaje (botellas y laboratorio).
+def _acacia(L, x, y, h, copa=(86, 116, 70), tronco=(84, 60, 44)):
+    """Acacia de copa plana, la silueta del Sahel."""
+    L.poli([(x - h * 0.03, y), (x - h * 0.02, y - h * 0.62), (x - h * 0.30, y - h * 0.80), (x - h * 0.26, y - h * 0.84),
+            (x, y - h * 0.70), (x + h * 0.28, y - h * 0.86), (x + h * 0.32, y - h * 0.82), (x + h * 0.03, y - h * 0.60), (x + h * 0.04, y)], tronco)
+    L.rect(x - h * 0.62, y - h * 1.0, x + h * 0.62, y - h * 0.80, copa, radio=h * 0.10)
+    L.rect(x - h * 0.40, y - h * 1.08, x + h * 0.30, y - h * 0.92, copa, radio=h * 0.08)
+
+
+def _tocon(L, x, y, r):
+    L.rect(x - r, y - r * 0.9, x + r, y, (104, 74, 54))
+    L.poli([(x + r * math.cos(t), y - r * 0.9 + r * 0.38 * math.sin(t)) for t in (k * math.tau / 30 for k in range(30))], (222, 190, 140))
+    for k in (0.62, 0.3):
+        L.linea([(x + r * k * math.cos(t), y - r * 0.9 + r * 0.38 * k * math.sin(t)) for t in (j * math.tau / 30 for j in range(31))], (176, 136, 92), 2)
+
+
+def escena_tala(L, rng, n):
+    L.cielo([(0, (240, 238, 226)), (0.45, (238, 226, 200)), (0.75, (230, 206, 172)), (1, (230, 206, 172))])
+    L.poli([(1040, 680), (1120, 560), (1190, 520), (1250, 560), (1300, 500), (1380, 470), (1450, 540), (1520, 520), (1600, 600), (1600, 680)],
+           (176, 156, 160))                                                                                   # los montes, al fondo
+    _loma(L, lambda x: 680 - 50 * _sube(x, 300, 900) + 8 * math.sin(x / 150), (206, 170, 120))
+    for x, y, h in ((1500, 640, 150), (1360, 648, 96)):                                                       # lo poco que queda en pie
+        _acacia(L, x, y, h)
+    _loma(L, lambda x: 760 - 30 * _sube(x, 200, 900) + 10 * math.sin(x / 110 + 2), (184, 142, 96))
+    for x, y, r in ((960, 760, 26), (1110, 744, 34), (1250, 770, 28), (1420, 752, 38), (1040, 836, 40), (1300, 850, 46), (1500, 836, 34), (860, 842, 30)):
+        _tocon(L, x, y, r)
+    for x, y, l, g in ((1150, 812, 230, 24), (1380, 800, 170, 20)):                                           # troncos apilados
+        L.rect(x, y - g, x + l, y + g, (120, 86, 62), radio=g)
+        L.circ(x + l, y, g, (222, 190, 140))
+        L.circ(x + l, y, g * 0.5, (176, 136, 92))
+    _loma(L, lambda x: 880 - 14 * _sube(x, 400, 900), (140, 104, 72))
+
+
+def _botella(L, x, y, h, col, a=0.9):
+    w = h * 0.30
+    L.rect(x - w, y - h * 0.72, x + w, y, col, a, radio=w * 0.5)
+    L.poli([(x - w, y - h * 0.66), (x - w * 0.42, y - h * 0.90), (x + w * 0.42, y - h * 0.90), (x + w, y - h * 0.66)], col, a)
+    L.rect(x - w * 0.42, y - h * 0.97, x + w * 0.42, y - h * 0.88, col, a)
+    L.rect(x - w * 0.5, y - h * 1.04, x + w * 0.5, y - h * 0.96, (40, 110, 150))                              # el tapón
+    L.rect(x - w, y - h * 0.50, x + w, y - h * 0.30, (255, 255, 255), 0.55)                                   # la etiqueta
+
+
+def escena_reciclaje(L, rng, n):
+    L.cielo([(0, (238, 246, 240)), (0.45, (222, 240, 232)), (0.78, (190, 226, 214)), (1, (190, 226, 214))])
+    L.circ(1240, 430, 250, (255, 255, 255), 0.35)
+    for x, h, col in ((960, 250, (120, 196, 200)), (1060, 300, (150, 210, 190)), (1170, 230, (110, 180, 210))):   # las botellas
+        _botella(L, x, 760, h, col)
+    x, y = 1390, 760                                                                                          # el matraz
+    L.poli([(x - 34, y - 330), (x + 34, y - 330), (x + 34, y - 210), (x + 130, y - 20), (x + 110, y), (x - 110, y), (x - 130, y - 20), (x - 34, y - 210)],
+           (255, 255, 255), 0.6)
+    L.poli([(x - 86, y - 110), (x + 86, y - 110), (x + 126, y - 22), (x + 108, y - 4), (x - 108, y - 4), (x - 126, y - 22)], (40, 150, 140))
+    L.rect(x - 44, y - 346, x + 44, y - 326, (60, 120, 130), radio=6)
+    for dx, dy, r in ((-30, -150, 12), (24, -190, 9), (-6, -240, 7), (40, -120, 8)):                          # burbujas
+        L.circ(x + dx, y + dy, r, (40, 150, 140), 0.7)
+    L.linea([(1232, 600), (1262, 600), (1292, 600)], (40, 110, 110), 6)                                       # botellas → matraz
+    L.poli([(1292, 584), (1322, 600), (1292, 616)], (40, 110, 110))
+    L.rect(0, 760, W, H, (60, 132, 128))
+    L.rect(0, 760, W, 774, (40, 104, 104))
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
-           "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta}
+           "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
+           "tala": escena_tala, "reciclaje": escena_reciclaje}
 
 _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena del tema
     ("vertido", r"petrole|\bfuel|\bcrudo|marea negra|chapapote|naufrag|\bpecio|hidrocarbur|oleoducto|derrame de"),
     ("mina", r"\bmina\b|\bminas\b|miner|relave|\bcobre|\blitio|vertido acido|vertido toxico"),
+    ("tala", r"\btala\b|\btalas\b|\btalad|deforest|motosierra|carbon vegetal|\blena\b|arrasa"),
+    ("reciclaje", r"recicl|plastic|poliester|botella|\benvase|residuo|\bbasura|vertedero"),
     ("riada", r"riada|inundac|aluvi|\balud|lodo|desbord|crecida|monzon|anega"),
     ("incendio", r"incendi|fuego|\barde|ardio|ardie|quema|\bhumo|llamas"),
     ("tormenta", r"huracan|ciclon|tifon|tormenta|borrasca|\bdana\b|temporal|lluvi|tromba|precipitac|granizo|tornado|\brayo|\bmm\b|\bl/m"),
