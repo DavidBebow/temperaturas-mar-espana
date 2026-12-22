@@ -952,7 +952,7 @@ def redactar(c: dict, art: dict | None, originales: list[dict], hechos: list[dic
     return None, "sin JSON válido", gasto_total, leidas
 
 
-def enlaces_herramientas(o: dict, catalogo: list[dict]) -> list[dict]:
+def enlaces_herramientas(o: dict, catalogo: list[dict], maximo: int = 2) -> list[dict]:
     """Las 1-2 herramientas elegidas, solo si existen en el catálogo y su texto no trae cifras (no se pueden comprobar)."""
     por_id = {h["id"]: h for h in catalogo}
     out = []
@@ -964,8 +964,10 @@ def enlaces_herramientas(o: dict, catalogo: list[dict]) -> list[dict]:
         if not ancla or ancla.lower() not in t.lower():
             ancla = ""
         if h and t and not re.search(r"\d", t) and len(t.split()) <= 60 and h not in [e["h"] for e in out]:
-            out.append({"h": h, "texto": t, "ancla": ancla, "donde": "en_espana" if x.get("donde") == "en_espana" else "cuerpo"})
-    return out[:2]
+            donde = x.get("donde") if x.get("donde") in ("en_espana", "clima") else "cuerpo"
+            out.append({"h": h, "texto": t, "ancla": ancla, "donde": donde,
+                        "tras": int(x["tras"]) if str(x.get("tras") or "").isdigit() else None})   # tras qué párrafo del cuerpo
+    return out[:maximo]
 
 
 def recuadro(e: dict) -> str:
@@ -1085,13 +1087,18 @@ def montar_html(o: dict, it: dict, tipo: str, fuentes: list[dict]) -> str:
     enls = o.get("_enlaces") or []
     cuerpo = N._lista(o, "cuerpo")
     corte = min(2, len(cuerpo))
-    partes += [f"<p>{e(p)}</p>" for p in cuerpo[:corte]]
-    for x in [x for x in enls if x["donde"] == "cuerpo"]:   # mencionada en mitad del texto
-        partes.append(recuadro(x))
-    partes += [f"<p>{e(p)}</p>" for p in cuerpo[corte:]]
+    del_cuerpo, puestos = [x for x in enls if x["donde"] == "cuerpo"], []
+    for i, p in enumerate(cuerpo, 1):   # cada mención, tras su párrafo («tras»); sin él, en mitad del texto como siempre
+        partes.append(f"<p>{e(p)}</p>")
+        for x in del_cuerpo:
+            if (x.get("tras") or corte) == i and x not in puestos:
+                partes.append(recuadro(x))
+                puestos.append(x)
+    partes += [recuadro(x) for x in del_cuerpo if x not in puestos]
     if N._lista(o, "por_que_importa"):
         partes.append(f"<h2>{e(rotulo_clima(o))}</h2>")
         partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "por_que_importa")]
+    partes += [recuadro(x) for x in enls if x["donde"] == "clima"]
     partes.append("<h2>¿Y en España?</h2>")
     if (o.get("_grafico") or {}).get("url"):
         partes.append(figura(o["_grafico"]))
@@ -1454,7 +1461,7 @@ def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simul
     fuentes = [{"url": f["url"], "medio": f.get("medio"), "titulo": f.get("titulo") or f.get("medio") or f["url"],
                 "dominio": NF.dominio(f["url"]), "texto": ""} for f in j.get("fuentes") or []]
     o["_hechos_usados"] = j.get("hechos_usados") or []
-    o["_enlaces"] = enlaces_herramientas(o, herramientas(raiz))
+    o["_enlaces"] = enlaces_herramientas(o, herramientas(raiz), int(j.get("max_herramientas") or 2))
     o["_palabras"] = len(NF.texto_de(o).split())
     o["_modelo"] = "Claude, en el chat (sin coste de API)"
     o["_tema"], o["_categoria"] = tipo, CATEGORIAS[tipo]
