@@ -33,7 +33,12 @@ jobs:
           if [ -n "$(git status --porcelain docs/temperatura_global.json)" ]; then
             git add docs/temperatura_global.json
             git commit -m "Temperatura global: dato de $(date -u +%Y-%m-%d)"
-            git push
+            # 22-12-2026: reintento ante la carrera de pushes con los demas flujos del repo
+            for i in 1 2 3 4 5; do
+              git pull --rebase --autostash && git push && exit 0
+              sleep $((i * 7))
+            done
+            exit 1
           else
             echo "Sin cambios en el dato."
           fi
