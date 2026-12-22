@@ -38,5 +38,16 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add docs/dias32.json
-          git diff --cached --quiet || git commit -m "Días >32 °C por provincia $(date -u +'%F %H:%M')"
-          git push
+          if git diff --cached --quiet; then
+            echo "No hay cambios que guardar"
+            exit 0
+          fi
+          git commit -m "Días >32 °C por provincia $(date -u +'%F %H:%M')"
+          # El repo recibe commits de otros procesos a todas horas: sin
+          # rebase y reintentos el push fallaba (1-11 y 1-12-2026).
+          for intento in 1 2 3 4 5; do
+            git pull --rebase --autostash && git push && exit 0
+            echo "Push falló. Reintento $intento/5 en 15 s"
+            sleep 15
+          done
+          exit 1
