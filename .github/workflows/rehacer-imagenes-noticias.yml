@@ -9,6 +9,10 @@ on:
         description: "Simular (no sube ni cambia nada; enseña la lista en el registro)"
         type: boolean
         default: true
+      entradas:
+        description: "Solo estas entradas (ids separados por comas); se rehacen aunque la imagen ya sea ligera"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -35,7 +39,9 @@ jobs:
         env:
           WP_USER: ${{ secrets.WP_USER }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_AGOSTO }}
+          ENTRADAS: ${{ inputs.entradas }}
         run: |
           ARGS=""
           if [ "${{ inputs.simular }}" = "true" ]; then ARGS="--simular"; fi
+          if [ -n "$ENTRADAS" ]; then ARGS="$ARGS --entradas $ENTRADAS"; fi
           python scripts/sala/rehacer_imagenes.py $ARGS

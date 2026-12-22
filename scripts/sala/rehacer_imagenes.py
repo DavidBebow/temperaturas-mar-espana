@@ -51,6 +51,10 @@ def subir(ruta: Path, nombre: str) -> dict:
 
 def main() -> int:
     simular = "--simular" in sys.argv
+    # 22-12: «--entradas 29587,29584» rehace solo la imagen de esas entradas, aunque ya sea ligera (escenas nuevas)
+    solo = set()
+    if "--entradas" in sys.argv:
+        solo = {int(x) for x in re.findall(r"\d+", sys.argv[sys.argv.index("--entradas") + 1])}
     hechas, saltadas, fallos = [], [], []
     tmp = N.RAIZ / "estado" / "tmp"
     for m in candidatas():
@@ -60,7 +64,9 @@ def main() -> int:
         if not rot or (det.get("width"), det.get("height")) != (1600, 900):
             continue
         ident = f'{m["id"]} {Path(str(m.get("source_url"))).name}'
-        if det.get("filesize") and det["filesize"] <= IMG.PESO_MAX + 2000:
+        if solo and (m.get("post") or SIN_PADRE.get(m["id"])) not in solo:
+            continue
+        if not solo and det.get("filesize") and det["filesize"] <= IMG.PESO_MAX + 2000:
             saltadas.append(f"{ident}: ya es ligera ({det['filesize'] // 1024} KB)")
             continue
         m["post"] = m.get("post") or SIN_PADRE.get(m["id"])
