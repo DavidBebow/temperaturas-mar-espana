@@ -1,0 +1,70 @@
+name: SiAR - sonda de la API
+
+# Va en el repo PUBLICO (temperaturas-mar-espana): .github/workflows/
+# Prueba puntual: comprueba que el token del SiAR (secreto SIAR_TOKEN) funciona,
+# cuantas peticiones deja la cuenta y baja el catalogo de estaciones.
+#
+# NO toca ningun dato publicado. Solo escribe docs/lluvia_siar/sonda.json,
+# sonda.md y estaciones.json. El token no se escribe en ningun sitio.
+#
+# Se lanza sola al subir este fichero o el script, y a mano con "Run workflow".
+# No tiene horario.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/siar_sonda.yml'
+      - 'scripts/siar_sonda.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: siar-sonda
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sondear la API del SiAR
+        env:
+          SIAR_TOKEN: ${{ secrets.SIAR_TOKEN }}
+          CG_DOCS: ${{ github.workspace }}/docs
+        run: python scripts/siar_sonda.py
+
+      - name: Guardar informe
+        if: always()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/lluvia_siar 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git commit -m "SiAR: informe de la sonda $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase -X theirs --autostash && git push && exit 0
+            git rebase --abort 2>/dev/null || true
+            echo "Push rechazado (intento $i), reintento en $((i*5)) s"
+            sleep $((i*5))
+          done
+          echo "No se pudo publicar tras 6 intentos"
+          exit 1
