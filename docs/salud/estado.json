@@ -1,55 +1,55 @@
 {
- "generado": "2026-12-23T11:00:11Z",
- "generado_legible": "23/12/2026 12:00",
+ "generado": "2026-12-23T19:22:54Z",
+ "generado_legible": "23/12/2026 20:22",
  "repositorio": "DavidBebow/temperaturas-mar-espana",
  "api_github_ok": true,
  "general": "error",
  "resumen": {
   "total": 58,
-  "al_dia": 49,
-  "ok": 46,
+  "al_dia": 47,
+  "ok": 44,
   "estatico": 3,
-  "aviso": 5,
+  "aviso": 7,
   "error": 4
  },
  "herramientas": [
   {
-   "id": "aforos",
-   "nombre": "Aforos medidos (SAIH)",
-   "familia": "Agua",
-   "archivo": "docs/caudal/aforos.json",
-   "workflow": "caudal_aforos.yml",
-   "cadencia": "cada 6 h",
+   "id": "calidad_aire",
+   "nombre": "Calidad del aire",
+   "familia": "Aire",
+   "archivo": "docs/calidad_aire.json",
+   "workflow": "actualizar_calidad_aire.yml",
+   "cadencia": "2 veces al día",
    "ventana_h": 14,
-   "pagina": "https://calentamientoglobal.es/caudal-rios-espana-mapa/",
-   "fuente": "SAIH Navarra · ACA · CH Júcar",
+   "pagina": "https://calentamientoglobal.es/calidad-del-aire/",
+   "fuente": "Open-Meteo · CAMS",
    "estado": "error",
-   "motivo": "el contenido no pasa las guardas: «estaciones» tiene 28 elementos (mínimo 50)",
+   "motivo": "sin actualizar desde hace 44 h (ventana 14 h)",
    "detalles": [
-    "«estaciones» tiene 28 elementos (mínimo 50)"
+    "el último run del workflow falló (3 seguidos)"
    ],
-   "generado": "2026-12-23T06:08:00Z",
-   "generado_legible": "23/12/2026 07:08",
-   "generado_origen": "campo «generado»",
-   "horas": 4.87,
+   "generado": "2026-12-21T23:25:20Z",
+   "generado_legible": "22/12/2026 00:25",
+   "generado_origen": "campo «ultima_actualizacion»",
+   "horas": 43.96,
    "dato_del": null,
-   "bytes": 48251,
+   "bytes": 32504,
    "run": {
     "ultimo": {
-     "conclusion": "success",
-     "fecha": "2026-12-23T06:09:03Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51262723591",
+     "conclusion": "failure",
+     "fecha": "2026-12-23T17:47:10Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51397796284",
      "evento": "schedule",
-     "numero": 231
+     "numero": 792
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-23T06:09:03Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51262723591",
+     "fecha": "2026-12-21T23:27:30Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50924675375",
      "evento": "schedule",
-     "numero": 231
+     "numero": 789
     },
-    "fallos_seguidos": 0
+    "fallos_seguidos": 3
    }
   },
   {
@@ -63,12 +63,12 @@
    "pagina": null,
    "fuente": "GDELT · Reddit · YouTube · Bluesky",
    "estado": "error",
-   "motivo": "sin actualizar desde hace 6 días (ventana 7 h)",
+   "motivo": "sin actualizar desde hace 7 días (ventana 7 h)",
    "detalles": [],
    "generado": "2026-12-17T01:43:36Z",
    "generado_legible": "17/12/2026 02:43",
    "generado_origen": "campo «updated»",
-   "horas": 153.28,
+   "horas": 161.65,
    "dato_del": null,
    "bytes": 160056,
    "run": {
@@ -97,22 +97,22 @@
    "workflow": null,
    "cadencia": "en cada pasada del vigilante",
    "ventana_h": null,
-   "pagina": "https://calentamientoglobal.es/lluvias-en-espana/madrid/moralzarzal/",
+   "pagina": "https://calentamientoglobal.es/lluvias-en-espana/madrid/san-agustin-del-guadalix/",
    "fuente": "HTML servido de calentamientoglobal.es",
    "estado": "error",
    "motivo": "30 de 30 páginas enseñan una fecha vieja como si fuera actual",
    "detalles": [
-    "/lluvias-en-espana/madrid/moralzarzal/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
-    "/lluvias-en-espana/barcelona/cornella-de-llobregat/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
-    "/lluvias-en-espana/barcelona/santa-margarida-i-els-monjos/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
-    "/lluvias-en-espana/barcelona/font-rubi/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
-    "/lluvias-en-espana/valencia/albalat-dels-sorells/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
-    "/lluvias-en-espana/zaragoza/zuera/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
-    "/lluvias-en-espana/sevilla/isla-mayor/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
-    "/lluvias-en-espana/malaga/alozaina/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»"
+    "/lluvias-en-espana/madrid/san-agustin-del-guadalix/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
+    "/lluvias-en-espana/barcelona/manresa/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
+    "/lluvias-en-espana/barcelona/vacarisses/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
+    "/lluvias-en-espana/barcelona/sant-marti-de-tous/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
+    "/lluvias-en-espana/valencia/bonrepos-i-mirambell/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
+    "/lluvias-en-espana/zaragoza/tauste/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
+    "/lluvias-en-espana/sevilla/casariche/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»",
+    "/lluvias-en-espana/malaga/almargen/ · hace 13 días: «or salen de la misma rejilla. Datos hasta el 10 de diciembre de 2026. Es una clasificación de rare»"
    ],
-   "generado": "2026-12-23T11:00:33Z",
-   "generado_legible": "23/12/2026 12:00",
+   "generado": "2026-12-23T19:23:16Z",
+   "generado_legible": "23/12/2026 20:23",
    "generado_origen": "lectura de las páginas",
    "horas": 0.0,
    "dato_del": null,
@@ -134,8 +134,8 @@
    "detalles": [
     "/canicula-en-espana-ahora/ · hace 49 días: «A 4 de noviembre de 2026, la máxima prevista más alta»"
    ],
-   "generado": "2026-12-23T11:00:33Z",
-   "generado_legible": "23/12/2026 12:00",
+   "generado": "2026-12-23T19:23:16Z",
+   "generado_legible": "23/12/2026 20:23",
    "generado_origen": "lectura de las páginas",
    "horas": 0.0,
    "dato_del": null,
@@ -143,79 +143,197 @@
    "run": null
   },
   {
-   "id": "calidad_aire",
-   "nombre": "Calidad del aire",
-   "familia": "Aire",
-   "archivo": "docs/calidad_aire.json",
-   "workflow": "actualizar_calidad_aire.yml",
-   "cadencia": "2 veces al día",
-   "ventana_h": 14,
-   "pagina": "https://calentamientoglobal.es/calidad-del-aire/",
-   "fuente": "Open-Meteo · CAMS",
-   "estado": "aviso",
-   "motivo": "lleva 36 h sin refrescar (ventana 14 h)",
-   "detalles": [
-    "el último run del workflow falló (2 seguidos)"
-   ],
-   "generado": "2026-12-21T23:25:20Z",
-   "generado_legible": "22/12/2026 00:25",
-   "generado_origen": "campo «ultima_actualizacion»",
-   "horas": 35.58,
-   "dato_del": null,
-   "bytes": 32504,
-   "run": {
-    "ultimo": {
-     "conclusion": "failure",
-     "fecha": "2026-12-22T21:51:22Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51178312602",
-     "evento": "schedule",
-     "numero": 791
-    },
-    "ultimo_ok": {
-     "conclusion": "success",
-     "fecha": "2026-12-21T23:27:30Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50924675375",
-     "evento": "schedule",
-     "numero": 789
-    },
-    "fallos_seguidos": 2
-   }
-  },
-  {
-   "id": "nivel_mar",
-   "nombre": "Nivel del mar",
-   "familia": "Mar",
-   "archivo": "docs/nivel_mar.json",
-   "workflow": "actualizar_nivel_mar.yml",
+   "id": "otonio_municipios",
+   "nombre": "Lluvia del otoño por municipio",
+   "familia": "Agua",
+   "archivo": "docs/otonio_municipios.json",
+   "workflow": "actualizar_otonio_municipios.yml",
    "cadencia": "diaria",
    "ventana_h": 30,
-   "pagina": "https://calentamientoglobal.es/nivel-del-mar-espana-ahora/",
-   "fuente": "Copernicus Marine · DUACS",
+   "pagina": "https://calentamientoglobal.es/lluvias-en-espana/",
+   "fuente": "ERA5-Land · Copernicus",
    "estado": "aviso",
-   "motivo": "lleva 41 h sin refrescar (ventana 30 h)",
+   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
    "detalles": [
     "el último run del workflow falló (1 seguido)"
    ],
-   "generado": "2026-12-21T17:44:35Z",
-   "generado_legible": "21/12/2026 18:44",
-   "generado_origen": "campo «ultima_actualizacion»",
-   "horas": 41.26,
-   "dato_del": null,
-   "bytes": 14305,
+   "generado": "2026-12-23T19:04:48Z",
+   "generado_legible": "23/12/2026 20:04",
+   "generado_origen": "campo «generado»",
+   "horas": 0.3,
+   "dato_del": "2026-11-30",
+   "bytes": 732817,
    "run": {
     "ultimo": {
      "conclusion": "failure",
-     "fecha": "2026-12-22T15:44:39Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51098843865",
+     "fecha": "2026-12-23T14:44:56Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51350241026",
      "evento": "schedule",
-     "numero": 1134
+     "numero": 80
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-21T17:46:42Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50860995752",
+     "fecha": "2026-12-22T14:55:27Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51080456438",
      "evento": "schedule",
-     "numero": 1133
+     "numero": 79
+    },
+    "fallos_seguidos": 1
+   }
+  },
+  {
+   "id": "bluesky",
+   "nombre": "El dato del día en Bluesky",
+   "familia": "Difusión",
+   "archivo": "docs/bluesky/ultimo.json",
+   "workflow": "bluesky.yml",
+   "cadencia": "diaria, si hay dato",
+   "ventana_h": 72,
+   "pagina": null,
+   "fuente": "Cálculo propio",
+   "estado": "aviso",
+   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
+   "detalles": [
+    "el último run del workflow falló (1 seguido)"
+   ],
+   "generado": "2026-12-22T15:17:10Z",
+   "generado_legible": "22/12/2026 16:17",
+   "generado_origen": "campo «fecha»",
+   "horas": 28.1,
+   "dato_del": null,
+   "bytes": 571,
+   "run": {
+    "ultimo": {
+     "conclusion": "failure",
+     "fecha": "2026-12-23T15:14:14Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51365152942",
+     "evento": "schedule",
+     "numero": 111
+    },
+    "ultimo_ok": {
+     "conclusion": "success",
+     "fecha": "2026-12-22T22:26:14Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51186018960",
+     "evento": "schedule",
+     "numero": 110
+    },
+    "fallos_seguidos": 1
+   }
+  },
+  {
+   "id": "superficie_quemada",
+   "nombre": "Superficie quemada",
+   "familia": "Fuego",
+   "archivo": "docs/superficie_incendios.json",
+   "workflow": "actualizar_superficie.yml",
+   "cadencia": "diaria",
+   "ventana_h": 30,
+   "pagina": "https://calentamientoglobal.es/incendios-forestales-espana-tiempo-real/",
+   "fuente": "EFFIS · Copernicus",
+   "estado": "aviso",
+   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
+   "detalles": [
+    "el proceso corrió bien hace 23 h pero el dato no cambió",
+    "el último run del workflow falló (1 seguido)"
+   ],
+   "generado": "2026-12-22T00:00:00Z",
+   "generado_legible": "22/12/2026 01:00",
+   "generado_origen": "campo «actualizado»",
+   "horas": 43.38,
+   "dato_del": null,
+   "bytes": 5573,
+   "run": {
+    "ultimo": {
+     "conclusion": "failure",
+     "fecha": "2026-12-23T13:02:59Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51337896131",
+     "evento": "schedule",
+     "numero": 251
+    },
+    "ultimo_ok": {
+     "conclusion": "success",
+     "fecha": "2026-12-22T19:54:24Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51153910021",
+     "evento": "workflow_dispatch",
+     "numero": 250
+    },
+    "fallos_seguidos": 1
+   }
+  },
+  {
+   "id": "emisiones_co2",
+   "nombre": "Emisiones de CO₂ por país",
+   "familia": "Planeta",
+   "archivo": "docs/emisiones_co2.json",
+   "workflow": "actualizar_emisiones.yml",
+   "cadencia": "diaria",
+   "ventana_h": 30,
+   "pagina": "https://calentamientoglobal.es/emisiones-co2-por-pais/",
+   "fuente": "Carbon Monitor · Global Carbon Project",
+   "estado": "aviso",
+   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
+   "detalles": [
+    "el último run del workflow falló (1 seguido)"
+   ],
+   "generado": "2026-12-22T14:44:44Z",
+   "generado_legible": "22/12/2026 15:44",
+   "generado_origen": "campo «ultima_actualizacion»",
+   "horas": 28.64,
+   "dato_del": null,
+   "bytes": 62519,
+   "run": {
+    "ultimo": {
+     "conclusion": "failure",
+     "fecha": "2026-12-23T14:37:25Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51357249499",
+     "evento": "schedule",
+     "numero": 397
+    },
+    "ultimo_ok": {
+     "conclusion": "success",
+     "fecha": "2026-12-22T14:47:53Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51085858749",
+     "evento": "schedule",
+     "numero": 396
+    },
+    "fallos_seguidos": 1
+   }
+  },
+  {
+   "id": "reloj_climatico",
+   "nombre": "Reloj climático",
+   "familia": "Planeta",
+   "archivo": "docs/reloj_climatico.json",
+   "workflow": "actualizar_reloj_climatico.yml",
+   "cadencia": "diaria",
+   "ventana_h": 30,
+   "pagina": "https://calentamientoglobal.es/reloj-climatico/",
+   "fuente": "Global Carbon Project · MCC",
+   "estado": "aviso",
+   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
+   "detalles": [
+    "el último run del workflow falló (1 seguido)"
+   ],
+   "generado": "2026-12-22T14:27:42Z",
+   "generado_legible": "22/12/2026 15:27",
+   "generado_origen": "campo «ultima_actualizacion»",
+   "horas": 28.92,
+   "dato_del": null,
+   "bytes": 4604,
+   "run": {
+    "ultimo": {
+     "conclusion": "failure",
+     "fecha": "2026-12-23T14:13:34Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51352340210",
+     "evento": "schedule",
+     "numero": 106
+    },
+    "ultimo_ok": {
+     "conclusion": "success",
+     "fecha": "2026-12-22T14:30:13Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51082130526",
+     "evento": "schedule",
+     "numero": 105
     },
     "fallos_seguidos": 1
    }
@@ -234,28 +352,28 @@
    "motivo": "contraste de veracidad: niveles: «Avisos naranjas de AEMET» contiene elementos de otro nivel · Avisos naranjas de AEMET · https://calentamientoglobal.es/el-tiempo/: León: #f2c94c",
    "detalles": [
     "veracidad: niveles: «Avisos naranjas de AEMET» contiene elementos de otro nivel · Avisos naranjas de AEMET · https://calentamientoglobal.es/el-tiempo/: León: #f2c94c",
-    "5 comprobaciones, 183 elementos evaluados, 1 fallos; 0 hallazgos fuera de enviables"
+    "5 comprobaciones, 194 elementos evaluados, 1 fallos; 0 hallazgos fuera de enviables"
    ],
-   "generado": "2026-12-23T11:00:13Z",
-   "generado_legible": "23/12/2026 12:00",
+   "generado": "2026-12-23T19:22:56Z",
+   "generado_legible": "23/12/2026 20:22",
    "generado_origen": "campo «generado»",
    "horas": -0.0,
    "dato_del": null,
-   "bytes": 1182,
+   "bytes": 1181,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-23T01:55:00Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51222088127",
+     "fecha": "2026-12-23T11:05:57Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51315454505",
      "evento": "schedule",
-     "numero": 249
+     "numero": 250
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-23T01:55:00Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51222088127",
+     "fecha": "2026-12-23T11:05:57Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51315454505",
      "evento": "schedule",
-     "numero": 249
+     "numero": 250
     },
     "fallos_seguidos": 0
    },
@@ -269,7 +387,7 @@
      },
      {
       "nivel": "info",
-      "texto": "5 comprobaciones, 183 elementos evaluados, 1 fallos; 0 hallazgos fuera de enviables"
+      "texto": "5 comprobaciones, 194 elementos evaluados, 1 fallos; 0 hallazgos fuera de enviables"
      }
     ]
    }
@@ -288,28 +406,28 @@
    "motivo": "contraste de veracidad: las referencias del detector del almacén caducan en 7 días (2026-12-30): refrescarlas desde el Air",
    "detalles": [
     "veracidad: las referencias del detector del almacén caducan en 7 días (2026-12-30): refrescarlas desde el Air",
-    "referencias hasta el 2026-12-30 (datos hasta el 2026-11-15); datos del día: {'capitales_hasta': '2026-12-15', 'estaciones_hasta': '2026-12-18', 'generaciones': {'anio_curso': 2026, 'datos_hasta': '2026-12-18', 'anio_cerrado': 2025, 'cierre_nuevo': False}, 'monitor': '2026-12-22', 'hielo': '2026-12-21'}; 31 candidatos, 0 historias para hoy"
+    "referencias hasta el 2026-12-30 (datos hasta el 2026-11-15); datos del día: {'capitales_hasta': '2026-12-17', 'estaciones_hasta': '2026-12-19', 'generaciones': {'anio_curso': 2026, 'datos_hasta': '2026-12-19', 'anio_cerrado': 2025, 'cierre_nuevo': False}, 'monitor': '2026-12-23', 'hielo': '2026-12-22'}; 33 candidatos, 4 historias para hoy"
    ],
-   "generado": "2026-12-23T09:05:11Z",
-   "generado_legible": "23/12/2026 10:05",
+   "generado": "2026-12-23T18:03:49Z",
+   "generado_legible": "23/12/2026 19:03",
    "generado_origen": "campo «generado»",
-   "horas": 1.92,
+   "horas": 1.32,
    "dato_del": null,
    "bytes": 10280,
    "run": {
     "ultimo": {
      "conclusion": "skipped",
-     "fecha": "2026-12-23T10:36:24Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51311104463",
+     "fecha": "2026-12-23T19:04:14Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51414142356",
      "evento": "workflow_run",
-     "numero": 3919
+     "numero": 3939
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-23T09:16:16Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51293283347",
+     "fecha": "2026-12-23T18:11:36Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51401635882",
      "evento": "workflow_run",
-     "numero": 3915
+     "numero": 3937
     },
     "fallos_seguidos": 0
    },
@@ -323,48 +441,46 @@
      },
      {
       "nivel": "info",
-      "texto": "referencias hasta el 2026-12-30 (datos hasta el 2026-11-15); datos del día: {'capitales_hasta': '2026-12-15', 'estaciones_hasta': '2026-12-18', 'generaciones': {'anio_curso': 2026, 'datos_hasta': '2026-12-18', 'anio_cerrado': 2025, 'cierre_nuevo': False}, 'monitor': '2026-12-22', 'hielo': '2026-12-21'}; 31 candidatos, 0 historias para hoy"
+      "texto": "referencias hasta el 2026-12-30 (datos hasta el 2026-11-15); datos del día: {'capitales_hasta': '2026-12-17', 'estaciones_hasta': '2026-12-19', 'generaciones': {'anio_curso': 2026, 'datos_hasta': '2026-12-19', 'anio_cerrado': 2025, 'cierre_nuevo': False}, 'monitor': '2026-12-23', 'hielo': '2026-12-22'}; 33 candidatos, 4 historias para hoy"
      }
     ]
    }
   },
   {
-   "id": "archivo_capitales",
-   "nombre": "Archivo de las capitales",
-   "familia": "Tiempo",
-   "archivo": "docs/archivo/01.json",
-   "workflow": "actualizar_archivo.yml",
-   "cadencia": "diaria",
-   "ventana_h": 30,
-   "pagina": "https://calentamientoglobal.es/el-tiempo/",
-   "fuente": "AEMET · ERA5",
-   "estado": "aviso",
-   "motivo": "lleva 42 h sin refrescar (ventana 30 h)",
-   "detalles": [
-    "el último run del workflow falló (1 seguido)"
-   ],
-   "generado": "2026-12-21T17:12:32Z",
-   "generado_legible": "21/12/2026 18:12",
-   "generado_origen": "último run correcto",
-   "horas": 41.79,
-   "dato_del": "2026-12-15",
-   "bytes": 24124,
+   "id": "aforos",
+   "nombre": "Aforos medidos (SAIH)",
+   "familia": "Agua",
+   "archivo": "docs/caudal/aforos.json",
+   "workflow": "caudal_aforos.yml",
+   "cadencia": "cada 6 h",
+   "ventana_h": 14,
+   "pagina": "https://calentamientoglobal.es/caudal-rios-espana-mapa/",
+   "fuente": "SAIH Navarra · ACA · CH Júcar",
+   "estado": "ok",
+   "motivo": null,
+   "detalles": [],
+   "generado": "2026-12-23T13:56:00Z",
+   "generado_legible": "23/12/2026 14:56",
+   "generado_origen": "campo «generado»",
+   "horas": 5.45,
+   "dato_del": null,
+   "bytes": 161484,
    "run": {
     "ultimo": {
-     "conclusion": "failure",
-     "fecha": "2026-12-22T15:17:37Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51093242779",
+     "conclusion": "success",
+     "fecha": "2026-12-23T14:01:31Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51349360635",
      "evento": "schedule",
-     "numero": 117
+     "numero": 232
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-21T17:12:32Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50854543537",
+     "fecha": "2026-12-23T14:01:31Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51349360635",
      "evento": "schedule",
-     "numero": 116
+     "numero": 232
     },
-    "fallos_seguidos": 1
+    "fallos_seguidos": 0
    }
   },
   {
@@ -380,26 +496,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T20:31:00Z",
-   "generado_legible": "22/12/2026 21:31",
+   "generado": "2026-12-23T15:09:00Z",
+   "generado_legible": "23/12/2026 16:09",
    "generado_origen": "campo «generado»",
-   "horas": 14.49,
-   "dato_del": "2026-12-22",
-   "bytes": 779395,
+   "horas": 4.23,
+   "dato_del": "2026-12-23",
+   "bytes": 779611,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T20:31:46Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51162402230",
+     "fecha": "2026-12-23T15:09:18Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51364382909",
      "evento": "schedule",
-     "numero": 251
+     "numero": 252
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T20:31:46Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51162402230",
+     "fecha": "2026-12-23T15:09:18Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51364382909",
      "evento": "schedule",
-     "numero": 251
+     "numero": 252
     },
     "fallos_seguidos": 0
    }
@@ -417,26 +533,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T20:56:51Z",
-   "generado_legible": "22/12/2026 21:56",
+   "generado": "2026-12-23T12:35:35Z",
+   "generado_legible": "23/12/2026 13:35",
    "generado_origen": "campo «actualizado»",
-   "horas": 14.06,
+   "horas": 6.79,
    "dato_del": "2026-12-22",
    "bytes": 25561,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T21:00:35Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51167581467",
+     "fecha": "2026-12-23T12:38:53Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51333384436",
      "evento": "schedule",
-     "numero": 101
+     "numero": 102
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T21:00:35Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51167581467",
+     "fecha": "2026-12-23T12:38:53Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51333384436",
      "evento": "schedule",
-     "numero": 101
+     "numero": 102
     },
     "fallos_seguidos": 0
    }
@@ -454,26 +570,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T21:45:02Z",
-   "generado_legible": "22/12/2026 22:45",
+   "generado": "2026-12-23T16:10:05Z",
+   "generado_legible": "23/12/2026 17:10",
    "generado_origen": "último run correcto",
-   "horas": 13.25,
+   "horas": 3.21,
    "dato_del": null,
-   "bytes": 19772566,
+   "bytes": 19772525,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T21:45:02Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51173885705",
+     "fecha": "2026-12-23T16:10:05Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51373996520",
      "evento": "schedule",
-     "numero": 142
+     "numero": 144
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T21:45:02Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51173885705",
+     "fecha": "2026-12-23T16:10:05Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51373996520",
      "evento": "schedule",
-     "numero": 142
+     "numero": 144
     },
     "fallos_seguidos": 0
    }
@@ -491,63 +607,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T13:59:51Z",
-   "generado_legible": "22/12/2026 14:59",
+   "generado": "2026-12-23T13:47:22Z",
+   "generado_legible": "23/12/2026 14:47",
    "generado_origen": "campo «ultima_actualizacion»",
-   "horas": 21.01,
-   "dato_del": "21/12/2026",
-   "bytes": 39415,
+   "horas": 5.59,
+   "dato_del": "22/12/2026",
+   "bytes": 39477,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T14:09:15Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51075917856",
+     "fecha": "2026-12-23T13:54:31Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51347595143",
      "evento": "schedule",
-     "numero": 227
+     "numero": 228
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T14:09:15Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51075917856",
+     "fecha": "2026-12-23T13:54:31Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51347595143",
      "evento": "schedule",
-     "numero": 227
-    },
-    "fallos_seguidos": 0
-   }
-  },
-  {
-   "id": "otonio_municipios",
-   "nombre": "Lluvia del otoño por municipio",
-   "familia": "Agua",
-   "archivo": "docs/otonio_municipios.json",
-   "workflow": "actualizar_otonio_municipios.yml",
-   "cadencia": "diaria",
-   "ventana_h": 30,
-   "pagina": "https://calentamientoglobal.es/lluvias-en-espana/",
-   "fuente": "ERA5-Land · Copernicus",
-   "estado": "ok",
-   "motivo": null,
-   "detalles": [],
-   "generado": "2026-12-23T10:36:55Z",
-   "generado_legible": "23/12/2026 11:36",
-   "generado_origen": "campo «generado»",
-   "horas": 0.39,
-   "dato_del": "2026-11-30",
-   "bytes": 732817,
-   "run": {
-    "ultimo": {
-     "conclusion": "success",
-     "fecha": "2026-12-22T14:55:27Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51080456438",
-     "evento": "schedule",
-     "numero": 79
-    },
-    "ultimo_ok": {
-     "conclusion": "success",
-     "fecha": "2026-12-22T14:55:27Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51080456438",
-     "evento": "schedule",
-     "numero": 79
+     "numero": 228
     },
     "fallos_seguidos": 0
    }
@@ -565,26 +644,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-23T10:32:39Z",
-   "generado_legible": "23/12/2026 11:32",
+   "generado": "2026-12-23T19:02:26Z",
+   "generado_legible": "23/12/2026 20:02",
    "generado_origen": "campo «generado»",
-   "horas": 0.46,
+   "horas": 0.34,
    "dato_del": "2026-12-23",
-   "bytes": 614089,
+   "bytes": 614009,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-23T10:36:21Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51310211643",
+     "fecha": "2026-12-23T19:04:09Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51413662594",
      "evento": "workflow_run",
-     "numero": 4707
+     "numero": 4726
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-23T10:36:21Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51310211643",
+     "fecha": "2026-12-23T19:04:09Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51413662594",
      "evento": "workflow_run",
-     "numero": 4707
+     "numero": 4726
     },
     "fallos_seguidos": 0
    }
@@ -605,7 +684,7 @@
    "generado": "2026-11-04T20:41:35Z",
    "generado_legible": "04/11/2026 21:41",
    "generado_origen": "campo «ultima_actualizacion»",
-   "horas": 1166.31,
+   "horas": 1174.69,
    "dato_del": null,
    "bytes": 529025,
    "run": {
@@ -639,26 +718,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T12:55:11Z",
-   "generado_legible": "22/12/2026 13:55",
+   "generado": "2026-12-23T12:36:26Z",
+   "generado_legible": "23/12/2026 13:36",
    "generado_origen": "campo «generado_utc»",
-   "horas": 22.08,
-   "dato_del": "2026-12-22",
-   "bytes": 15434,
+   "horas": 6.77,
+   "dato_del": "2026-12-23",
+   "bytes": 15460,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T12:55:17Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51062660855",
+     "fecha": "2026-12-23T12:36:32Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51333685735",
      "evento": "schedule",
-     "numero": 277
+     "numero": 278
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T12:55:17Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51062660855",
+     "fecha": "2026-12-23T12:36:32Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51333685735",
      "evento": "schedule",
-     "numero": 277
+     "numero": 278
     },
     "fallos_seguidos": 0
    }
@@ -681,7 +760,7 @@
    "generado": "2026-11-04T20:14:04Z",
    "generado_legible": "04/11/2026 21:14",
    "generado_origen": "campo «generado»",
-   "horas": 1166.77,
+   "horas": 1175.15,
    "dato_del": null,
    "bytes": 94266,
    "run": {
@@ -728,7 +807,7 @@
    "generado": "2026-12-22T19:53:52Z",
    "generado_legible": "22/12/2026 20:53",
    "generado_origen": "campo «actualizado»",
-   "horas": 15.11,
+   "horas": 23.48,
    "dato_del": null,
    "bytes": 206289,
    "run": {
@@ -770,7 +849,7 @@
    "generado": "2026-12-06T08:25:14Z",
    "generado_legible": "06/12/2026 09:25",
    "generado_origen": "campo «generado»",
-   "horas": 410.58,
+   "horas": 418.96,
    "dato_del": null,
    "bytes": 3586,
    "run": {
@@ -809,7 +888,7 @@
    "generado": "2026-12-06T08:49:04Z",
    "generado_legible": "06/12/2026 09:49",
    "generado_origen": "campo «generado»",
-   "horas": 410.19,
+   "horas": 418.56,
    "dato_del": null,
    "bytes": 72736,
    "run": {
@@ -834,7 +913,7 @@
    "generado": "2026-12-18T00:00:00Z",
    "generado_legible": "18/12/2026 01:00",
    "generado_origen": "campo «generado»",
-   "horas": 131.0,
+   "horas": 139.38,
    "dato_del": "2025-12-31",
    "bytes": 60406,
    "run": {
@@ -878,7 +957,7 @@
    "generado": "2026-12-07T18:23:55Z",
    "generado_legible": "07/12/2026 19:23",
    "generado_origen": "campo «generado»",
-   "horas": 376.6,
+   "horas": 384.98,
    "dato_del": null,
    "bytes": 4550,
    "run": {
@@ -900,26 +979,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T00:00:00Z",
-   "generado_legible": "22/12/2026 01:00",
+   "generado": "2026-12-23T00:00:00Z",
+   "generado_legible": "23/12/2026 01:00",
    "generado_origen": "campo «actualizado»",
-   "horas": 35.0,
+   "horas": 19.38,
    "dato_del": null,
-   "bytes": 207135,
+   "bytes": 207196,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T14:38:51Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51082558429",
+     "fecha": "2026-12-23T14:21:37Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51352840582",
      "evento": "schedule",
-     "numero": 220
+     "numero": 221
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T14:38:51Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51082558429",
+     "fecha": "2026-12-23T14:21:37Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51352840582",
      "evento": "schedule",
-     "numero": 220
+     "numero": 221
     },
     "fallos_seguidos": 0
    },
@@ -945,26 +1024,26 @@
     "con menos del 90 % de los días del año (la página lo advierte): Ceuta (36 %)",
     "estaciones sin dato en más de 10 días (salen en gris): Albacete, Ceuta"
    ],
-   "generado": "2026-12-22T17:45:01Z",
-   "generado_legible": "22/12/2026 18:45",
+   "generado": "2026-12-23T17:38:55Z",
+   "generado_legible": "23/12/2026 18:38",
    "generado_origen": "campo «ultima_actualizacion»",
-   "horas": 17.25,
-   "dato_del": "2026-12-21",
-   "bytes": 1441430,
+   "horas": 1.73,
+   "dato_del": "2026-12-22",
+   "bytes": 1445293,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T17:49:07Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51126730061",
+     "fecha": "2026-12-23T17:43:13Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51396647957",
      "evento": "schedule",
-     "numero": 233
+     "numero": 234
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T17:49:07Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51126730061",
+     "fecha": "2026-12-23T17:43:13Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51396647957",
      "evento": "schedule",
-     "numero": 233
+     "numero": 234
     },
     "fallos_seguidos": 0
    },
@@ -984,43 +1063,6 @@
    }
   },
   {
-   "id": "bluesky",
-   "nombre": "El dato del día en Bluesky",
-   "familia": "Difusión",
-   "archivo": "docs/bluesky/ultimo.json",
-   "workflow": "bluesky.yml",
-   "cadencia": "diaria, si hay dato",
-   "ventana_h": 72,
-   "pagina": null,
-   "fuente": "Cálculo propio",
-   "estado": "ok",
-   "motivo": null,
-   "detalles": [],
-   "generado": "2026-12-22T15:17:10Z",
-   "generado_legible": "22/12/2026 16:17",
-   "generado_origen": "campo «fecha»",
-   "horas": 19.72,
-   "dato_del": null,
-   "bytes": 571,
-   "run": {
-    "ultimo": {
-     "conclusion": "success",
-     "fecha": "2026-12-22T22:26:14Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51186018960",
-     "evento": "schedule",
-     "numero": 110
-    },
-    "ultimo_ok": {
-     "conclusion": "success",
-     "fecha": "2026-12-22T22:26:14Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51186018960",
-     "evento": "schedule",
-     "numero": 110
-    },
-    "fallos_seguidos": 0
-   }
-  },
-  {
    "id": "clima_directo",
    "nombre": "El clima, en directo",
    "familia": "Directo",
@@ -1033,26 +1075,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-23T03:56:45Z",
-   "generado_legible": "23/12/2026 04:56",
+   "generado": "2026-12-23T18:24:15Z",
+   "generado_legible": "23/12/2026 19:24",
    "generado_origen": "campo «generado»",
-   "horas": 7.06,
+   "horas": 0.98,
    "dato_del": null,
-   "bytes": 308470,
+   "bytes": 308692,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-23T03:59:53Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51241863567",
+     "fecha": "2026-12-23T18:28:37Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51405439987",
      "evento": "schedule",
-     "numero": 373
+     "numero": 375
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-23T03:59:53Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51241863567",
+     "fecha": "2026-12-23T18:28:37Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51405439987",
      "evento": "schedule",
-     "numero": 373
+     "numero": 375
     },
     "fallos_seguidos": 0
    }
@@ -1070,26 +1112,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-23T10:35:42Z",
-   "generado_legible": "23/12/2026 11:35",
+   "generado": "2026-12-23T19:04:54Z",
+   "generado_legible": "23/12/2026 20:04",
    "generado_origen": "último run correcto",
-   "horas": 0.41,
+   "horas": 0.3,
    "dato_del": null,
    "bytes": 16740,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-23T10:35:42Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51310211593",
+     "fecha": "2026-12-23T19:04:54Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51413662606",
      "evento": "workflow_run",
-     "numero": 4499
+     "numero": 4518
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-23T10:35:42Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51310211593",
+     "fecha": "2026-12-23T19:04:54Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51413662606",
      "evento": "workflow_run",
-     "numero": 4499
+     "numero": 4518
     },
     "fallos_seguidos": 0
    }
@@ -1107,65 +1149,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T23:39:29Z",
-   "generado_legible": "23/12/2026 00:39",
+   "generado": "2026-12-23T14:40:23Z",
+   "generado_legible": "23/12/2026 15:40",
    "generado_origen": "campo «ultima_actualizacion»",
-   "horas": 11.34,
+   "horas": 4.71,
    "dato_del": null,
-   "bytes": 12059,
+   "bytes": 13647,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T23:41:41Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51199649789",
+     "fecha": "2026-12-23T14:43:41Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51358404421",
      "evento": "schedule",
-     "numero": 1480
+     "numero": 1481
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T23:41:41Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51199649789",
+     "fecha": "2026-12-23T14:43:41Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51358404421",
      "evento": "schedule",
-     "numero": 1480
-    },
-    "fallos_seguidos": 0
-   }
-  },
-  {
-   "id": "superficie_quemada",
-   "nombre": "Superficie quemada",
-   "familia": "Fuego",
-   "archivo": "docs/superficie_incendios.json",
-   "workflow": "actualizar_superficie.yml",
-   "cadencia": "diaria",
-   "ventana_h": 30,
-   "pagina": "https://calentamientoglobal.es/incendios-forestales-espana-tiempo-real/",
-   "fuente": "EFFIS · Copernicus",
-   "estado": "ok",
-   "motivo": null,
-   "detalles": [
-    "el proceso corrió bien hace 15 h pero el dato no cambió"
-   ],
-   "generado": "2026-12-22T00:00:00Z",
-   "generado_legible": "22/12/2026 01:00",
-   "generado_origen": "campo «actualizado»",
-   "horas": 35.0,
-   "dato_del": null,
-   "bytes": 5573,
-   "run": {
-    "ultimo": {
-     "conclusion": "success",
-     "fecha": "2026-12-22T19:54:24Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51153910021",
-     "evento": "workflow_dispatch",
-     "numero": 250
-    },
-    "ultimo_ok": {
-     "conclusion": "success",
-     "fecha": "2026-12-22T19:54:24Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51153910021",
-     "evento": "workflow_dispatch",
-     "numero": 250
+     "numero": 1481
     },
     "fallos_seguidos": 0
    }
@@ -1183,8 +1186,8 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-23T11:00:33Z",
-   "generado_legible": "23/12/2026 12:00",
+   "generado": "2026-12-23T19:23:16Z",
+   "generado_legible": "23/12/2026 20:23",
    "generado_origen": "lectura de las páginas",
    "horas": 0.0,
    "dato_del": null,
@@ -1204,8 +1207,8 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-23T11:00:33Z",
-   "generado_legible": "23/12/2026 12:00",
+   "generado": "2026-12-23T19:23:16Z",
+   "generado_legible": "23/12/2026 20:23",
    "generado_origen": "lectura de las páginas",
    "horas": 0.0,
    "dato_del": null,
@@ -1228,7 +1231,7 @@
    "generado": "2026-12-21T00:00:00Z",
    "generado_legible": "21/12/2026 01:00",
    "generado_origen": "campo «generado»",
-   "horas": 59.0,
+   "horas": 67.38,
    "dato_del": null,
    "bytes": 59660,
    "run": {
@@ -1262,26 +1265,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T21:55:00Z",
-   "generado_legible": "22/12/2026 22:55",
+   "generado": "2026-12-23T13:25:00Z",
+   "generado_legible": "23/12/2026 14:25",
    "generado_origen": "campo «generado»",
-   "horas": 13.09,
+   "horas": 5.96,
    "dato_del": null,
-   "bytes": 5678,
+   "bytes": 5642,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T21:58:29Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51178837227",
+     "fecha": "2026-12-23T13:28:45Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51342458234",
      "evento": "schedule",
-     "numero": 396
+     "numero": 397
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T21:58:29Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51178837227",
+     "fecha": "2026-12-23T13:28:45Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51342458234",
      "evento": "schedule",
-     "numero": 396
+     "numero": 397
     },
     "fallos_seguidos": 0
    }
@@ -1299,26 +1302,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T16:11:00Z",
-   "generado_legible": "22/12/2026 17:11",
+   "generado": "2026-12-23T16:06:00Z",
+   "generado_legible": "23/12/2026 17:06",
    "generado_origen": "campo «generado»",
-   "horas": 18.82,
-   "dato_del": "2026-12-20",
-   "bytes": 26852,
+   "horas": 3.28,
+   "dato_del": "2026-12-21",
+   "bytes": 26876,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T16:11:48Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51104701101",
+     "fecha": "2026-12-23T16:06:35Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51375388494",
      "evento": "schedule",
-     "numero": 116
+     "numero": 117
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T16:11:48Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51104701101",
+     "fecha": "2026-12-23T16:06:35Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51375388494",
      "evento": "schedule",
-     "numero": 116
+     "numero": 117
     },
     "fallos_seguidos": 0
    },
@@ -1326,6 +1329,43 @@
     "nombre": "mediterraneo",
     "superado": true,
     "hallazgos": []
+   }
+  },
+  {
+   "id": "nivel_mar",
+   "nombre": "Nivel del mar",
+   "familia": "Mar",
+   "archivo": "docs/nivel_mar.json",
+   "workflow": "actualizar_nivel_mar.yml",
+   "cadencia": "diaria",
+   "ventana_h": 30,
+   "pagina": "https://calentamientoglobal.es/nivel-del-mar-espana-ahora/",
+   "fuente": "Copernicus Marine · DUACS",
+   "estado": "ok",
+   "motivo": null,
+   "detalles": [],
+   "generado": "2026-12-23T15:38:49Z",
+   "generado_legible": "23/12/2026 16:38",
+   "generado_origen": "campo «ultima_actualizacion»",
+   "horas": 3.73,
+   "dato_del": null,
+   "bytes": 14307,
+   "run": {
+    "ultimo": {
+     "conclusion": "success",
+     "fecha": "2026-12-23T15:40:52Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51371057839",
+     "evento": "schedule",
+     "numero": 1135
+    },
+    "ultimo_ok": {
+     "conclusion": "success",
+     "fecha": "2026-12-23T15:40:52Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51371057839",
+     "evento": "schedule",
+     "numero": 1135
+    },
+    "fallos_seguidos": 0
    }
   },
   {
@@ -1341,26 +1381,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T13:46:30Z",
-   "generado_legible": "22/12/2026 14:46",
+   "generado": "2026-12-23T13:30:38Z",
+   "generado_legible": "23/12/2026 14:30",
    "generado_origen": "último run correcto",
-   "horas": 21.23,
-   "dato_del": "2026-12-20",
-   "bytes": 2568,
+   "horas": 5.87,
+   "dato_del": "2026-12-21",
+   "bytes": 2579,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T13:46:30Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51073122157",
+     "fecha": "2026-12-23T13:30:38Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51343699752",
      "evento": "schedule",
-     "numero": 199
+     "numero": 200
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T13:46:30Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51073122157",
+     "fecha": "2026-12-23T13:30:38Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51343699752",
      "evento": "schedule",
-     "numero": 199
+     "numero": 200
     },
     "fallos_seguidos": 0
    }
@@ -1380,26 +1420,26 @@
    "detalles": [
     "23 puntos con el dato preliminar de la NOAA"
    ],
-   "generado": "2026-12-22T17:46:24Z",
-   "generado_legible": "22/12/2026 18:46",
+   "generado": "2026-12-23T17:39:56Z",
+   "generado_legible": "23/12/2026 18:39",
    "generado_origen": "campo «ultima_actualizacion»",
-   "horas": 17.23,
-   "dato_del": "2026-12-21",
-   "bytes": 18801,
+   "horas": 1.72,
+   "dato_del": "2026-12-22",
+   "bytes": 18798,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T17:52:39Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51127037576",
+     "fecha": "2026-12-23T17:45:40Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51396854570",
      "evento": "schedule",
-     "numero": 462
+     "numero": 463
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T17:52:39Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51127037576",
+     "fecha": "2026-12-23T17:45:40Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51396854570",
      "evento": "schedule",
-     "numero": 462
+     "numero": 463
     },
     "fallos_seguidos": 0
    },
@@ -1427,26 +1467,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T15:07:09Z",
-   "generado_legible": "22/12/2026 16:07",
+   "generado": "2026-12-23T14:59:12Z",
+   "generado_legible": "23/12/2026 15:59",
    "generado_origen": "campo «actualizado»",
-   "horas": 19.88,
-   "dato_del": "2026-12-22",
-   "bytes": 45895,
+   "horas": 4.39,
+   "dato_del": "2026-12-23",
+   "bytes": 45922,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T15:07:25Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51090978079",
+     "fecha": "2026-12-23T14:59:24Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51362517216",
      "evento": "schedule",
-     "numero": 157
+     "numero": 158
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T15:07:25Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51090978079",
+     "fecha": "2026-12-23T14:59:24Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51362517216",
      "evento": "schedule",
-     "numero": 157
+     "numero": 158
     },
     "fallos_seguidos": 0
    }
@@ -1464,26 +1504,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T15:07:13Z",
-   "generado_legible": "22/12/2026 16:07",
+   "generado": "2026-12-23T14:59:17Z",
+   "generado_legible": "23/12/2026 15:59",
    "generado_origen": "campo «actualizado»",
-   "horas": 19.88,
-   "dato_del": "2026-12-22",
-   "bytes": 62134,
+   "horas": 4.39,
+   "dato_del": "2026-12-23",
+   "bytes": 64533,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T15:07:25Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51090978079",
+     "fecha": "2026-12-23T14:59:24Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51362517216",
      "evento": "schedule",
-     "numero": 157
+     "numero": 158
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T15:07:25Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51090978079",
+     "fecha": "2026-12-23T14:59:24Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51362517216",
      "evento": "schedule",
-     "numero": 157
+     "numero": 158
     },
     "fallos_seguidos": 0
    }
@@ -1504,7 +1544,7 @@
    "generado": "2026-12-21T00:00:00Z",
    "generado_legible": "21/12/2026 01:00",
    "generado_origen": "campo «actualizado»",
-   "horas": 59.0,
+   "horas": 67.38,
    "dato_del": null,
    "bytes": 315,
    "run": {
@@ -1541,7 +1581,7 @@
    "generado": "2026-12-01T23:28:33Z",
    "generado_legible": "02/12/2026 00:28",
    "generado_origen": "último run correcto",
-   "horas": 515.53,
+   "horas": 523.91,
    "dato_del": null,
    "bytes": 3485,
    "run": {
@@ -1575,63 +1615,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T17:10:01Z",
-   "generado_legible": "22/12/2026 18:10",
+   "generado": "2026-12-23T16:50:29Z",
+   "generado_legible": "23/12/2026 17:50",
    "generado_origen": "campo «actualizado»",
-   "horas": 17.84,
+   "horas": 2.54,
    "dato_del": null,
-   "bytes": 12199,
+   "bytes": 12261,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T17:10:09Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51118955568",
+     "fecha": "2026-12-23T16:50:35Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51386482643",
      "evento": "schedule",
-     "numero": 150
+     "numero": 151
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T17:10:09Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51118955568",
+     "fecha": "2026-12-23T16:50:35Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51386482643",
      "evento": "schedule",
-     "numero": 150
-    },
-    "fallos_seguidos": 0
-   }
-  },
-  {
-   "id": "emisiones_co2",
-   "nombre": "Emisiones de CO₂ por país",
-   "familia": "Planeta",
-   "archivo": "docs/emisiones_co2.json",
-   "workflow": "actualizar_emisiones.yml",
-   "cadencia": "diaria",
-   "ventana_h": 30,
-   "pagina": "https://calentamientoglobal.es/emisiones-co2-por-pais/",
-   "fuente": "Carbon Monitor · Global Carbon Project",
-   "estado": "ok",
-   "motivo": null,
-   "detalles": [],
-   "generado": "2026-12-22T14:44:44Z",
-   "generado_legible": "22/12/2026 15:44",
-   "generado_origen": "campo «ultima_actualizacion»",
-   "horas": 20.26,
-   "dato_del": null,
-   "bytes": 62519,
-   "run": {
-    "ultimo": {
-     "conclusion": "success",
-     "fecha": "2026-12-22T14:47:53Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51085858749",
-     "evento": "schedule",
-     "numero": 396
-    },
-    "ultimo_ok": {
-     "conclusion": "success",
-     "fecha": "2026-12-22T14:47:53Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51085858749",
-     "evento": "schedule",
-     "numero": 396
+     "numero": 151
     },
     "fallos_seguidos": 0
    }
@@ -1652,7 +1655,7 @@
    "generado": "2026-12-04T06:43:11Z",
    "generado_legible": "04/12/2026 07:43",
    "generado_origen": "último run correcto",
-   "horas": 460.28,
+   "horas": 468.66,
    "dato_del": null,
    "bytes": 114620,
    "run": {
@@ -1674,43 +1677,6 @@
    }
   },
   {
-   "id": "reloj_climatico",
-   "nombre": "Reloj climático",
-   "familia": "Planeta",
-   "archivo": "docs/reloj_climatico.json",
-   "workflow": "actualizar_reloj_climatico.yml",
-   "cadencia": "diaria",
-   "ventana_h": 30,
-   "pagina": "https://calentamientoglobal.es/reloj-climatico/",
-   "fuente": "Global Carbon Project · MCC",
-   "estado": "ok",
-   "motivo": null,
-   "detalles": [],
-   "generado": "2026-12-22T14:27:42Z",
-   "generado_legible": "22/12/2026 15:27",
-   "generado_origen": "campo «ultima_actualizacion»",
-   "horas": 20.54,
-   "dato_del": null,
-   "bytes": 4604,
-   "run": {
-    "ultimo": {
-     "conclusion": "success",
-     "fecha": "2026-12-22T14:30:13Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51082130526",
-     "evento": "schedule",
-     "numero": 105
-    },
-    "ultimo_ok": {
-     "conclusion": "success",
-     "fecha": "2026-12-22T14:30:13Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51082130526",
-     "evento": "schedule",
-     "numero": 105
-    },
-    "fallos_seguidos": 0
-   }
-  },
-  {
    "id": "temperatura_global",
    "nombre": "Temperatura del planeta",
    "familia": "Planeta",
@@ -1723,26 +1689,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T19:41:45Z",
-   "generado_legible": "22/12/2026 20:41",
+   "generado": "2026-12-23T14:15:42Z",
+   "generado_legible": "23/12/2026 15:15",
    "generado_origen": "campo «actualizado»",
-   "horas": 15.31,
-   "dato_del": "2026-12-20",
-   "bytes": 834,
+   "horas": 5.12,
+   "dato_del": "2026-12-21",
+   "bytes": 833,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T19:44:12Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51151933603",
-     "evento": "workflow_dispatch",
-     "numero": 107
+     "fecha": "2026-12-23T14:19:02Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51353385630",
+     "evento": "schedule",
+     "numero": 108
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T19:44:12Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51151933603",
-     "evento": "workflow_dispatch",
-     "numero": 107
+     "fecha": "2026-12-23T14:19:02Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51353385630",
+     "evento": "schedule",
+     "numero": 108
     },
     "fallos_seguidos": 0
    }
@@ -1763,10 +1729,47 @@
    "generado": "2026-07-10T14:28:59Z",
    "generado_legible": "10/07/2026 16:28",
    "generado_origen": "último commit",
-   "horas": 3980.52,
+   "horas": 3988.9,
    "dato_del": null,
    "bytes": 1669538,
    "run": null
+  },
+  {
+   "id": "archivo_capitales",
+   "nombre": "Archivo de las capitales",
+   "familia": "Tiempo",
+   "archivo": "docs/archivo/01.json",
+   "workflow": "actualizar_archivo.yml",
+   "cadencia": "diaria",
+   "ventana_h": 30,
+   "pagina": "https://calentamientoglobal.es/el-tiempo/",
+   "fuente": "AEMET · ERA5",
+   "estado": "ok",
+   "motivo": null,
+   "detalles": [],
+   "generado": "2026-12-23T15:38:00Z",
+   "generado_legible": "23/12/2026 16:38",
+   "generado_origen": "último run correcto",
+   "horas": 3.75,
+   "dato_del": "2026-12-17",
+   "bytes": 24349,
+   "run": {
+    "ultimo": {
+     "conclusion": "success",
+     "fecha": "2026-12-23T15:38:00Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51364924441",
+     "evento": "schedule",
+     "numero": 118
+    },
+    "ultimo_ok": {
+     "conclusion": "success",
+     "fecha": "2026-12-23T15:38:00Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51364924441",
+     "evento": "schedule",
+     "numero": 118
+    },
+    "fallos_seguidos": 0
+   }
   },
   {
    "id": "avisos",
@@ -1781,26 +1784,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-23T10:31:00Z",
-   "generado_legible": "23/12/2026 11:31",
+   "generado": "2026-12-23T19:01:00Z",
+   "generado_legible": "23/12/2026 20:01",
    "generado_origen": "campo «generado»",
-   "horas": 0.49,
+   "horas": 0.36,
    "dato_del": null,
-   "bytes": 10341,
+   "bytes": 12797,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-23T10:31:45Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51310005389",
+     "fecha": "2026-12-23T19:01:47Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51413468098",
      "evento": "workflow_dispatch",
-     "numero": 5096
+     "numero": 5114
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-23T10:31:45Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51310005389",
+     "fecha": "2026-12-23T19:01:47Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51413468098",
      "evento": "workflow_dispatch",
-     "numero": 5096
+     "numero": 5114
     },
     "fallos_seguidos": 0
    }
@@ -1818,26 +1821,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-23T10:32:23Z",
-   "generado_legible": "23/12/2026 11:32",
+   "generado": "2026-12-23T19:02:25Z",
+   "generado_legible": "23/12/2026 20:02",
    "generado_origen": "campo «generado»",
-   "horas": 0.46,
+   "horas": 0.34,
    "dato_del": null,
-   "bytes": 36657,
+   "bytes": 36449,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-23T10:35:53Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51310211463",
+     "fecha": "2026-12-23T19:05:25Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51413662554",
      "evento": "workflow_run",
-     "numero": 1042
+     "numero": 1061
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-23T10:35:53Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51310211463",
+     "fecha": "2026-12-23T19:05:25Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51413662554",
      "evento": "workflow_run",
-     "numero": 1042
+     "numero": 1061
     },
     "fallos_seguidos": 0
    }
@@ -1855,27 +1858,21 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-23T06:32:15Z",
-   "generado_legible": "23/12/2026 07:32",
+   "generado": "2026-12-23T14:18:57Z",
+   "generado_legible": "23/12/2026 15:18",
    "generado_origen": "campo «generado»",
-   "horas": 4.47,
+   "horas": 5.07,
    "dato_del": null,
-   "bytes": 36758,
+   "bytes": 36806,
    "run": {
     "ultimo": {
      "conclusion": "skipped",
-     "fecha": "2026-12-23T10:31:49Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51310211534",
+     "fecha": "2026-12-23T19:01:53Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51413662404",
      "evento": "workflow_run",
-     "numero": 2560
+     "numero": 2579
     },
-    "ultimo_ok": {
-     "conclusion": "success",
-     "fecha": "2026-12-23T06:39:21Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51266652728",
-     "evento": "workflow_run",
-     "numero": 2551
-    },
+    "ultimo_ok": null,
     "fallos_seguidos": 0
    }
   },
@@ -1892,26 +1889,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-23T01:53:55Z",
-   "generado_legible": "23/12/2026 02:53",
+   "generado": "2026-12-23T12:58:01Z",
+   "generado_legible": "23/12/2026 13:58",
    "generado_origen": "último run correcto",
-   "horas": 9.1,
+   "horas": 6.41,
    "dato_del": null,
-   "bytes": 4850645,
+   "bytes": 4879650,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-23T01:53:55Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51211460909",
+     "fecha": "2026-12-23T12:58:01Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51324952905",
      "evento": "schedule",
-     "numero": 212
+     "numero": 213
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-23T01:53:55Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51211460909",
+     "fecha": "2026-12-23T12:58:01Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51324952905",
      "evento": "schedule",
-     "numero": 212
+     "numero": 213
     },
     "fallos_seguidos": 0
    }
@@ -1929,26 +1926,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-23T00:42:13Z",
-   "generado_legible": "23/12/2026 01:42",
+   "generado": "2026-12-23T16:00:28Z",
+   "generado_legible": "23/12/2026 17:00",
    "generado_origen": "último run correcto",
-   "horas": 10.3,
+   "horas": 3.37,
    "dato_del": null,
-   "bytes": 2741002,
+   "bytes": 2746018,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-23T00:42:13Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51209544459",
+     "fecha": "2026-12-23T16:00:28Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51374164648",
      "evento": "schedule",
-     "numero": 155
+     "numero": 156
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-23T00:42:13Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51209544459",
+     "fecha": "2026-12-23T16:00:28Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51374164648",
      "evento": "schedule",
-     "numero": 155
+     "numero": 156
     },
     "fallos_seguidos": 0
    }
@@ -1966,26 +1963,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T16:11:00Z",
-   "generado_legible": "22/12/2026 17:11",
+   "generado": "2026-12-23T16:06:00Z",
+   "generado_legible": "23/12/2026 17:06",
    "generado_origen": "campo «generado»",
-   "horas": 18.82,
-   "dato_del": "2026-12-21",
+   "horas": 3.28,
+   "dato_del": "2026-12-22",
    "bytes": 11966,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T16:11:48Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51104701101",
+     "fecha": "2026-12-23T16:06:35Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51375388494",
      "evento": "schedule",
-     "numero": 116
+     "numero": 117
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T16:11:48Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51104701101",
+     "fecha": "2026-12-23T16:06:35Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51375388494",
      "evento": "schedule",
-     "numero": 116
+     "numero": 117
     },
     "fallos_seguidos": 0
    }
@@ -2003,26 +2000,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-23T02:36:00Z",
-   "generado_legible": "23/12/2026 03:36",
+   "generado": "2026-12-23T11:38:00Z",
+   "generado_legible": "23/12/2026 12:38",
    "generado_origen": "campo «generado»",
-   "horas": 8.4,
+   "horas": 7.75,
    "dato_del": null,
-   "bytes": 271162,
+   "bytes": 271042,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-23T02:36:27Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51229528302",
+     "fecha": "2026-12-23T11:39:17Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51322854361",
      "evento": "schedule",
-     "numero": 229
+     "numero": 230
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-23T02:36:27Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51229528302",
+     "fecha": "2026-12-23T11:39:17Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51322854361",
      "evento": "schedule",
-     "numero": 229
+     "numero": 230
     },
     "fallos_seguidos": 0
    }
@@ -2042,26 +2039,26 @@
    "detalles": [
     "45 fichas con días de más de 32 °C medidos en estación"
    ],
-   "generado": "2026-12-22T14:39:00Z",
-   "generado_legible": "22/12/2026 15:39",
+   "generado": "2026-12-23T14:24:00Z",
+   "generado_legible": "23/12/2026 15:24",
    "generado_origen": "campo «generado»",
-   "horas": 20.35,
+   "horas": 4.98,
    "dato_del": null,
-   "bytes": 4510,
+   "bytes": 4060,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T14:41:39Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51084777983",
+     "fecha": "2026-12-23T14:26:14Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51355235503",
      "evento": "schedule",
-     "numero": 249
+     "numero": 250
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T14:41:39Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51084777983",
+     "fecha": "2026-12-23T14:26:14Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51355235503",
      "evento": "schedule",
-     "numero": 249
+     "numero": 250
     },
     "fallos_seguidos": 0
    },
@@ -2089,26 +2086,26 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T21:15:15Z",
-   "generado_legible": "22/12/2026 22:15",
+   "generado": "2026-12-23T16:08:07Z",
+   "generado_legible": "23/12/2026 17:08",
    "generado_origen": "último run correcto",
-   "horas": 13.75,
+   "horas": 3.25,
    "dato_del": null,
    "bytes": null,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T21:15:15Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51171427703",
-     "evento": "schedule",
-     "numero": 222
+     "fecha": "2026-12-23T16:08:07Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51377200021",
+     "evento": "workflow_run",
+     "numero": 224
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T21:15:15Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51171427703",
-     "evento": "schedule",
-     "numero": 222
+     "fecha": "2026-12-23T16:08:07Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51377200021",
+     "evento": "workflow_run",
+     "numero": 224
     },
     "fallos_seguidos": 0
    }
@@ -2129,23 +2126,23 @@
    "generado": "2026-12-21T15:52:00Z",
    "generado_legible": "21/12/2026 16:52",
    "generado_origen": "campo «generado»",
-   "horas": 43.14,
+   "horas": 51.52,
    "dato_del": null,
    "bytes": 78272,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T12:59:00Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51063392567",
+     "fecha": "2026-12-23T12:42:24Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51334806622",
      "evento": "schedule",
-     "numero": 185
+     "numero": 186
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T12:59:00Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51063392567",
+     "fecha": "2026-12-23T12:42:24Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51334806622",
      "evento": "schedule",
-     "numero": 185
+     "numero": 186
     },
     "fallos_seguidos": 0
    }
@@ -2163,32 +2160,113 @@
    "estado": "ok",
    "motivo": null,
    "detalles": [],
-   "generado": "2026-12-22T21:03:02Z",
-   "generado_legible": "22/12/2026 22:03",
+   "generado": "2026-12-23T12:42:09Z",
+   "generado_legible": "23/12/2026 13:42",
    "generado_origen": "campo «generado»",
-   "horas": 13.95,
+   "horas": 6.68,
    "dato_del": null,
    "bytes": 83824,
    "run": {
     "ultimo": {
      "conclusion": "success",
-     "fecha": "2026-12-22T21:04:03Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51168634961",
+     "fecha": "2026-12-23T12:43:27Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51334275519",
      "evento": "workflow_run",
-     "numero": 176
+     "numero": 178
     },
     "ultimo_ok": {
      "conclusion": "success",
-     "fecha": "2026-12-22T21:04:03Z",
-     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51168634961",
+     "fecha": "2026-12-23T12:43:27Z",
+     "url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51334275519",
      "evento": "workflow_run",
-     "numero": 176
+     "numero": 178
     },
     "fallos_seguidos": 0
    }
   }
  ],
  "incidencias_recientes": [
+  {
+   "fecha": "2026-12-23T19:22:54Z",
+   "id": "otonio_municipios",
+   "nombre": "Lluvia del otoño por municipio",
+   "de": "ok",
+   "a": "aviso",
+   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
+   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51350241026"
+  },
+  {
+   "fecha": "2026-12-23T19:22:54Z",
+   "id": "aforos",
+   "nombre": "Aforos medidos (SAIH)",
+   "de": "error",
+   "a": "ok",
+   "motivo": null,
+   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51349360635"
+  },
+  {
+   "fecha": "2026-12-23T19:22:54Z",
+   "id": "archivo_capitales",
+   "nombre": "Archivo de las capitales",
+   "de": "aviso",
+   "a": "ok",
+   "motivo": null,
+   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51364924441"
+  },
+  {
+   "fecha": "2026-12-23T19:22:54Z",
+   "id": "superficie_quemada",
+   "nombre": "Superficie quemada",
+   "de": "ok",
+   "a": "aviso",
+   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
+   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51337896131"
+  },
+  {
+   "fecha": "2026-12-23T19:22:54Z",
+   "id": "nivel_mar",
+   "nombre": "Nivel del mar",
+   "de": "aviso",
+   "a": "ok",
+   "motivo": null,
+   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51371057839"
+  },
+  {
+   "fecha": "2026-12-23T19:22:54Z",
+   "id": "calidad_aire",
+   "nombre": "Calidad del aire",
+   "de": "aviso",
+   "a": "error",
+   "motivo": "sin actualizar desde hace 44 h (ventana 14 h)",
+   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51397796284"
+  },
+  {
+   "fecha": "2026-12-23T19:22:54Z",
+   "id": "reloj_climatico",
+   "nombre": "Reloj climático",
+   "de": "ok",
+   "a": "aviso",
+   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
+   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51352340210"
+  },
+  {
+   "fecha": "2026-12-23T19:22:54Z",
+   "id": "emisiones_co2",
+   "nombre": "Emisiones de CO₂ por país",
+   "de": "ok",
+   "a": "aviso",
+   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
+   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51357249499"
+  },
+  {
+   "fecha": "2026-12-23T19:22:54Z",
+   "id": "bluesky",
+   "nombre": "El dato del día en Bluesky",
+   "de": "ok",
+   "a": "aviso",
+   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
+   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/51365152942"
+  },
   {
    "fecha": "2026-12-23T11:00:11Z",
    "id": "aforos",
@@ -2377,87 +2455,6 @@
    "a": "error",
    "motivo": "2 de 56 páginas enseñan una fecha vieja como si fuera actual",
    "run_url": null
-  },
-  {
-   "fecha": "2026-12-22T10:53:08Z",
-   "id": "viento",
-   "nombre": "Viento en directo",
-   "de": "ok",
-   "a": "aviso",
-   "motivo": "lleva 12 h sin refrescar (ventana 10 h)",
-   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50921453648"
-  },
-  {
-   "fecha": "2026-12-22T10:53:08Z",
-   "id": "prediccion",
-   "nombre": "Predicción por municipio",
-   "de": "ok",
-   "a": "aviso",
-   "motivo": "lleva 12 h sin refrescar (ventana 10 h)",
-   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50907559109"
-  },
-  {
-   "fecha": "2026-12-22T10:53:08Z",
-   "id": "clima_directo",
-   "nombre": "El clima, en directo",
-   "de": "aviso",
-   "a": "ok",
-   "motivo": null,
-   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50974343421"
-  },
-  {
-   "fecha": "2026-12-22T01:03:59Z",
-   "id": "otonio_municipios",
-   "nombre": "Lluvia del otoño por municipio",
-   "de": "ok",
-   "a": "aviso",
-   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
-   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50837709045"
-  },
-  {
-   "fecha": "2026-12-22T01:03:59Z",
-   "id": "incendios",
-   "nombre": "Incendios activos",
-   "de": "aviso",
-   "a": "ok",
-   "motivo": null,
-   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50907862384"
-  },
-  {
-   "fecha": "2026-12-22T01:03:59Z",
-   "id": "boyas_actual",
-   "nombre": "Boyas: temperatura actual",
-   "de": "ok",
-   "a": "aviso",
-   "motivo": "el último run del workflow falló (1 seguido), aunque el dato está al día",
-   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50925392905"
-  },
-  {
-   "fecha": "2026-12-22T01:03:59Z",
-   "id": "nivel_mar",
-   "nombre": "Nivel del mar",
-   "de": "aviso",
-   "a": "ok",
-   "motivo": null,
-   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50860995752"
-  },
-  {
-   "fecha": "2026-12-22T01:03:59Z",
-   "id": "calidad_aire",
-   "nombre": "Calidad del aire",
-   "de": "aviso",
-   "a": "ok",
-   "motivo": null,
-   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50924675375"
-  },
-  {
-   "fecha": "2026-12-22T01:03:59Z",
-   "id": "clima_directo",
-   "nombre": "El clima, en directo",
-   "de": "ok",
-   "a": "aviso",
-   "motivo": "lleva 14 h sin refrescar (ventana 9 h)",
-   "run_url": "https://github.com/DavidBebow/temperaturas-mar-espana/actions/runs/50892497747"
   }
  ],
  "pagina": "https://calentamientoglobal.es/estado-de-los-datos/",
