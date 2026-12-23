@@ -42,6 +42,14 @@ ESTADO = Path("docs/prensa/noticias/excepcionales.json")
 MAX_DIA = 1                # noticias de este tipo al día
 DIAS_MISMA_HISTORIA = 7    # mismo indicador y mismo lugar: no se repite en una semana
 MAX_DIAS_DATO = 4          # antigüedad máxima del dato
+# 23-12 (noche, David): «¿por qué las noticias nuestras no me las mandas a Telegram igual que las que no salen, para yo
+# decidir por el chat cuál hacemos? Así no gastamos presupuesto de la API … todas las generadas con nuestros datos».
+# Desde ahora esta pieza NO redacta: avisa por Telegram de las piezas nuevas (sello «Excepcional» y «Dato del día»), sin
+# llamar a la API, y la que David elija se escribe en el chat de Claude (primicias.py --manual). Cada historia se propone
+# una vez por semana. Para volver a la redacción automática con Opus: EXCEPCIONAL_REDACTAR=1.
+REDACTAR = os.getenv("EXCEPCIONAL_REDACTAR", "0") == "1"
+SELLOS_LISTA = ("excepcional", "dato_del_dia")
+MAX_LISTA = 4              # piezas por mensaje
 TOPE_USD_DIA = float(os.getenv("EXCEPCIONAL_TOPE_USD_DIA", "1.0"))
 CATEGORIA = "categoria-clima-en-datos,noticias-del-clima,categoria-eventos-climaticos"
 WEB = "https://calentamientoglobal.es"
@@ -115,20 +123,20 @@ def _es_aviso(d: dict) -> bool:
         or "aviso" in str(d.get("tipo") or "").lower()
 
 
-def candidatas(portada: dict, est: dict, ahora: datetime) -> tuple[list[dict], list[dict]]:
+def candidatas(portada: dict, est: dict, ahora: datetime, sellos=("excepcional",), con_cifras=True) -> tuple[list[dict], list[dict]]:
     """Las piezas con sello «Excepcional» que todavía no se han contado. Devuelve (candidatas, descartadas con su motivo)."""
     hoy = ahora.astimezone(N.MADRID).date()
     piezas = [p for p in [portada.get("dato_del_dia")] + list(portada.get("mas_historias") or []) if isinstance(p, dict)]
     hechas, historias = est.get("claves") or {}, est.get("historias") or {}
     buenas, fuera = [], []
     for d in piezas:
-        if str(d.get("sello") or "").lower() != "excepcional":
+        if str(d.get("sello") or "").lower() not in sellos:
             continue
         t = str(d.get("titular") or "").strip()
         if _clave(d) in hechas:
             continue   # ya tratada: ni siquiera se apunta
         motivo = None
-        if not t or not d.get("cifras"):
+        if not t or (con_cifras and not d.get("cifras")):
             motivo = "le falta el titular o la cifra"
         elif _es_aviso(d):
             motivo = "es un aviso o una emergencia: lo tiene cualquier medio"
@@ -211,8 +219,58 @@ def tema_de(d: dict) -> str:
     return "calor"
 
 
+ROTULO_SELLO = {"excepcional": "Excepcional", "dato_del_dia": "Dato del día"}
+
+
+def texto_lista(piezas: list[dict], ahora: datetime) -> str:
+    """El mensaje de Telegram con las piezas de nuestros datos para que David elija. No cuesta nada."""
+    e = lambda x: html.escape(str(x or ""), quote=False)  # noqa: E731
+    lin = [f"📊 <b>Noticias con nuestros datos para elegir</b> · {ahora.astimezone(N.MADRID):%H:%M}",
+           "Salen de la sala de prensa y ningún medio las tiene. No se ha redactado ninguna ni se ha gastado presupuesto.", ""]
+    for n, d in enumerate(piezas, 1):
+        nid = d.get("noticia_id")
+        u = f"{WEB}/prensa/noticia/{nid}/" if nid else f"{WEB}/prensa/"
+        lin.append(f"{n}. <b>{e(d.get('titular'))}</b>\n    {ROTULO_SELLO.get(str(d.get('sello')).lower(), e(d.get('sello')))} · "
+                   f"{float(d.get('puntos') or 0):.0f}/100 · dato del {e(d.get('corte'))} · <a href=\"{html.escape(u)}\">sala de prensa</a>")
+    lin += ["", "Copia en el chat de Claude el titular de la que quieras y la escribo sin gastar presupuesto."]
+    return "\n".join(lin)
+
+
+def avisar_lista(est: dict, dia: dict, res: dict, portada: dict, ahora: datetime, hoy: str, enviar) -> None:
+    buenas, fuera = candidatas(portada, est, ahora, SELLOS_LISTA, con_cifras=False)
+    for d in fuera:
+        est["claves"][_clave(d)] = hoy
+        res["descartes"].append({"titular": d.get("titular"), "motivo": d["_motivo"]})
+    vistas, piezas = set(), []
+    for d in buenas:   # van de mayor a menor nota; una sola pieza por historia
+        if _historia(d) not in vistas:
+            vistas.add(_historia(d))
+            piezas.append(d)
+    piezas = piezas[:MAX_LISTA]
+    if not piezas:
+        res["motivo"] = "ninguna pieza nueva de nuestros datos que proponer"
+        return
+    texto = texto_lista(piezas, ahora)
+    try:
+        ok = enviar(texto)
+    except Exception as ex:  # noqa: BLE001
+        ok = ""
+        print(f"lista de noticias propias: {ex}", file=sys.stderr)
+    if not ok:
+        res["motivo"] = "no se pudo enviar la lista a Telegram; se reintenta en la siguiente pasada"
+        return
+    for d in piezas:
+        est["claves"][_clave(d)] = hoy
+        est["historias"][_historia(d)] = hoy
+        x = {"titular": d.get("titular"), "sello": d.get("sello"), "puntos": d.get("puntos"), "corte": d.get("corte"),
+             "hora": ahora.strftime("%H:%M UTC")}
+        dia.setdefault("propuestas", []).append(x)
+        res.setdefault("propuestas", []).append(x)
+    res["lista"] = texto
+
+
 def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = False, llamar=P.claude, publicar=None,
-           leer_hechos=None) -> dict:
+           leer_hechos=None, enviar=None) -> dict:
     ahora = ahora or datetime.now(timezone.utc)
     hoy = ahora.astimezone(N.MADRID).date().isoformat()
     est = N.leer(raiz / ESTADO, {}) or {}
@@ -234,6 +292,12 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         (raiz / ESTADO).write_text(json.dumps(est, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
 
     portada = N.leer(raiz / "docs" / "prensa" / "portada.json", {}) or {}
+    if not REDACTAR:   # solo avisa: David elige en el chat y Claude la escribe sin API
+        if simular and not enviar:
+            enviar = lambda t: (print(t), "simulado")[1]  # noqa: E731
+        avisar_lista(est, dia, res, portada, ahora, hoy, enviar or P.enviar_telegram)
+        guardar()
+        return res
     buenas, fuera = candidatas(portada, est, ahora)
     for d in fuera:   # se apuntan una vez, para que no se miren en cada pasada
         est["claves"][_clave(d)] = hoy
@@ -346,6 +410,8 @@ if __name__ == "__main__":
         print(f"NOTICIA PROPIA: {x['titulo']}  ←  {x['titular_sala']}  {x.get('editar') or '(simulado)'}")
         if x.get("texto_telegram"):
             print("-" * 60 + "\n" + x["texto_telegram"] + "\n" + "-" * 60)
+    for x in r.get("propuestas") or []:
+        print(f"PROPUESTA en Telegram: {x['titular']}")
     for x in r["descartes"]:
         print(f"descartada: {x['titular']}  ({x['motivo']})")
     if r.get("motivo"):

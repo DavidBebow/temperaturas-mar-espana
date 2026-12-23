@@ -67,6 +67,7 @@ def test_la_misma_historia_no_se_repite_en_una_semana():
 
 
 def test_pasada_crea_un_borrador_y_no_repite(tmp_path, monkeypatch):
+    monkeypatch.setattr(X, "REDACTAR", True)
     monta(tmp_path, portada(PIEZA))
     monkeypatch.setattr(P, "herramientas", lambda raiz: [])
     hechos = lambda *a, **k: [{"dice": "Los embalses están al 57,2 % de su capacidad.", "fuente": "MITECO", "enlace": None}]  # noqa: E731
@@ -92,6 +93,7 @@ def test_pasada_crea_un_borrador_y_no_repite(tmp_path, monkeypatch):
 
 
 def test_sin_fuente_externa_no_sale_y_no_vuelve_a_gastar(tmp_path, monkeypatch):
+    monkeypatch.setattr(X, "REDACTAR", True)
     monta(tmp_path, portada(PIEZA))
     monkeypatch.setattr(P, "herramientas", lambda raiz: [])
 
@@ -108,3 +110,25 @@ def test_instrucciones_reutilizan_las_reglas_del_motor():
     t = X.instrucciones()
     assert "4. Título" in t and "12. «escena»" in t and "SIEMPRE el número de nuestro dato" in t
     assert "antes que nadie, una noticia del mundo" not in t
+
+
+def test_por_defecto_solo_avisa_por_telegram_sin_api_y_sin_repetir(tmp_path):
+    med = {**PIEZA, "titular": "El Mediterráneo, entre sus tres 21 de diciembre más cálidos: 17,1 °C", "sello": "dato_del_dia",
+           "clave": json.dumps(["sst:med", "med", "2026-12-21"]), "id": "med", "puntos": 65}
+    p = portada(PIEZA, dato=med)
+    monta(tmp_path, p)
+    enviados = []
+    nunca = lambda *a, **k: (_ for _ in ()).throw(AssertionError("no debe llamar a la API"))  # noqa: E731
+    r = X.pasada(raiz=tmp_path, ahora=AHORA, llamar=nunca, enviar=lambda t: enviados.append(t) or "enviado")
+    assert len(r["propuestas"]) == 2 and r["gasto_usd"] == 0 and not r["creados"]
+    assert "para elegir" in enviados[0] and "Dato del día" in enviados[0] and "Excepcional" in enviados[0]
+    r2 = X.pasada(raiz=tmp_path, ahora=AHORA, llamar=nunca, enviar=lambda t: enviados.append(t) or "enviado")
+    assert len(enviados) == 1 and not r2.get("propuestas")
+
+
+def test_si_telegram_falla_se_reintenta(tmp_path):
+    monta(tmp_path, portada(PIEZA))
+    r = X.pasada(raiz=tmp_path, ahora=AHORA, enviar=lambda t: "")
+    assert not r.get("propuestas")
+    r2 = X.pasada(raiz=tmp_path, ahora=AHORA, enviar=lambda t: "enviado")
+    assert len(r2["propuestas"]) == 2

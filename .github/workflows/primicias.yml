@@ -77,6 +77,7 @@ jobs:
 
       # 23-12-2026: pieza aparte del motor. Si la sala de prensa marca hoy una pieza como «Excepcional» y no se ha contado
       # ya, la convierte en borrador de noticia (scripts/sala/noticia_excepcional.py). Una al día, tope propio de gasto.
+      # 23-12 (noche): por decisión de David ya no redacta: manda a Telegram la lista de piezas y él elige en el chat (sin API).
       # Va en este mismo trabajo para compartir el guardado del estado; si falla, no afecta a las primicias.
       - name: Noticia de la sala de prensa (sello Excepcional)
         if: ${{ inputs.probar_fuentes != true && inputs.manual == '' && inputs.forzar == '' }}
