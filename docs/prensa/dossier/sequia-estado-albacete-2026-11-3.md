@@ -6,7 +6,7 @@
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Lluvia desde el 1 de octubre en Albacete: 55.5 mm.
+- Lluvia desde el 1 de octubre en Albacete: 55.4 mm.
 - Días sin lluvia de 1 mm en la capital: 2.
 
 ## Fuente y método
