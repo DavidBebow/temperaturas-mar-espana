@@ -644,12 +644,71 @@ def escena_ausencia(L, rng, n):
         L.rect(x + 1, 850 - h - 26, x + 11, 850 - h + 2, (58, 56, 80), radio=5)
 
 
+# 23-12 (David, tarde): «que salga un arroyo y anguilas». Escena «arroyo»: el cauce seco, la última poza y las anguilas.
+def _anguila(L, pts, grosor, col=(58, 66, 52), vientre=(120, 126, 96)):
+    """Una anguila sobre una línea de puntos: cuerpo que se afina hacia la cola, vientre claro, cabeza y ojo."""
+    n = len(pts)
+    for k, (x, y) in enumerate(pts):
+        L.circ(x, y, max(3, grosor * (1 - 0.72 * k / (n - 1))), col)
+    for k, (x, y) in enumerate(pts[: int(n * 0.8)]):
+        L.circ(x, y + grosor * 0.28 * (1 - 0.7 * k / n), max(1.5, grosor * 0.34 * (1 - 0.72 * k / (n - 1))), vientre, 0.55)
+    (x0, y0), (x1, y1) = pts[0], pts[3]
+    d = math.hypot(x0 - x1, y0 - y1) or 1
+    hx, hy = x0 + (x0 - x1) / d * grosor * 0.9, y0 + (y0 - y1) / d * grosor * 0.9
+    L.circ(hx, hy, grosor * 0.86, col)                                                                         # el morro
+    L.circ(x0 + (x0 - x1) / d * grosor * 0.5, y0 + (y0 - y1) / d * grosor * 0.5 - grosor * 0.38, max(2, grosor * 0.2), (232, 226, 200))
+
+
+def _curva(x, y, largo, ang, onda, fase, n=46):
+    """Línea ondulada de n puntos que arranca en (x, y) y avanza «largo» en la dirección «ang» (radianes)."""
+    out = []
+    for k in range(n):
+        t = k / (n - 1)
+        a, o = t * largo, onda * math.sin(fase + t * 7.5) * (0.35 + 0.65 * t)
+        out.append((x + a * math.cos(ang) - o * math.sin(ang), y + a * math.sin(ang) + o * math.cos(ang)))
+    return out
+
+
+def escena_arroyo(L, rng, n):
+    L.cielo([(0, (244, 240, 228)), (0.42, (240, 228, 204)), (0.72, (228, 206, 176)), (1, (228, 206, 176))])
+    L.circ(1330, 300, 110, (252, 246, 232), 0.55)                                                              # sol velado
+    L.circ(1330, 300, 170, (252, 246, 232), 0.16)
+    L.poli([(820, 640), (960, 580), (1120, 604), (1290, 566), (1460, 592), (1600, 570), (1600, 660), (820, 660)], (196, 170, 150))   # lomas
+    _loma(L, lambda x: 648 - 30 * _sube(x, 300, 900) + 6 * math.sin(x / 140), (190, 158, 112))                # las riberas, secas
+    eje = [(1290 - 70 * t + 46 * math.sin(3.0 * t + 0.3) * (1 - t), 640 + 262 * t) for t in (k / 30 for k in range(31))]   # el cauce
+    def banda(a0, a1):
+        return [(x - (a0 + (a1 - a0) * (k / 30) ** 1.5), y) for k, (x, y) in enumerate(eje)] + \
+               [(x + (a0 + (a1 - a0) * (k / 30) ** 1.5), y) for k, (x, y) in enumerate(eje)][::-1]
+    L.poli(banda(26, 520), (146, 120, 92))                                                                     # talud
+    L.poli(banda(14, 450), (172, 152, 128))                                                                    # lecho de barro seco
+    for k in range(40):                                                                                        # grietas del barro
+        t = 0.22 + 0.76 * rng.random()
+        x, y = eje[int(t * 30)]
+        x += (rng.random() - 0.5) * 2 * (14 + 436 * t ** 1.5) * 0.88
+        a, r = rng.random() * math.tau, 18 + 44 * t
+        L.linea([(x, y), (x + r * math.cos(a), y + r * 0.42 * math.sin(a)), (x + r * 1.7 * math.cos(a + 0.6), y + r * 0.75 * math.sin(a + 0.6))],
+                (132, 110, 88), 3, 0.75)
+    for x, y, r in ((1262, 690, 6), (1330, 716, 8), (1150, 742, 10), (1420, 760, 11), (980, 870, 15), (1548, 846, 14)):   # cantos del lecho
+        L.circ(x, y, r, (204, 192, 174))
+        L.circ(x + r * 0.2, y + r * 0.3, r * 0.7, (184, 170, 150))
+    px, py = 1330, 800                                                                                         # la última poza
+    for rx, ry, col in ((250, 58, (122, 104, 84)), (228, 48, (96, 124, 134)), (196, 38, (126, 156, 164))):
+        L.poli([(px + rx * math.cos(t) * (1 + 0.07 * math.sin(3 * t)), py + ry * math.sin(t)) for t in (k * math.tau / 48 for k in range(48))], col)
+    _anguila(L, _curva(1480, 806, 300, 3.24, 20, 1.2, 60), 17, (40, 58, 60), (96, 124, 122))                   # la que aún aguanta en la poza
+    _anguila(L, _curva(1500, 716, 210, 2.90, 16, 2.2), 11)                                                     # varadas en el barro
+    _anguila(L, _curva(1130, 730, 160, 0.34, 13, 4.0), 9, (86, 88, 72), (140, 140, 112))
+    _anguila(L, _curva(900, 862, 380, -0.06, 30, 0.6, 70), 21)                                                 # en primer término
+    for x, h in ((880, 70), (898, 96), (918, 56), (1556, 80), (1576, 108)):                                    # hierba seca en la orilla
+        L.linea([(x, 668), (x + 8, 668 - h)], (150, 118, 70), 4)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
-           "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia}
+           "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
+    "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
     "ausencia": "anochecer apagado, marisma vacía y la silueta en hueco de un ave: extinciones, especies que desaparecen, muertes de fauna",
     "vertido": "mar gris sin sol, barco hundiéndose, mancha negra y ave petroleada: vertidos de petróleo, naufragios, mareas negras",
     "mina": "cordillera, mina a cielo abierto y río teñido: minería, vertidos tóxicos a ríos",
@@ -673,6 +732,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("mina", r"\bmina\b|\bminas\b|miner|relave|\bcobre|\blitio|vertido acido|vertido toxico"),
     ("tala", r"\btala\b|\btalas\b|\btalad|deforest|motosierra|carbon vegetal|\blena\b|arrasa"),
     ("reciclaje", r"recicl|plastic|poliester|botella|\benvase|residuo|\bbasura|vertedero"),
+    ("arroyo", r"anguil|arroyo|\bcauce|rio seco|se seca|secarse|peces muertos"),
     ("ausencia", r"extin|desaparecid|ultimo ejemplar|ultimos ejemplares|sin rastro|especie perdida|al borde de desaparecer"),
     ("riada", r"riada|inundac|aluvi|\balud|lodo|desbord|crecida|monzon|anega"),
     ("incendio", r"incendi|fuego|\barde|ardio|ardie|quema|\bhumo|llamas"),
