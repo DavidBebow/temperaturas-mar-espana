@@ -75,12 +75,29 @@ jobs:
           if [ "${{ inputs.simular }}" = "true" ]; then ARGS="--simular"; fi
           python scripts/sala/primicias.py $ARGS --forzar "$FORZAR"
 
+      # 23-12-2026: pieza aparte del motor. Si la sala de prensa marca hoy una pieza como «Excepcional» y no se ha contado
+      # ya, la convierte en borrador de noticia (scripts/sala/noticia_excepcional.py). Una al día, tope propio de gasto.
+      # Va en este mismo trabajo para compartir el guardado del estado; si falla, no afecta a las primicias.
+      - name: Noticia de la sala de prensa (sello Excepcional)
+        if: ${{ inputs.probar_fuentes != true && inputs.manual == '' && inputs.forzar == '' }}
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          WP_USER: ${{ secrets.WP_USER }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_AGOSTO }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EXCEPCIONAL_TOPE_USD_DIA: "1.0"
+        run: |
+          if [ "${{ inputs.simular }}" = "true" ]; then python scripts/sala/noticia_excepcional.py --simular; else python scripts/sala/noticia_excepcional.py; fi
+
       - name: Guardar estado
         if: ${{ inputs.simular != true && inputs.probar_fuentes != true }}
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add docs/prensa/noticias/primicias.json
+          if [ -f docs/prensa/noticias/excepcionales.json ]; then git add docs/prensa/noticias/excepcionales.json; fi
           if git diff --cached --quiet; then echo "Sin cambios."; exit 0; fi
           git commit -m "primicias: $(date -u +'%Y-%m-%d %H:%M UTC') [skip ci]"
           for i in 1 2 3 4 5; do
