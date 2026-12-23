@@ -732,7 +732,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("mina", r"\bmina\b|\bminas\b|miner|relave|\bcobre|\blitio|vertido acido|vertido toxico"),
     ("tala", r"\btala\b|\btalas\b|\btalad|deforest|motosierra|carbon vegetal|\blena\b|arrasa"),
     ("reciclaje", r"recicl|plastic|poliester|botella|\benvase|residuo|\bbasura|vertedero"),
-    ("arroyo", r"anguil|arroyo|\bcauce|rio seco|se seca|secarse|peces muertos"),
+    ("arroyo", r"anguil|(arroyo|cauce|\brio|laguna|lago)\b.{0,40}\bsec[ao]|se seca|secarse|peces muertos"),
     ("ausencia", r"extin|desaparecid|ultimo ejemplar|ultimos ejemplares|sin rastro|especie perdida|al borde de desaparecer"),
     ("riada", r"riada|inundac|aluvi|\balud|lodo|desbord|crecida|monzon|anega"),
     ("incendio", r"incendi|fuego|\barde|ardio|ardie|quema|\bhumo|llamas"),
