@@ -38,6 +38,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import imagen_noticia as IMG   # noqa: E402
 import noticia_con_datos as N  # noqa: E402
 import noticia_de_fuente as NF  # noqa: E402
 import graficos_noticia as G  # noqa: E402
@@ -858,12 +859,14 @@ Reglas de la noticia, sin excepción:
     Si eliges uno, al menos un párrafo de «en_espana» debe hablar de lo que muestra, sin inventar cifras.
 11. SEO: «seo_titulo» máx. 60 caracteres, «seo_descripcion» máx. 155, «seo_palabra_clave» de 2 a 4 palabras en minúscula
    como la buscaría alguien en España.
-Al final responde SOLO con este JSON (sin texto antes ni después):
+12. «escena»: la ilustración de la imagen destacada. Elige la que cuente ESTA noticia y su tono: una noticia triste (una
+   extinción, animales muertos, un vertido, un bosque arrasado) nunca lleva una escena alegre. Opciones:
+""" + "".join(f"   - {k}: {v}\n" for k, v in IMG.DESCRIPCION.items()) + """Al final responde SOLO con este JSON (sin texto antes ni después):
 {"usar": true|false, "motivo": "…", "segunda_fuente": {"url": "…", "medio": "…"},
  "titulo": "…", "entradilla": "…", "cifras": [{"n": "…", "l": "…"}], "claves": ["…"], "que_ha_pasado": "…",
  "cuerpo": ["…"], "titulo_clima": "…", "por_que_importa": ["…"], "en_espana": ["…"], "hechos_usados": [n],
  "preguntas": [{"p": "¿…?", "r": "…"}], "herramientas": [{"id": "…", "texto": "…", "ancla": "…", "donde": "cuerpo|en_espana"}], "grafico": "id o vacío",
- "seo_titulo": "…", "seo_descripcion": "…", "seo_palabra_clave": "…"}"""
+ "escena": "…", "seo_titulo": "…", "seo_descripcion": "…", "seo_palabra_clave": "…"}"""
 
 HERRAMIENTAS = [{"type": "web_search_20250305", "name": "web_search", "max_uses": 2},
                 {"type": "web_fetch_20250910", "name": "web_fetch", "max_uses": 3, "max_content_tokens": 7000}]
@@ -1348,6 +1351,8 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             descartar(c, motivo)
             continue
         o["_tema"] = c["tipo"]
+        if o.get("escena") in IMG.ESCENAS:   # 23-12: la escena la elige quien redacta; si no, sale del título
+            o["_escena"] = o["escena"]
         o["_categoria"] = CATEGORIAS[c["tipo"]]
         o["_grafico"] = preparar_grafico(o, bool(hay_wp or publicar), raiz)
         o["_html"] = montar_html(o, c["it"], c["tipo"], fuentes)
@@ -1484,6 +1489,8 @@ def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simul
     o["_palabras"] = len(NF.texto_de(o).split())
     o["_modelo"] = "Claude, en el chat (sin coste de API)"
     o["_tema"], o["_categoria"] = tipo, CATEGORIAS[tipo]
+    if o.get("escena") in IMG.ESCENAS:
+        o["_escena"] = o["escena"]
     o["_grafico"] = preparar_grafico(o, not simular, raiz)
     o["_html"] = montar_html(o, it, tipo, fuentes)
     o["_telegram"] = bloques_telegram(o, c, fuentes, [], ahora)

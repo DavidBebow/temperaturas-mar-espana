@@ -605,16 +605,75 @@ def escena_reciclaje(L, rng, n):
     L.rect(0, 760, W, 774, (40, 104, 104))
 
 
+# 23-12 (David, por la extinción del zarapito esquimal): «no corresponde el tono alegre de la foto con la tristeza de la
+# noticia». Escena «ausencia» para extinciones y muertes de fauna: anochecer apagado, marisma vacía y el hueco del ave.
+def _zarapito(L, x, y, s, col):
+    """Silueta de limícola (zarapito): cuerpo ovalado, cola, cuello, pico largo y curvo hacia abajo y patas finas."""
+    cx, cy, rx, ry, g = x - s * 0.10, y - s * 0.58, s * 0.62, s * 0.30, -0.18
+    L.poli([(cx + rx * math.cos(t) * math.cos(g) - ry * math.sin(t) * math.sin(g), cy + rx * math.cos(t) * math.sin(g) + ry * math.sin(t) * math.cos(g))
+            for t in (k * math.tau / 48 for k in range(48))], col)
+    L.poli([(x - s * 0.50, y - s * 0.62), (x - s * 1.02, y - s * 0.40), (x - s * 0.52, y - s * 0.36)], col)                    # cola
+    L.poli([(x + s * 0.22, y - s * 0.78), (x + s * 0.44, y - s * 1.30), (x + s * 0.64, y - s * 1.30), (x + s * 0.52, y - s * 0.62)], col)   # cuello
+    L.circ(x + s * 0.56, y - s * 1.36, s * 0.15, col)
+    L.linea([(x + s * 0.66, y - s * 1.38), (x + s * 0.96, y - s * 1.35), (x + s * 1.20, y - s * 1.23), (x + s * 1.36, y - s * 1.02)], col, max(4, int(s * 0.05)))
+    for dx in (-0.16, 0.10):
+        L.linea([(x + s * dx, y - s * 0.34), (x + s * (dx + 0.03), y)], col, max(4, int(s * 0.04)))
+
+
+def escena_ausencia(L, rng, n):
+    L.cielo([(0, (236, 234, 238)), (0.40, (222, 218, 228)), (0.70, (196, 190, 208)), (1, (170, 164, 188))])
+    L.circ(1300, 330, 96, (246, 244, 248), 0.55)                                                               # luna baja, velada
+    L.circ(1300, 330, 150, (246, 244, 248), 0.14)
+    L.poli([(760, 640), (900, 606), (1080, 622), (1240, 596), (1420, 612), (1600, 588), (1600, 660), (760, 660)], (138, 132, 158))   # tundra lejana
+    L.rect(0, 650, W, H, (150, 152, 176))                                                                      # la marisma, quieta
+    _agua(L, [(700, (132, 134, 162), 0.6), (790, (108, 110, 142), 1.7)], amp=5, cresta=0.2)
+    L.poli([(820, H), (900, 842), (1080, 820), (1300, 826), (1500, 812), (1600, 820), (1600, H)], (74, 72, 98))        # el limo de la orilla
+    if re.search(r"ballena|cetaceo|delfin|cachalote|orca|tiburon|foca|\bpez\b|peces|marin", n or ""):               # fauna del mar: la cola que se sumerge
+        x, y, c = 1120, 742, (190, 188, 210)
+        L.poli([(x - 40, y), (x - 24, y - 104), (x - 66, y - 150), (x - 176, y - 172), (x - 158, y - 206), (x - 66, y - 204), (x, y - 172),
+                (x + 66, y - 204), (x + 158, y - 206), (x + 176, y - 172), (x + 66, y - 150), (x + 24, y - 104), (x + 40, y)], c)
+        _agua(L, [(752, (108, 110, 142), 1.2)], amp=6, cresta=0.3)
+        return
+    _zarapito(L, 1180, 828, 160, (190, 188, 210))                                                              # el hueco del ave, casi borrado
+    for k in range(7):                                                                                         # las huellas, hacia ninguna parte
+        x = 1290 + k * 44
+        for dx, dy in ((-9, -7), (0, -11), (9, -7)):
+            L.linea([(x, 842 + (k % 2) * 8), (x + dx, 842 + (k % 2) * 8 + dy)], (120, 116, 146), 3, 0.8)
+    for x, h in ((1470, 150), (1488, 190), (1508, 130), (1530, 170), (1552, 120), (880, 110), (898, 140)):     # juncos
+        L.linea([(x, 850), (x + 6, 850 - h)], (58, 56, 80), 4)
+        L.rect(x + 1, 850 - h - 26, x + 11, 850 - h + 2, (58, 56, 80), radio=5)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
-           "tala": escena_tala, "reciclaje": escena_reciclaje}
+           "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia}
+# Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
+DESCRIPCION = {
+    "ausencia": "anochecer apagado, marisma vacía y la silueta en hueco de un ave: extinciones, especies que desaparecen, muertes de fauna",
+    "vertido": "mar gris sin sol, barco hundiéndose, mancha negra y ave petroleada: vertidos de petróleo, naufragios, mareas negras",
+    "mina": "cordillera, mina a cielo abierto y río teñido: minería, vertidos tóxicos a ríos",
+    "tala": "llano con tocones y troncos apilados: talas, deforestación, bosques arrasados",
+    "incendio": "bosque en llamas y humo: incendios forestales, turberas que arden",
+    "riada": "montañas y agua desbordada: inundaciones, riadas, lluvias torrenciales",
+    "tormenta": "nubarrones y rayos: temporales, ciclones, huracanes, tormentas",
+    "sequia": "suelo agrietado y sol duro: sequías, falta de agua, cosechas perdidas",
+    "hielo": "glaciar e icebergs: deshielo, polos, glaciares, nieve",
+    "planeta": "la Tierra en rojo con halo de calor: temperatura global, récords mundiales, El Niño",
+    "ciudad": "ciudad bajo un sol en franjas: olas de calor, calor en ciudades",
+    "mar": "mar al atardecer (con carguero si el título habla de barcos): océano, temperatura del mar, noticias marinas sin drama",
+    "embalse": "presa y embalse: embalses, reservas de agua",
+    "reciclaje": "botellas y matraz de laboratorio: reciclaje, plásticos, residuos, química",
+    "bosque": "colinas verdes con sol y pájaros, ALEGRE: solo para buenas noticias de naturaleza (recuperaciones, especies nuevas, reforestación)",
+    "horizonte": "lomas con aerogeneradores, NEUTRA-OPTIMISTA: energía, acuerdos, política climática, lo que no encaje en otra",
+}
 
 _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena del tema
     ("vertido", r"petrole|\bfuel|\bcrudo|marea negra|chapapote|naufrag|\bpecio|hidrocarbur|oleoducto|derrame de"),
     ("mina", r"\bmina\b|\bminas\b|miner|relave|\bcobre|\blitio|vertido acido|vertido toxico"),
     ("tala", r"\btala\b|\btalas\b|\btalad|deforest|motosierra|carbon vegetal|\blena\b|arrasa"),
     ("reciclaje", r"recicl|plastic|poliester|botella|\benvase|residuo|\bbasura|vertedero"),
+    ("ausencia", r"extin|desaparecid|ultimo ejemplar|ultimos ejemplares|sin rastro|especie perdida|al borde de desaparecer"),
     ("riada", r"riada|inundac|aluvi|\balud|lodo|desbord|crecida|monzon|anega"),
     ("incendio", r"incendi|fuego|\barde|ardio|ardie|quema|\bhumo|llamas"),
     ("tormenta", r"huracan|ciclon|tifon|tormenta|borrasca|\bdana\b|temporal|lluvi|tromba|precipitac|granizo|tornado|\brayo|\bmm\b|\bl/m"),
@@ -639,10 +698,12 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     if o.get("_escena") in ESCENAS:
         return o["_escena"]
     n = _norm(o.get("titulo"))
-    for escena, rx in _RX_ESCENA:
-        if re.search(rx, n):
-            return escena
-    return T[tema if tema in T else tema_de(o)]["escena"]
+    elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
+    tema = tema if tema in T else tema_de(o)
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte") \
+            and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
+        return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
+    return elegida or T[tema]["escena"]
 
 
 def componer(o: dict, tema: str | None = None) -> Image.Image:
