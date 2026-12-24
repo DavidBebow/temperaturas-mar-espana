@@ -1,23 +1,23 @@
 # Palma registró el 19 de diciembre una máxima de 20,4 °C, la más alta para esa fecha en la serie que empieza en 1940
 
-**Dato:** AEMET, estación de Palma: 20,4 °C · reanálisis ERA5 en la celda de Palma: 19,6 °C · récord anterior de la serie para la fecha: 18,7 °C (2024)  
+**Dato:** AEMET, estación de Palma: 20,4 °C · reanálisis ERA5 en la celda de Palma: 19,7 °C · récord anterior de la serie para la fecha: 18,7 °C (2024)  
 **Fecha del dato:** 19 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Palma  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
 - Serie de récords 1940-2026 (ERA5); dato del día provisional (análisis IFS).
-- Rareza: Un día así ocurría una vez cada 4,3 años en 1961-1990 y ahora una vez cada 1,4 años: es 3,0 veces más probable (intervalo 1,1-6,8).
+- Rareza: Un día así ocurría una vez cada 4,3 años en 1961-1990 y ahora una vez cada 1,5 años: es 3,0 veces más probable (intervalo 1,1-6,9).
 
 ## Fuente y método
 - **Fuente:** ECMWF IFS (análisis) vía Open-Meteo, CC BY 4.0; récords sobre ERA5 (Copernicus) 1940-2026
 - **Serie desde:** 1940
-- **Método:** Dato del día tomado del análisis IFS del ECMWF (9 km, Open-Meteo) sobre Palma, corregido del sesgo frente a ERA5 (calibrado con 21 días de solape: sesgo IFS−ERA5 máximas -0,2 °C, mínimas -2,2 °C) y comparado con el récord para esa fecha de la serie ERA5 diaria desde 1940. Solo cuenta como récord si lo superan tanto el valor IFS como el corregido, con 0,3 °C de margen.
+- **Método:** Dato del día tomado del análisis IFS del ECMWF (9 km, Open-Meteo) sobre Palma, corregido del sesgo frente a ERA5 (calibrado con 21 días de solape: sesgo IFS−ERA5 máximas -0,3 °C, mínimas -2,2 °C) y comparado con el récord para esa fecha de la serie ERA5 diaria desde 1940. Solo cuenta como récord si lo superan tanto el valor IFS como el corregido, con 0,3 °C de margen.
 
 ## Límites (decirlos antes de que los descubran)
 - Dato provisional: ERA5 lo consolidará en unos seis días y puede moverlo unas décimas.
 - La rareza compara dos climas (1961-1990 y 1996-2025) de la serie del reanálisis ERA5 en la celda de la capital; no atribuye este día a una causa y su intervalo es del 90 %.
-- La cifra es la medida por AEMET en su estación. El carácter de récord sale de la serie diaria del reanálisis ERA5 desde 1940 (celda de ~25 km), contrastada ese día con la estación (diferencia 0,8 °C).
+- La cifra es la medida por AEMET en su estación. El carácter de récord sale de la serie diaria del reanálisis ERA5 desde 1940 (celda de ~25 km), contrastada ese día con la estación (diferencia 0,7 °C).
 
 ## Enlaces
 - Página: https://calentamientoglobal.es/cambio-climatico-en-baleares/
