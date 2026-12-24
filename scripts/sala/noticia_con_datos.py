@@ -636,10 +636,10 @@ def _rotulo_enlace(e: str) -> str:
     return (t[:1].upper() + t[1:]) if t else "Portada"
 
 
-def _wp(metodo, ruta, datos=None):
+def _wp(metodo, ruta, datos=None, base="/wp-json/wp/v2/"):
     user, pwd = os.getenv("WP_USER", "").strip(), os.getenv("WP_APP_PASSWORD", "").strip()
     tok = base64.b64encode(f"{user}:{pwd}".encode()).decode()
-    req = urllib.request.Request(WEB + "/wp-json/wp/v2/" + ruta, method=metodo,
+    req = urllib.request.Request(WEB + base + ruta, method=metodo,
                                  data=json.dumps(datos).encode() if datos is not None else None,
                                  headers={"Authorization": "Basic " + tok, "Content-Type": "application/json",
                                           "User-Agent": "calentamientoglobal-sala/1.0"})
@@ -716,6 +716,17 @@ def crear_borrador(o: dict, it: dict) -> dict:
     con_botones = bool(((r.get("meta") or {}).get("cg_ncd_huella")))
     b = {"id": pid, "editar": f"{WEB}/wp-admin/post.php?post={pid}&action=edit", "imagen": (img or {}).get("url"),
          "metas_seo": (r.get("meta") or {}).get("rank_math_title") is not None}
+    # 24-12: la API de entradas no guarda las metas de Rank Math (el plugin instalado, cg-noticia-publicar 1.1.0, no las
+    # abre; ningún borrador las llevaba). Se guardan por la ruta propia de Rank Math, que no necesita nada instalado.
+    seo = {"rank_math_title": o.get("seo_titulo") or "", "rank_math_description": o.get("seo_descripcion") or "",
+           "rank_math_focus_keyword": o.get("seo_palabra_clave") or ""}
+    seo = {k: v for k, v in seo.items() if v}
+    if pid and seo and not b["metas_seo"]:
+        try:
+            _wp("POST", "updateMeta", {"objectType": "post", "objectID": pid, "meta": seo}, base="/wp-json/rankmath/v1/")
+            b["metas_seo"] = "rank math"
+        except Exception as e:  # noqa: BLE001
+            print(f"metas SEO de la entrada {pid}: {e}", file=sys.stderr)
     if img:
         try:   # la imagen queda unida a la entrada (aparece en «Subido a esta entrada»)
             _wp("POST", f"media/{img['id']}", {"post": pid})
