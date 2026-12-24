@@ -247,22 +247,6 @@ div.vr{min-height:56px}
 .ayr b{font:700 12px/1.2 var(--ff);letter-spacing:.6px;color:#ff9a5c}
 .ayr span{font:500 12px/1.2 var(--ff);color:var(--tinta2);text-align:right}
 .ayd .gr{margin-top:8px}
-.nug{display:flex;align-items:baseline;gap:14px;margin-top:14px}
-.nug b{font:800 64px/1 var(--fr);letter-spacing:-2px;color:#ff5a36}
-.nug b+b{font-size:38px;letter-spacing:-1px;color:#7db8ff}
-.nud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
-.nud>div{background:var(--pozo);border-radius:14px;padding:10px 8px;min-width:0}
-.nud span{display:block;font:600 11.5px/1 var(--ff);color:var(--tinta2);white-space:nowrap}
-.nud b{display:inline-block;margin-top:8px;font:800 19px/1 var(--fr);color:#ff5a36}
-.nud b+b{margin-left:5px;font-size:15px;color:#7db8ff}
-.nud em{display:block;margin-top:8px;font:500 10.5px/1.4 var(--ff);font-style:normal;color:#8794a3;white-space:nowrap}
-.nuv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.nuv>div{background:var(--pozo);border-radius:14px;padding:12px}
-.nuv b{display:block;font:800 30px/1 var(--fr);letter-spacing:-.5px}
-.nuv b.n{color:#ff5a36}
-.nuv span{display:block;margin-top:6px;font:600 12px/1 var(--ff);color:var(--tinta2)}
-.nux{margin-top:14px;padding-top:14px;border-top:1px solid #232c37}
-.mt .nu{color:#ff5a36;font-weight:800}
 .ayb{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin-top:12px;padding:0 16px;border:0;border-radius:16px;background:#222d3a;font:700 14px/1 var(--ff)}
 .ayb span{color:#ff9a5c;font-weight:700}
 .aybig{display:flex;align-items:flex-end;gap:12px}
@@ -421,6 +405,29 @@ body{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px
 .nt-det b{display:block;font:800 60px/1 var(--fr);letter-spacing:-2px;margin-top:6px;overflow-wrap:anywhere}
 .nt-det h1{margin:10px 0 0;font:800 21px/1.25 var(--fr)}
 .nt-graf{display:block;width:100%;height:auto;margin-top:12px;border-radius:16px;background:#fff}
+/* 2.15.0: «Lo último», nuestras noticias */
+.nu-sel{display:flex;gap:6px;padding:4px;border-radius:22px;background:var(--card);margin:0 0 14px}
+.nu-sel button{flex:1;min-width:0;min-height:40px;padding:0 10px;border:0;border-radius:18px;background:none;color:var(--tinta2);font:700 14px/1 var(--ff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nu-sel button.on{background:#f2efe9;color:#0b0f14}
+.nu-top{display:block;width:100%;padding:0;border:0;border-radius:24px;overflow:hidden;background:var(--card);text-align:left;font-family:var(--ff);color:#fff}
+.nu-top img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--pozo)}
+.nu-top>span{display:block;padding:14px 18px 18px}
+.nu-top small{display:block;font:700 12px/1.2 var(--ff);color:#ffb38a}
+.nu-top strong{display:block;font:800 21px/1.22 var(--fr);letter-spacing:-.2px;margin-top:8px}
+.nu-top em{display:block;font:500 14px/1.45 var(--ff);font-style:normal;color:var(--tinta2);margin-top:8px}
+.nu-fila{display:flex;gap:12px;align-items:center;width:100%;padding:12px 16px;border:0;border-bottom:1px solid var(--linea);background:none;text-align:left;font-family:var(--ff)}
+.nu-fila:last-child{border-bottom:0}
+.nu-fila img{flex:none;width:92px;height:62px;border-radius:12px;object-fit:cover;background:var(--pozo)}
+.nu-fila>span{flex:1;min-width:0;font:600 14.5px/1.35 var(--ff);color:#fff}
+.nu-fila>span small{display:block;font:500 12px/1.3 var(--ff);color:var(--tinta2);margin-top:4px}
+.nu-det{border-radius:26px;overflow:hidden;background:var(--card)}
+.nu-det img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--pozo)}
+.nu-det>div{padding:16px 18px 18px}
+.nu-det small{display:block;font:700 12px/1.2 var(--ff);color:#ffb38a}
+.nu-det h1{margin:8px 0 0;font:800 22px/1.22 var(--fr);letter-spacing:-.2px}
+.nu-txt p{margin:0 0 12px;font:500 15.5px/1.5 var(--ff);color:#e6ebf0}
+.nu-txt p:last-child{margin-bottom:0}
+.nu-hoy .nu-fila{padding:12px 0 2px;border-bottom:0}
 .nt-bot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 #app[data-vista="noticias"]>:not(.tabs){max-width:680px;margin-left:auto;margin-right:auto}
 </style>
@@ -635,7 +642,7 @@ function nucRevisa(ine){
 function cargarDatos(){
   if(!ST.ine)return;
   if(ST.net&&ST.net.ah&&!ST.net.ah.p)ST.net.ah.t=0;
-  ["ay","ayh","np"].forEach(function(k){var e=ST.net[k+ST.ine.slice(0,2)];if(e&&!e.p)e.t=0});   // 2.7.0: ayer cerrado y su histórico
+  ["ay","ayh"].forEach(function(k){var e=ST.net[k+ST.ine.slice(0,2)];if(e&&!e.p)e.t=0});   // 2.7.0: ayer cerrado y su histórico
   ST.cargando=true;pintar();
   var ine=ST.ine;
   // Avisos de AEMET de toda España (se renuevan cada media hora); nos quedamos con los de la provincia.
@@ -668,50 +675,7 @@ function sumaDias(f,n){var d=new Date(f+"T12:00:00");d.setDate(d.getDate()+n);re
 function difDias(a,b){return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5)}
 function diaLargo(f){try{return new Date(f+"T12:00:00").toLocaleDateString("es-ES",{weekday:"long"})}catch(e){return f}}
 function tono3(d){return d>=1.5?"#ff9a5c":d<=-1.5?"#6cb6ff":"#e9d39a"}
-function modN(k){if(k==="nos")return NOS;for(var i=0;i<MODS.length;i++)if(MODS[i][0]===k)return MODS[i];return[k,k,"#fff"]}
-// ---- 2.15.0: «Nuestra previsión» ----
-// Datos: https://bebowagencia.github.io/cg-ahora/nuestra/<prov>.json (nuestra.py, ocho veces al día) y nuestra/estado.json.
-// Décimas de grado. Con más de 30 horas, o si no es de hoy ni de ayer, no sale nada: los bloques vuelven a ser los de antes.
-var NUESJ="https://bebowagencia.github.io/cg-ahora/nuestra/",NOS=["nos","Nosotros","#ff5a36"];
-function nues(){if(!ST.ine)return null;var pc=ST.ine.slice(0,2);pideJ("np"+pc,NUESJ+pc+".json",30*6e4);var j=dj("np"+pc),x=j&&j.m&&j.m[ST.ine];
-  if(!x||!x.d||!j.hoy||!j.gen||edadH(j.gen)>30)return null;var n=difDias(j.hoy,hoyISO());return n<0||n>1?null:{x:x,hoy:j.hoy}}
-// Lo que damos para un día (hasta cinco). En un pueblo con estimación propia lleva el mismo ajuste que los modelos.
-function nuesDia(f){var q=nues();if(!q)return null;var n=difDias(q.hoy,f),d=n>=0?q.x.d[n]:null;if(!d||d[0]==null||d[1]==null)return null;
-  var o={tx:d[0]/10,tn:d[1]/10,mx:d[2]?d[2]/10:null,mn:d[3]?d[3]/10:null,ax:d[4]==null?null:d[4]/10,an:d[5]==null?null:d[5]/10};
-  if(nucOk()){var u=nucDia(f);if(!u)return null;o.tx=mas(o.tx,u.x);o.tn=mas(o.tn,u.n);if(o.ax!=null)o.ax=mas(o.ax,u.x);if(o.an!=null)o.an=mas(o.an,u.n)}
-  return o}
-// Desviaciones de este municipio: solo con estación propia y días bastantes de AEMET (lo decide nuestra.py).
-function nuesDesv(){var q=nues(),s=q&&q.x.t===1&&q.x.s;if(!s||!s.nos||!s.aemet||!s.n||s.nos[0]==null||s.aemet[0]==null)return null;return{s:s,n:s.n[0],en:q.x.en||""}}
-function nuesEsp(){pideJ("npe",NUESJ+"estado.json",60*6e4);var e=dj("npe");return e&&e.espana_30d&&e.espana_30d.nos&&e.espana_30d.aemet&&e.gen&&edadH(e.gen)<=30?e:null}
-function dec1(v){return(v/10).toFixed(1).replace(".",",")}
-function entre(v,m){return"entre "+nc(v-m)+" y "+nc(v+m)+"°"}
-function nuesDuo(a,b){return'<div class="nuv"><div><b class="n">'+dec1(a)+'°</b><span>Nosotros</span></div><div><b>'+dec1(b)+'°</b><span>AEMET</span></div></div>'}
-// El titular de la pestaña Previsión: hoy en grande y los cuatro días siguientes.
-function tarjetaNuestra(){
-  var q=nues(),hoy=hoyISO(),d=nuesDia(hoy),i,ch="";if(!q||!d)return"";
-  for(i=1;i<5;i++){var f=sumaDias(hoy,i),e=nuesDia(f);if(!e)continue;
-    ch+='<div><span>'+(i===1?"mañana":diaCorto(f))+'</span><b>'+Math.round(e.tx)+'°</b><b>'+Math.round(e.tn)+'°</b>'+(e.ax!=null&&e.an!=null?'<em>AEMET<br>'+Math.round(e.ax)+'° / '+Math.round(e.an)+'°</em>':'')+'</div>'}
-  var r=[];if(d.mx)r.push("Máxima "+entre(d.tx,d.mx));if(d.mn)r.push("mínima "+entre(d.tn,d.mn));
-  return'<div class="c" style="margin-top:0"><div class="ayr"><b>NUESTRA PREVISIÓN</b><span>hoy, '+esc(diaLargo(hoy))+' '+(+hoy.slice(8))+'</span></div>'
-    +'<div class="nug" role="img" aria-label="Hoy, máxima de '+Math.round(d.tx)+' grados y mínima de '+Math.round(d.tn)+'"><b>'+Math.round(d.tx)+'°</b><b>'+Math.round(d.tn)+'°</b></div>'
-    +'<div class="s">'+(r.length?r.join(" · ")+". ":"")+(d.ax!=null&&d.an!=null?"AEMET: "+Math.round(d.ax)+"° / "+Math.round(d.an)+"°.":"")+'</div>'
-    +(ch?'<div class="nud">'+ch+'</div>':'')
-    +'<div class="s">'+(q.x.t===1?"Mezcla de AEMET, ECMWF, ICON, GFS y ARPEGE, cada uno corregido con lo que ha fallado "+(nucOk()?"":"aquí ")+"en las últimas tres semanas.":"A partes iguales, la previsión de AEMET y la de cuatro modelos (ECMWF, ICON, GFS y ARPEGE), corregidos con su fallo medio en España. Aquí no hay estación de medida propia con la que afinar más.")+'</div>'
-    +'<a href="#" class="lk" data-url="'+WEB+'/nuestra-prevision/">Cómo se calcula y cuánto acertamos ›</a></div>';
-}
-// «Desviaciones»: las de este municipio si tiene estación propia; si no, la media de los que la tienen. Sin datos, cadena vacía.
-function tarjetaDesv(){
-  var q=nues(),D=nuesDesv(),i;if(!q)return"";
-  if(D){var s=D.s,er=[["nos",s.nos[0]],["aemet",s.aemet[0]]],mx=0,bs="";
-    for(i=1;i<MODS.length;i++){var v=s[MODS[i][0]];if(v&&v[0]!=null)er.push([MODS[i][0],v[0]])}
-    er.sort(function(a,b){return a[1]-b[1]});for(i=0;i<er.length;i++)mx=Math.max(mx,er[i][1]);
-    for(i=0;i<er.length;i++)bs+='<div class="er"><span>'+modN(er[i][0])[1]+'</span><u><i style="width:'+Math.max(4,er[i][1]/(mx||1)*100).toFixed(0)+'%;background:'+modN(er[i][0])[2]+'"></i></u><b>'+dec1(er[i][1])+'°</b></div>';
-    return'<div class="c"><div class="k">Desviaciones</div><div class="s" style="margin-top:6px">Cuánto se apartó cada previsión de la máxima que luego se midió, de media en los últimos '+D.n+' días.</div><div style="margin-top:12px">'+bs+'</div>'
-      +'<div class="s">'+(s.nos[1]!=null&&s.aemet[1]!=null?"En la mínima: nosotros "+dec1(s.nos[1])+"°, AEMET "+dec1(s.aemet[1])+"°. ":"")+"ECMWF, ICON, GFS y ARPEGE van sin corregir. Barra más corta, mejor."+(D.en?" Medido en la estación de AEMET de "+esc(D.en)+".":"")+'</div></div>'}
-  var e=nuesEsp();if(!e)return"";var p=e.espana_30d,nm=e.recuento&&e.recuento.con_marcador;
-  return'<div class="c"><div class="k">Desviaciones</div><div class="s" style="margin-top:6px">Cuánto se apartó cada previsión de la máxima que luego se midió, de media en los últimos 30 días'+(nm?", en los "+nm+" municipios donde se puede comprobar":"")+'.</div>'+nuesDuo(p.nos[0],p.aemet[0])
-    +'<div class="s">En la mínima: nosotros '+dec1(p.nos[1])+'°, AEMET '+dec1(p.aemet[1])+'°. '+(q.x.t===1?"Aquí todavía no hay días bastantes para dar la cifra de este municipio.":"Aquí no hay estación de medida propia con la que comprobarlo: es la media de España, no la de tu pueblo.")+'</div></div>';
-}
+function modN(k){for(var i=0;i<MODS.length;i++)if(MODS[i][0]===k)return MODS[i];return[k,k,"#fff"]}
 function pre(){var pc=ST.ine.slice(0,2);pideJ("pr"+pc,BASEJ+"prediccion/"+pc+".json",20*6e4);var j=dj("pr"+pc),m=j&&j.municipios&&j.municipios[ST.ine];return m?{m:m,cielos:j.cielos||{}}:null}
 function preDia(f){var x=pre();if(!x||!x.m.d||!x.m.d.dias||edadH(x.m.d.elab)>30)return null;var ds=x.m.d.dias;for(var i=0;i<ds.length;i++)if(ds[i].f===f)return nucPre(ds[i],f);return null}
 function nucPre(a,f){if(!nucOk())return a;var q=nucDia(f);if(!q)return null;var c={},k;for(k in a)c[k]=a[k];c.tx=mas(c.tx,q.x);c.tn=mas(c.tn,q.n);c.nx=mas(c.nx,q.x);c.nn=mas(c.nn,q.n);return c}
@@ -809,21 +773,15 @@ function horasHoy(){
   return n>=3?'<div class="hrs" style="grid-template-columns:repeat('+n+',minmax(0,1fr))">'+o+'</div>':"";
 }
 function tarjetaModelos(){
-  var fm=sumaDias(hoyISO(),1),v=modDia(fm);if(v.length<3)return"";var N=nuesDia(fm),D=N?nuesDesv():null;
-  var r=rangoM(v),lo=Math.floor(Math.min(r.lo,N?N.tx:r.lo)-1.5),hi=Math.ceil(Math.max(r.hi,N?N.tx:r.hi)+1.5),X=function(t){return 14+(t-lo)/(hi-lo)*294},i,
+  var v=modDia(sumaDias(hoyISO(),1));if(v.length<3)return"";
+  var r=rangoM(v),lo=Math.floor(r.lo-1.5),hi=Math.ceil(r.hi+1.5),X=function(t){return 14+(t-lo)/(hi-lo)*294},i,
       tit=r.d<=2?"Mañana, los "+v.length+" modelos casi coinciden":r.d<=4?"Mañana, los modelos se separan "+nc(r.d)+"°":"Mañana, los modelos no se ponen de acuerdo";
   var g='<svg class="gr" viewBox="0 0 322 64" role="img" aria-label="Máxima de mañana según '+v.length+' modelos: entre '+nc(r.lo)+' y '+nc(r.hi)+' grados"><line x1="6" y1="30" x2="316" y2="30" stroke="#2b3643" stroke-width="6" stroke-linecap="round"/><line x1="'+X(r.lo).toFixed(0)+'" y1="30" x2="'+X(r.hi).toFixed(0)+'" y2="30" stroke="#5d6b7c" stroke-width="6" stroke-linecap="round"/>';
   for(i=0;i<v.length;i++)g+='<circle cx="'+X(v[i].tx).toFixed(1)+'" cy="30" r="9" fill="'+modN(v[i].k)[2]+'" stroke="#141b24" stroke-width="2"/>';
   for(i=lo;i<=hi;i+=((hi-lo)>8?2:1))g+='<text x="'+X(i).toFixed(0)+'" y="58" text-anchor="middle" fill="#a8b4c2" font-size="11">'+i+'°</text>';
-  if(N)g+='<path d="M'+X(N.tx).toFixed(1)+' 15 l8 15 l-8 15 l-8 -15 Z" fill="#ff5a36" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
   g+='</svg><div class="leg">';
-  if(N)g+='<span><i style="background:#ff5a36"></i>Nosotros '+nc(N.tx)+'°</span>';
   for(i=0;i<v.length;i++)g+='<span><i style="background:'+modN(v[i].k)[2]+'"></i>'+modN(v[i].k)[1]+' '+nc(v[i].tx)+'°</span>';
-  if(!N)return'<div class="c"><div class="sub">Mañana, modelo a modelo</div><div class="k">'+tit+'</div>'+g+'</div><div class="s">'+nc(r.d)+'° entre el más frío y el más cálido: <b>confianza '+confianza(r.d)+'</b>.'+fiarFrase()+'</div><button type="button" class="lk" data-t="prevision">Ver la semana modelo a modelo ›</button></div>';
-  return'<div class="c"><div class="ayr"><b>NUESTRA PREVISIÓN</b><span>mañana, '+esc(diaLargo(fm))+' '+(+fm.slice(8))+'</span></div><div class="k" style="margin-top:12px">Mañana, '+Math.round(N.tx)+'° de máxima y '+Math.round(N.tn)+'° de mínima</div>'+g+'</div>'
-    +'<div class="s">'+(N.mx?'Máxima '+entre(N.tx,N.mx)+'. ':'')+nc(r.d)+'° entre el modelo más frío y el más cálido: <b>confianza '+confianza(r.d)+'</b>.'+(D?'':fiarFrase())+'</div>'
-    +(D?'<div class="nux"><div class="k">Desviaciones</div><div class="s" style="margin-top:6px">Cuánto se apartó cada previsión de la máxima que luego se midió, de media en los últimos '+D.n+' días.</div>'+nuesDuo(D.s.nos[0],D.s.aemet[0])+'</div>':'')
-    +'<button type="button" class="lk" data-t="prevision">Ver la semana modelo a modelo ›</button></div>';
+  return'<div class="c"><div class="sub">¿Te puedes fiar de la previsión?</div><div class="k">'+tit+'</div>'+g+'</div><div class="s">'+nc(r.d)+'° entre el más frío y el más cálido: <b>confianza '+confianza(r.d)+'</b>.'+fiarFrase()+'</div><button type="button" class="lk" data-t="prevision">Ver la semana modelo a modelo ›</button></div>';
 }
 function serieFecha(){var p=bloque(modulo("temperatura"),"prevision_hoy"),r=p&&p.rango,q=r&&r.serie;if(!p||p.tx==null||!q||q.length<10)return null;return{p:p,r:r,s:q}}
 function extremos(q){var mx=q[0],mn=q[0];for(var i=1;i<q.length;i++){if(q[i][1]>mx[1])mx=q[i];if(q[i][1]<mn[1])mn=q[i]}return{mx:mx,mn:mn}}
@@ -1130,7 +1088,7 @@ function tabMemoria(){
 }
 function tabPrevision(){
   var d=ST.d,h=cabecera("Previsión",subPueblo()),hoy=hoyISO(),pc=ST.ine.slice(0,2),i,j,dias=[],peor=null,lo=1e9,hi=-1e9,hay=0;
-  for(i=0;i<7;i++){var f=sumaDias(hoy,i),v=modDia(f),a=preDia(f),o={f:f,v:v,a:a,r:v.length>=2?rangoM(v):null,n:nuesDia(f)};dias.push(o);if(o.n){lo=Math.min(lo,o.n.tx);hi=Math.max(hi,o.n.tx)}
+  for(i=0;i<7;i++){var f=sumaDias(hoy,i),v=modDia(f),a=preDia(f),o={f:f,v:v,a:a,r:v.length>=2?rangoM(v):null};dias.push(o);
     for(j=0;j<v.length;j++){lo=Math.min(lo,v[j].tx);hi=Math.max(hi,v[j].tx);hay++}
     if(a&&a.nx!=null){lo=Math.min(lo,a.nx);hi=Math.max(hi,a.nx)}
     if(v.length>=3&&(!peor||o.r.d>peor.r.d))peor=o}
@@ -1147,8 +1105,6 @@ function tabPrevision(){
     for(i=0;i<7;i++)for(var u=0;u<dias[i].v.length;u++)if(dias[i].v[u].k===k)pts.push(X(i)+","+Y(dias[i].v[u].tx).toFixed(1));
     if(!pts.length)continue;usados.unshift(MODS[j]);
     g+=pts.length>1?'<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+MODS[j][2]+'" stroke-width="'+(k==="aemet"?3.5:2)+'" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="'+pts[0].split(",")[0]+'" cy="'+pts[0].split(",")[1]+'" r="3" fill="'+MODS[j][2]+'"/>'}
-  var np=[];for(i=0;i<7;i++)if(dias[i].n)np.push(X(i)+","+Y(dias[i].n.tx).toFixed(1));
-  if(np.length>1)g+='<polyline points="'+np.join(" ")+'" fill="none" stroke="#141b24" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+np.join(" ")+'" fill="none" stroke="#ff5a36" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>';
   for(i=0;i<7;i++){var es=duda&&dias[i]===peor;g+='<text x="'+X(i)+'" y="'+(H-4)+'" text-anchor="middle" fill="'+(es?"#fff":"#a8b4c2")+'" font-size="11" font-weight="'+(es?700:500)+'">'+(i===0?"hoy":diaCorto(dias[i].f))+'</text>'}
   var sinA=false;
   for(i=0;i<7;i++){var da=dias[i].a,rr=dias[i].r;
@@ -1159,13 +1115,11 @@ function tabPrevision(){
   g+='</svg><div class="mt"><div class="mh"><span></span>';
   for(i=0;i<7;i++)g+='<span>'+(i===0?"hoy":diaCorto(dias[i].f).slice(0,2))+'</span>';
   g+='</div>';
-  if(np.length){g+='<div class="nu"><span><i style="background:#ff5a36"></i>Nosotros</span>';for(i=0;i<7;i++)g+='<span>'+(dias[i].n?Math.round(dias[i].n.tx)+'°':'<em>·</em>')+'</span>';g+='</div>'}
   for(j=0;j<usados.length;j++){g+='<div'+(usados[j][0]==="aemet"?' class="ae"':'')+'><span><i style="background:'+usados[j][2]+'"></i>'+usados[j][1]+'</span>';
     for(i=0;i<7;i++){var val=null;for(u=0;u<dias[i].v.length;u++)if(dias[i].v[u].k===usados[j][0])val=dias[i].v[u].tx;g+='<span>'+(val==null?'<em>·</em>':Math.round(val)+'°')+'</span>'}
     g+='</div>'}
   g+='</div>';
-  var nu=tarjetaNuestra();
-  h+=nu+'<div class="c"'+(nu?'':' style="margin-top:0"')+'><div class="k">'+(duda?"El "+diaLargo(peor.f)+" es el día dudoso: los modelos se separan "+nc(peor.r.d)+"°":peor?(peor.r.d<=2?"Los modelos van juntos toda la semana":"Hasta "+nc(peor.r.d)+"° entre modelos, el "+diaLargo(peor.f)):"La semana, modelo a modelo")+'</div>'+g+'<div class="s">Arriba, la máxima y la mínima que da AEMET para cada día'+(sinA?'; en amarillo, donde AEMET aún no da dato, lo que dan los modelos':'')+'. En la tabla, la máxima según cada modelo. La franja gris es lo que separa al más frío del más cálido; la línea de puntos, lo normal.'+(np.length>1?' La línea gruesa naranja es nuestra previsión, que llega a cinco días.':'')+'</div></div>';
+  h+='<div class="c" style="margin-top:0"><div class="k">'+(duda?"El "+diaLargo(peor.f)+" es el día dudoso: los modelos se separan "+nc(peor.r.d)+"°":peor?(peor.r.d<=2?"Los modelos van juntos toda la semana":"Hasta "+nc(peor.r.d)+"° entre modelos, el "+diaLargo(peor.f)):"La semana, modelo a modelo")+'</div>'+g+'<div class="s">Arriba, la máxima y la mínima que da AEMET para cada día'+(sinA?'; en amarillo, donde AEMET aún no da dato, lo que dan los modelos':'')+'. En la tabla, la máxima según cada modelo. La franja gris es lo que separa al más frío del más cálido; la línea de puntos, lo normal.</div></div>';
   if(duda)h+='<div class="c"><div class="sub">El día más dudoso</div><div class="linea"><b style="color:#e9d39a">'+nc(peor.r.lo)+'–'+nc(peor.r.hi)+'°</b><span class="s" style="margin:0">'+esc(diaLargo(peor.f))+' '+(+peor.f.slice(8))+'</span></div><div class="s">El más frío, '+modN(peor.r.frio.k)[1]+'; el más cálido, '+modN(peor.r.calido.k)[1]+'. <b>Confianza baja</b>: vuelve a mirarlo mañana.</div></div>';
   // lluvia: cuántos modelos dan 1 mm o más
   var filas="",mejor=null,alguna=false;
@@ -1176,8 +1130,7 @@ function tabPrevision(){
     var ae=dias[i].a&&dias[i].a.pp!=null?' · AEMET '+dias[i].a.pp+' %':'';
     filas+='<div class="fil"><b>'+(i===0?"hoy":diaCorto(dias[i].f))+'</b><span class="cs">'+cs+'</span><span style="color:'+(n*2>=vv.length&&n?"#fff":"var(--tinta2)")+'">'+n+' de '+vv.length+ae+'</span></div>'}
   if(filas)h+='<div class="c"><div class="k">'+(mejor?mejor.n+" de "+mejor.m+" modelos dan lluvia "+(mejor.i===0?"hoy":"el "+diaLargo(mejor.f)):alguna?"Lluvia a la vista, pero sin acuerdo":"Ningún modelo ve lluvia esta semana")+'</div><div style="margin-top:10px">'+filas+'</div><div class="s">Cada círculo es un modelo; relleno, si da 1 litro por metro cuadrado o más ese día. Al lado, la probabilidad de AEMET, que no dice cuánto.</div></div>';
-  var dv=tarjetaDesv();h+=dv;
-  if(!dv&&errVigente()){var er=[],kk;for(kk in ERRMOD.v)er.push([kk,ERRMOD.v[kk]]);er.sort(function(a,b){return a[1]-b[1]});var bs="";
+  if(errVigente()){var er=[],kk;for(kk in ERRMOD.v)er.push([kk,ERRMOD.v[kk]]);er.sort(function(a,b){return a[1]-b[1]});var bs="";
     for(i=0;i<er.length;i++)bs+='<div class="er"><span>'+modN(er[i][0])[1]+'</span><u><i style="width:'+(er[i][1]/2.2*100).toFixed(0)+'%;background:'+modN(er[i][0])[2]+'"></i></u><b>'+er[i][1].toFixed(2).replace(".",",")+'°</b></div>';
     h+='<div class="c"><div class="sub">Quién acierta más</div><div class="k">A un día vista, AEMET es quien menos falla</div><div style="margin-top:12px">'+bs+'</div><div class="s">Error medio de la máxima prevista para el día siguiente, comparada con lo que midieron las estaciones de AEMET '+ERRMOD.per+'. Es la media de España, no la de tu pueblo. Barra más corta, mejor.</div></div>'}
   var x=mods(),fu=[];if(x)for(i=1;i<MODS.length;i++){var inf=x.info[MODS[i][0]];if(inf&&inf.run)fu.push(MODS[i][1]+" ("+esc(inf.org||"")+"), pasada del "+esc(cuando(inf.run)))}
@@ -1498,7 +1451,7 @@ function cargando(k){var e=ST.net[k];return!e||!!e.p}
 function edadH(iso){var t=new Date(iso).getTime();return t?(Date.now()-t)/36e5:1e9}
 function subPueblo(){
   var dn=(ST.d&&ST.d.nombre)||ST.nom||"",otro=!!(ST.pue&&(ST.pue.e||ST.pue.ine!==ST.ine));
-  return esc(otro?ST.pue.n:dn)+(otro?(nucOk()?" · Estimación":" · datos de "+esc(dn)):"");
+  return esc(otro?ST.pue.n:dn)+(otro?(nucOk()?" · estimación a partir de ":" · datos de ")+esc(dn):"");
 }
 function tonoLl(p){return p>=115?"#6cb6ff":p<=85?"#ffb066":"#6fd08f"}
 function frasePuesto(a){
@@ -1932,11 +1885,89 @@ function ntFila(p){
   var c=p.cifra||{};
   return'<button type="button" class="nt-fila" data-nt="'+p.k+'"><b class="'+ntTono(c.tono)+'">'+esc(c.n||"·")+'</b><span>'+esc(ntCorto(p.tit))+(p.f||p.prov?'<small>'+esc(p.et&&p.k.charAt(0)==="o"?p.et+" · ":"")+esc(ntFecha(p.f))+(p.prov?" · provisional":"")+'</small>':'')+'</span></button>';
 }
+// ---- Noticias 2.15.0: «Lo último», las noticias que publicamos cada día ----
+// Las sirve WordPress en /app/noticias (plugin cg-app-nativa 1.12.0): las 20 últimas, ligeras y con su imagen.
+// Si ese fichero no llega (plugin sin actualizar, sin conexión), la pestaña se queda como en la 2.14.0.
+var NOTU=WEB+"/app/noticias",NU_PRIMERAS=10;
+function nuOk(n){return!!(n&&n.id&&n.t&&/^https:\/\/calentamientoglobal\.es\//.test(n.u||""))}
+function nuDatos(){
+  pideJ("notu",NOTU,5*6e4);var j=dj("notu");if(!j||!Array.isArray(j.noticias))return null;
+  if(!j._L){j._L=[];for(var i=0;i<j.noticias.length;i++)if(nuOk(j.noticias[i]))j._L.push(j.noticias[i])}
+  return j._L.length?j._L:null;
+}
+function nuImg(u){return/^https:\/\/calentamientoglobal\.es\/wp-content\//.test(u||"")?u:""}
+function nuCuando(f){
+  var ms=Date.now()-new Date(f).getTime();if(!isFinite(ms))return"";
+  var m=Math.max(1,Math.round(ms/6e4));
+  if(m<60)return"hace "+m+" min";
+  if(m<18*60)return"hace "+Math.round(m/60)+" h";
+  return horaDia(f);
+}
+function nuPie(n){var c=nuCuando(n.f);return(n.et?n.et+(c?" · ":""):"")+c}
+// Qué vista toca: la que elija la persona; si no ha elegido, «Lo último» siempre que haya noticias (o se estén cargando).
+function nuVista(){if(ST.nv==="pro")return"pro";return(nuDatos()||cargando("notu"))?"ult":"pro"}
+function nuSelector(v,j){
+  var pr=j&&ntProv(j),n=pr&&pr.nombre?pr.nombre+" y España":"Tu provincia y España";
+  return'<div class="nu-sel" role="tablist"><button type="button" role="tab" data-nv="ult"'+(v==="ult"?' class="on" aria-selected="true"':'')+'>Lo último</button><button type="button" role="tab" data-nv="pro"'+(v==="pro"?' class="on" aria-selected="true"':'')+'>'+esc(n)+'</button></div>';
+}
+function nuFila(n){
+  var im=nuImg(n.mini||n.img);
+  return'<button type="button" class="nu-fila" data-nt="u'+(+n.id)+'"><span>'+esc(n.t)+'<small>'+esc(nuPie(n))+'</small></span>'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'')+'</button>';
+}
+function nuOtros(j){
+  var m=(j&&j.mundo)||[],h="",k;
+  for(k=0;k<m.length;k++)if(/^https:\/\//.test(m[k].url||""))h+='<button type="button" class="nt-mun" data-ntx="'+k+'"><span style="flex:1">'+esc(m[k].titular)+'<small>'+esc(m[k].medio||"")+(m[k].fecha?' · '+esc(horaDia(m[k].fecha)):'')+'</small></span>'+ICO_FUERA+'</button>';
+  if(!h)return"";
+  return'<div class="nt-h">En otros medios</div><div class="c" style="margin-top:0;padding:4px 18px">'+h+'</div><a href="#" data-url="'+WEB+'/clima-en-directo/" class="lk">Ver todo en Clima en directo</a>';
+}
+function nuUltimo(L,j){
+  if(!L)return'<div class="c" style="margin-top:0"><div class="s" style="margin:0">Cargando las noticias…</div></div>';
+  var n=L[0],im=nuImg(n.img),tope=ST.nm?L.length:Math.min(L.length,NU_PRIMERAS),i;
+  var h='<button type="button" class="nu-top" data-nt="u'+(+n.id)+'">'+(im?'<img src="'+esc(im)+'" alt="">':'')+'<span><small>'+esc(nuPie(n))+'</small><strong>'+esc(n.t)+'</strong>'+(n.e?'<em>'+esc(n.e)+'</em>':'')+'</span></button>';
+  if(tope>1){h+='<div class="nt-lista" style="margin-top:12px">';for(i=1;i<tope;i++)h+=nuFila(L[i]);h+='</div>'}
+  if(tope<L.length)h+='<div style="text-align:center"><button type="button" class="lk" data-nv="mas">Ver más noticias</button></div>';
+  else h+='<div style="text-align:center"><a href="#" data-web="/noticias-cambio-climatico/" class="lk">Todas las noticias, en la web</a></div>';
+  h+=nuOtros(j);
+  var jd=dj("notu");
+  return h+'<div class="fuente">Noticias de calentamientoglobal.es'+(jd&&jd.generado?', actualizadas '+esc(horaDia(jd.generado)):'')+'. «En otros medios»: titulares de otras webs; se abren en la suya.</div>';
+}
+function nuActual(){
+  var m=/^u(\d+)$/.exec(ST.nd||""),L=m&&nuDatos();if(!L)return null;
+  for(var i=0;i<L.length;i++)if(String(L[i].id)===m[1])return L[i];
+  return null;
+}
+function nuDetalle(n){
+  var im=nuImg(n.img),P=Array.isArray(n.p)?n.p:[],i,tx="";
+  var h='<button type="button" class="lk" data-nt="">‹ Noticias</button>';
+  h+='<div class="nu-det">'+(im?'<img src="'+esc(im)+'" alt="">':'')+'<div><small>'+esc(nuPie(n))+'</small><h1>'+esc(n.t)+'</h1></div></div>';
+  for(i=0;i<P.length;i++)if(P[i])tx+='<p>'+esc(P[i])+'</p>';
+  if(!tx&&n.e)tx='<p>'+esc(n.e)+'</p>';
+  if(tx)h+='<div class="c nu-txt">'+tx+'</div>';
+  h+='<div class="nt-bot">'+(navigator.share?'<button type="button" class="btn" data-nt="!compartir">Compartir</button>':'')+'<button type="button" class="btn pri" data-url="'+esc(n.u)+'"'+(navigator.share?'':' style="grid-column:1/-1"')+'>Leer completa</button></div>';
+  return h+'<div class="fuente">Noticia de calentamientoglobal.es. Las fuentes, los datos y los gráficos, en la noticia completa.</div>';
+}
+// Tarjeta de Hoy: la última noticia, si tiene menos de 36 horas.
+function nuHoy(){
+  var L=nuDatos();if(!L)return"";
+  var n=L[0];if(!(Date.now()-new Date(n.f).getTime()<36*36e5))return"";
+  var im=nuImg(n.mini||n.img);
+  return'<div class="c nu-hoy"><div class="k">Última noticia</div><button type="button" class="nu-fila" data-nh="'+(+n.id)+'"><span>'+esc(n.t)+'<small>'+esc(nuPie(n))+'</small></span>'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'')+'</button><button type="button" class="lk" data-t="noticias">Todas las noticias ›</button></div>';
+}
+function nuCambia(v){
+  if(v==="mas"){ST.nm=1;medir("noticias","ver_mas");pintar();return}
+  ST.nv=v==="pro"?"pro":"ult";ST.nd=null;medir("noticias","vista_"+ST.nv);pintar();window.scrollTo(0,0);
+}
+function nuDesdeHoy(id){
+  ST.tab="noticias";ST.det=null;ST.nv="ult";ST.nd="u"+(+id);medir("pestana","noticias");medir("noticias","hoy_tarjeta");pintar();window.scrollTo(0,0);
+}
 function tabNoticias(){
   pideJ("noti",NOTI,10*6e4);
-  var j=dj("noti");
+  var j=dj("noti"),L=nuDatos();
+  if(/^u\d+$/.test(ST.nd||"")){var nu=nuActual();if(nu)return nuDetalle(nu);ST.nd=null}   // 2.15.0: una noticia nuestra abierta
   if(ST.nd&&j)return ntDetalle(j);
-  var h=cabecera("Noticias","Lo que está pasando con el clima");
+  var h=cabecera("Noticias","Lo que está pasando con el clima"),nv=nuVista();
+  if(nv==="ult")return h+nuSelector("ult",j)+nuUltimo(L,j);
+  if(L)h+=nuSelector("pro",j);
   if(!j)return h+'<div class="c" style="margin-top:0"><div class="s" style="margin:0">'+(cargando("noti")?'Cargando las noticias…':'No he podido cargar las noticias ahora.')+'</div>'+(cargando("noti")?'':'<a href="#" data-web="/prensa/">Abrir las noticias en la web</a>')+'</div>';
   var P=ntPiezas(j),k,c;
   if(P.pro){c=P.pro.cifra||{};
@@ -1946,7 +1977,7 @@ function tabNoticias(){
   for(k in P)if(/^o\d+$/.test(k)){var cn=(P[k].cifra||{}).n;if(cn&&vis[cn])continue;vis[cn]=1;ot.push(P[k])}   // la misma cifra dos veces (embalses), una sola
   if(hoy.length||ot.length){h+='<div class="nt-h">Hoy en España</div><div class="nt-lista">';for(k=0;k<hoy.length;k++)h+=ntFila(hoy[k]);for(k=0;k<ot.length;k++)h+=ntFila(ot[k]);h+='</div>'}
   if(P.sem){c=P.sem.cifra||{};h+='<div class="nt-h">La historia de la semana</div><button type="button" class="nt-sem" data-nt="sem">'+(c.n?'<b>'+esc(c.n)+'</b>':'')+'<strong>'+esc(P.sem.tit)+'</strong>'+(P.sem.fu?'<small>'+esc(P.sem.fu)+'</small>':'')+'</button>'}
-  var m=j.mundo||[];
+  var m=L?[]:(j.mundo||[]);
   if(m.length){h+='<div class="nt-h" style="display:flex;justify-content:space-between;align-items:baseline"><span>En el mundo</span></div><div class="c" style="margin-top:0;padding:4px 18px">';
     for(k=0;k<m.length;k++)if(/^https:\/\//.test(m[k].url||""))h+='<button type="button" class="nt-mun" data-ntx="'+k+'"><span style="flex:1">'+esc(m[k].titular)+'<small>'+esc(m[k].medio||"")+(m[k].fecha?' · '+esc(horaDia(m[k].fecha)):'')+'</small></span>'+ICO_FUERA+'</button>';
     h+='</div><a href="#" data-url="'+WEB+'/clima-en-directo/" class="lk">Ver todo en Clima en directo</a>'}
@@ -1966,8 +1997,9 @@ function ntDetalle(j){
   return h+'<div class="fuente">'+(p.fu?esc(p.fu)+'. ':'')+'Cómo se calcula y sus límites, en la noticia completa.</div>';
 }
 function ntAbrir(k){
+  if(k==="!compartir"&&/^u\d+$/.test(ST.nd||"")){var nu=nuActual();if(nu&&navigator.share){medir("noticias","compartir");navigator.share({title:nu.t,url:nu.u+(nu.u.indexOf("?")<0?"?":"&")+"utm_source=app&utm_medium=compartir"}).catch(function(){})}return}
   if(k==="!compartir"){var j=dj("noti"),p=j&&ntPiezas(j)[ST.nd];if(p&&navigator.share){medir("noticias","compartir");navigator.share({title:p.tit,url:p.url+(p.url.indexOf("?")<0?"?":"&")+"utm_source=app&utm_medium=compartir"}).catch(function(){})}return}
-  ST.nd=k||null;if(k)medir("noticias","abrir_"+(k==="pro"?"provincia":k==="sem"?"semana":k.charAt(0)==="o"?"otra":"hoy"));pintar();window.scrollTo(0,0);
+  ST.nd=k||null;if(k)medir("noticias","abrir_"+(/^u\d+$/.test(k)?"ultima":k==="pro"?"provincia":k==="sem"?"semana":k.charAt(0)==="o"?"otra":"hoy"));pintar();window.scrollTo(0,0);
 }
 function ntFuera(i){
   var j=dj("noti"),m=j&&j.mundo&&j.mundo[+i];if(!m||!/^https:\/\//.test(m.url||""))return;
@@ -2486,12 +2518,9 @@ function svgDiana(pts,o){
 function lista2(n){return n.length<2?n[0]:n.slice(0,-1).join(", ")+" y "+n[n.length-1]}
 function tarjetaDiana(){
   var a=ayerDe();if(!a)return"";var pts=dianaPuntos(a.m,a.e);if(pts.length<2)return"";
-  var qn=nues(),un=qn&&qn.x.t===1&&qn.x.e===a.m.e&&qn.x.u&&qn.x.u[0];
-  if(un&&un[0]===ayerISO()&&un[2]!=null&&un[5]!=null){var nex=(un[2]-a.e.tx)/10,nen=(un[5]-a.e.tn)/10;pts.push({k:"nos",ex:nex,en:nen,d:Math.sqrt(nex*nex+nen*nen)})}
   pts.sort(function(x,y){return x.d-y.d});
-  var b=pts[0],nb=[],i,hn=false;for(i=0;i<pts.length;i++)if(pts[i].d-b.d<.05){if(pts[i].k==="nos")hn=true;else nb.push(modN(pts[i].k)[1])}
-  if(hn)nb.unshift("Nuestra previsión");
-  var tit=b.d>2?(b.k==="nos"?"Ninguna previsión se acercó: la nuestra, la que menos falló, se fue "+nc(b.d)+"°":"Ninguno se acercó: el que menos falló, "+modN(b.k)[1]+", se fue "+nc(b.d)+"°"):nb.length>1?lista2(nb)+(hn?", las que más cerca dieron":", los que más cerca dieron"):nb[0]+(hn?", la que más cerca dio":", el que más cerca dio");
+  var b=pts[0],nb=[],i;for(i=0;i<pts.length;i++)if(pts[i].d-b.d<.05)nb.push(modN(pts[i].k)[1]);
+  var tit=b.d>2?"Ninguno se acercó: el que menos falló, "+modN(b.k)[1]+", se fue "+nc(b.d)+"°":nb.length>1?lista2(nb)+", los que más cerca dieron":nb[0]+", el que más cerca dio";
   var nd=a.m.nd||0;
   return'<div class="c ayd"><div class="ayr"><b>¿QUIÉN ACERTÓ AYER?</b><span>máxima y mínima</span></div><div class="k" style="margin-top:12px">'+esc(tit)+'</div>'
     +svgDiana(pts,{h:318,cy:150,R:124,max:2,arriba:1,aria:"Diana: cada modelo, a la distancia de su fallo en la máxima y la mínima de ayer"})
@@ -2602,7 +2631,7 @@ function pintar(){
     h='<div class="barra"><div><div class="pueblo">'+esc(nom)+'</div>'+aqCabecera()+(otro?(nucOk()?'<div class="datosde" style="color:var(--tinta2);font-weight:500">Estimación'+(nuc().prov?' provisional':'')+' · <button type="button" data-det="nucleo" style="font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer">cómo se calcula</button></div>':'<div class="datosde">Datos de '+esc(dn)+', a '+kmTxt(ST.dist)+'</div>'):'')+'<div class="fecha">'+esc(fechaLarga(d&&d.fecha_local?d.fecha_local:hoyISO()))+'</div></div><div'+(aqEnSitio()?' class="aqb"':'')+' style="display:flex;gap:8px;flex:none"><button type="button" class="btn rd" data-t="tu" aria-label="Mis pueblos, comparar y fuentes">'+ICO_TU+'</button>'+(aqEnSitio()?'<button type="button" class="btn" data-a="casa">Mi pueblo</button>':'<button type="button" class="btn" data-a="cambiar">Cambiar</button>')+'</div></div>';
     if(ST.cargando&&!d)h+='<div class="c" style="margin-top:0"><div class="s" style="margin:0">Cargando los datos de hoy…</div></div>';
     else if(!d)h+='<div class="c" style="margin-top:0"><div class="k">'+esc(ST.fallo||"Sin datos.")+'</div><div style="margin-top:14px"><button type="button" class="btn" data-a="reint">Reintentar</button></div></div>';
-    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+aqTira()+heroe()+(aqEnSitio()?aqContraste()+aqPregunta():(avNovedadSiToca()||nbNovedad()||aqNovedad()))+bloquesAyer()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
+    else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+aqTira()+heroe()+(aqEnSitio()?aqContraste()+aqPregunta():(avNovedadSiToca()||nbNovedad()||aqNovedad()))+bloquesAyer()+avisosAemet()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+nuHoy()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
   }
   var q=document.getElementById("q"),foco=q&&document.activeElement===q,val=q?q.value:"";
   app.setAttribute("data-vista",(!ST.ine||ST.eligiendo)?"":(ST.tab==="hoy"?(ST.det?"detalle":"hoy"):ST.tab));   // la usa el CSS de pantalla ancha
@@ -2610,7 +2639,9 @@ function pintar(){
   if(foco){var q2=document.getElementById("q");if(q2){q2.value=val;q2.focus()}}
 }
 document.addEventListener("click",function(ev){
-  var b=ev.target.closest?ev.target.closest("[data-a],[data-el],[data-web],[data-url],[data-t],[data-g],[data-qg],[data-vn],[data-det],[data-tf],[data-capa],[data-llp],[data-mb],[data-mapa],[data-av],[data-per],[data-nt],[data-ntx]"):null;if(!b)return;
+  var b=ev.target.closest?ev.target.closest("[data-a],[data-el],[data-web],[data-url],[data-t],[data-g],[data-qg],[data-vn],[data-det],[data-tf],[data-capa],[data-llp],[data-mb],[data-mapa],[data-av],[data-per],[data-nt],[data-ntx],[data-nv],[data-nh]"):null;if(!b)return;
+  if(b.hasAttribute("data-nv")){nuCambia(b.getAttribute("data-nv"));return}
+  if(b.hasAttribute("data-nh")){nuDesdeHoy(b.getAttribute("data-nh"));return}
   if(b.hasAttribute("data-nt")){ntAbrir(b.getAttribute("data-nt"));return}
   if(b.hasAttribute("data-ntx")){ev.preventDefault();ntFuera(b.getAttribute("data-ntx"));return}
   if(b.hasAttribute("data-per")){ST.per=b.getAttribute("data-per");medir("aciertos",ST.per==="todo"?"todo":"p"+ST.per);pintar();return}
