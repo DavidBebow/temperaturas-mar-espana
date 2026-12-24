@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-24T02:00:28+00:00",
- "duracion_s": 2.17,
+ "generado": "2026-12-24T10:59:59+00:00",
+ "duracion_s": 2.45,
  "comprobaciones": [
   {
    "id": "clave",
@@ -23,17 +23,33 @@
   {
    "id": "hoy",
    "descripcion": "Ningún bloque «hoy» con fecha_dato anterior a ayer",
-   "evaluadas": 99,
+   "evaluadas": 100,
    "fallos": 0
   },
   {
    "id": "niveles",
    "descripcion": "Las listas por nivel solo contienen elementos de su nivel",
-   "evaluadas": 0,
-   "fallos": 0
+   "evaluadas": 1,
+   "fallos": 1
   }
  ],
- "n_fallos": 0,
- "fallos": [],
+ "n_fallos": 1,
+ "fallos": [
+  {
+   "comprobacion": "niveles",
+   "clave": "Avisos naranjas de AEMET",
+   "valores": [
+    {
+     "ruta": "https://calentamientoglobal.es/el-tiempo/",
+     "valor": "A Coruña: #f2c94c"
+    },
+    {
+     "ruta": "https://calentamientoglobal.es/el-tiempo/",
+     "valor": "Huesca: #f2c94c"
+    }
+   ],
+   "detalle": "«Avisos naranjas de AEMET» contiene elementos de otro nivel"
+  }
+ ],
  "bloqueados": []
 }
