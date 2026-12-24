@@ -164,15 +164,22 @@ def test_reserva_de_huecos_para_las_de_nota_alta(tmp_path, monkeypatch):
         return f
     pub = lambda o, it: {"id": 7, "editar": "x", "telegram": "enviado"}  # noqa: E731
     (tmp_path / P.ESTADO).write_text(json.dumps(previo))
-    r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=False, leer=leer, llamar=con_nota(7), feeds=feeds, publicar=pub)   # 10:00 en Madrid
-    assert not r["creados"] and r.get("reserva"), r
-    assert json.loads((tmp_path / P.ESTADO).read_text())["dias"]["2026-12-17"]["pendientes"]
-    r = P.pasada(raiz=tmp_path, ahora=AHORA + timedelta(hours=8, minutes=30), simular=False, leer=leer, llamar=con_nota(7),
-                 feeds=feeds, publicar=pub)   # 18:30 en Madrid: ya entra
-    assert r["creados"], r
+    # 24-12: las de 7 y 8 ya no se redactan solas a ninguna hora: esperan en la lista, con la nota de si ya está en España
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=False, leer=leer, llamar=con_nota(8), feeds=feeds, publicar=pub)
+    assert not r["creados"] and r.get("lista"), r
+    pend = json.loads((tmp_path / P.ESTADO).read_text())["dias"]["2026-12-17"]["pendientes"]
+    assert pend and "en_espana" in pend[0]
+    r = P.pasada(raiz=tmp_path, ahora=AHORA + timedelta(hours=8, minutes=30), simular=False, leer=leer, llamar=con_nota(8),
+                 feeds=feeds, publicar=pub)   # 18:30 en Madrid: tampoco
+    assert not r["creados"], r
     (tmp_path / P.ESTADO).write_text(json.dumps(previo))
     r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=False, leer=leer, llamar=con_nota(9), feeds=feeds, publicar=pub)
     assert r["creados"], r
+    lleno = json.loads(json.dumps(previo))   # con el cupo de automáticas lleno, se sigue puntuando y guardando para la lista
+    lleno["dias"]["2026-12-17"]["borradores"] = [{"titulo": str(i), "puntos": 9.0} for i in range(P.MAX_DIA)]
+    (tmp_path / P.ESTADO).write_text(json.dumps(lleno))
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=False, leer=leer, llamar=con_nota(9), feeds=feeds, publicar=pub)
+    assert not r["creados"] and json.loads((tmp_path / P.ESTADO).read_text())["dias"]["2026-12-17"]["pendientes"]
 
 
 def test_si_el_triaje_falla_los_titulares_no_se_pierden(tmp_path):
@@ -245,8 +252,8 @@ def test_reparto_del_gasto_por_tramos(tmp_path, monkeypatch):
     madrugada = AHORA   # 10:00 en Madrid: tramo del 65 % (2,08 $); con 1,80 $ gastados no cabe otra redacción
     (tmp_path / P.ESTADO).write_text(json.dumps(previo))
     r = P.pasada(raiz=tmp_path, ahora=madrugada, simular=False, leer=leer, llamar=de_ocho, feeds=feeds, publicar=lambda o, it: {"id": 1})
-    assert not r["creados"] and r.get("reparto"), r
-    assert json.loads((tmp_path / P.ESTADO).read_text())["dias"]["2026-12-17"]["pendientes"]      # espera al siguiente tramo
+    assert not r["creados"] and r.get("lista"), r
+    assert json.loads((tmp_path / P.ESTADO).read_text())["dias"]["2026-12-17"]["pendientes"]      # 24-12: va a la lista
     (tmp_path / P.ESTADO).write_text(json.dumps(previo))
     r = P.pasada(raiz=tmp_path, ahora=madrugada, simular=False, leer=leer, llamar=llamar, feeds=feeds,
                  publicar=lambda o, it: {"id": 7, "editar": "x", "telegram": "enviado"})
@@ -293,12 +300,18 @@ def test_resumen_de_la_cola_dos_veces_al_dia_y_sin_repetir():
     dia = {"borradores": [], "descartes": [{"motivo": "criba previa (sin coste de redacción) — antigua: x"}], "gasto_usd": 3.4, "pendientes": pend}
     est, enviados = {}, []
     envia = lambda t: enviados.append(t) or "enviado"  # noqa: E731
-    assert P.resumen_cola(est, dia, AHORA, envia) is None                         # 10:00 en Madrid: aún no toca
-    t = P.resumen_cola(est, dia, AHORA + timedelta(hours=4, minutes=5), envia)    # 14:05
-    assert t and t.count("https://a.b/") == 8 and "… y 3 más" in t and "presupuesto de hoy está gastado" in t and "1 por el filtro previo" in t
-    assert t.index("<b>9</b>") < t.index("<b>7</b>")
-    assert P.resumen_cola(est, dia, AHORA + timedelta(hours=5), envia) is None    # ya enviado el de las 14
-    t2 = P.resumen_cola(est, dia, AHORA + timedelta(hours=11, minutes=5), envia)  # 21:05: solo las tres que faltaban
-    assert t2 and t2.count("https://a.b/") == 3 and len(enviados) == 2
+    assert P.resumen_cola(est, dia, AHORA.replace(hour=6), envia) is None         # 07:00 en Madrid: aún no toca
+    t = P.resumen_cola(est, dia, AHORA + timedelta(minutes=5), envia)             # 10:05
+    assert t and t.count("https://a.b/") == 11 and "más con menos nota" not in t and "1 por el filtro previo" in t   # 24-12: sin tope
+    assert t.index("<b>9</b>") < t.index("<b>7</b>") and len(enviados) == 1
+    assert P.resumen_cola(est, dia, AHORA + timedelta(minutes=40), envia) is None  # ya enviado el de las 10
+    assert P.resumen_cola(est, dia, AHORA + timedelta(hours=3, minutes=5), envia) is None   # 13:05: nada nuevo, no se repite
+    dia["pendientes"] = pend + [{"puntos": 8.0, "historia": "Nueva " + "x" * 300, "en_espana": ["El País"],
+                                 "it": {"t": "N", "u": f"https://a.b/n{i}", "m": "Medio", "d": AHORA.isoformat()}} for i in range(30)]
+    n = len(enviados)
+    t2 = P.resumen_cola(est, dia, AHORA + timedelta(hours=6, minutes=5), envia)   # 16:05: solo las 30 nuevas, en varios mensajes
+    assert t2 and t2.count("https://a.b/n") == 30 and "Ya en España: El País" in t2
+    assert len(enviados) - n >= 2 and all(len(x) <= 4000 for x in enviados) and sum(x.count("https://a.b/n") for x in enviados[n:]) == 30
+    assert len(P.HORAS_RESUMEN) == 6
     dia2 = {"pendientes": pend[:1]}
     assert P.resumen_cola({}, dia2, AHORA + timedelta(hours=4, minutes=5), lambda t: "") is None and not dia2["resumenes"]

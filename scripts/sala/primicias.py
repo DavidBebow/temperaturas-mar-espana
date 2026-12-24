@@ -48,7 +48,13 @@ MODELO_REDACCION = os.getenv("PRIMICIAS_MODELO_REDACCION", "claude-opus-5-5")
 PRECIOS = {"haiku": (0.10, 0.50), "sonnet": (2.0, 10.0), "opus": (4.0, 20.0)}   # $ por millón de tokens (entrada, salida)
 USD_BUSQUEDA = 0.01
 TOPE_USD_DIA = float(os.getenv("PRIMICIAS_TOPE_USD_DIA", "3.2"))
-MAX_DIA = 5                 # borradores al día (David, 17-12)
+MAX_DIA = 4                 # borradores automáticos al día (David, 24-12; eran 5 desde el 17-12)
+# 24-12 (David): «¿Por qué no generas menos noticias completas por ti mismo y me pasas más noticias que serían
+# publicables? … máximo 4 al día de 9 o más, lo demás 6 envíos al día de posibles noticias y no pongas límite de 8, las
+# que haya». Solo se redactan solas las de NOTA_AUTO o más; las de 7 y 8 van a la lista de Telegram y, la que David elige,
+# se escribe en el chat (--manual) sin gasto de API.
+NOTA_AUTO = 9
+MAX_COMPROBAR_ES = 8        # candidatas nuevas por pasada en las que se mira si ya la han dado medios españoles (para la lista)
 MAX_REDACCIONES_DIA = 10
 MAX_REDACCIONES_PASADA = 1
 MAX_TRIAJE = 220            # titulares nuevos que mira Haiku por pasada
@@ -1223,14 +1229,8 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             print(f"aviso de publicadas: {ex}", file=sys.stderr)
     if hay_wp or avisar:
         res["resumen"] = resumen_cola(est, dia, ahora, avisar or enviar_telegram)
-    if len(dia["borradores"]) >= MAX_DIA and not forzar:
-        res["motivo"] = f"ya hay {MAX_DIA} primicias hoy"
-        guardar()
-        return res
-    if dia.get("gasto_usd", 0) + COSTE_REDACCION > tope_a_esta_hora(ahora, NOTA_URGENTE, bool(forzar)):
-        res["motivo"] = f"tope de gasto del día alcanzado ({dia['gasto_usd']:.2f} $)"
-        guardar()
-        return res
+    # 24-12: ya no se corta aquí por cupo o por gasto: aunque no se pueda redactar más, se sigue buscando y puntuando
+    # (céntimos) para que las listas de Telegram tengan todo lo publicable. Los topes se aplican abajo, al ir a redactar.
 
     items, estado_feeds = recoger(raiz, ahora, set() if forzar else set(est["vistos"]), leer, feeds)
     de_bolsa = None
@@ -1294,7 +1294,19 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             continue
         if ahora - d <= timedelta(hours=HORAS + 6) or b.get("forzada"):
             vivas.append(b)
-    dia["pendientes"] = bolsa = vivas[-40:]
+    dia["pendientes"] = bolsa = vivas[-120:]
+    n_es = 0   # 24-12: para la lista, se anota en cada candidata nueva si ya la tienen medios españoles (no la descarta)
+    for b in bolsa:
+        if "en_espana" in b or n_es >= MAX_COMPROBAR_ES or float(b.get("puntos") or 0) < MIN_PUNTOS or forzar:
+            continue
+        n_es += 1
+        try:
+            ya_es, g = ya_en_espana({**b, "it": {**b["it"]}}, leer, llamar)
+            gastar(g)
+            b["en_espana"] = sorted({r["medio"] for r in ya_es})[:4]
+        except Exception as ex:  # noqa: BLE001
+            b["en_espana"] = []
+            print(f"comprobación en España (lista): {ex}", file=sys.stderr)
     elegidos = sorted([{**b, "it": {**b["it"], "d": datetime.fromisoformat(b["it"]["d"])}} for b in bolsa],
                       key=lambda c: (c["puntos"], c["it"]["d"]), reverse=True)
     res["elegidos"] = [{"t": c["it"]["t"], "puntos": c["puntos"], "historia": c.get("historia")} for c in elegidos[:8]]
@@ -1305,6 +1317,9 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     for c in elegidos:
         if c["puntos"] < MIN_PUNTOS:
             break
+        if not c.get("forzada") and c["puntos"] < NOTA_AUTO:
+            res["lista"] = f"{len(dia.get('pendientes') or [])} candidatas de menos de {NOTA_AUTO} esperan en la lista de Telegram a que David elija"
+            break   # van de mayor a menor nota: el resto tampoco se redacta sola
         if not c.get("forzada") and (redactadas >= MAX_REDACCIONES_PASADA or dia.get("redacciones", 0) >= MAX_REDACCIONES_DIA
                 or len(dia["borradores"]) >= MAX_DIA):
             break
@@ -1384,8 +1399,8 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
 # lleguen miles». Dos veces al día, un solo mensaje con lo que el triaje puntuó con 7 o más y sigue sin redactar (por
 # presupuesto, por cupo o por la reserva de huecos): como mucho 8, de mayor a menor nota, y nunca la misma dos veces.
 # No cuesta nada. La que le interese la pide en el chat y Claude la escribe sin gasto de API (--manual).
-HORAS_RESUMEN = (14, 21)
-MAX_RESUMEN = 8
+HORAS_RESUMEN = (8, 10, 13, 16, 19, 22)   # 24-12: seis envíos al día (eran dos)
+MAX_RESUMEN = 10 ** 6                     # 24-12: sin tope, «las que haya»; si no cabe en un mensaje, van varios
 
 
 def enviar_telegram(texto: str) -> str:
@@ -1423,13 +1438,15 @@ def resumen_cola(est: dict, dia: dict, ahora: datetime, enviar=enviar_telegram) 
         por_que = f"ya hay {MAX_DIA} borradores hoy"
     else:
         por_que = "esperan su turno (reparto del gasto por horas)"
-    lin = [f"📋 <b>En cola sin redactar</b> · {ahora.astimezone(N.MADRID):%H:%M}",
+    por_que = f"solo se redactan solas las de {NOTA_AUTO} o más (máximo {MAX_DIA} al día); el resto las eliges tú"
+    lin = [f"📋 <b>Noticias publicables para elegir</b> · {ahora.astimezone(N.MADRID):%H:%M}",
            f"{len(cola)} noticia{'s' if len(cola) != 1 else ''} de nota {MIN_PUNTOS} o más: {por_que}. "
            f"Hoy: {nb} borradores y {gasto:.2f} $ de {TOPE_USD_DIA:.2f} $."]
     for n, b in enumerate(cola[:MAX_RESUMEN], 1):
         lin.append(f"{n}. <b>{float(b.get('puntos') or 0):.0f}</b> · {e(b.get('historia') or b['it']['t'])} — "
                    f"<a href=\"{html.escape(b['it']['u'])}\">{e(b['it'].get('m') or 'fuente')}</a>"
-                   + (f"\n    <i>{e(b['por_que'])}</i>" if b.get("por_que") else ""))
+                   + (f"\n    <i>{e(b['por_que'])}</i>" if b.get("por_que") else "")
+                   + (f"\n    ⚠️ Ya en España: {e(', '.join(b['en_espana']))}" if b.get("en_espana") else ""))
     if len(cola) > MAX_RESUMEN:
         lin.append(f"… y {len(cola) - MAX_RESUMEN} más con menos nota.")
     des = dia.get("descartes") or []
@@ -1437,10 +1454,17 @@ def resumen_cola(est: dict, dia: dict, ahora: datetime, enviar=enviar_telegram) 
     es = sum(1 for d in des if "ya la tienen" in d.get("motivo", ""))
     if des:
         lin.append(f"Descartadas hoy: {len(des)} ({cr} por el filtro previo, {es} ya publicadas en España, {len(des) - cr - es} por otros motivos).")
-    lin.append("Si quieres alguna, pídemela en el chat de Claude y la escribo sin gastar presupuesto.")
+    lin.append("Copia en el chat de Claude el titular de las que quieras y las escribo sin gastar presupuesto.")
     texto = "\n\n".join(lin[:2]) + "\n\n" + "\n".join(lin[2:-1]) + "\n\n" + lin[-1]
+    trozos, act = [], "\n\n".join(lin[:2]) + "\n"   # Telegram corta en 4.096 caracteres: si no cabe, varios mensajes
+    for x in lin[2:-1] + ["", lin[-1]]:
+        if len(act) + len(x) + 1 > 3800:
+            trozos.append(act)
+            act = "📋 (sigue)\n"
+        act += "\n" + x
+    trozos.append(act)
     try:
-        if not enviar(texto):
+        if not all([enviar(tz) for tz in trozos]):
             dia["resumenes"] = [x for x in dia["resumenes"] if x not in tocan]   # sin Telegram: se reintenta en la siguiente pasada
             return None
     except Exception as ex:  # noqa: BLE001
