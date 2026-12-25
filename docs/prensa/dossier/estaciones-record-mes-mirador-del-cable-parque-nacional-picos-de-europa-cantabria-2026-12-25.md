@@ -1,6 +1,6 @@
 # Mirador del Cable, Parque Nacional Picos de Europa (Cantabria) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 15,5 °C entre las 11:00 y las 12:00 frente a los 14,5 °C de 2023
 
-**Dato:** Medido por AEMET en su estación de Mirador del Cable, Parque Nacional Picos de Europa, a 1910 m, máxima de 15,5 °C el 25 de diciembre (entre las 11:00 y las 12:00, hora local) · récord anterior de diciembre en la estación: 14,5 °C (16 de diciembre de 2023) · récord absoluto de la estación: 29,3 °C (23 de agosto de 2023) · día en curso, con observaciones hasta las 15:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Mirador del Cable, Parque Nacional Picos de Europa, a 1910 m, máxima de 15,5 °C el 25 de diciembre (entre las 11:00 y las 12:00, hora local) · récord anterior de diciembre en la estación: 14,5 °C (16 de diciembre de 2023) · récord absoluto de la estación: 29,3 °C (23 de agosto de 2023) · día en curso, con observaciones hasta las 18:00 (hora local)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Mirador del Cable, Parque Nacional Picos de Europa (Cantabria)  
 **Citabilidad:** media · **Exclusivo:** sí

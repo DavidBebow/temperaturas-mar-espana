@@ -1,12 +1,12 @@
-# Maçanet de Cabrenys (Girona) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 22,7 °C entre las 13:00 y las 14:00 frente a los 21,3 °C de 2018
+# Maçanet de Cabrenys (Girona) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 24 °C entre las 14:00 y las 15:00 frente a los 21,3 °C de 2018
 
-**Dato:** Medido por AEMET en su estación de Maçanet de Cabrenys, a 355 m, máxima de 22,7 °C el 25 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 21,3 °C (30 de diciembre de 2018) · récord absoluto de la estación: 43,3 °C (18 de julio de 2023) · día en curso, con observaciones hasta las 15:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Maçanet de Cabrenys, a 355 m, máxima de 24 °C el 25 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 21,3 °C (30 de diciembre de 2018) · récord absoluto de la estación: 43,3 °C (18 de julio de 2023) · día en curso, con observaciones hasta las 18:00 (hora local)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Maçanet de Cabrenys (Girona)  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Supera el récord anterior en 1,4 °C.
+- Supera el récord anterior en 2,7 °C.
 - La tabla de valores extremos de la estación recoge récords al menos desde 2015.
 
 ## Fuente y método

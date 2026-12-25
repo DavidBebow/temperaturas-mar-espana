@@ -1,12 +1,12 @@
-# Parador de Ordesa, Parque Nacional Ordesa y Monteperdido (Huesca) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 17,5 °C entre las 12:00 y las 13:00 frente a los 16,4 °C de 2024
+# Parador de Ordesa, Parque Nacional Ordesa y Monteperdido (Huesca) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 17,7 °C entre las 15:00 y las 16:00 frente a los 16,4 °C de 2024
 
-**Dato:** Medido por AEMET en su estación de Parador de Ordesa, Parque Nacional Ordesa y Monteperdido, a 1206 m, máxima de 17,5 °C el 25 de diciembre (entre las 12:00 y las 13:00, hora local) · récord anterior de diciembre en la estación: 16,4 °C (6 de diciembre de 2024) · récord absoluto de la estación: 36,9 °C (10 de agosto de 2025) · día en curso, con observaciones hasta las 15:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Parador de Ordesa, Parque Nacional Ordesa y Monteperdido, a 1206 m, máxima de 17,7 °C el 25 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 16,4 °C (6 de diciembre de 2024) · récord absoluto de la estación: 36,9 °C (10 de agosto de 2025) · día en curso, con observaciones hasta las 18:00 (hora local)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Parador de Ordesa, Parque Nacional Ordesa y Monteperdido (Huesca)  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Supera el récord anterior en 1,1 °C.
+- Supera el récord anterior en 1,3 °C.
 - La tabla de valores extremos de la estación recoge récords al menos desde 2023.
 
 ## Fuente y método

@@ -1,12 +1,12 @@
-# Ólvega (Soria) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 21,9 °C entre las 13:00 y las 14:00 frente a los 21,6 °C de 2021
+# Ólvega (Soria) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 22,5 °C entre las 14:00 y las 15:00 frente a los 21,6 °C de 2021
 
-**Dato:** Medido por AEMET en su estación de Ólvega, a 1039 m, máxima de 21,9 °C el 25 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 21,6 °C (30 de diciembre de 2021) · récord absoluto de la estación: 39,8 °C (13 de agosto de 2026) · día en curso, con observaciones hasta las 15:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Ólvega, a 1039 m, máxima de 22,5 °C el 25 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 21,6 °C (30 de diciembre de 2021) · récord absoluto de la estación: 39,8 °C (13 de agosto de 2026) · día en curso, con observaciones hasta las 18:00 (hora local)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Ólvega (Soria)  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Supera el récord anterior en 0,3 °C.
+- Supera el récord anterior en 0,9 °C.
 - La tabla de valores extremos de la estación recoge récords al menos desde 2009.
 
 ## Fuente y método

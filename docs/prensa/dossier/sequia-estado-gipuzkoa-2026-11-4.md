@@ -1,4 +1,4 @@
-# Gipuzkoa está en sequía extrema a cierre de noviembre: SPI a 6 meses de −2,38, el 85 % de la lluvia normal del año hidrológico
+# Gipuzkoa está en sequía extrema a cierre de noviembre: SPI a 6 meses de −2,38, el 84 % de la lluvia normal del año hidrológico
 
 **Dato:** Nivel 4 (Sequía extrema); SPI-3 −1,41, SPI-6 −2,38, SPI-12 −0,94.  
 **Fecha del dato:** 30 de noviembre de 2026  
@@ -6,8 +6,8 @@
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Lluvia desde el 1 de octubre en San Sebastián: 395.4 mm.
-- Días sin lluvia de 1 mm en la capital: 0.
+- Lluvia desde el 1 de octubre en San Sebastián: 393.0 mm.
+- Días sin lluvia de 1 mm en la capital: 1.
 
 ## Fuente y método
 - **Fuente:** AEMET (precipitación de la estación de la capital) y cálculo propio de calentamientoglobal.es
