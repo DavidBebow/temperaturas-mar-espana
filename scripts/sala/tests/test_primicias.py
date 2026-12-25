@@ -122,6 +122,15 @@ def test_fuentes_del_mundo_se_suman_sin_quitar_ninguna():
     """20-12: se amplían las fuentes; las 34 de antes siguen, en el mismo orden y al principio."""
     assert P.FEEDS[:len(P.FEEDS_BASE)] == P.FEEDS_BASE and len(P.FEEDS_BASE) == 34
     assert len(P.FEEDS) > 80 and len({f[1] for f in P.FEEDS}) == len(P.FEEDS)
+    assert len(P.ACTIVAS_2512) == 36 and len(P.FEEDS) == 97 + 36      # 25-12: se suman 24 fuentes y 12 búsquedas de Google
+    g = [f for f in P.FEEDS if "news.google.com/rss/search" in f[1]]
+    assert len(g) == 12 and all("when%3A1d" in f[1] for f in g)
+    crudo = ('<rss><channel><item><title>New frog species found in Peru - Mongabay</title><link>https://news.google.com/rss/articles/A</link>'
+             '<pubDate>Fri, 25 Dec 2026 09:00:00 GMT</pubDate><source url="https://news.mongabay.com">Mongabay</source></item>'
+             '<item><title>Una rana nueva - El País</title><link>https://news.google.com/rss/articles/B</link>'
+             '<pubDate>Fri, 25 Dec 2026 09:00:00 GMT</pubDate><source url="https://elpais.com">El País</source></item></channel></rss>')
+    its = P.leer_feed("Google", g[0][1], "en", lambda u: crudo)
+    assert [(x["t"], x["m"], x["via"]) for x in its] == [("New frog species found in Peru", "Mongabay", "google")]
     assert all(len(f) == 3 for f in P.FEEDS)
 
 
