@@ -1498,16 +1498,19 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     dia["pendientes"] = bolsa = vivas[-120:]
     n_es = 0   # 24-12: para la lista, se anota en cada candidata nueva si ya la tienen medios españoles (no la descarta)
     for b in bolsa:
-        if "en_espana" in b or n_es >= MAX_COMPROBAR_ES or float(b.get("puntos") or 0) < MIN_PUNTOS or forzar:
+        # 25-12 (noche): la antigüedad se mira también en las que ya estaban en la bolsa con «en_espana» puesto; si no,
+        # las que entraron antes del filtro seguían saliendo (un varamiento de hacía 20 días)
+        if ("en_espana" in b and "circula_dias" in b) or n_es >= MAX_COMPROBAR_ES or float(b.get("puntos") or 0) < MIN_PUNTOS or forzar:
             continue
         n_es += 1
-        try:
-            ya_es, g = ya_en_espana({**b, "it": {**b["it"]}}, leer, llamar)
-            gastar(g)
-            b["en_espana"] = sorted({r["medio"] for r in ya_es})[:4]
-        except Exception as ex:  # noqa: BLE001
-            b["en_espana"] = []
-            print(f"comprobación en España (lista): {ex}", file=sys.stderr)
+        if "en_espana" not in b:
+            try:
+                ya_es, g = ya_en_espana({**b, "it": {**b["it"]}}, leer, llamar)
+                gastar(g)
+                b["en_espana"] = sorted({r["medio"] for r in ya_es})[:4]
+            except Exception as ex:  # noqa: BLE001
+                b["en_espana"] = []
+                print(f"comprobación en España (lista): {ex}", file=sys.stderr)
         try:   # 25-12: ¿desde cuándo circula?
             dias, g = desde_cuando({**b, "it": {**b["it"]}}, ahora, leer, llamar)
             gastar(g)
