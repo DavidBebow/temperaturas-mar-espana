@@ -739,11 +739,60 @@ def escena_nieve(L, rng, n):
         L.circ(rng.uniform(880, W), rng.uniform(40, 800), rng.uniform(2.5, 6), (255, 255, 255), rng.uniform(0.6, 0.95))
 
 
+# 25-12 (David, noche): «¿Puedes hacer una portada más acorde a la noticia?» (un pingüino fósil de cuando la Antártida
+# tenía bosques, y había salido el glaciar con icebergs). Escena «pinguino»: costa verde, mar frío y pingüinos en la orilla.
+def _elipse(x, y, rx, ry, giro=0.0, n=40):
+    c, s = math.cos(giro), math.sin(giro)
+    return [(x + rx * math.cos(a) * c - ry * math.sin(a) * s, y + rx * math.cos(a) * s + ry * math.sin(a) * c)
+            for a in (2 * math.pi * k / n for k in range(n))]
+
+
+def _pinguino(L, x, y, h, mira=1, lomo=(30, 38, 52), panza=(248, 246, 236), pico=(214, 150, 62)):
+    """Un pingüino de pie; (x, y) son los pies y h la altura. mira: 1 a la derecha, -1 a la izquierda."""
+    m = mira
+    L.poli(_elipse(x - m * h * 0.10, y - 2, h * 0.11, h * 0.035), pico)                          # patas
+    L.poli(_elipse(x + m * h * 0.06, y - 2, h * 0.11, h * 0.035), pico)
+    L.poli(_elipse(x, y - h * 0.44, h * 0.25, h * 0.44), lomo)                                   # cuerpo
+    L.poli(_elipse(x + m * h * 0.07, y - h * 0.40, h * 0.155, h * 0.35), panza)                  # panza
+    L.poli(_elipse(x - m * h * 0.20, y - h * 0.46, h * 0.07, h * 0.27, giro=m * 0.16), lomo)     # aleta de atrás
+    L.poli(_elipse(x + m * h * 0.03, y - h * 0.86, h * 0.15, h * 0.14), lomo)                    # cabeza
+    L.poli([(x + m * h * 0.13, y - h * 0.90), (x + m * h * 0.36, y - h * 0.845), (x + m * h * 0.13, y - h * 0.815)], pico)   # pico, largo
+    L.circ(x + m * h * 0.075, y - h * 0.885, h * 0.02, panza)                                    # ojo
+
+
+def escena_pinguino(L, rng, n):
+    L.cielo([(0, (240, 246, 244)), (0.55, (220, 238, 232)), (1, (196, 226, 222))])
+    _sol(L, 1240, 270, 118, (255, 252, 232), ((1.7, 0.2), (1.35, 0.28)))
+    _cordillera(L, [(620, 640), (760, 520), (880, 590), (1010, 470), (1150, 570), (1290, 500), (1450, 580), (W, 520), (W, 640)],
+                (170, 198, 188), (150, 182, 174))                                                # sierras lejanas, sin hielo
+    for y, amp, largo, fase, col, copa, r in ((628, 16, 200, 0.4, (132, 186, 138), (112, 172, 124), 30),
+                                              (676, 18, 170, 1.9, (70, 148, 104), (56, 132, 92), 40)):   # el bosque de hayas del sur
+        def yy(x, y=y, amp=amp, largo=largo, fase=fase):
+            return y + 120 * (1 - _sube(x)) + amp * math.sin(x / largo + fase)
+        x = 200
+        while x < W + 60:
+            rr = r * rng.uniform(0.75, 1.25)
+            L.circ(x, yy(x) - rr * 0.1, rr, copa)
+            x += rr * rng.uniform(1.1, 1.8)
+        _loma(L, yy, col)
+    L.rect(0, 716, W, H, (52, 126, 150))                                                         # el mar
+    _agua(L, [(744, (40, 108, 138), 0.7), (800, (28, 88, 122), 2.2), (858, (18, 68, 104), 1.1)], amp=8, largo=92, cresta=0.45)
+    L.poli([(930, H), (1000, 846), (1110, 812), (1230, 800), (1360, 778), (1480, 786), (1560, 760), (W, 770), (W, H)], (92, 96, 100))   # la orilla de roca
+    L.poli([(1230, 800), (1360, 778), (1400, 830), (1290, 850)], (112, 116, 120))
+    L.poli([(1480, 786), (1560, 760), (W, 770), (W, 830), (1520, 836)], (112, 116, 120))
+    L.poli([(930, H), (1000, 846), (1110, 812), (1150, 860), (1090, H)], (74, 78, 84))
+    _pinguino(L, 1330, 792, 250, mira=-1)                                                        # el protagonista, mirando al mar
+    _pinguino(L, 1505, 782, 150, mira=-1)
+    _pinguino(L, 1105, 818, 120, mira=1)
+    for x, y, s in ((960, 250, 24), (1020, 210, 18), (1470, 190, 20)):
+        _ave(L, x, y, s, (60, 84, 92))
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve}
+           "nieve": escena_nieve, "pinguino": escena_pinguino}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -756,6 +805,7 @@ DESCRIPCION = {
     "tormenta": "nubarrones y rayos: temporales, ciclones, huracanes, tormentas",
     "sequia": "suelo agrietado y sol duro: sequías, falta de agua, cosechas perdidas",
     "hielo": "glaciar e icebergs: deshielo, polos, glaciares",
+    "pinguino": "costa verde y fría con pingüinos en la orilla, SERENA: pingüinos, fósiles y fauna antártica o subantártica sin drama",
     "nieve": "montaña nevada con árboles y copos: nevadas, nieve en la montaña, frío y olas de frío",
     "planeta": "la Tierra en rojo con halo de calor: temperatura global, récords mundiales, El Niño",
     "ciudad": "ciudad bajo un sol en franjas: olas de calor, calor en ciudades",
@@ -767,6 +817,7 @@ DESCRIPCION = {
 }
 
 _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena del tema
+    ("pinguino", r"pinguin"),
     ("vertido", r"petrole|\bfuel|\bcrudo|marea negra|chapapote|naufrag|\bpecio|hidrocarbur|oleoducto|derrame de"),
     ("mina", r"\bmina\b|\bminas\b|miner|relave|\bcobre|\blitio|vertido acido|vertido toxico"),
     ("tala", r"\btala\b|\btalas\b|\btalad|deforest|motosierra|carbon vegetal|\blena\b|arrasa"),
@@ -800,7 +851,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
