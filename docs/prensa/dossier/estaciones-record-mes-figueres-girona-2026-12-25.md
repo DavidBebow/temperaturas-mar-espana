@@ -1,6 +1,6 @@
 # Figueres (Girona) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 23,5 °C entre las 15:00 y las 16:00 frente a los 23,1 °C de 2010
 
-**Dato:** Medido por AEMET en su estación de Figueres, a 45 m, máxima de 23,5 °C el 25 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 23,1 °C (7 de diciembre de 2010) · récord absoluto de la estación: 45,4 °C (18 de julio de 2023) · día en curso, con observaciones hasta las 19:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Figueres, a 45 m, máxima de 23,5 °C el 25 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 23,1 °C (7 de diciembre de 2010) · récord absoluto de la estación: 45,4 °C (18 de julio de 2023) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Figueres (Girona)  
 **Citabilidad:** media · **Exclusivo:** sí

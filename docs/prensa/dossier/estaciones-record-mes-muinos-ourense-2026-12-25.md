@@ -1,6 +1,6 @@
 # Muiños (Ourense) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 19,8 °C entre las 15:00 y las 16:00 frente a los 19,6 °C de 2019
 
-**Dato:** Medido por AEMET en su estación de Muiños, a 730 m, máxima de 19,8 °C el 25 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 19,6 °C (29 de diciembre de 2019) · récord absoluto de la estación: 39,7 °C (14 de julio de 2022) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Muiños, a 730 m, máxima de 19,8 °C el 25 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 19,6 °C (29 de diciembre de 2019) · récord absoluto de la estación: 39,7 °C (14 de julio de 2022) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Muiños (Ourense)  
 **Citabilidad:** alta · **Exclusivo:** sí

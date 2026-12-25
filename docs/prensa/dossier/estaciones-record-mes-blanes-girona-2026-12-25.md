@@ -1,6 +1,6 @@
 # Blanes (Girona) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 20,5 °C entre las 13:00 y las 14:00 frente a los 20,1 °C de 2010
 
-**Dato:** Medido por AEMET en su estación de Blanes, a 45 m, máxima de 20,5 °C el 25 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 20,1 °C (8 de diciembre de 2010) · récord absoluto de la estación: 38,8 °C (16 de agosto de 2025) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Blanes, a 45 m, máxima de 20,5 °C el 25 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 20,1 °C (8 de diciembre de 2010) · récord absoluto de la estación: 38,8 °C (16 de agosto de 2025) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Blanes (Girona)  
 **Citabilidad:** media · **Exclusivo:** sí

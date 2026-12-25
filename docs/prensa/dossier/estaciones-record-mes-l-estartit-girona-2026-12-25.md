@@ -1,6 +1,6 @@
 # L'Estartit (Girona) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 23,5 °C entre las 15:00 y las 16:00 frente a los 23 °C de 2010
 
-**Dato:** Medido por AEMET en su estación de L'Estartit, a 1 m, máxima de 23,5 °C el 25 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 23 °C (8 de diciembre de 2010) · récord absoluto de la estación: 36,9 °C (8 de julio de 2026) · día en curso, con observaciones hasta las 19:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de L'Estartit, a 1 m, máxima de 23,5 °C el 25 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 23 °C (8 de diciembre de 2010) · récord absoluto de la estación: 36,9 °C (8 de julio de 2026) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** L'Estartit (Girona)  
 **Citabilidad:** alta · **Exclusivo:** sí

@@ -1,6 +1,6 @@
 # Valle de Hecho, Hecho (Huesca) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 20,2 °C entre las 14:00 y las 15:00 frente a los 19 °C de 1994
 
-**Dato:** Medido por AEMET en su estación de Valle de Hecho, Hecho, a 860 m, máxima de 20,2 °C el 25 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 19 °C (11 de diciembre de 1994) · récord absoluto de la estación: 41 °C (1 de julio de 1968) · día en curso, con observaciones hasta las 19:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Valle de Hecho, Hecho, a 860 m, máxima de 20,2 °C el 25 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 19 °C (11 de diciembre de 1994) · récord absoluto de la estación: 41 °C (1 de julio de 1968) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Valle de Hecho, Hecho (Huesca)  
 **Citabilidad:** alta · **Exclusivo:** sí
