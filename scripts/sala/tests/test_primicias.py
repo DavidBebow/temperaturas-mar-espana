@@ -324,3 +324,21 @@ def test_resumen_de_la_cola_dos_veces_al_dia_y_sin_repetir():
     assert len(P.HORAS_RESUMEN) == 6
     dia2 = {"pendientes": pend[:1]}
     assert P.resumen_cola({}, dia2, AHORA + timedelta(hours=4, minutes=5), lambda t: "") is None and not dia2["resumenes"]
+
+
+def test_desde_cuando_circula_la_historia():
+    """25-12: una candidata que lleva días dando vueltas se marca (3-7 días) o no llega a la lista (más de una semana)."""
+    c = {"it": {"t": "New land mammal discovered for first time in 88 years", "lang": "en"}, "historia": "Mamífero nuevo en 88 años"}
+    rss = ('<rss><channel>'
+           '<item><title>First new US land mammal in 88 years - Smithsonian</title><pubDate>Mon, 07 Dec 2026 10:00:00 GMT</pubDate></item>'
+           '<item><title>Otra cosa distinta - Medio</title><pubDate>Tue, 01 Dec 2026 10:00:00 GMT</pubDate></item>'
+           '<item><title>New land mammal discovered - NewsNation</title><pubDate>Thu, 17 Dec 2026 08:00:00 GMT</pubDate></item>'
+           '</channel></rss>')
+    pedidas = []
+    def llamar(modelo, sistema, mensajes, **k):
+        pedidas.append(mensajes[0]["content"])
+        return {"content": [{"type": "text", "text": '{"misma": [1]}'}]}, 0.001
+    dias, g = P.desde_cuando(c, AHORA, leer=lambda u: rss, llamar=llamar)
+    assert dias == 9 and g == 0.001 and "NewsNation" not in pedidas[0]      # lo de hoy no cuenta como «anterior»
+    assert P.desde_cuando(c, AHORA, leer=lambda u: "<rss></rss>", llamar=llamar)[0] == 0
+    assert P.DIAS_AVISO_VIEJA == 3 and P.DIAS_FUERA_VIEJA == 8

@@ -926,6 +926,38 @@ un titular anterior del mismo suceso aunque dé otra cifra de víctimas o un bal
 muertos ya estaba contado en España con 54). Responde SOLO JSON: {"misma": [índices]}"""
 
 
+# 25-12 (David dio el sí): las búsquedas de Google Noticias mezclan noticias de hoy con webs que republican cosas viejas
+# (una cría de guacamayo nacida en octubre, un estudio de hacía diez días). Antes de enseñar una candidata en la lista se
+# mira desde cuándo circula la historia: de 3 a 7 días lleva aviso; con más de una semana, no llega a la lista.
+DIAS_AVISO_VIEJA, DIAS_FUERA_VIEJA = 3, 8
+_GN_IDIOMA = {"en": ("en", "US"), "fr": ("fr", "FR"), "pt": ("pt-BR", "BR"), "de": ("de", "DE"), "it": ("it", "IT"), "es": ("es", "ES")}
+
+
+def desde_cuando(c: dict, ahora: datetime, leer=None, llamar=claude) -> tuple[int, float]:
+    """Días que lleva circulando la historia (0 si es de hoy o no se encuentra nada anterior), según Google Noticias."""
+    leer = leer or (lambda u: NF.bajar(u, max_bytes=2_000_000, timeout=20))
+    hl, gl = _GN_IDIOMA.get(str(c["it"].get("lang") or "en")[:2], ("en", "US"))
+    q = c.get("busqueda_en") if hl == "en" and c.get("busqueda_en") else c["it"]["t"]
+    url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
+        {"q": f"{q} when:45d", "hl": hl, "gl": gl, "ceid": f"{gl}:{hl.split('-')[0]}"})
+    res = []
+    for bloque in re.findall(r"(?is)<item\b.*?</item>", leer(url) or ""):
+        tit = re.search(r"(?is)<title>(.*?)</title>", bloque)
+        fec = re.search(r"(?is)<pubDate>(.*?)</pubDate>", bloque)
+        d = _fecha({"published": fec.group(1)}) if fec else None
+        if tit and d and (ahora - d).days >= DIAS_AVISO_VIEJA:
+            res.append({"t": _txt(tit.group(1)), "d": d})
+    res = sorted(res, key=lambda r: r["d"])[:25]
+    if not res:
+        return 0, 0.0
+    lista = "\n".join(f"{n}. {r['t']} ({r['d']:%d-%m})" for n, r in enumerate(res))
+    usuario = f"NOTICIA: {c['it']['t']} — {c.get('historia') or ''}\n\nTITULARES:\n{lista}"
+    d, gasto = llamar(MODELO_TRIAJE, MISMA, [{"role": "user", "content": usuario}], max_tokens=300)
+    o = N.json_de(texto_final(d)) or {}
+    idx = [int(i) for i in (o.get("misma") or []) if str(i).lstrip("-").isdigit() and 0 <= int(i) < len(res)]
+    return (max((ahora - res[i]["d"]).days for i in idx) if idx else 0), gasto
+
+
 def ya_en_espana(c: dict, leer=None, llamar=claude) -> tuple[list[dict], float]:
     """Los medios de España que ya han publicado esta historia (según Google Noticias en español)."""
     res = google_noticias_es(c.get("busqueda_es") or c["it"]["t"], leer)
@@ -1476,6 +1508,19 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         except Exception as ex:  # noqa: BLE001
             b["en_espana"] = []
             print(f"comprobación en España (lista): {ex}", file=sys.stderr)
+        try:   # 25-12: ¿desde cuándo circula?
+            dias, g = desde_cuando({**b, "it": {**b["it"]}}, ahora, leer, llamar)
+            gastar(g)
+            b["circula_dias"] = dias
+        except Exception as ex:  # noqa: BLE001
+            b["circula_dias"] = 0
+            print(f"antigüedad (lista): {ex}", file=sys.stderr)
+    for b in [b for b in bolsa if int(b.get("circula_dias") or 0) >= DIAS_FUERA_VIEJA and not b.get("forzada")]:
+        bolsa.remove(b)
+        dia["descartes"] = (dia.get("descartes") or []) + [{
+            "titular": b["it"]["t"], "medio": b["it"].get("m"), "url": b["it"]["u"], "puntos": b.get("puntos"), "historia": b.get("historia"),
+            "motivo": f"antigua: circula desde hace {b['circula_dias']} días", "hora": ahora.strftime("%H:%M UTC")}]
+        dia["descartes"] = dia["descartes"][-60:]
     elegidos = sorted([{**b, "it": {**b["it"], "d": datetime.fromisoformat(b["it"]["d"])}} for b in bolsa],
                       key=lambda c: (c["puntos"], c["it"]["d"]), reverse=True)
     res["elegidos"] = [{"t": c["it"]["t"], "puntos": c["puntos"], "historia": c.get("historia")} for c in elegidos[:8]]
@@ -1617,7 +1662,8 @@ def resumen_cola(est: dict, dia: dict, ahora: datetime, enviar=enviar_telegram) 
         lin.append(f"{n}. <b>{float(b.get('puntos') or 0):.0f}</b> · {e(b.get('historia') or b['it']['t'])} — "
                    f"<a href=\"{html.escape(b['it']['u'])}\">{e(b['it'].get('m') or 'fuente')}</a>"
                    + (f"\n    <i>{e(b['por_que'])}</i>" if b.get("por_que") else "")
-                   + (f"\n    ⚠️ Ya en España: {e(', '.join(b['en_espana']))}" if b.get("en_espana") else ""))
+                   + (f"\n    ⚠️ Ya en España: {e(', '.join(b['en_espana']))}" if b.get("en_espana") else "")
+                   + (f"\n    ⏳ Circula desde hace {int(b['circula_dias'])} días" if int(b.get("circula_dias") or 0) >= DIAS_AVISO_VIEJA else ""))
     if len(cola) > MAX_RESUMEN:
         lin.append(f"… y {len(cola) - MAX_RESUMEN} más con menos nota.")
     des = dia.get("descartes") or []
@@ -1683,14 +1729,17 @@ def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simul
     o["_enlaces"] = enlaces_herramientas(o, herramientas(raiz), int(j.get("max_herramientas") or 2))
     o["_palabras"] = len(NF.texto_de(o).split())
     o["_modelo"] = "Claude, en el chat (sin coste de API)"
-    o["_tema"], o["_categoria"] = tipo, CATEGORIAS[tipo]
+    # 25-12: el JSON puede traer sus categorías, su rótulo y su nota para Telegram (noticias con nuestros datos, o
+    # noticias que ya no son primicia y hay que decirlo en el aviso)
+    o["_tema"], o["_categoria"] = tipo, (j.get("categorias") or CATEGORIAS[tipo])
     if o.get("escena") in IMG.ESCENAS:
         o["_escena"] = o["escena"]
     o["_grafico"] = preparar_grafico(o, not simular, raiz)
     o["_html"] = montar_html(o, it, tipo, fuentes)
     o["_telegram"] = bloques_telegram(o, c, fuentes, [], ahora)
-    o["_telegram"][0] = f"📰 <b>Noticia para revisar</b> · {ROTULO[tipo]} · escrita en el chat, sin gasto de API"
-    o["_telegram"][1] = f"🔎 Sin rastro en medios de España al escribirla · Origen: {html.escape(str(it.get('m') or ''))}"
+    o["_telegram"][0] = f"📰 <b>Noticia para revisar</b> · {html.escape(str(j.get('rotulo') or ROTULO[tipo]))} · escrita en el chat, sin gasto de API"
+    o["_telegram"][1] = (f"🔎 {html.escape(str(j.get('nota_telegram') or 'Sin rastro en medios de España al escribirla'))}"
+                         f" · Origen: {html.escape(str(it.get('m') or ''))}")
     o["_hechos"] = []
     if simular:
         return {"simulado": True, "html": o["_html"], "telegram": "\n\n".join(o["_telegram"]), "palabras": o["_palabras"]}
