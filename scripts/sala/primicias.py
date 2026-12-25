@@ -403,6 +403,11 @@ MAS_2512 = [
     ("NOAA Fisheries", "https://www.fisheries.noaa.gov/rss.xml", "en"),
     ("Pesca y Océanos de Canadá", "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=fisheriesoceans&sort=publishedDate&orderBy=desc&pick=25&format=atom&atomtitle=Fisheries", "en"),
     ("Medio Ambiente de Canadá", "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=departmentofenvironmentandclimatechange&sort=publishedDate&orderBy=desc&pick=25&format=atom&atomtitle=ECCC", "en"),
+    ("Medio Ambiente de Canadá", "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=environmentandclimatechangecanada&sort=publishedDate&orderBy=desc&pick=25&format=atom&atomtitle=ECCC", "en"),
+    ("Medio Ambiente de Canadá", "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=environmentclimatechange&sort=publishedDate&orderBy=desc&pick=25&format=atom&atomtitle=ECCC", "en"),
+    ("Mail & Guardian", "https://mg.co.za/section/environment/feed/", "en"),
+    ("Parques de Canadá", "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=parkscanada&sort=publishedDate&orderBy=desc&pick=25&format=atom&atomtitle=PC", "en"),
+    ("Nature (noticias)", "https://www.nature.com/nature.rss", "en"),
     ("DOC Nueva Zelanda", "https://www.doc.govt.nz/news/media-releases/rss/", "en"),
     ("US Fish & Wildlife", "https://www.fws.gov/rss/press-release", "en"),
     # Organizaciones de conservación
@@ -491,8 +496,12 @@ GENERALISTAS |= {
 ACTIVAS_2512: set[str] = set()
 
 FEEDS_BASE = list(FEEDS)
-FEEDS = FEEDS_BASE + [f for f in NUEVAS + CANDIDATAS + MAS_2512 if f[1] in ACTIVAS_MUNDO | ACTIVAS_2512
-                      and f[1] not in {x[1] for x in FEEDS_BASE}]
+_ya = {x[1] for x in FEEDS_BASE}
+FEEDS = list(FEEDS_BASE)
+for _f in NUEVAS + CANDIDATAS + MAS_2512:
+    if _f[1] in ACTIVAS_MUNDO | ACTIVAS_2512 and _f[1] not in _ya:
+        _ya.add(_f[1])
+        FEEDS.append(_f)
 
 
 def pasa_filtro(it: dict, url_feed: str) -> bool:
