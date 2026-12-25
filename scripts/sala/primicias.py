@@ -1108,7 +1108,11 @@ def montar_html(o: dict, it: dict, tipo: str, fuentes: list[dict]) -> str:
         partes.append(f"<h2>{e(rotulo_clima(o))}</h2>")
         partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "por_que_importa")]
     partes += [recuadro(x) for x in enls if x["donde"] == "clima"]
-    partes.append("<h2>¿Y en España?</h2>")
+    # 25-12: si la noticia no tiene nada que contar de España (solo en las escritas en el chat), el apartado no sale,
+    # en vez de rellenarse con una generalidad. Tampoco la frase del pie sobre «los datos de España».
+    con_es = bool(N._lista(o, "en_espana") or (o.get("_grafico") or {}).get("url") or [x for x in enls if x["donde"] == "en_espana"])
+    if con_es:
+        partes.append("<h2>¿Y en España?</h2>")
     if (o.get("_grafico") or {}).get("url"):
         partes.append(figura(o["_grafico"]))
     partes += [f"<p>{e(p)}</p>" for p in N._lista(o, "en_espana")]
@@ -1133,8 +1137,8 @@ def montar_html(o: dict, it: dict, tipo: str, fuentes: list[dict]) -> str:
         lis.append(f'<li><a href="{e(seg["url"])}" target="_blank" rel="noopener">{e(seg.get("medio") or NF.dominio(seg["url"]))}</a></li>')
     lis += [f"<li>{e(x)}</li>" for x in sorted({h["fuente"] for h in usados})]
     partes.append('<div class="cgn-metodo"><ul>' + "".join(lis) + "</ul><p>Noticia redactada por calentamientoglobal.es a partir "
-                  "de las fuentes citadas y contrastada con al menos dos de ellas. Los datos de España son de nuestro observatorio "
-                  "y de bases públicas.</p></div>")
+                  "de las fuentes citadas y contrastada con al menos dos de ellas."
+                  + (" Los datos de España son de nuestro observatorio y de bases públicas." if con_es else "") + "</p></div>")
     if N._preguntas(o):
         partes.append("<h2>Preguntas y respuestas</h2>")
         for n, x in enumerate(N._preguntas(o)):
@@ -1178,7 +1182,7 @@ def bloques_telegram(o: dict, c: dict, fuentes: list[dict], espana_ya: list[dict
         b.append("<b>Herramientas mencionadas en el texto</b>\n" + "\n".join(
             f'• {e(x["texto"])} → <a href="{html.escape(x["h"]["pagina"])}">{e(x["h"]["titulo"])}</a>' for x in o["_enlaces"]))
     dato = "con datos de nuestro observatorio" if o.get("_hechos_usados") else "sin dato propio relacionado (solo contexto)"
-    b.append(f"📝 {o.get('_palabras')} palabras · cifras comprobadas en las fuentes · «¿Y en España?» {dato}.")
+    b.append(f"📝 {o.get('_palabras')} palabras · cifras comprobadas en las fuentes · «¿Y en España?» {dato if N._lista(o, 'en_espana') else 'no lleva: la noticia no tiene relación con España'}.")
     b.append(f"<b>SEO</b>\nTítulo: {e(o.get('seo_titulo'))}\nDescripción: {e(o.get('seo_descripcion'))}\nPalabra clave: {e(o.get('seo_palabra_clave'))}")
     return b
 
