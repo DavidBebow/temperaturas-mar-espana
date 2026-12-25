@@ -1,6 +1,6 @@
 # Esteribar, Embalse de Eugi (Navarra) ya ha bajado hoy, 25 de diciembre, a -23 °C entre las 07:00 y las 08:00, la temperatura más baja de toda la serie de su estación de AEMET
 
-**Dato:** Medido por AEMET en su estación de Esteribar, Embalse de Eugi, a 615 m, mínima de -23 °C el 25 de diciembre (entre las 07:00 y las 08:00, hora local) · récord absoluto anterior de la estación: -9,7 °C (15 de febrero de 2010) · récord anterior de diciembre en la estación: -8,3 °C (20 de diciembre de 2009) · día en curso, con observaciones hasta las 11:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Esteribar, Embalse de Eugi, a 615 m, mínima de -23 °C el 25 de diciembre (entre las 07:00 y las 08:00, hora local) · récord absoluto anterior de la estación: -9,7 °C (15 de febrero de 2010) · récord anterior de diciembre en la estación: -8,3 °C (20 de diciembre de 2009) · día en curso, con observaciones hasta las 12:00 (hora local)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Esteribar, Embalse de Eugi (Navarra)  
 **Citabilidad:** media · **Exclusivo:** sí
