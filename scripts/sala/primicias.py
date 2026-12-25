@@ -57,7 +57,7 @@ NOTA_AUTO = 9
 MAX_COMPROBAR_ES = 8        # candidatas nuevas por pasada en las que se mira si ya la han dado medios españoles (para la lista)
 MAX_REDACCIONES_DIA = 10
 MAX_REDACCIONES_PASADA = 1
-MAX_TRIAJE = 220            # titulares nuevos que mira Haiku por pasada
+MAX_TRIAJE = 320            # titulares nuevos que mira Haiku por pasada
 HORAS = 14                  # solo lo publicado en las últimas 14 horas
 # 20-12 (David): reserva de huecos. El 18-12 los cinco borradores, todos de nota 7, salieron de madrugada y ya no cupo
 # nada el resto del día. Antes de las 18:00 (hora de Madrid) las noticias de menos de 8 ocupan como mucho 2 de los 5
@@ -374,8 +374,125 @@ ACTIVAS_MUNDO = {
     "https://www.tagesschau.de/wissen/klima/index~rss2.xml",
     "https://news.un.org/feed/subscribe/es/news/topic/climate-change/feed/rss.xml",
 }
+# 25-12 (David): «¿Podemos ampliar las fuentes de obtención de noticias? … Sí, vamos con todo». Cuatro frentes: quien da
+# la noticia antes que los medios (revistas, organismos, organizaciones de conservación), regiones que apenas salen
+# (África, India y sur de Asia, Pacífico, Ártico), búsquedas temáticas en Google Noticias y catástrofes. Fuera, los
+# medios en español de América Latina (llegan a España en horas). Como las del 20-12: solo pasan a FEEDS las que
+# responden en la prueba desde GitHub (ACTIVAS_2512).
+def _gn(q: str, hl: str = "en", gl: str = "US") -> str:
+    return "https://news.google.com/rss/search?" + urllib.parse.urlencode(
+        {"q": f"{q} when:1d", "hl": hl, "gl": gl, "ceid": f"{gl}:{hl.split('-')[0]}"})
+
+
+MAS_2512 = [
+    # Quien da la noticia antes que los medios: revistas y notas de prensa científicas
+    ("EurekAlert! (biología)", "https://www.eurekalert.org/rss/biology.xml", "en"),
+    ("EurekAlert! (agricultura)", "https://www.eurekalert.org/rss/agriculture.xml", "en"),
+    ("Nature Ecology & Evolution", "https://www.nature.com/natecolevol.rss", "en"),
+    ("Communications Earth & Environment", "https://www.nature.com/commsenv.rss", "en"),
+    ("Current Biology", "https://www.cell.com/current-biology/inpress.rss", "en"),
+    ("Pensoft (especies nuevas)", "https://blog.pensoft.net/feed/", "en"),
+    ("ZooKeys", "https://zookeys.pensoft.net/rss.php", "en"),
+    ("Proceedings B", "https://royalsocietypublishing.org/action/showFeed?type=etoc&feed=rss&jc=rspb", "en"),
+    ("Science Advances", "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=sciadv", "en"),
+    ("PLOS Biology", "https://journals.plos.org/plosbiology/feed/atom", "en"),
+    ("Natural History Museum", "https://www.nhm.ac.uk/discover/news.rss", "en"),
+    ("Kew Gardens", "https://www.kew.org/rss.xml", "en"),
+    ("Smithsonian Insider", "https://insider.si.edu/feed/", "en"),
+    ("CSIRO", "https://www.csiro.au/en/news/All/News/rss", "en"),
+    ("NOAA Fisheries", "https://www.fisheries.noaa.gov/rss.xml", "en"),
+    ("Pesca y Océanos de Canadá", "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=fisheriesoceans&sort=publishedDate&orderBy=desc&pick=25&format=atom&atomtitle=Fisheries", "en"),
+    ("Medio Ambiente de Canadá", "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=departmentofenvironmentandclimatechange&sort=publishedDate&orderBy=desc&pick=25&format=atom&atomtitle=ECCC", "en"),
+    ("DOC Nueva Zelanda", "https://www.doc.govt.nz/news/media-releases/rss/", "en"),
+    ("US Fish & Wildlife", "https://www.fws.gov/rss/press-release", "en"),
+    # Organizaciones de conservación
+    ("Beaver Trust", "https://beavertrust.org/feed/", "en"),
+    ("Rewilding Europe", "https://rewildingeurope.com/feed/", "en"),
+    ("Fauna & Flora", "https://www.fauna-flora.org/feed/", "en"),
+    ("Whale and Dolphin Conservation", "https://uk.whales.org/feed/", "en"),
+    ("Oceana", "https://oceana.org/feed/", "en"),
+    ("American Bird Conservancy", "https://abcbirds.org/feed/", "en"),
+    ("Rainforest Trust", "https://www.rainforesttrust.org/feed/", "en"),
+    ("Re:wild", "https://www.rewild.org/press/rss.xml", "en"),
+    ("WWF", "https://www.worldwildlife.org/press_releases.rss", "en"),
+    ("WCS", "https://newsroom.wcs.org/DesktopModules/DnnForge%20-%20NewsArticles/Rss.aspx?TabID=66&ModuleID=421&MaxCount=25", "en"),
+    ("ZSL", "https://www.zsl.org/rss.xml", "en"),
+    ("The Wildlife Trusts", "https://www.wildlifetrusts.org/rss.xml", "en"),
+    ("Born Free", "https://www.bornfree.org.uk/feed/", "en"),
+    ("Global Forest Watch", "https://www.globalforestwatch.org/blog/feed/", "en"),
+    ("Earth.Org", "https://earth.org/feed/", "en"),
+    ("Dialogue Earth", "https://dialogue.earth/feed/", "en"),
+    # Regiones que apenas salen: África
+    ("AllAfrica (medio ambiente)", "https://allafrica.com/tools/headlines/rdf/environment/headlines.rdf", "en"),
+    ("AllAfrica (clima)", "https://allafrica.com/tools/headlines/rdf/climate/headlines.rdf", "en"),
+    ("The Conversation África", "https://theconversation.com/africa/environment/articles.atom", "en"),
+    ("Mail & Guardian", "https://mg.co.za/environment/feed/", "en"),
+    ("Mongabay África (francés)", "https://fr.mongabay.com/feed/", "fr"),
+    ("RFI (medio ambiente)", "https://www.rfi.fr/fr/environnement/rss", "fr"),
+    # India y sur de Asia
+    ("Mongabay India", "https://india.mongabay.com/feed/", "en"),
+    ("The Hindu (medio ambiente)", "https://www.thehindu.com/sci-tech/energy-and-environment/feeder/default.rss", "en"),
+    ("Times of India (medio ambiente)", "https://timesofindia.indiatimes.com/rssfeeds/2647163.cms", "en"),
+    ("Nepali Times", "https://nepalitimes.com/feed", "en"),
+    ("Dawn (Pakistán)", "https://www.dawn.com/feeds/home", "en"),
+    ("The Daily Star (Bangladés)", "https://www.thedailystar.net/environment/rss.xml", "en"),
+    # Sudeste asiático y Pacífico
+    ("Eco-Business", "https://www.eco-business.com/feeds/news/", "en"),
+    ("Rappler (medio ambiente)", "https://www.rappler.com/environment/feed/", "en"),
+    ("The Guardian (Pacífico)", "https://www.theguardian.com/world/pacific-islands/rss", "en"),
+    ("The Guardian Australia", "https://www.theguardian.com/au/environment/rss", "en"),
+    ("RNZ (medio ambiente)", "https://www.rnz.co.nz/rss/environment.xml", "en"),
+    ("Islands Business", "https://islandsbusiness.com/feed/", "en"),
+    ("PINA (Pacífico)", "https://pina.com.fj/feed/", "en"),
+    ("Radio1 Tahiti", "https://www.radio1.pf/feed/", "fr"),
+    ("Tahiti Infos", "https://www.tahiti-infos.com/xml/syndication.rss", "fr"),
+    ("Weatherzone", "https://www.weatherzone.com.au/news/rss", "en"),
+    # Ártico y norte
+    ("CBC Norte", "https://www.cbc.ca/webfeed/rss/rss-canada-north", "en"),
+    ("Alaska Beacon", "https://alaskabeacon.com/feed/", "en"),
+    ("Alaska Public Media", "https://alaskapublic.org/feed/", "en"),
+    ("Sermitsiaq (Groenlandia)", "https://www.sermitsiaq.ag/rss", "en"),
+    # Brasil y Amazonia (en portugués)
+    ("((o))eco", "https://oeco.org.br/feed/", "pt"),
+    ("InfoAmazonia", "https://infoamazonia.org/feed/", "pt"),
+    ("Mongabay Brasil", "https://brasil.mongabay.com/feed/", "pt"),
+    # Catástrofes
+    ("FloodList", "https://floodlist.com/feed", "en"),
+    ("The Landslide Blog (AGU)", "https://eos.org/thelandslideblog/feed", "en"),
+    ("Copernicus Emergencias", "https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations-rss/", "en"),
+    ("Severe Weather Europe", "https://www.severe-weather.eu/feed/", "en"),
+    ("NASA Desastres", "https://appliedsciences.nasa.gov/rss.xml", "en"),
+    ("ReliefWeb (novedades)", "https://reliefweb.int/updates/rss.xml?advanced-search=%28T4611_T4618_T4628_T4624_T4672%29", "en"),
+    # Búsquedas temáticas en Google Noticias (medios sin canal propio): inglés, francés y portugués
+    ("Google Noticias: especie nueva", _gn('"new species" discovered OR described'), "en"),
+    ("Google Noticias: extinción", _gn('"declared extinct" OR "feared extinct" OR "functionally extinct" OR rediscovered species'), "en"),
+    ("Google Noticias: reintroducción", _gn('reintroduced OR reintroduction OR "released into the wild" species'), "en"),
+    ("Google Noticias: varamientos", _gn('"mass stranding" OR "whale stranding" OR "stranded whales" OR "mass die-off" OR "fish kill"'), "en"),
+    ("Google Noticias: récords del tiempo", _gn('"hottest" OR "wettest" OR "record rainfall" OR "record heat" OR "record low" weather record'), "en"),
+    ("Google Noticias: hielo y glaciares", _gn('"glacier collapse" OR "glacial lake" OR "ice shelf" OR "permafrost thaw"'), "en"),
+    ("Google Noticias: corales y océano", _gn('"coral bleaching" OR "marine heatwave" OR "algal bloom" OR "red tide"'), "en"),
+    ("Google Noticias: pueblos y clima", _gn('indigenous OR villagers OR herders "climate" relocation OR "sea level" OR drought'), "en"),
+    ("Google Noticias: espèce nouvelle", _gn('"nouvelle espèce" découverte OR décrite', "fr", "FR"), "fr"),
+    ("Google Noticias: disparition et retour", _gn('espèce "éteinte" OR "réintroduction" OR "échouage"', "fr", "FR"), "fr"),
+    ("Google Noticias: nova espécie", _gn('"nova espécie" descoberta OR descrita', "pt-BR", "BR"), "pt"),
+    ("Google Noticias: extinção e retorno", _gn('espécie "extinta" OR "reintrodução" OR "encalhe"', "pt-BR", "BR"), "pt"),
+]
+MAX_GOOGLE = 15             # titulares que se toman de cada búsqueda de Google Noticias
+GENERALISTAS |= {
+    "https://www.dawn.com/feeds/home", "https://nepalitimes.com/feed", "https://islandsbusiness.com/feed/",
+    "https://pina.com.fj/feed/", "https://www.radio1.pf/feed/", "https://www.tahiti-infos.com/xml/syndication.rss",
+    "https://www.cbc.ca/webfeed/rss/rss-canada-north", "https://alaskabeacon.com/feed/", "https://alaskapublic.org/feed/",
+    "https://www.sermitsiaq.ag/rss", "https://www.eurekalert.org/rss/agriculture.xml", "https://insider.si.edu/feed/",
+    "https://www.csiro.au/en/news/All/News/rss", "https://appliedsciences.nasa.gov/rss.xml",
+    "https://www.science.org/action/showFeed?type=etoc&feed=rss&jc=sciadv", "https://journals.plos.org/plosbiology/feed/atom",
+    "https://www.cell.com/current-biology/inpress.rss", "https://www.eurekalert.org/rss/biology.xml",
+    "https://www.nhm.ac.uk/discover/news.rss",
+}
+ACTIVAS_2512: set[str] = set()
+
 FEEDS_BASE = list(FEEDS)
-FEEDS = FEEDS_BASE + [f for f in NUEVAS + CANDIDATAS if f[1] in ACTIVAS_MUNDO and f[1] not in {x[1] for x in FEEDS_BASE}]
+FEEDS = FEEDS_BASE + [f for f in NUEVAS + CANDIDATAS + MAS_2512 if f[1] in ACTIVAS_MUNDO | ACTIVAS_2512
+                      and f[1] not in {x[1] for x in FEEDS_BASE}]
 
 
 def pasa_filtro(it: dict, url_feed: str) -> bool:
@@ -522,12 +639,38 @@ def bajar_feed(url: str, timeout: int = 25) -> str:
         return cuerpo.decode("utf-8", "ignore")
 
 
+def leer_google(nombre: str, crudo: str, lang: str) -> list[dict]:
+    """Una búsqueda de Google Noticias: el medio es el de <source>, el titular va sin la coletilla « - Medio» y el enlace
+    es el de Google (abre el artículo). Fuera los medios de España: no serían primicia."""
+    out = []
+    for bloque in re.findall(r"(?is)<item\b.*?</item>", crudo or ""):
+        tit = re.search(r"(?is)<title>(.*?)</title>", bloque)
+        lnk = re.search(r"(?is)<link>(.*?)</link>", bloque)
+        src = re.search(r'(?is)<source[^>]*url="([^"]*)"[^>]*>(.*?)</source>', bloque)
+        fec = re.search(r"(?is)<pubDate>(.*?)</pubDate>", bloque)
+        if not (tit and lnk and src):
+            continue
+        medio, dom = _txt(src.group(2)), NF.dominio(src.group(1))
+        if es_de_espana_medio({"dom": dom, "medio": medio}):
+            continue
+        t = _txt(tit.group(1))
+        if t.endswith(" - " + medio):
+            t = t[: -len(medio) - 3].strip()
+        u = _txt(lnk.group(1))
+        out.append({"id": _id(f"{dom}|{N._norm(t)}"), "t": t, "u": u, "m": medio, "dom": dom, "lang": lang,
+                    "d": _fecha({"published": fec.group(1) if fec else None}), "resumen": "", "via": "google"})
+    out.sort(key=lambda x: x["d"] or datetime(1970, 1, 1, tzinfo=timezone.utc), reverse=True)
+    return out[:MAX_GOOGLE]
+
+
 def leer_feed(nombre: str, url: str, lang: str, leer=None) -> list[dict]:
     """Un feed RSS/Atom a la lista de titulares. Con feedparser si está; si no, con un lector mínimo."""
     leer = leer or bajar_feed
     crudo = leer(url)
     if not crudo:
         return []
+    if "news.google.com/rss/search" in url:
+        return leer_google(nombre, crudo, lang)
     entradas = []
     try:
         import feedparser  # noqa: PLC0415
@@ -606,7 +749,7 @@ def recoger(raiz: Path, ahora: datetime, vistos: set[str], leer=None, feeds=FEED
         if not it.get("d") or ahora - it["d"] > timedelta(hours=HORAS) or it["d"] - ahora > timedelta(hours=2):
             continue
         tn = N._norm(f"{it['t']} {it['u']}")
-        if re.search(NF.FUERA, tn) or "news.google." in it["u"]:
+        if re.search(NF.FUERA, tn) or ("news.google." in it["u"] and it.get("via") != "google"):
             continue
         out.append(it)
     out.sort(key=lambda x: x["d"], reverse=True)
@@ -748,7 +891,7 @@ def triaje(items: list[dict], hechas: list[str], llamar=claude) -> tuple[list[di
 # --------------------------------------------------------------------------------------------- 2 · ¿ya está en España?
 def google_noticias_es(q: str, leer=None) -> list[dict]:
     leer = leer or (lambda u: NF.bajar(u, max_bytes=2_000_000, timeout=20))
-    url = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": f"{q} when:3d", "hl": "es", "gl": "ES", "ceid": "ES:es"})
+    url = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": f"{q} when:7d", "hl": "es", "gl": "ES", "ceid": "ES:es"})
     crudo = leer(url)
     out = []
     for bloque in re.findall(r"(?is)<item\b.*?</item>", crudo or ""):
@@ -764,8 +907,10 @@ def es_de_espana_medio(r: dict) -> bool:
     return bool(re.search(MEDIOS_ES, r.get("dom") or "") or re.search(NOMBRES_ES, N._norm(r.get("medio") or "")))
 
 
-MISMA = """Te paso una noticia y una lista de titulares de Google Noticias en español. Dime qué titulares cuentan EXACTAMENTE la
-misma noticia (mismo hecho, mismo lugar, mismo estudio), no solo el mismo tema. Responde SOLO JSON: {"misma": [índices]}"""
+MISMA = """Te paso una noticia y una lista de titulares de Google Noticias en español. Dime qué titulares cuentan la misma
+noticia: el mismo suceso en el mismo lugar, o el mismo estudio o anuncio, no solo el mismo tema. Cuenta como la misma
+un titular anterior del mismo suceso aunque dé otra cifra de víctimas o un balance más antiguo (25-12: un alud con 64
+muertos ya estaba contado en España con 54). Responde SOLO JSON: {"misma": [índices]}"""
 
 
 def ya_en_espana(c: dict, leer=None, llamar=claude) -> tuple[list[dict], float]:
@@ -1286,8 +1431,15 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     # (ya estaba «vista»). Ahora las de MIN_PUNTOS o más esperan en la bolsa hasta que se redactan o caducan.
     bolsa = dia.setdefault("pendientes", [])
     vistos_bolsa = {b["it"]["u"] for b in bolsa}
+
+    def _pal(x):   # 25-12: con más fuentes, la misma historia llega por varios medios; en la bolsa entra una sola vez
+        return {w for w in re.findall(r"[a-z0-9]{4,}", N._norm(str(x or "")))}
+
+    def repetida(c):
+        a = _pal(c.get("historia"))
+        return len(a) >= 4 and any(len(a & _pal(b.get("historia"))) >= 0.7 * min(len(a), len(_pal(b.get("historia"))) or 99) for b in bolsa)
     for c in elegidos:
-        if c["puntos"] >= MIN_PUNTOS and c["it"]["u"] not in vistos_bolsa:
+        if c["puntos"] >= MIN_PUNTOS and c["it"]["u"] not in vistos_bolsa and not (repetida(c) and not c.get("forzada")):
             bolsa.append({**{k: c.get(k) for k in ("puntos", "tipo", "historia", "por_que", "busqueda_es", "busqueda_en", "forzada")},
                           "it": {**c["it"], "d": c["it"]["d"].isoformat()}})
     vivas = []
@@ -1321,6 +1473,8 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     for c in elegidos:
         if c["puntos"] < MIN_PUNTOS:
             break
+        if not c.get("forzada") and c["it"].get("via") == "google":
+            continue   # 25-12: lo que llega por una búsqueda de Google Noticias no se redacta solo; va a la lista
         if not c.get("forzada") and c["puntos"] < NOTA_AUTO:
             res["lista"] = f"{len(dia.get('pendientes') or [])} candidatas de menos de {NOTA_AUTO} esperan en la lista de Telegram a que David elija"
             break   # van de mayor a menor nota: el resto tampoco se redacta sola
@@ -1581,7 +1735,7 @@ if __name__ == "__main__":
             except Exception as ex:  # noqa: BLE001
                 return f"FUENTE\terror\t-\t-\t{nombre}\t{url}\t{str(ex)[:60]}"
         vistas, lista = set(), []
-        for f in FEEDS + NUEVAS + CANDIDATAS:
+        for f in FEEDS + NUEVAS + CANDIDATAS + MAS_2512:
             if f[1] not in vistas:
                 vistas.add(f[1])
                 lista.append(f)
