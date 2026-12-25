@@ -1,6 +1,6 @@
 # Vall de Boí (Lleida) ya supera hoy, 25 de diciembre, su récord de máxima para un mes de diciembre: 20,1 °C entre las 14:00 y las 15:00 frente a los 18,2 °C de 2021
 
-**Dato:** Medido por AEMET en su estación de Vall de Boí, a 1089 m, máxima de 20,1 °C el 25 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 18,2 °C (31 de diciembre de 2021) · récord absoluto de la estación: 37,3 °C (28 de junio de 2019) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Vall de Boí, a 1089 m, máxima de 20,1 °C el 25 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 18,2 °C (31 de diciembre de 2021) · récord absoluto de la estación: 37,3 °C (28 de junio de 2019) · día en curso, con observaciones hasta las 19:00 (hora local)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Vall de Boí (Lleida)  
 **Citabilidad:** media · **Exclusivo:** sí
