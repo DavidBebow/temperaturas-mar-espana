@@ -702,10 +702,48 @@ def escena_arroyo(L, rng, n):
         L.linea([(x, 668), (x + 8, 668 - h)], (150, 118, 70), 4)
 
 
+def escena_nieve(L, rng, n):
+    """Montaña nevada (25-12, pedida por David): abetos con nieve o, si el título habla de Australia, eucaliptos de las nieves."""
+    L.cielo([(0, (236, 240, 246)), (0.55, (212, 222, 236)), (1, (190, 204, 224))])
+    _nube(L, 1010, 190, 38, (250, 251, 253), 0.8)
+    _nube(L, 1330, 130, 46, (250, 251, 253), 0.7)
+    _cordillera(L, [(520, 900), (720, 640), (860, 560), (960, 600), (1130, 430), (1260, 520), (1400, 400), (1520, 480), (1700, 900)],
+                (176, 190, 212), (156, 172, 198), nieve=(246, 249, 253), alto_nieve=60)
+    _cordillera(L, [(620, 900), (860, 640), (980, 520), (1070, 590), (1250, 300), (1400, 480), (1490, 420), (1640, 600), (1720, 900)],
+                (104, 120, 152), (82, 98, 132), nieve=(255, 255, 255), alto_nieve=105)
+
+    def suelo(x):
+        return 650 + 170 * (1 - _sube(x)) + 14 * math.sin(x / 170 + 0.6)
+    _loma(L, suelo, (222, 231, 243))
+    blanco = (248, 251, 255)
+    if "australia" in n:
+        for x, h in ((1000, 95), (1085, 120), (1410, 115), (1510, 140)):
+            y = suelo(x) + 15
+            for q in ([(0, 0), (-0.05, -0.3), (0.03, -0.5), (-0.2, -0.78)], [(0.03, -0.42), (0.14, -0.6), (0.25, -0.8)]):
+                L.linea([(x + a * h, y + b * h) for a, b in q], (120, 104, 104), h * 0.055)
+            for a, b, g in ((-0.26, -0.82, 0.21), (0.27, -0.84, 0.2), (0.0, -1.0, 0.24)):
+                L.circ(x + a * h, y + b * h, g * h, (74, 100, 96))
+                L.circ(x + a * h, y + (b - 0.07) * h, g * h * 0.93, blanco, recorte=_recorte_circ(L, x + a * h, y + b * h - g * h * 0.62, g * h * 0.95))
+    else:
+        for x, h in ((1000, 120), (1062, 160), (1128, 110), (1412, 140), (1480, 185), (1552, 130)):
+            y = suelo(x) + 14
+            _abeto(L, x, y, h, (52, 78, 84))
+            for k in range(3):                         # la nieve sobre cada piso de ramas, sin tapar la punta
+                w = h * (0.22 + 0.11 * k)
+                b = y - h + k * h * 0.26 + h * 0.46
+                L.poli([(x - w, b), (x - w * 0.62, b - h * 0.175), (x - w * 0.18, b - h * 0.12), (x + w * 0.1, b - h * 0.17), (x + w * 0.05, b - h * 0.07),
+                        (x - w * 0.4, b - h * 0.05)], blanco)
+    _loma(L, lambda x: 745 + 70 * (1 - _sube(x)) + 12 * math.sin(x / 210 + 2), (196, 210, 230))
+    _loma(L, lambda x: 815 + 12 * math.sin(x / 240 + 1), (62, 84, 120))
+    for _ in range(85):
+        L.circ(rng.uniform(880, W), rng.uniform(40, 800), rng.uniform(2.5, 6), (255, 255, 255), rng.uniform(0.6, 0.95))
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
-           "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo}
+           "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
+           "nieve": escena_nieve}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -717,7 +755,8 @@ DESCRIPCION = {
     "riada": "montañas y agua desbordada: inundaciones, riadas, lluvias torrenciales",
     "tormenta": "nubarrones y rayos: temporales, ciclones, huracanes, tormentas",
     "sequia": "suelo agrietado y sol duro: sequías, falta de agua, cosechas perdidas",
-    "hielo": "glaciar e icebergs: deshielo, polos, glaciares, nieve",
+    "hielo": "glaciar e icebergs: deshielo, polos, glaciares",
+    "nieve": "montaña nevada con árboles y copos: nevadas, nieve en la montaña, frío y olas de frío",
     "planeta": "la Tierra en rojo con halo de calor: temperatura global, récords mundiales, El Niño",
     "ciudad": "ciudad bajo un sol en franjas: olas de calor, calor en ciudades",
     "mar": "mar al atardecer (con carguero si el título habla de barcos): océano, temperatura del mar, noticias marinas sin drama",
@@ -737,6 +776,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("riada", r"riada|inundac|aluvi|\balud|lodo|desbord|crecida|monzon|anega"),
     ("incendio", r"incendi|fuego|\barde|ardio|ardie|quema|\bhumo|llamas"),
     ("tormenta", r"huracan|ciclon|tifon|tormenta|borrasca|\bdana\b|temporal|lluvi|tromba|precipitac|granizo|tornado|\brayo|\bmm\b|\bl/m"),
+    ("nieve", r"(?<!sin )\bnieve|(?<!sierra )\bnevad|\bnieva|\bnevo\b"),
     ("hielo", r"hielo|glaciar|artico|antarti|\bpolar|nieve|nevad|iceberg|permafrost|groenlandia|helada|\bfrio|pinguin|deshielo"),
     ("sequia", r"sequia|desiert|\barid|desertific|sin agua|\bsed\b|cosecha"),
     ("embalse", r"embalse|pantano|\bpresa\b|reserva de agua|reserva hidrica|acuifero|hidrolog|\bagua\b|\bhm"),
