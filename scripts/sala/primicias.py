@@ -493,7 +493,11 @@ GENERALISTAS |= {
     "https://www.cell.com/current-biology/inpress.rss", "https://www.eurekalert.org/rss/biology.xml",
     "https://www.nhm.ac.uk/discover/news.rss",
 }
-ACTIVAS_2512: set[str] = set()
+# Las que respondieron con titulares y fecha legible en las dos pruebas del 25-12 desde GitHub (24 fuentes y las 12
+# búsquedas de Google Noticias). Varias no traían nada de las últimas 48 h por ser Navidad, pero funcionan.
+_ACT_2512 = {'Current Biology', 'Pensoft (especies nuevas)', 'Science Advances', 'PLOS Biology', 'Pesca y Océanos de Canadá', 'Parques de Canadá', 'Rewilding Europe', 'Whale and Dolphin Conservation', 'Oceana', 'Rainforest Trust', 'Dialogue Earth', 'RFI (medio ambiente)', 'Nepali Times', 'Dawn (Pakistán)', 'The Daily Star (Bangladés)', 'The Guardian (Pacífico)', 'The Guardian Australia', 'Islands Business', 'PINA (Pacífico)', 'Tahiti Infos', 'Alaska Beacon', 'InfoAmazonia', 'The Landslide Blog (AGU)', 'ReliefWeb (novedades)'}
+ACTIVAS_2512 = {u for n, u, _ in MAS_2512 if n in _ACT_2512 or n.startswith("Google Noticias")}
+GENERALISTAS |= {u for n, u, _ in MAS_2512 if n == "ReliefWeb (novedades)"}
 
 FEEDS_BASE = list(FEEDS)
 _ya = {x[1] for x in FEEDS_BASE}
