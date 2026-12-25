@@ -1,0 +1,54 @@
+name: Anuario del clima
+
+# «El año del clima» (scripts/anuario.py): balance del año natural, nacional y provincia a provincia.
+# Sin claves ni APIs: lee archivo/aemet_diario, archivo/balance/obs, docs/tu-capital y docs/records-anio.
+# Escribe docs/anuario/<año>.json, que es lo que pinta /anuario-<año>/ (plugin cg-anuario).
+# Solo corre en diciembre y enero, una vez al día, después de «Tu capital, año a año» (07:50 UTC).
+
+on:
+  schedule:
+    - cron: '35 8 * 12,1 *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/anuario.py'
+
+concurrency:
+  group: anuario
+  cancel-in-progress: false
+
+jobs:
+  anuario:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Calcular el anuario
+        run: python scripts/anuario.py
+
+      - name: Guardar cambios
+        if: success()
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A docs/anuario
+          if git diff --staged --quiet; then
+            echo "Sin cambios."
+            exit 0
+          fi
+          git commit -m "Anuario: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3 4 5 6 7 8; do
+            git pull --rebase --autostash origin main && git push && exit 0
+            echo "Push fallido. Reintento $i/8..."
+            sleep $((i*10))
+          done
+          exit 1
