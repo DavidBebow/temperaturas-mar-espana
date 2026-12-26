@@ -1,6 +1,6 @@
 # Ripoll (Girona) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 20,2 °C entre las 14:00 y las 15:00 frente a los 19,5 °C de 1996
 
-**Dato:** Medido por AEMET en su estación de Ripoll, a 675 m, máxima de 20,2 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 19,5 °C (11 de diciembre de 1996) · récord absoluto de la estación: 40,6 °C (28 de junio de 2019) · día en curso, con observaciones hasta las 15:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Ripoll, a 675 m, máxima de 20,2 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 19,5 °C (11 de diciembre de 1996) · récord absoluto de la estación: 40,6 °C (28 de junio de 2019) · día en curso, con observaciones hasta las 18:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Ripoll (Girona)  
 **Citabilidad:** alta · **Exclusivo:** sí

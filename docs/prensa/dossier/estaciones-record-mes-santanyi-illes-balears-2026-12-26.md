@@ -1,12 +1,12 @@
-# Santanyí (Illes Balears) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 22,5 °C entre las 14:00 y las 15:00 frente a los 22 °C de 2023
+# Santanyí (Illes Balears) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 22,8 °C entre las 15:00 y las 16:00 frente a los 22 °C de 2023
 
-**Dato:** Medido por AEMET en su estación de Santanyí, a 45 m, máxima de 22,5 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 22 °C (10 de diciembre de 2023) · récord absoluto de la estación: 40,5 °C (13 de agosto de 2022) · día en curso, con observaciones hasta las 15:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Santanyí, a 45 m, máxima de 22,8 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 22 °C (10 de diciembre de 2023) · récord absoluto de la estación: 40,5 °C (13 de agosto de 2022) · día en curso, con observaciones hasta las 18:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Santanyí (Illes Balears)  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Supera el récord anterior en 0,5 °C.
+- Supera el récord anterior en 0,8 °C.
 - La tabla de valores extremos de la estación recoge récords al menos desde 2015.
 
 ## Fuente y método

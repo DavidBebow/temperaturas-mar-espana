@@ -1,6 +1,6 @@
 # Buitrago del Lozoya (Madrid) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 20,6 °C entre las 13:00 y las 14:00 frente a los 20,1 °C de 2008
 
-**Dato:** Medido por AEMET en su estación de Buitrago del Lozoya, a 1030 m, máxima de 20,6 °C el 26 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 20,1 °C (21 de diciembre de 2008) · récord absoluto de la estación: 39 °C (13 de agosto de 2021) · día en curso, con observaciones hasta las 15:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Buitrago del Lozoya, a 1030 m, máxima de 20,6 °C el 26 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 20,1 °C (21 de diciembre de 2008) · récord absoluto de la estación: 39 °C (13 de agosto de 2021) · día en curso, con observaciones hasta las 18:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Buitrago del Lozoya (Madrid)  
 **Citabilidad:** alta · **Exclusivo:** sí

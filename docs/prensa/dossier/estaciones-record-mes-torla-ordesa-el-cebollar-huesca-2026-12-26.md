@@ -1,6 +1,6 @@
 # Torla-Ordesa, el Cebollar (Huesca) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 18,8 °C entre las 12:00 y las 13:00 frente a los 17,6 °C de 2021
 
-**Dato:** Medido por AEMET en su estación de Torla-Ordesa, el Cebollar, a 1905 m, máxima de 18,8 °C el 26 de diciembre (entre las 12:00 y las 13:00, hora local) · récord anterior de diciembre en la estación: 17,6 °C (31 de diciembre de 2021) · récord absoluto de la estación: 30,8 °C (17 de julio de 2022) · día en curso, con observaciones hasta las 15:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Torla-Ordesa, el Cebollar, a 1905 m, máxima de 18,8 °C el 26 de diciembre (entre las 12:00 y las 13:00, hora local) · récord anterior de diciembre en la estación: 17,6 °C (31 de diciembre de 2021) · récord absoluto de la estación: 30,8 °C (17 de julio de 2022) · día en curso, con observaciones hasta las 18:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Torla-Ordesa, el Cebollar (Huesca)  
 **Citabilidad:** media · **Exclusivo:** sí

@@ -1,12 +1,12 @@
-# Campezo/Kanpezu (Álava) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 17,8 °C entre las 14:00 y las 15:00 frente a los 17,4 °C de 2019
+# Campezo/Kanpezu (Álava) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 18,2 °C entre las 15:00 y las 16:00 frente a los 17,4 °C de 2019
 
-**Dato:** Medido por AEMET en su estación de Campezo/Kanpezu, a 570 m, máxima de 17,8 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 17,4 °C (28 de diciembre de 2019) · récord absoluto de la estación: 40,9 °C (16 de julio de 2022) · día en curso, con observaciones hasta las 15:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Campezo/Kanpezu, a 570 m, máxima de 18,2 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 17,4 °C (28 de diciembre de 2019) · récord absoluto de la estación: 40,9 °C (16 de julio de 2022) · día en curso, con observaciones hasta las 18:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Campezo/Kanpezu (Álava)  
 **Citabilidad:** alta · **Exclusivo:** sí
 
 ## Contexto
-- Supera el récord anterior en 0,4 °C.
+- Supera el récord anterior en 0,8 °C.
 - La tabla de valores extremos de la estación recoge récords al menos desde 2005.
 
 ## Fuente y método
