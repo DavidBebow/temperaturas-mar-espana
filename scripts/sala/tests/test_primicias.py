@@ -342,3 +342,19 @@ def test_desde_cuando_circula_la_historia():
     assert dias == 9 and g == 0.001 and "NewsNation" not in pedidas[0]      # lo de hoy no cuenta como «anterior»
     assert P.desde_cuando(c, AHORA, leer=lambda u: "<rss></rss>", llamar=llamar)[0] == 0
     assert P.DIAS_AVISO_VIEJA == 3 and P.DIAS_FUERA_VIEJA == 8
+
+
+def test_ya_nuestra_no_se_repite_con_otra_cifra():
+    """26-12: «73 muertos por un alud en Perú» se redactó sola con «Perú eleva a 64 los muertos» ya escrita en el chat."""
+    est = {"dias": {"2026-12-01": {"borradores": [{"titulo": "Vieja"}]},
+                    "2026-12-16": {"borradores": [{"titulo": "Israel vive una Navidad de récord"}],
+                                   "manuales": [{"titulo": "Perú eleva a 64 los muertos por un alud"}]}}}
+    nuestras = P.nuestras_recientes(est, AHORA)
+    assert nuestras == ["Israel vive una Navidad de récord", "Perú eleva a 64 los muertos por un alud"]   # las del chat cuentan; las viejas no
+    c = {"it": {"t": "Peru mudslide death toll rises to 73"}, "historia": "Alud en Perú deja 73 muertos"}
+    def llamar(modelo, sistema, mensajes, **k):
+        assert "64 los muertos" in mensajes[0]["content"] and "cifra nueva" in sistema
+        return {"content": [{"type": "text", "text": '{"misma": 1}'}]}, 0.001
+    assert P.ya_nuestra(c, nuestras, llamar) == ("Perú eleva a 64 los muertos por un alud", 0.001)
+    nada = lambda *a, **k: ({"content": [{"type": "text", "text": '{"misma": null}'}]}, 0.001)
+    assert P.ya_nuestra(c, nuestras, nada)[0] == "" and P.ya_nuestra(c, [], nada) == ("", 0.0)

@@ -854,7 +854,8 @@ organismos de todo el planeta. Puntúa cada uno de 0 a 10 según lo bueno que se
   climático, deporte, sucesos sin relación con el clima o la naturaleza, o algo que ya es viejo.
 Puntúa igual de alto lo que pase en Asia, África, América Latina, Oceanía o el Ártico que lo de Europa o Estados Unidos:
 de allí es de donde menos cuentan los medios españoles, y a igual interés es más fácil que seamos los primeros.
-No puntúes alto lo que pase en España (eso lo cubrimos con nuestros datos) ni lo que repita una de las historias YA HECHAS.
+No puntúes alto lo que pase en España (eso lo cubrimos con nuestros datos) ni lo que repita una de las historias YA HECHAS
+(es repetir también un balance nuevo del mismo suceso: más muertos, otra cifra, otro medio).
 Devuelve los 12 mejores (aunque tengan menos de 7), ordenados de mayor a menor, como JSON:
 {"elegidos": [{"i": n, "puntos": n, "tipo": "fauna"|"planeta", "historia": "la historia en 8 palabras en español",
   "por_que": "por qué engancha, 1 frase", "busqueda_es": "3-5 palabras para buscarla en Google Noticias en español",
@@ -931,6 +932,33 @@ muertos ya estaba contado en España con 54). Responde SOLO JSON: {"misma": [ín
 # mira desde cuándo circula la historia: de 3 a 7 días lleva aviso; con más de una semana, no llega a la lista.
 DIAS_AVISO_VIEJA, DIAS_FUERA_VIEJA = 3, 8
 _GN_IDIOMA = {"en": ("en", "US"), "fr": ("fr", "FR"), "pt": ("pt-BR", "BR"), "de": ("de", "DE"), "it": ("it", "IT"), "es": ("es", "ES")}
+
+
+# 26-12 (David: «la de Perú la teníamos ya publicada»): el motor redactó sola «73 muertos por un alud en Perú» cuando la
+# víspera ya habíamos escrito en el chat «Perú eleva a 64 los muertos». Dos fallos: las noticias escritas en el chat
+# («manuales») no contaban como YA HECHAS, y un balance nuevo del mismo suceso no se tomaba por repetido. Ahora, antes de
+# redactar sola y antes de la lista, se compara cada candidata con nuestros títulos de la última semana.
+NUESTRA = """Te paso una noticia candidata y los títulos que nuestra web ya ha escrito estos días. Dime si alguno cuenta
+el mismo suceso en el mismo lugar, o el mismo estudio o anuncio (no solo el mismo tema). Cuenta como el mismo aunque la
+candidata traiga una cifra nueva (más muertos, otro balance) o venga de otro medio. Responde SOLO JSON: {"misma": índice o null}"""
+DIAS_NUESTRAS = 7
+
+
+def nuestras_recientes(est: dict, ahora: datetime) -> list[str]:
+    desde = (ahora - timedelta(days=DIAS_NUESTRAS)).strftime("%Y-%m-%d")
+    return [b["titulo"] for d, v in sorted((est.get("dias") or {}).items()) if d >= desde
+            for b in (v.get("borradores") or []) + (v.get("manuales") or []) if b.get("titulo")]
+
+
+def ya_nuestra(c: dict, nuestras: list[str], llamar=claude) -> tuple[str, float]:
+    """El título nuestro que ya cuenta esta misma historia («» si ninguno)."""
+    if not nuestras:
+        return "", 0.0
+    lista = "\n".join(f"{n}. {t}" for n, t in enumerate(nuestras))
+    usuario = f"CANDIDATA: {c['it']['t']} — {c.get('historia') or ''}\n{(c['it'].get('resumen') or '')[:300]}\n\nNUESTROS TÍTULOS:\n{lista}"
+    d, gasto = llamar(MODELO_TRIAJE, NUESTRA, [{"role": "user", "content": usuario}], max_tokens=200)
+    i = (N.json_de(texto_final(d)) or {}).get("misma")
+    return (nuestras[int(i)] if str(i).isdigit() and int(i) < len(nuestras) else ""), gasto
 
 
 def desde_cuando(c: dict, ahora: datetime, leer=None, llamar=claude) -> tuple[int, float]:
@@ -1450,7 +1478,7 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         res["motivo"] = "nada nuevo desde la última pasada"
         guardar()
         return res
-    hechas = [b["titulo"] for d in est["dias"].values() for b in d.get("borradores", [])] + \
+    hechas = [b["titulo"] for d in est["dias"].values() for b in (d.get("borradores") or []) + (d.get("manuales") or []) if b.get("titulo")] + \
              [x.get("historia") or x["titular"] for d in est["dias"].values() for x in d.get("descartes", []) if "ya la tienen" in x.get("motivo", "")]
     try:
         if not items:
@@ -1496,11 +1524,12 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         if ahora - d <= timedelta(hours=HORAS + 6) or b.get("forzada"):
             vivas.append(b)
     dia["pendientes"] = bolsa = vivas[-120:]
+    nuestras = nuestras_recientes(est, ahora)
     n_es = 0   # 24-12: para la lista, se anota en cada candidata nueva si ya la tienen medios españoles (no la descarta)
     for b in bolsa:
         # 25-12 (noche): la antigüedad se mira también en las que ya estaban en la bolsa con «en_espana» puesto; si no,
         # las que entraron antes del filtro seguían saliendo (un varamiento de hacía 20 días)
-        if ("en_espana" in b and "circula_dias" in b) or n_es >= MAX_COMPROBAR_ES or float(b.get("puntos") or 0) < MIN_PUNTOS or forzar:
+        if ("en_espana" in b and "circula_dias" in b and "ya_nuestra" in b) or n_es >= MAX_COMPROBAR_ES or float(b.get("puntos") or 0) < MIN_PUNTOS or forzar:
             continue
         n_es += 1
         if "en_espana" not in b:
@@ -1511,13 +1540,20 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             except Exception as ex:  # noqa: BLE001
                 b["en_espana"] = []
                 print(f"comprobación en España (lista): {ex}", file=sys.stderr)
-        try:   # 25-12: ¿desde cuándo circula?
-            dias, g = desde_cuando({**b, "it": {**b["it"]}}, ahora, leer, llamar)
-            gastar(g)
-            b["circula_dias"] = dias
-        except Exception as ex:  # noqa: BLE001
-            b["circula_dias"] = 0
-            print(f"antigüedad (lista): {ex}", file=sys.stderr)
+        if "circula_dias" not in b:
+            try:   # 25-12: ¿desde cuándo circula?
+                dias, g = desde_cuando({**b, "it": {**b["it"]}}, ahora, leer, llamar)
+                gastar(g)
+                b["circula_dias"] = dias
+            except Exception as ex:  # noqa: BLE001
+                b["circula_dias"] = 0
+                print(f"antigüedad (lista): {ex}", file=sys.stderr)
+        if "ya_nuestra" not in b:
+            try:   # 26-12: ¿la hemos escrito ya nosotros?
+                b["ya_nuestra"], g = ya_nuestra(b, nuestras, llamar)
+                gastar(g)
+            except Exception as ex:  # noqa: BLE001
+                print(f"ya nuestra (lista): {ex}", file=sys.stderr)
     for b in [b for b in bolsa if int(b.get("circula_dias") or 0) >= DIAS_FUERA_VIEJA and not b.get("forzada")]:
         bolsa.remove(b)
         dia["descartes"] = (dia.get("descartes") or []) + [{
@@ -1539,6 +1575,20 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         if not c.get("forzada") and c["puntos"] < NOTA_AUTO:
             res["lista"] = f"{len(dia.get('pendientes') or [])} candidatas de menos de {NOTA_AUTO} esperan en la lista de Telegram a que David elija"
             break   # van de mayor a menor nota: el resto tampoco se redacta sola
+        if not c.get("forzada"):   # 26-12: lo que ya hemos escrito (aunque sea con otra cifra) no se redacta solo otra vez
+            if "ya_nuestra" not in c:
+                try:
+                    c["ya_nuestra"], g = ya_nuestra(c, nuestras, llamar)
+                    gastar(g)
+                except Exception as ex:  # noqa: BLE001
+                    c["ya_nuestra"] = ""
+                    print(f"ya nuestra: {ex}", file=sys.stderr)
+                for b in dia.get("pendientes", []):
+                    if b["it"]["u"] == c["it"]["u"]:
+                        b["ya_nuestra"] = c["ya_nuestra"]
+            if c.get("ya_nuestra"):
+                res.setdefault("ya_nuestras", []).append(c["it"]["t"])
+                continue
         if not c.get("forzada") and (redactadas >= MAX_REDACCIONES_PASADA or dia.get("redacciones", 0) >= MAX_REDACCIONES_DIA
                 or len(dia["borradores"]) >= MAX_DIA):
             break
@@ -1666,6 +1716,7 @@ def resumen_cola(est: dict, dia: dict, ahora: datetime, enviar=enviar_telegram) 
                    f"<a href=\"{html.escape(b['it']['u'])}\">{e(b['it'].get('m') or 'fuente')}</a>"
                    + (f"\n    <i>{e(b['por_que'])}</i>" if b.get("por_que") else "")
                    + (f"\n    ⚠️ Ya en España: {e(', '.join(b['en_espana']))}" if b.get("en_espana") else "")
+                   + (f"\n    🔁 Ya la tenemos: «{e(b['ya_nuestra'])}»" if b.get("ya_nuestra") else "")
                    + (f"\n    ⏳ Circula desde hace {int(b['circula_dias'])} días" if int(b.get("circula_dias") or 0) >= DIAS_AVISO_VIEJA else ""))
     if len(cola) > MAX_RESUMEN:
         lin.append(f"… y {len(cola) - MAX_RESUMEN} más con menos nota.")
