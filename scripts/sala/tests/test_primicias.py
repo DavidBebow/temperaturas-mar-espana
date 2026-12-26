@@ -368,6 +368,15 @@ def test_manual_no_cuenta_la_cocina_al_lector(tmp_path):
     mal = json.loads(json.dumps(base)); mal["o"]["que_ha_pasado"] += " El artículo es de pago y no hemos podido leerlo."
     with pytest.raises(ValueError, match="cocina"):
         P.manual(_escribe(tmp_path, mal), raiz=Path(P.__file__).parents[2], simular=True)
+    for frase in ("Esta no es una noticia sobre el clima, y ninguna de las fuentes la relaciona con él.",
+                  "Ninguna de las fuentes relaciona el hallazgo con el cambio climático.",
+                  "Las fuentes no culpan al cambio climático de esta extinción."):          # 26-12: tampoco «no es sobre el clima»
+        mal = json.loads(json.dumps(base)); mal["o"]["por_que_importa"][0] = frase + " " + mal["o"]["por_que_importa"][0]
+        with pytest.raises(ValueError, match="clima"):
+            P.manual(_escribe(tmp_path, mal), raiz=Path(P.__file__).parents[2], simular=True)
+    bien = json.loads(json.dumps(base))      # la cautela de atribución en un fenómeno del clima sí se puede decir
+    bien["o"]["por_que_importa"][0] += " El Niño es un fenómeno natural y ninguna de las fuentes atribuye este episodio al cambio climático."
+    assert P.manual(_escribe(tmp_path, bien), raiz=Path(P.__file__).parents[2], simular=True)["palabras"] > 300
     mal = json.loads(json.dumps(base)); mal["it"]["u"] = "https://news.google.com/rss/articles/abc"
     with pytest.raises(ValueError, match="Google"):
         P.manual(_escribe(tmp_path, mal), raiz=Path(P.__file__).parents[2], simular=True)

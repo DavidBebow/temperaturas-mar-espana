@@ -1064,7 +1064,9 @@ Reglas de la noticia, sin excepción:
 5. «cifras»: hasta 3 datos clave con su número y una etiqueta corta. «claves»: 3 o 4 puntos.
 6. «que_ha_pasado»: 2 o 3 frases (qué, dónde, cuándo, quién lo cuenta). «cuerpo»: 4 a 6 párrafos de 50 a 90 palabras con
    los detalles, cómo se ha medido o sabido y qué dicen los expertos citados. «por_que_importa»: 1 o 2 párrafos sobre la
-   relación con el clima, solo con lo que digan las fuentes. «titulo_clima»: el subtítulo de ese apartado, escrito para
+   relación con el clima, solo con lo que digan las fuentes. Si la noticia no tiene relación con el clima, ese apartado
+   da contexto de la noticia (por qué importa, qué hay detrás) y NO lo dice: nunca escribas «esta no es una noticia
+   sobre el clima», «no tiene que ver con el cambio climático» ni «ninguna fuente lo relaciona con el clima». «titulo_clima»: el subtítulo de ese apartado, escrito para
    ESTA noticia: de 5 a 12 palabras, que nombre el fenómeno, la especie o el lugar concretos (p. ej. «Por qué un mar más
    cálido alimenta tifones como este»), sin cifras, sin punto final y sin fórmulas genéricas como «Qué tiene que ver
    con el clima» o «Por qué importa».
@@ -1765,6 +1767,11 @@ def reenviar(o: dict, it: dict, pid: int) -> dict:
     return b
 
 
+# 26-12 (David, noche): tampoco se le dice al lector que la noticia «no es sobre el clima»; no hace falta ponerlo.
+RX_SIN_CLIMA = (r"no es una (noticia|historia) (sobre el|de|del) clima|no tiene (nada )?que ver con el (clima|cambio climatico)|"
+                r"ningun[ao]( de las)? fuentes? (l[aeo]s? |la |lo )?(relaciona|vincula)[^.]{0,60}(clima|cambio climatico|calentamiento|con el\b)|"
+                r"las fuentes no (l[aeo]s? )?(relacionan|vinculan|culpan|mencionan)[^.]{0,60}(clima|cambio climatico|calentamiento)|"
+                r"no por el clima|no relaciona[^.]{0,40}con el clima")
 RX_COCINA = (r"de pago|muro de pago|no hemos podido (leer|abrir|acceder)|no pudimos (leer|abrir|acceder)|no se deja leer|"
              r"no sabemos quien lo dice|no hemos tenido acceso|sin poder leer")
 
@@ -1785,6 +1792,9 @@ def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simul
     cocina = re.search(RX_COCINA, N._norm(json.dumps(o, ensure_ascii=False)))
     if cocina:
         raise ValueError(f"el texto de la noticia habla de nuestra cocina («{cocina.group(0)}»): eso va en nota_telegram, no al lector")
+    sin_clima = re.search(RX_SIN_CLIMA, N._norm(json.dumps(o, ensure_ascii=False)))
+    if sin_clima:
+        raise ValueError(f"el texto dice que la noticia no tiene que ver con el clima («{sin_clima.group(0)}»): sobra, quita esa frase")
     if "news.google.com" in str(it.get("u") or "") or any("news.google.com" in str(f.get("url") or "") for f in j.get("fuentes") or []):
         raise ValueError("la fuente no puede ser un enlace de Google Noticias: pon la dirección del medio o de la fuente que sí se ha leído")
     c = {"it": it, "tipo": tipo, "puntos": float(j.get("puntos") or 0)}
