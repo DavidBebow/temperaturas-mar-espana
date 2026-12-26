@@ -1,6 +1,6 @@
-# San Roque de Riomiera (Cantabria) alcanzó el 25 de diciembre al menos 17,7 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
+# San Roque de Riomiera (Cantabria) alcanzó el 25 de diciembre 17,7 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
 
-**Dato:** Medido por AEMET en su estación de San Roque de Riomiera, a 849 m, máxima de 17,7 °C el 25 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 17,6 °C (6 de diciembre de 2025) · récord absoluto de la estación: 36,1 °C (23 de agosto de 2023) · 20 de 24 horas del día con observación  
+**Dato:** Medido por AEMET en su estación de San Roque de Riomiera, a 849 m, máxima de 17,7 °C el 25 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 17,6 °C (6 de diciembre de 2025) · récord absoluto de la estación: 36,1 °C (23 de agosto de 2023) · 24 de 24 horas del día con observación  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** San Roque de Riomiera (Cantabria)  
 **Citabilidad:** media · **Exclusivo:** sí
@@ -19,7 +19,6 @@
 - Récord de la estación, no de la ciudad ni de la provincia: otras estaciones de AEMET de la zona pueden tener valores distintos.
 - El récord anterior es el que figuraba en la tabla de valores extremos de AEMET OpenData el 21 de diciembre de 2026; AEMET la actualiza con retraso.
 - OpenData no publica el año en que empieza la serie de la estación; sus récords se remontan al menos a 2023.
-- Al día le faltan 4 horas de observación en OpenData: la máxima real pudo ser mayor (citar «al menos»).
 - Serie corta: la estación tiene menos de 20 años de extremos conocidos.
 
 ## Enlaces

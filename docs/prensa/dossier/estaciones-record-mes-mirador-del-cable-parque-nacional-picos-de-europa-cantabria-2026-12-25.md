@@ -1,6 +1,6 @@
-# Mirador del Cable, Parque Nacional Picos de Europa (Cantabria) alcanzó el 25 de diciembre al menos 15,5 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
+# Mirador del Cable, Parque Nacional Picos de Europa (Cantabria) alcanzó el 25 de diciembre 15,5 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
 
-**Dato:** Medido por AEMET en su estación de Mirador del Cable, Parque Nacional Picos de Europa, a 1910 m, máxima de 15,5 °C el 25 de diciembre (entre las 11:00 y las 12:00, hora local) · récord anterior de diciembre en la estación: 14,5 °C (16 de diciembre de 2023) · récord absoluto de la estación: 29,3 °C (23 de agosto de 2023) · 23 de 24 horas del día con observación  
+**Dato:** Medido por AEMET en su estación de Mirador del Cable, Parque Nacional Picos de Europa, a 1910 m, máxima de 15,5 °C el 25 de diciembre (entre las 11:00 y las 12:00, hora local) · récord anterior de diciembre en la estación: 14,5 °C (16 de diciembre de 2023) · récord absoluto de la estación: 29,3 °C (23 de agosto de 2023) · 24 de 24 horas del día con observación  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Mirador del Cable, Parque Nacional Picos de Europa (Cantabria)  
 **Citabilidad:** media · **Exclusivo:** sí
@@ -19,7 +19,6 @@
 - Récord de la estación, no de la ciudad ni de la provincia: otras estaciones de AEMET de la zona pueden tener valores distintos.
 - El récord anterior es el que figuraba en la tabla de valores extremos de AEMET OpenData el 21 de diciembre de 2026; AEMET la actualiza con retraso.
 - OpenData no publica el año en que empieza la serie de la estación; sus récords se remontan al menos a 2020.
-- Al día le faltan 1 horas de observación en OpenData: la máxima real pudo ser mayor (citar «al menos»).
 - Serie corta: la estación tiene menos de 20 años de extremos conocidos.
 
 ## Enlaces
