@@ -358,3 +358,22 @@ def test_ya_nuestra_no_se_repite_con_otra_cifra():
     assert P.ya_nuestra(c, nuestras, llamar) == ("Perú eleva a 64 los muertos por un alud", 0.001)
     nada = lambda *a, **k: ({"content": [{"type": "text", "text": '{"misma": null}'}]}, 0.001)
     assert P.ya_nuestra(c, nuestras, nada)[0] == "" and P.ya_nuestra(c, [], nada) == ("", 0.0)
+
+
+def test_manual_no_cuenta_la_cocina_al_lector(tmp_path):
+    """26-12: una noticia escrita en el chat decía al lector «el artículo es de pago y no hemos podido leerlo»."""
+    import pytest
+    base = json.loads((Path(P.__file__).parent / "manual" / "2026-12-26-lince-boreal-vosgos.json").read_text(encoding="utf-8"))
+    assert P.manual(_escribe(tmp_path, base), raiz=Path(P.__file__).parents[2], simular=True)["palabras"] > 300
+    mal = json.loads(json.dumps(base)); mal["o"]["que_ha_pasado"] += " El artículo es de pago y no hemos podido leerlo."
+    with pytest.raises(ValueError, match="cocina"):
+        P.manual(_escribe(tmp_path, mal), raiz=Path(P.__file__).parents[2], simular=True)
+    mal = json.loads(json.dumps(base)); mal["it"]["u"] = "https://news.google.com/rss/articles/abc"
+    with pytest.raises(ValueError, match="Google"):
+        P.manual(_escribe(tmp_path, mal), raiz=Path(P.__file__).parents[2], simular=True)
+
+
+def _escribe(tmp, j):
+    f = tmp / "n.json"
+    f.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
+    return f

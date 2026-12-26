@@ -1765,6 +1765,10 @@ def reenviar(o: dict, it: dict, pid: int) -> dict:
     return b
 
 
+RX_COCINA = (r"de pago|muro de pago|no hemos podido (leer|abrir|acceder)|no pudimos (leer|abrir|acceder)|no se deja leer|"
+             r"no sabemos quien lo dice|no hemos tenido acceso|sin poder leer")
+
+
 def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = False, publicar=None,
            post: int | None = None) -> dict:
     """21-12 (David: «¿no lo puedes hacer tú sin gastar presupuesto?»). Una noticia que Claude ha escrito en el chat,
@@ -1776,6 +1780,13 @@ def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simul
     j = json.loads(Path(ruta).read_text(encoding="utf-8"))
     o, tipo = dict(j["o"]), j.get("tipo") if j.get("tipo") in ROTULO else "planeta"
     it = {**j["it"], "d": ahora}
+    # 26-12 (David: «un fallo enorme en la redacción»): en la noticia del lince se le contó al lector que el artículo de
+    # origen era de pago y que no habíamos podido leerlo. Eso es cocina nuestra: va en «nota_telegram», nunca en el texto.
+    cocina = re.search(RX_COCINA, N._norm(json.dumps(o, ensure_ascii=False)))
+    if cocina:
+        raise ValueError(f"el texto de la noticia habla de nuestra cocina («{cocina.group(0)}»): eso va en nota_telegram, no al lector")
+    if "news.google.com" in str(it.get("u") or "") or any("news.google.com" in str(f.get("url") or "") for f in j.get("fuentes") or []):
+        raise ValueError("la fuente no puede ser un enlace de Google Noticias: pon la dirección del medio o de la fuente que sí se ha leído")
     c = {"it": it, "tipo": tipo, "puntos": float(j.get("puntos") or 0)}
     fuentes = [{"url": f["url"], "medio": f.get("medio"), "titulo": f.get("titulo") or f.get("medio") or f["url"],
                 "dominio": NF.dominio(f["url"]), "texto": ""} for f in j.get("fuentes") or []]
