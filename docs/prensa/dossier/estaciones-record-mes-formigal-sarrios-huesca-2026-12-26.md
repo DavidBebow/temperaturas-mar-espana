@@ -1,12 +1,12 @@
-# Formigal, Sarrios (Huesca) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 13,5 °C entre las 09:00 y las 10:00 frente a los 12,3 °C de 2021
+# Formigal, Sarrios (Huesca) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 14,7 °C entre las 12:00 y las 13:00 frente a los 12,3 °C de 2021
 
-**Dato:** Medido por AEMET en su estación de Formigal, Sarrios, a 1800 m, máxima de 13,5 °C el 26 de diciembre (entre las 09:00 y las 10:00, hora local) · récord anterior de diciembre en la estación: 12,3 °C (30 de diciembre de 2021) · récord absoluto de la estación: 28,7 °C (10 de agosto de 2025) · día en curso, con observaciones hasta las 12:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Formigal, Sarrios, a 1800 m, máxima de 14,7 °C el 26 de diciembre (entre las 12:00 y las 13:00, hora local) · récord anterior de diciembre en la estación: 12,3 °C (30 de diciembre de 2021) · récord absoluto de la estación: 28,7 °C (10 de agosto de 2025) · día en curso, con observaciones hasta las 15:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Formigal, Sarrios (Huesca)  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Supera el récord anterior en 1,2 °C.
+- Supera el récord anterior en 2,4 °C.
 - La tabla de valores extremos de la estación recoge récords al menos desde 2021.
 
 ## Fuente y método

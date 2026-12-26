@@ -1,12 +1,12 @@
-# Cap de Rec (Lleida) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 14,2 °C entre las 11:00 y las 12:00 frente a los 13,1 °C de 2023
+# Cap de Rec (Lleida) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 14,6 °C entre las 13:00 y las 14:00 frente a los 13,1 °C de 2023
 
-**Dato:** Medido por AEMET en su estación de Cap de Rec, a 1940 m, máxima de 14,2 °C el 26 de diciembre (entre las 11:00 y las 12:00, hora local) · récord anterior de diciembre en la estación: 13,1 °C (23 de diciembre de 2023) · récord absoluto de la estación: 28,7 °C (14 de agosto de 2021) · día en curso, con observaciones hasta las 12:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Cap de Rec, a 1940 m, máxima de 14,6 °C el 26 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 13,1 °C (23 de diciembre de 2023) · récord absoluto de la estación: 28,7 °C (14 de agosto de 2021) · día en curso, con observaciones hasta las 15:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Cap de Rec (Lleida)  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Supera el récord anterior en 1,1 °C.
+- Supera el récord anterior en 1,5 °C.
 - La tabla de valores extremos de la estación recoge récords al menos desde 2020.
 
 ## Fuente y método
