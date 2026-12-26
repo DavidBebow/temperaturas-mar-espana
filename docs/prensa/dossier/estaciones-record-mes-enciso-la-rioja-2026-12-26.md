@@ -1,6 +1,6 @@
 # Enciso (La Rioja) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 21,2 °C entre las 13:00 y las 14:00 frente a los 20 °C de 2015
 
-**Dato:** Medido por AEMET en su estación de Enciso, a 855 m, máxima de 21,2 °C el 26 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 20 °C (19 de diciembre de 2015) · récord absoluto de la estación: 39,1 °C (24 de agosto de 2023) · día en curso, con observaciones hasta las 21:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Enciso, a 855 m, máxima de 21,2 °C el 26 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 20 °C (19 de diciembre de 2015) · récord absoluto de la estación: 39,1 °C (24 de agosto de 2023) · día en curso, con observaciones hasta las 22:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Enciso (La Rioja)  
 **Citabilidad:** media · **Exclusivo:** sí

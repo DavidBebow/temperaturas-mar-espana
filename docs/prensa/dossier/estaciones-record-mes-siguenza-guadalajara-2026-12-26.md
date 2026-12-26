@@ -1,6 +1,6 @@
 # Sigüenza (Guadalajara) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 20 °C entre las 14:00 y las 15:00 frente a los 19,9 °C de 2021
 
-**Dato:** Medido por AEMET en su estación de Sigüenza, a 1005 m, máxima de 20 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 19,9 °C (31 de diciembre de 2021) · récord absoluto de la estación: 39,1 °C (10 de agosto de 2012) · día en curso, con observaciones hasta las 21:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Sigüenza, a 1005 m, máxima de 20 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 19,9 °C (31 de diciembre de 2021) · récord absoluto de la estación: 39,1 °C (10 de agosto de 2012) · día en curso, con observaciones hasta las 22:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Sigüenza (Guadalajara)  
 **Citabilidad:** alta · **Exclusivo:** sí

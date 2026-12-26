@@ -1,6 +1,6 @@
 # Andratx - Sant Elm (Illes Balears) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 23 °C entre las 14:00 y las 15:00 frente a los 22,2 °C de 2022
 
-**Dato:** Medido por AEMET en su estación de Andratx - Sant Elm, a 52 m, máxima de 23 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 22,2 °C (26 de diciembre de 2022) · récord absoluto de la estación: 40,4 °C (19 de julio de 2023) · día en curso, con observaciones hasta las 21:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Andratx - Sant Elm, a 52 m, máxima de 23 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 22,2 °C (26 de diciembre de 2022) · récord absoluto de la estación: 40,4 °C (19 de julio de 2023) · día en curso, con observaciones hasta las 22:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Andratx - Sant Elm (Illes Balears)  
 **Citabilidad:** media · **Exclusivo:** sí
