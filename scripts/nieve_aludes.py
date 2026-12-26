@@ -66,6 +66,11 @@ BOLETINES = [
     {"id": "pirineo-nav-ara", "nombre": "Pirineo navarro y aragonés", "fichero": "BPA_Pirineo_Nav_Ara.pdf",
      "periodicidad": "diario", "macizo": "pirineo", "provincias": ["navarra", "huesca"], "area": 1,
      "nombres": ["Navarra", "Huesca"]},
+    # Temporada 2026-27: AEMET parte el Pirineo en dos PDF nuevos (el fichero conjunto quedó congelado en mayo de 2026)
+    {"id": "pirineo-ara", "nombre": "Pirineo aragonés", "fichero": "BPA_PirineoAragones.pdf",
+     "periodicidad": "diario", "macizo": "pirineo", "provincias": ["huesca"], "area": None},
+    {"id": "pirineo-nav", "nombre": "Pirineo navarro", "fichero": "BPA_Pirineo_Nav.pdf",
+     "periodicidad": "diario", "macizo": "pirineo", "provincias": ["navarra"], "area": None},
     {"id": "pirineo-cat", "nombre": "Pirineo catalán", "fichero": "BPA_Pirineo_Cat.pdf",
      "periodicidad": "diario", "macizo": "pirineo", "provincias": ["lleida", "girona"], "area": 0,
      "nombres": ["Lleida", "Girona", "Barcelona"], "opcional": {"barcelona": "Barcelona"}},
