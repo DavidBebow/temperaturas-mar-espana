@@ -1,6 +1,6 @@
-# Esteribar, Embalse de Eugi (Navarra) ya ha bajado hoy, 25 de diciembre, a -23 °C entre las 07:00 y las 08:00, la temperatura más baja de toda la serie de su estación de AEMET
+# Esteribar, Embalse de Eugi (Navarra) bajó el 25 de diciembre a -23 °C, la temperatura más baja de toda la serie de su estación de AEMET
 
-**Dato:** Medido por AEMET en su estación de Esteribar, Embalse de Eugi, a 615 m, mínima de -23 °C el 25 de diciembre (entre las 07:00 y las 08:00, hora local) · récord absoluto anterior de la estación: -9,7 °C (15 de febrero de 2010) · récord anterior de diciembre en la estación: -8,3 °C (20 de diciembre de 2009) · día en curso, con observaciones hasta las 21:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Esteribar, Embalse de Eugi, a 615 m, mínima de -23 °C el 25 de diciembre (entre las 07:00 y las 08:00, hora local) · récord absoluto anterior de la estación: -9,7 °C (15 de febrero de 2010) · récord anterior de diciembre en la estación: -8,3 °C (20 de diciembre de 2009) · 23 de 24 horas del día con observación  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Esteribar, Embalse de Eugi (Navarra)  
 **Citabilidad:** media · **Exclusivo:** sí
@@ -20,7 +20,7 @@
 - Récord de la estación, no de la ciudad ni de la provincia: otras estaciones de AEMET de la zona pueden tener valores distintos.
 - El récord anterior es el que figuraba en la tabla de valores extremos de AEMET OpenData el 21 de diciembre de 2026; AEMET la actualiza con retraso.
 - OpenData no publica el año en que empieza la serie de la estación; sus récords se remontan al menos a 2008.
-- Día en curso: la cifra puede cambiar hasta la medianoche (hora UTC). Citar siempre con la hora.
+- Al día le faltan 1 horas de observación en OpenData: la mínima real pudo ser menor (citar «al menos»).
 - COMPROBAR antes de enviar: supera el récord anterior en 13,3 °C, demasiado para un dato sin validar; el extremo de la hora se separa 9,7 °C de la temperatura de esa hora: posible pico del sensor; ninguna estación vecina (a menos de 50 km) baja de -3,6 °C. No se publica hasta que AEMET valide el dato.
 - Serie corta: la estación tiene menos de 20 años de extremos conocidos.
 

@@ -1,40 +1,15 @@
 {
- "fecha": "2026-12-25",
+ "fecha": "2026-12-26",
  "reglas": {
   "sequia_calida": {
-   "cumple": true,
-   "provincias": [
-    "cantabria"
-   ],
+   "cumple": false,
+   "provincias": [],
    "umbrales": {
     "nivel_min": 2,
     "anomalia_min_c": 1.5
    },
    "metodo": "Provincia con nivel de sequía 2 o más en el Monitor (SPI a 6 y 12 meses de la estación de su capital) y la media del mes en curso (o del último mes cerrado, si el en curso lleva menos de 10 días) al menos 1,5 °C por encima de la media de ese mes en 1996-2025 en la misma serie.",
-   "miembros": [
-    {
-     "slug": "cantabria",
-     "provincia": "Cantabria",
-     "cod": "39",
-     "nivel": 3,
-     "nivel_texto": "Sequía severa",
-     "mes": "diciembre de 2026",
-     "tipo_mes": "en_curso",
-     "hasta": "2026-12-24",
-     "media": 12.0,
-     "media_ahora": 10.5,
-     "media_antes": 9.8,
-     "anomalia": 1.5,
-     "PR": 2.1,
-     "pr_min": 0.9,
-     "pr_max": 5.5,
-     "significativo": false,
-     "spi12": -0.21,
-     "hidro_pct": 100,
-     "fuente_t": "era5",
-     "citabilidad": "media"
-    }
-   ]
+   "miembros": []
   },
   "mar_y_dana": {
    "cumple": false,
@@ -57,9 +32,11 @@
    "metodo": "Mediterráneo occidental español (NOAA OISST) con la temperatura del mar al menos 1,5 °C por encima de lo normal, o en récord para la fecha, y una DANA en curso en el catálogo del observatorio o prevista en los próximos 5 días en la previsión de ECMWF a 500 hPa."
   },
   "nieve_y_embalses": {
-   "cumple": false,
+   "cumple": true,
    "en_temporada": true,
-   "provincias": [],
+   "provincias": [
+    "caceres"
+   ],
    "umbrales": {
     "nieve_frac_max": 0.5,
     "embalses_puntos_min": 10.0
@@ -81,28 +58,27 @@
   {
    "serie": "compuestos",
    "tipo": "compuesto",
-   "indicador": "sequia_calida",
-   "territorio": "Cantabria",
-   "provincia": "Cantabria",
+   "indicador": "nieve_y_embalses",
+   "territorio": "Cáceres",
+   "provincia": "Cáceres",
    "ambito": "provincial",
-   "fecha_dato": "2026-12-24",
-   "provisional": true,
-   "titular": "Sequía cálida en Cantabria: sequía severa y 1,5 °C más que lo normal en diciembre de 2026",
-   "dato": "Cantabria está en «sequía severa» en el Monitor de sequía (SPI-12 de -0,2) y la media de diciembre de 2026 hasta el 24 de diciembre de 2026 es de 12,0 °C, 1,5 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.",
+   "fecha_dato": "2026-12-22",
+   "provisional": false,
+   "titular": "Poca nieve y embalses bajos en Cáceres: mala señal para la primavera",
+   "dato": "La nieve acumulada este invierno es el 50 % de lo normal a la fecha y los embalses están al 50,1 %, 10,1 puntos por debajo de su media de 10 años (60,2 %).",
    "contexto": [
-    "Menos lluvia y más calor es la combinación que seca más deprisa el suelo y los embalses."
+    "La nieve de la montaña alimenta los embalses en primavera."
    ],
-   "metodo": "Provincia con nivel de sequía 2 o más en el Monitor (SPI a 6 y 12 meses de la estación de su capital) y la media del mes en curso (o del último mes cerrado, si el en curso lleva menos de 10 días) al menos 1,5 °C por encima de la media de ese mes en 1996-2025 en la misma serie.",
+   "metodo": "De diciembre a abril, provincia con la nieve acumulada en el monte de referencia por debajo del 50 % de lo normal a la fecha (ERA5, 1991-2020) y los embalses al menos 10 puntos por debajo de su media de los últimos 10 años (MITECO).",
    "limites": [
-    "SPI calculado por calentamientoglobal.es, no es el índice oficial de MITECO",
-    "La anomalía es de una estación (la de la capital), no de toda la provincia",
-    "Temperatura de la celda ERA5 de la capital: reanálisis, no medida"
+    "La nieve es de reanálisis ERA5 en un monte de referencia, no de una estación",
+    "No predice la primavera: indica menos reserva en la montaña"
    ],
    "citabilidad": "media",
    "exclusivo": true,
-   "fuente": "AEMET, ERA5 (Copernicus/ECMWF) y cálculo propio de calentamientoglobal.es",
-   "serie_desde": "1961",
-   "pagina": "https://calentamientoglobal.es/sequia/cantabria/"
+   "fuente": "ERA5 (Copernicus/ECMWF) y MITECO (Boletín Hidrológico), cálculo propio de calentamientoglobal.es",
+   "serie_desde": "1991",
+   "pagina": "https://calentamientoglobal.es/nieve/caceres/"
   },
   {
    "serie": "temporadas",
@@ -975,5 +951,5 @@
    "pagina": "https://calentamientoglobal.es/el-tiempo/zaragoza/"
   }
  ],
- "generado": "2026-12-25T21:04:39Z"
+ "generado": "2026-12-26T00:06:27Z"
 }
