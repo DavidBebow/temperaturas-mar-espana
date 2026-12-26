@@ -25,7 +25,8 @@ concurrency:
 jobs:
   crear:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # 26-12-2026: 240 (antes 90). La tanda de 2.000 son ~2.900 escrituras a ~1,8 s.
+    timeout-minutes: 240
     steps:
       - name: Descargar repo publico (este)
         uses: actions/checkout@v4
