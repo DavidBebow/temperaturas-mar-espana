@@ -1,6 +1,6 @@
 # La Póveda de Soria, Barriomartín (Soria) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 19,1 °C entre las 13:00 y las 14:00 frente a los 18,8 °C de 2021
 
-**Dato:** Medido por AEMET en su estación de La Póveda de Soria, Barriomartín, a 1260 m, máxima de 19,1 °C el 26 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 18,8 °C (14 de diciembre de 2021) · récord absoluto de la estación: 37,5 °C (17 de julio de 2022) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de La Póveda de Soria, Barriomartín, a 1260 m, máxima de 19,1 °C el 26 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 18,8 °C (14 de diciembre de 2021) · récord absoluto de la estación: 37,5 °C (17 de julio de 2022) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** La Póveda de Soria, Barriomartín (Soria)  
 **Citabilidad:** media · **Exclusivo:** sí

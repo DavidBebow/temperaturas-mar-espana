@@ -1,6 +1,6 @@
 # Cebreros (Ávila) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 22,3 °C entre las 12:00 y las 13:00 frente a los 21,3 °C de 2011
 
-**Dato:** Medido por AEMET en su estación de Cebreros, a 850 m, máxima de 22,3 °C el 26 de diciembre (entre las 12:00 y las 13:00, hora local) · récord anterior de diciembre en la estación: 21,3 °C (22 de diciembre de 2011) · récord absoluto de la estación: 42,8 °C (14 de agosto de 2021) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Cebreros, a 850 m, máxima de 22,3 °C el 26 de diciembre (entre las 12:00 y las 13:00, hora local) · récord anterior de diciembre en la estación: 21,3 °C (22 de diciembre de 2011) · récord absoluto de la estación: 42,8 °C (14 de agosto de 2021) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Cebreros (Ávila)  
 **Citabilidad:** media · **Exclusivo:** sí

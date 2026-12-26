@@ -1,6 +1,6 @@
 # Vinuesa, Quintanarejo (Soria) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 19,5 °C entre las 13:00 y las 14:00 frente a los 17,8 °C de 2021
 
-**Dato:** Medido por AEMET en su estación de Vinuesa, Quintanarejo, a 1197 m, máxima de 19,5 °C el 26 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 17,8 °C (14 de diciembre de 2021) · récord absoluto de la estación: 37,2 °C (22 de agosto de 2023) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Vinuesa, Quintanarejo, a 1197 m, máxima de 19,5 °C el 26 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 17,8 °C (14 de diciembre de 2021) · récord absoluto de la estación: 37,2 °C (22 de agosto de 2023) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Vinuesa, Quintanarejo (Soria)  
 **Citabilidad:** media · **Exclusivo:** sí

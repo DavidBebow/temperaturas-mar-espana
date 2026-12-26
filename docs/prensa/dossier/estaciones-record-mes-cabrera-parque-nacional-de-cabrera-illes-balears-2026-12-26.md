@@ -1,6 +1,6 @@
 # Cabrera, Parque Nacional de Cabrera (Illes Balears) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 20,4 °C entre las 14:00 y las 15:00 frente a los 19,6 °C de 2024
 
-**Dato:** Medido por AEMET en su estación de Cabrera, Parque Nacional de Cabrera, a 165 m, máxima de 20,4 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 19,6 °C (1 de diciembre de 2024) · récord absoluto de la estación: 35,8 °C (9 de julio de 2026) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Cabrera, Parque Nacional de Cabrera, a 165 m, máxima de 20,4 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 19,6 °C (1 de diciembre de 2024) · récord absoluto de la estación: 35,8 °C (9 de julio de 2026) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Cabrera, Parque Nacional de Cabrera (Illes Balears)  
 **Citabilidad:** media · **Exclusivo:** sí

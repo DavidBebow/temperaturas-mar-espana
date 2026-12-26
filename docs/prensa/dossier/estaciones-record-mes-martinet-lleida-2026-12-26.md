@@ -1,6 +1,6 @@
 # Martinet (Lleida) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 18,8 °C entre las 15:00 y las 16:00 frente a los 18,6 °C de 2018
 
-**Dato:** Medido por AEMET en su estación de Martinet, a 1038 m, máxima de 18,8 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 18,6 °C (9 de diciembre de 2018) · récord absoluto de la estación: 39,8 °C (18 de agosto de 2012) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Martinet, a 1038 m, máxima de 18,8 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 18,6 °C (9 de diciembre de 2018) · récord absoluto de la estación: 39,8 °C (18 de agosto de 2012) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Martinet (Lleida)  
 **Citabilidad:** media · **Exclusivo:** sí

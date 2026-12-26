@@ -1,6 +1,6 @@
 # Atzeneta del Maestrat (Castellón) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 25 °C entre las 14:00 y las 15:00 frente a los 24,1 °C de 2023
 
-**Dato:** Medido por AEMET en su estación de Atzeneta del Maestrat, a 420 m, máxima de 25 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 24,1 °C (12 de diciembre de 2023) · récord absoluto de la estación: 44,4 °C (10 de agosto de 2023) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Atzeneta del Maestrat, a 420 m, máxima de 25 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 24,1 °C (12 de diciembre de 2023) · récord absoluto de la estación: 44,4 °C (10 de agosto de 2023) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Atzeneta del Maestrat (Castellón)  
 **Citabilidad:** media · **Exclusivo:** sí

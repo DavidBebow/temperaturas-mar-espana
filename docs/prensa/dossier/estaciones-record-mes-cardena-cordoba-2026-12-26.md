@@ -1,6 +1,6 @@
 # Cardeña (Córdoba) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 24,9 °C entre las 15:00 y las 16:00 frente a los 24,6 °C de 2018
 
-**Dato:** Medido por AEMET en su estación de Cardeña, a 720 m, máxima de 24,9 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 24,6 °C (5 de diciembre de 2018) · récord absoluto de la estación: 43,3 °C (14 de agosto de 2021) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Cardeña, a 720 m, máxima de 24,9 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 24,6 °C (5 de diciembre de 2018) · récord absoluto de la estación: 43,3 °C (14 de agosto de 2021) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Cardeña (Córdoba)  
 **Citabilidad:** alta · **Exclusivo:** sí

@@ -1,6 +1,6 @@
 # Los Arcos (Navarra) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 20,7 °C entre las 15:00 y las 16:00 frente a los 19,5 °C de 2021
 
-**Dato:** Medido por AEMET en su estación de Los Arcos, a 470 m, máxima de 20,7 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 19,5 °C (29 de diciembre de 2021) · récord absoluto de la estación: 42 °C (10 de agosto de 2012) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Los Arcos, a 470 m, máxima de 20,7 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 19,5 °C (29 de diciembre de 2021) · récord absoluto de la estación: 42 °C (10 de agosto de 2012) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Los Arcos (Navarra)  
 **Citabilidad:** media · **Exclusivo:** sí

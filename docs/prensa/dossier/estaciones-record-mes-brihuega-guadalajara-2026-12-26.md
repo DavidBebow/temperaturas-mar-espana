@@ -1,6 +1,6 @@
 # Brihuega (Guadalajara) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 21 °C entre las 15:00 y las 16:00 frente a los 20,5 °C de 2021
 
-**Dato:** Medido por AEMET en su estación de Brihuega, a 835 m, máxima de 21 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 20,5 °C (31 de diciembre de 2021) · récord absoluto de la estación: 39,2 °C (14 de julio de 2022) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Brihuega, a 835 m, máxima de 21 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 20,5 °C (31 de diciembre de 2021) · récord absoluto de la estación: 39,2 °C (14 de julio de 2022) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Brihuega (Guadalajara)  
 **Citabilidad:** media · **Exclusivo:** sí

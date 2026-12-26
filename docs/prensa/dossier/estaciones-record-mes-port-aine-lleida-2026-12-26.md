@@ -1,6 +1,6 @@
 # Port Ainé (Lleida) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 11,3 °C entre las 10:00 y las 11:00 frente a los 10,8 °C de 2021
 
-**Dato:** Medido por AEMET en su estación de Port Ainé, a 2410 m, máxima de 11,3 °C el 26 de diciembre (entre las 10:00 y las 11:00, hora local) · récord anterior de diciembre en la estación: 10,8 °C (30 de diciembre de 2021) · récord absoluto de la estación: 24,5 °C (27 de agosto de 1991) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Port Ainé, a 2410 m, máxima de 11,3 °C el 26 de diciembre (entre las 10:00 y las 11:00, hora local) · récord anterior de diciembre en la estación: 10,8 °C (30 de diciembre de 2021) · récord absoluto de la estación: 24,5 °C (27 de agosto de 1991) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Port Ainé (Lleida)  
 **Citabilidad:** alta · **Exclusivo:** sí

@@ -1,12 +1,12 @@
-# Navahermosa (Toledo) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 21,6 °C entre las 14:00 y las 15:00 frente a los 20 °C de 2021
+# Navahermosa (Toledo) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 22,6 °C entre las 15:00 y las 16:00 frente a los 20 °C de 2021
 
-**Dato:** Medido por AEMET en su estación de Navahermosa, a 750 m, máxima de 21,6 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 20 °C (30 de diciembre de 2021) · récord absoluto de la estación: 42,3 °C (14 de agosto de 2021) · día en curso, con observaciones hasta las 15:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Navahermosa, a 750 m, máxima de 22,6 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 20 °C (30 de diciembre de 2021) · récord absoluto de la estación: 42,3 °C (14 de agosto de 2021) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Navahermosa (Toledo)  
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Supera el récord anterior en 1,6 °C.
+- Supera el récord anterior en 2,6 °C.
 - La tabla de valores extremos de la estación recoge récords al menos desde 2009.
 
 ## Fuente y método
