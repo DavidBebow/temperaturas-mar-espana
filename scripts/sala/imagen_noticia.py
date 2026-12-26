@@ -849,11 +849,67 @@ def escena_ciervo(L, rng, n):
         _ave(L, x, y, s)
 
 
+# 26-12-2026 (David: «¿puedes poner un lince boreal en la imagen?»): escena «lince», bosque de montaña con nieve y un
+# lince de perfil en primer plano (orejas con pincel, patillas, cola corta de punta negra, manto moteado).
+def _lince(L, x, y, h, mira=1, pelo=(190, 146, 96), sombra=(156, 116, 74), claro=(238, 226, 204), negro=(34, 28, 26)):
+    """Un lince de pie, de perfil; (x, y) es el suelo bajo el cuerpo y h la altura a la cruz. mira: 1 derecha, -1 izquierda."""
+    m = mira
+    g = h * 0.13
+    for dx in (-0.50, 0.36):                                                                     # patas del lado de atrás
+        L.linea([(x + m * h * dx, y - h * 0.55), (x + m * h * (dx + 0.03), y - h * 0.05)], sombra, g)
+    L.poli(_elipse(x, y - h * 0.70, h * 0.62, h * 0.27), pelo)                                   # cuerpo
+    L.poli(_elipse(x - m * h * 0.44, y - h * 0.72, h * 0.27, h * 0.30), pelo)                    # grupa
+    L.poli(_elipse(x + m * h * 0.40, y - h * 0.74, h * 0.27, h * 0.30), pelo)                    # pecho
+    L.linea([(x - m * h * 0.66, y - h * 0.80), (x - m * h * 0.80, y - h * 0.62)], pelo, g * 0.8)  # cola corta
+    L.circ(x - m * h * 0.81, y - h * 0.60, g * 0.42, negro)                                      # punta negra
+    for dx in (-0.58, 0.46):                                                                     # patas de delante, largas y gruesas
+        L.linea([(x + m * h * dx, y - h * 0.58), (x + m * h * (dx - 0.01), y - h * 0.06)], pelo, g)
+        L.poli(_elipse(x + m * h * (dx + 0.04), y - h * 0.035, h * 0.115, h * 0.05), pelo)       # zarpa ancha
+    for a, b in ((-0.40, -0.80), (-0.22, -0.66), (-0.05, -0.82), (0.12, -0.68), (0.27, -0.84), (-0.52, -0.64), (0.38, -0.66),
+                 (-0.58, -0.36), (0.46, -0.34), (-0.12, -0.60), (0.02, -0.72)):                  # motas del manto
+        L.circ(x + m * h * a, y + h * b, h * 0.022, sombra)
+    cx, cy = x + m * h * 0.70, y - h * 1.02
+    L.poli([(x + m * h * 0.42, y - h * 0.92), (cx - m * h * 0.10, cy - h * 0.10), (cx + m * h * 0.10, cy + h * 0.12),
+            (x + m * h * 0.60, y - h * 0.60)], pelo)                                             # cuello
+    L.poli([(cx - m * h * 0.12, cy + h * 0.02), (cx + m * h * 0.06, cy + h * 0.30), (cx + m * h * 0.20, cy + h * 0.06)], claro)   # patilla
+    for dx in (-0.12, 0.06):                                                                     # orejas con pincel negro
+        L.poli([(cx + m * h * (dx - 0.07), cy - h * 0.10), (cx + m * h * dx, cy - h * 0.36), (cx + m * h * (dx + 0.08), cy - h * 0.10)], pelo)
+        L.linea([(cx + m * h * dx, cy - h * 0.34), (cx + m * h * (dx - 0.012), cy - h * 0.42)], negro, h * 0.024)
+    L.poli(_elipse(cx, cy, h * 0.20, h * 0.175), pelo)                                           # cabeza
+    L.poli(_elipse(cx + m * h * 0.15, cy + h * 0.055, h * 0.10, h * 0.085), claro)               # hocico
+    L.circ(cx + m * h * 0.235, cy + h * 0.03, h * 0.022, negro)                                  # nariz
+    L.circ(cx + m * h * 0.07, cy - h * 0.045, h * 0.026, negro)                                  # ojo
+
+
+def escena_lince(L, rng, n):
+    L.cielo([(0, (238, 242, 244)), (0.55, (220, 230, 234)), (1, (200, 214, 222))])
+    _sol(L, 1220, 250, 104, (255, 252, 240), ((1.7, 0.18), (1.35, 0.26)))
+    _cordillera(L, [(540, 660), (700, 520), (860, 580), (1020, 470), (1180, 560), (1340, 480), (1480, 560), (W, 500), (W, 660)],
+                (170, 186, 198), (152, 170, 186), nieve=(246, 249, 252), alto_nieve=46)          # los Vosgos, lomas suaves con algo de nieve
+    for y, col, alto in ((640, (112, 140, 138), (90, 150)), (700, (58, 92, 92), (120, 200))):    # dos filas de abetos
+        def yy(x, y=y):
+            return y + 120 * (1 - _sube(x)) + 10 * math.sin(x / 180 + y)
+        x = 300
+        while x < W + 40:
+            hh = rng.uniform(*alto)
+            _abeto(L, x, yy(x) + 10, hh, col)
+            x += hh * rng.uniform(0.42, 0.62)
+        _loma(L, yy, col)
+    _loma(L, lambda x: 742 + 80 * (1 - _sube(x)) + 9 * math.sin(x / 200 + 1.2), (232, 239, 246))   # claro nevado
+    _loma(L, lambda x: 838 + 8 * math.sin(x / 170 + 0.4), (208, 220, 234))
+    L.poli([(1010, 862), (1070, 826), (1210, 812), (1390, 818), (1470, 846), (1500, 880), (1000, 880)], (118, 124, 132))   # la roca
+    L.poli([(1070, 826), (1210, 812), (1390, 818), (1440, 834), (1330, 830), (1180, 828), (1090, 838)], (244, 248, 252))   # nieve encima
+    _lince(L, 1240, 822, 190, mira=-1)
+    _loma(L, lambda x: 874 + 6 * math.sin(x / 130 + 2.0), (176, 192, 212))
+    for x, y, s in ((940, 240, 22), (1000, 200, 17), (1460, 180, 19)):
+        _ave(L, x, y, s, (70, 88, 96))
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -868,6 +924,7 @@ DESCRIPCION = {
     "hielo": "glaciar e icebergs: deshielo, polos, glaciares",
     "pinguino": "costa verde y fría con pingüinos en la orilla, SERENA: pingüinos, fósiles y fauna antártica o subantártica sin drama",
     "ciervo": "claro de bosque de montaña con un ciervo macho, una hembra y una cría, SERENA: ciervos, corzos, gamos y renos sin drama",
+    "lince": "bosque de montaña con nieve y un lince sobre una roca, SERENA: linces (boreal, ibérico), gato montés y otros felinos sin drama",
     "nieve": "montaña nevada con árboles y copos: nevadas, nieve en la montaña, frío y olas de frío",
     "planeta": "la Tierra en rojo con halo de calor: temperatura global, récords mundiales, El Niño",
     "ciudad": "ciudad bajo un sol en franjas: olas de calor, calor en ciudades",
@@ -880,6 +937,7 @@ DESCRIPCION = {
 
 _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena del tema
     ("pinguino", r"pinguin"),
+    ("lince", r"\blince"),
     ("ciervo", r"\bcierv|cervatill|\bcorzo|\bgamo\b|\bgamos\b|\breno\b|\brenos\b"),
     ("vertido", r"petrole|\bfuel|\bcrudo|marea negra|chapapote|naufrag|\bpecio|hidrocarbur|oleoducto|derrame de"),
     ("mina", r"\bmina\b|\bminas\b|miner|relave|\bcobre|\blitio|vertido acido|vertido toxico"),
@@ -916,7 +974,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
