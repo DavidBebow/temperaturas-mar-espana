@@ -86,7 +86,7 @@ import nieve_puertos  # noqa: E402  (lector de las incidencias de la DGT)
 import nieve_aludes  # noqa: E402  (lector de los boletines de peligro de aludes de AEMET)
 import nieve_finde  # noqa: E402  (¿Subo este fin de semana?: veredicto por perfil de los macizos activados)
 
-VERSION = "2.0.3"
+VERSION = "2.0.4"
 RAIZ = Path(os.environ.get("CG_RAIZ") or Path(__file__).resolve().parent.parent)
 ARCHIVO = RAIZ / "archivo" / "nieve"
 ERA = ARCHIVO / "era5land"
@@ -3107,8 +3107,10 @@ def html_hub(pxs: list, xs: list) -> str:
                'y sirven para comparar unos años con otros, no para saber cuánta nieve hay en una pista concreta. Las carreteras '
                'cerradas o con cadenas vienen de las incidencias en vivo de la DGT (DATEX II v3.7, licencia CC BY; no cubre Cataluña '
                'ni el País Vasco) y se leen en cada pasada. El peligro de aludes es el nivel que escribe AEMET en sus boletines '
-               '(Pirineo, Guadarrama, Picos de Europa y Cordel y Peña Labra), con su zona y su fecha de validez: aquí no se '
-               'calcula ni se estima, y un boletín caducado no se muestra. Datos en '
+               '(Pirineo navarro, Guadarrama, Picos de Europa y Cordel y Peña Labra) y, en el Pirineo aragonés, el del boletín '
+               'del Gobierno de Aragón y AEMET, con su zona y su fecha de validez: aquí no se calcula ni se estima, y un boletín '
+               'caducado no se muestra. Si el pronóstico ya ha pasado y el boletín traía un avance para hoy, se muestra dicho '
+               'como avance. El Pirineo catalán tiene el boletín del ICGC, que aquí solo se enlaza. Datos en '
                f'<a href="{PAGES}/nieve/index.json">JSON</a>, <a href="{PAGES}/nieve/satelite.csv">CSV</a>, '
                f'<a href="{PAGES}/nieve/puertos.json">carreteras con nieve (JSON)</a> y '
                f'<a href="{PAGES}/nieve/aludes.json">peligro de aludes (JSON)</a> (CC BY 4.0; los niveles de aludes son de AEMET, '

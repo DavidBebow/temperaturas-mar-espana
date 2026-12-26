@@ -16,6 +16,14 @@ Formatos conocidos (comprobados con copias reales de web.archive.org, ver tests/
   estimación semanales (Guadarrama, Picos de Europa, Cordel y Peña Labra): «Pronóstico para el viernes, día 26» y
              «ESTIMACIÓN DEL NIVEL DE PELIGRO EN LA ESCALA EUROPEA» con un nivel (y, a veces, otro entre paréntesis).
   fin        nota de fin de campaña («se da por finalizada la campaña»): no trae nivel.
+  aragón     Pirineo aragonés desde diciembre de 2026 (Gobierno de Aragón y AEMET, aludes.aragon.es): «Publicado 25 dic 2026,
+             17:00:00», «Valido desde el 25/12 a las 17h al 26/12 a las 17h» y un «Grado de Peligro 3 — Notable» por cada
+             grupo de zonas. Los nombres de las zonas van en el mapa (imagen), no en el texto: se publica el nivel más alto
+             y cuántas zonas hay en cada nivel, nunca qué zona es cuál.
+Temporada 2026-27: AEMET dejó congelados en mayo de 2026 los PDF «Pirineo navarro y aragonés» y «Pirineo catalán». El
+navarro y el aragonés van ahora en ficheros propios y el catalán lo publica el ICGC (no se lee: solo se enlaza).
+Los «Avance para el…» de los semanales se guardan con su fecha y solo se pintan, dicho como avance, el día al que se
+refieren y cuando el pronóstico principal ya ha pasado.
 El número del nivel no viene en el texto de los PDF: solo la palabra, que es el nivel. El número sale de la escala
 europea (1 Débil … 5 Muy fuerte). Si algún día el texto trae número y palabra y no coinciden, se descarta.
 
@@ -41,6 +49,7 @@ from zoneinfo import ZoneInfo
 BASE_PDF = "https://www.aemet.es/documentos/es/eltiempo/prediccion/montana/boletin_peligro_aludes/"
 URL_INDICE = "https://www.aemet.es/es/eltiempo/prediccion/montana/boletin_peligro_aludes"
 URL_OPENDATA = "https://opendata.aemet.es/opendata/api/prediccion/especifica/nivologica/"
+URL_ARAGON = "https://aludes.aragon.es"   # web del boletín aragonés (viene escrita en el propio PDF)
 URL_ICGC = "https://bpa.icgc.cat/"          # comprobada en Chrome el 13-11-2026; la del Conselh Generau d'Aran no se pudo confirmar
 TZ = ZoneInfo("Europe/Madrid")
 UA = "calentamientoglobal.es/nieve (+https://calentamientoglobal.es/nieve/)"
@@ -48,7 +57,8 @@ TIMEOUT_S = 60
 REINTENTOS = 2
 MAX_DIAS_SEMANAL = 8                   # un boletín semanal no se pinta pasados 8 días desde su emisión
 MESES_TEMPORADA = (12, 1, 2, 3, 4, 5)
-FUENTE = "AEMET (Agencia Estatal de Meteorología), boletines de peligro de aludes"
+FUENTE = ("AEMET (Agencia Estatal de Meteorología), boletines de peligro de aludes; el del Pirineo aragonés lo elaboran el "
+          "Gobierno de Aragón y AEMET")
 LICENCIA = "Reutilización autorizada por AEMET citándola como autora"
 
 NIVELES = {"débil": 1, "limitado": 2, "notable": 3, "fuerte": 4, "muy fuerte": 5}
@@ -61,27 +71,31 @@ DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "doming
 ESCALA_PIE = ("Válido fuera de las pistas balizadas y abiertas. Con nieve, el peligro nunca es cero. "
               "Consulta el boletín completo antes de salir.")
 
-# id, nombre, fichero, periodicidad, macizo, provincias (slug), area de OpenData (solo las dos del Pirineo)
+# id, nombre, fichero, periodicidad, macizo, provincias (slug); «formato» y «fuente» solo si no son los de AEMET de siempre
 BOLETINES = [
-    {"id": "pirineo-nav-ara", "nombre": "Pirineo navarro y aragonés", "fichero": "BPA_Pirineo_Nav_Ara.pdf",
-     "periodicidad": "diario", "macizo": "pirineo", "provincias": ["navarra", "huesca"], "area": 1,
-     "nombres": ["Navarra", "Huesca"]},
-    # Temporada 2026-27: AEMET parte el Pirineo en dos PDF nuevos (el fichero conjunto quedó congelado en mayo de 2026)
-    {"id": "pirineo-ara", "nombre": "Pirineo aragonés", "fichero": "BPA_PirineoAragones.pdf",
-     "periodicidad": "diario", "macizo": "pirineo", "provincias": ["huesca"], "area": None},
+    {"id": "pirineo-ara", "nombre": "Pirineo aragonés", "fichero": "BPA_PirineoAragones.pdf", "formato": "aragon",
+     "periodicidad": "diario", "macizo": "pirineo", "provincias": ["huesca"], "fuente": "Gobierno de Aragón y AEMET",
+     "web": URL_ARAGON},
     {"id": "pirineo-nav", "nombre": "Pirineo navarro", "fichero": "BPA_Pirineo_Nav.pdf",
-     "periodicidad": "diario", "macizo": "pirineo", "provincias": ["navarra"], "area": None},
-    {"id": "pirineo-cat", "nombre": "Pirineo catalán", "fichero": "BPA_Pirineo_Cat.pdf",
-     "periodicidad": "diario", "macizo": "pirineo", "provincias": ["lleida", "girona"], "area": 0,
-     "nombres": ["Lleida", "Girona", "Barcelona"], "opcional": {"barcelona": "Barcelona"}},
+     "periodicidad": "diario", "macizo": "pirineo", "provincias": ["navarra"]},
     {"id": "guadarrama", "nombre": "Sierra de Guadarrama", "fichero": "BPA_PN_Guadarrama.pdf",
-     "periodicidad": "semanal", "macizo": "central", "provincias": ["madrid", "segovia"], "area": None},
+     "periodicidad": "semanal", "macizo": "central", "provincias": ["madrid", "segovia"]},
     {"id": "picos-europa", "nombre": "Picos de Europa", "fichero": "BPA_PN_Picos_Europa.pdf",
-     "periodicidad": "semanal", "macizo": "cantabrica", "provincias": ["asturias", "cantabria", "leon"], "area": None},
+     "periodicidad": "semanal", "macizo": "cantabrica", "provincias": ["asturias", "cantabria", "leon"]},
     {"id": "cordel-penalabra", "nombre": "Sierras del Cordel y Peña Labra", "fichero": "BPA_sierra_Cordel_PLabra.pdf",
-     "periodicidad": "semanal", "macizo": "cantabrica", "provincias": ["cantabria", "palencia"], "area": None},
+     "periodicidad": "semanal", "macizo": "cantabrica", "provincias": ["cantabria", "palencia"]},
 ]
-POR_ID = {b["id"]: b for b in BOLETINES}
+# Ficheros que AEMET dejó de actualizar en mayo de 2026: ya no se descargan; se conservan para leer las muestras antiguas.
+ANTIGUOS = [
+    {"id": "pirineo-nav-ara", "nombre": "Pirineo navarro y aragonés", "fichero": "BPA_Pirineo_Nav_Ara.pdf",
+     "periodicidad": "diario", "macizo": "pirineo", "provincias": ["navarra", "huesca"]},
+    {"id": "pirineo-cat", "nombre": "Pirineo catalán", "fichero": "BPA_Pirineo_Cat.pdf",
+     "periodicidad": "diario", "macizo": "pirineo", "provincias": ["lleida", "girona"],
+     "opcional": {"barcelona": "Barcelona"}},
+]
+AREAS_OPENDATA = (0, 1)                # predicción nivológica de OpenData (Pirineo): solo se guarda en crudo
+PROVINCIAS_ICGC = ("lleida", "girona")  # Pirineo catalán: el boletín es del ICGC; aquí solo se enlaza
+POR_ID = {b["id"]: b for b in BOLETINES + ANTIGUOS}
 MACIZOS_CON_BOLETIN = sorted({b["macizo"] for b in BOLETINES})
 PROVINCIAS_CON_BOLETIN = sorted({p for b in BOLETINES for p in b["provincias"]})
 
@@ -319,8 +333,13 @@ def parsear_tabla(ls: list[str]) -> tuple[list[dict], list[str]]:
 
 
 # ----------------------------------------------------------------------------------------------------------- estimación
-def parsear_estimacion(ls: list[str]) -> tuple[int, int | None, list[str]]:
-    """Nivel único de los boletines semanales, el nivel entre paréntesis si lo hay y los problemas de aludes."""
+RE_AVANCE = re.compile(r"^Avance para el (\w+),? día (\d{1,2})$", re.I)
+RE_PALABRA = r"(Débil|Limitado|Notable|Fuerte|Muy fuerte)"
+
+
+def parsear_estimacion(ls: list[str]) -> dict:
+    """Boletines de un solo nivel (semanales y Pirineo navarro): nivel, el nivel entre paréntesis si lo hay, el cambio
+    «X evolucionando a Y» si lo hay (literal; el nivel publicado es el más alto de los dos) y los problemas de aludes."""
     try:
         i = next(k for k, ln in enumerate(ls) if re.match(r"^ESTIMACIÓN DEL NIVEL$", ln, re.I))
     except StopIteration as e:
@@ -333,15 +352,131 @@ def parsear_estimacion(ls: list[str]) -> tuple[int, int | None, list[str]]:
     if not m or m.group(3).strip():
         raise Descarte("no se encuentra el nivel tras la estimación")
     nivel = nivel_de(m.group(1), m.group(2))
-    alt = None
+    alt, evol = None, None
     j += 1
-    mp = re.match(r"^\((Débil|Limitado|Notable|Fuerte|Muy fuerte)\)$", ls[j], re.I) if j < len(ls) else None
+    if j + 1 < len(ls) and re.match(r"^evolucionando a$", ls[j], re.I):
+        m2 = _es_nivel(ls[j + 1])
+        if not m2 or m2.group(3).strip():
+            raise Descarte("«evolucionando a» sin un nivel reconocible detrás")
+        n2 = nivel_de(m2.group(1), m2.group(2))
+        evol = f"{NIVEL_TEXTO[nivel]} evolucionando a {NIVEL_TEXTO[n2]}"
+        j += 2
+        if j < len(ls) and re.match(r"^\([^()]{3,60}\)$", ls[j]) and not re.match(rf"^\({RE_PALABRA}\)$", ls[j], re.I):
+            evol += " " + ls[j]
+            j += 1
+        nivel = max(nivel, n2)
+    elif j < len(ls) and re.match(r"^evolucionando\b", ls[j], re.I):
+        raise Descarte(f"cambio de nivel con un formato desconocido: «{ls[j]}»")
+    mp = re.match(rf"^\({RE_PALABRA}\)$", ls[j], re.I) if j < len(ls) else None
     if mp:
         alt = nivel_de(None, mp.group(1))
         j += 1
-    fin = next((k for k in range(j, len(ls)) if re.match(r"^Avance para", ls[k], re.I)), len(ls))
+    fin = next((k for k in range(j, len(ls)) if re.match(r"^(Avance para|Estado del manto)", ls[k], re.I)), len(ls))
     tabla = " ".join(ls[j:fin])
-    return nivel, alt, _problemas_en(tabla)
+    return {"nivel": nivel, "alt": alt, "evolucion": evol, "problemas": _problemas_en(tabla)}
+
+
+def parsear_avances(ls: list[str], emitido: date, hasta: date) -> list[dict]:
+    """«Avance para el sábado, día 26» seguido de su nivel (una palabra de la escala). Un avance sin nivel escrito
+    («Nivel de peligro con pocos cambios») no se recoge: no se deduce."""
+    out = []
+    for i, ln in enumerate(ls):
+        m = RE_AVANCE.match(ln)
+        if not m or _dia_sem(m.group(1)) is None:
+            continue
+        f = next((emitido + timedelta(days=k) for k in range(1, 9)
+                  if (emitido + timedelta(days=k)).day == int(m.group(2))
+                  and (emitido + timedelta(days=k)).weekday() == _dia_sem(m.group(1))), None)
+        if f is None or f <= hasta:
+            continue
+        sig = [x for x in ls[i + 1:i + 3] if not re.match(r"^Peligro Problemas de aludes", x, re.I)]
+        mn = _es_nivel(sig[0]) if sig else None
+        if not mn or mn.group(3).strip():
+            continue
+        n = nivel_de(mn.group(1), mn.group(2))
+        if not any(a["fecha"] == f.isoformat() for a in out):
+            out.append({"fecha": f.isoformat(), "nivel": n, "nivel_texto": NIVEL_TEXTO[n]})
+    return out
+
+
+# -------------------------------------------------------------------------------------------------------------- aragón
+MESES_ABR = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "sept": 9, "oct": 10,
+             "nov": 11, "dic": 12}
+RE_AR_PUBLICADO = re.compile(r"^Publicado (\d{1,2}) ([a-zñ]{3,4})\.? (\d{4}), (\d{1,2}):(\d{2})(?::\d{2})?$", re.I)
+RE_AR_DIA = re.compile(r"^(\w+), (\d{1,2}) de (\w+) de (\d{4})$", re.I)
+RE_AR_VALIDO = re.compile(r"V[aá]lido desde el (\d{1,2})/(\d{1,2}) a las (\d{1,2}) ?h al (\d{1,2})/(\d{1,2}) a las (\d{1,2}) ?h", re.I)
+RE_AR_GRADO = re.compile(rf"^Grado de Peligro ([1-5]) [—–-] {RE_PALABRA}$", re.I)
+RE_AR_PAGINA = re.compile(r"^Página (\d+)$", re.I)
+
+
+def es_aragon(ls: list[str]) -> bool:
+    return bool(ls) and ls[0].lower() == "aludes.aragon.es"
+
+
+def parsear_aragon(ls: list[str]) -> dict:
+    """Boletín del Pirineo aragonés (formato de aludes.aragon.es). Todo tiene que casar: la fecha de publicación, el día
+    del boletín (con su día de la semana), la validez «desde… al…» y los grados, que el PDF escribe tres veces (resumen
+    de la primera página, cabecera de cada grupo de zonas y «Evolución del peligro de aludes»). Si las tres listas no
+    coinciden, se descarta."""
+    pub = next((m for ln in ls[:6] if (m := RE_AR_PUBLICADO.match(ln))), None)
+    if not pub or pub.group(2).lower() not in MESES_ABR:
+        raise Descarte("Aragón: no se encuentra la fecha de publicación")
+    publicado = _fecha(int(pub.group(3)), MESES_ABR[pub.group(2).lower()], int(pub.group(1)))
+    md = next((m for ln in ls[:6] if (m := RE_AR_DIA.match(ln)) and _dia_sem(m.group(1)) is not None and _mes(m.group(3))), None)
+    if not md:
+        raise Descarte("Aragón: no se encuentra el día del boletín")
+    dia = _fecha(int(md.group(4)), _mes(md.group(3)), int(md.group(2)))
+    if dia.weekday() != _dia_sem(md.group(1)):
+        raise Descarte("Aragón: el día de la semana no casa con la fecha del boletín")
+    pags = [i for i, ln in enumerate(ls) if RE_AR_PAGINA.match(ln)]
+    if len(pags) < 2 or RE_AR_PAGINA.match(ls[pags[0]]).group(1) != "1":
+        raise Descarte("Aragón: no se reconocen las páginas del boletín")
+    fin1 = next((i for i in range(pags[0], len(ls)) if i > pags[0] and ls[i].lower() == "aludes.aragon.es"), None)
+    if fin1 is None:
+        raise Descarte("Aragón: no se encuentra el final de la primera página")
+    pag1, resto = ls[pags[0] + 1:fin1], ls[fin1:]
+    mv = RE_AR_VALIDO.search(" ".join(pag1))
+    if not mv:
+        raise Descarte("Aragón: no se encuentra la validez («Valido desde el … al …»)")
+    d1, m1, h1, d2, m2, h2 = (int(x) for x in mv.groups())
+    if not (0 <= h1 <= 24 and 0 <= h2 <= 24):
+        raise Descarte("Aragón: hora de validez imposible")
+    desde = next((f for y in (publicado.year - 1, publicado.year, publicado.year + 1)
+                  if abs(((f := _fecha(y, m1, d1)) - publicado).days) <= 2), None)
+    if desde is None:
+        raise Descarte("Aragón: la validez no casa con la fecha de publicación")
+    hasta = next((f for y in (desde.year, desde.year + 1) if 0 <= ((f := _fecha(y, m2, d2)) - desde).days <= 3), None)
+    if hasta is None or hasta != dia:
+        raise Descarte("Aragón: el final de la validez no casa con el día del boletín")
+    if publicado > hasta:
+        raise Descarte("Aragón: publicado después del final de su validez")
+
+    def grados(trozo: list[str]) -> list[int]:
+        out = []
+        for ln in trozo:
+            if ln.lower().startswith("grado de peligro"):
+                m = RE_AR_GRADO.match(ln)
+                if not m:
+                    raise Descarte(f"Aragón: grado de peligro ilegible: «{ln}»")
+                out.append(nivel_de(m.group(1), m.group(2)))
+        return out
+
+    resumen, detalle = grados(pag1), grados(resto)
+    evol = []
+    for i, ln in enumerate(resto):
+        if re.match(r"^Evolución del peligro de aludes$", ln, re.I):
+            if i + 1 >= len(resto) or not re.match(r"^[1-5]$", resto[i + 1]):
+                raise Descarte("Aragón: «Evolución del peligro de aludes» sin su grado")
+            evol.append(int(resto[i + 1]))
+    if not resumen:
+        raise Descarte("Aragón: la primera página no trae ningún grado de peligro")
+    if resumen != detalle or resumen != evol:
+        raise Descarte(f"Aragón: los grados del resumen {resumen} no casan con los del detalle {detalle} o la evolución {evol}")
+    titular = _l(" ".join(pag1)[:mv.start()]).rstrip(" ,;")
+    if not titular or len(titular) > 160 or re.search(r"\d", titular):
+        titular = None
+    return {"publicado": publicado, "desde": desde, "hasta": hasta, "hora_hasta": h2, "hora_desde": h1,
+            "niveles": resumen, "titular": titular}
 
 
 # ---------------------------------------------------------------------------------------------------------- situación
@@ -375,7 +510,18 @@ def parsear(texto: str, b: dict) -> dict:
     base = {"id": b["id"], "nombre": b["nombre"], "url_pdf": url_pdf(b), "periodicidad": b["periodicidad"],
             "macizo": b["macizo"], "provincias": list(b["provincias"]), "emitido": None, "valido_desde": None,
             "valido_hasta": None, "nivel": None, "nivel_texto": None, "subzonas": [], "situacion": None,
-            "problemas": [], "cambio_nivel": None, "fin_campana": False, "motivo_descartado": None}
+            "problemas": [], "cambio_nivel": None, "fin_campana": False, "motivo_descartado": None,
+            "fuente": b.get("fuente", "AEMET"), "web": b.get("web"), "avances": [], "niveles_zonas": [],
+            "valido_hasta_hora": None}
+    if es_aragon(ls):
+        a = parsear_aragon(ls)
+        nivel = max(a["niveles"])
+        base.update(emitido=a["publicado"].isoformat(), valido_desde=a["desde"].isoformat(),
+                    valido_hasta=a["hasta"].isoformat(), valido_hasta_hora=a["hora_hasta"], niveles_zonas=sorted(a["niveles"], reverse=True),
+                    nivel=nivel, nivel_texto=NIVEL_TEXTO[nivel], situacion=a["titular"], correccion=False)
+        return base
+    if b.get("formato") == "aragon":
+        raise Descarte("formato desconocido: no es el boletín de aludes.aragon.es")
     for slug, nombre in (b.get("opcional") or {}).items():      # p. ej. Barcelona, solo si el boletín la nombra
         if re.search(rf"\b{nombre}\b", " ".join(ls)):
             base["provincias"].append(slug)
@@ -392,17 +538,23 @@ def parsear(texto: str, b: dict) -> dict:
     emitido, correccion = fecha_emision(ls)
     hasta = validez(ls, emitido)
     base.update(emitido=emitido.isoformat(), valido_desde=emitido.isoformat(), valido_hasta=hasta.isoformat())
-    if any(RE_HASTA.match(ln) for ln in ls[:20]):
+    base["validez_tipo"] = "hasta24" if any(RE_HASTA.match(ln) for ln in ls[:20]) else "para"
+    if base["validez_tipo"] == "hasta24":
         filas, cab = parsear_tabla(ls)
         nivel = max(f["nivel"] for f in filas)
         base["subzonas"] = [{"nombre": f["nombre"], "nivel": f["nivel"], "nivel_texto": NIVEL_TEXTO[f["nivel"]],
                              "nota": ", ".join(f["problemas"]) or None} for f in filas]
         base["problemas"] = cab or list(dict.fromkeys(p for f in filas for p in f["problemas"]))
     else:
-        nivel, alt, probs = parsear_estimacion(ls)
-        base["problemas"] = probs
-        if alt is not None:
-            base["cambio_nivel"] = f"El boletín añade entre paréntesis el nivel {NIVEL_TEXTO[alt]}"
+        e = parsear_estimacion(ls)
+        nivel = e["nivel"]
+        base["problemas"] = e["problemas"]
+        if e["evolucion"]:
+            base["cambio_nivel"] = e["evolucion"]
+            base["evolucion"] = e["evolucion"]
+        elif e["alt"] is not None:
+            base["cambio_nivel"] = f"El boletín añade entre paréntesis el nivel {NIVEL_TEXTO[e['alt']]}"
+        base["avances"] = parsear_avances(ls, emitido, hasta)
     base["nivel"], base["nivel_texto"] = nivel, NIVEL_TEXTO[nivel]
     base["situacion"] = situacion(ls)
     base["correccion"] = correccion
@@ -428,42 +580,68 @@ def _vacio(b: dict) -> dict:
     return {"id": b["id"], "nombre": b["nombre"], "url_pdf": url_pdf(b), "periodicidad": b["periodicidad"],
             "macizo": b["macizo"], "provincias": list(b["provincias"]), "emitido": None, "valido_desde": None,
             "valido_hasta": None, "nivel": None, "nivel_texto": None, "subzonas": [], "situacion": None,
-            "problemas": [], "cambio_nivel": None, "fin_campana": False, "motivo_descartado": None}
+            "problemas": [], "cambio_nivel": None, "fin_campana": False, "motivo_descartado": None,
+            "fuente": b.get("fuente", "AEMET"), "web": b.get("web"), "avances": [], "niveles_zonas": [],
+            "valido_hasta_hora": None}
 
 
 # ---------------------------------------------------------------------------------------------------------------- vigencia
-def vigente(bol: dict, hoy: date) -> bool:
-    """Vigente solo si hoy (Europe/Madrid) cae dentro de su validez (y, en los semanales, a ≤ 8 días de la emisión)."""
+def estado(bol: dict, cuando) -> dict | None:
+    """Qué se puede pintar de un boletín en `cuando` (fecha, o fecha y hora de Europe/Madrid): None si nada.
+    · Pronóstico: hoy cae dentro de su validez (con la hora de fin si el boletín la da) y, en los semanales, a ≤ 8 días
+      de la emisión.
+    · Avance: el pronóstico ya pasó, el boletín trae un «Avance para» justo hoy con su nivel escrito y no han pasado más
+      de 8 días desde la emisión. Se devuelve con avance=True para que se diga."""
     if not bol or bol.get("motivo_descartado") or bol.get("fin_campana") or bol.get("nivel") not in (1, 2, 3, 4, 5):
-        return False
+        return None
     try:
         d, h, e = (date.fromisoformat(bol[k]) for k in ("valido_desde", "valido_hasta", "emitido"))
     except (TypeError, ValueError):
-        return False
-    if not d <= hoy <= h:
-        return False
-    return not (bol.get("periodicidad") == "semanal" and (hoy - e).days > MAX_DIAS_SEMANAL)
+        return None
+    if isinstance(cuando, datetime):
+        local = cuando.astimezone(TZ) if cuando.tzinfo else cuando
+        hoy, hora = local.date(), local.hour
+    else:
+        hoy, hora = cuando, None
+    if (hoy - e).days > MAX_DIAS_SEMANAL and bol.get("periodicidad") == "semanal":
+        return None
+    if d <= hoy <= h:
+        hh = bol.get("valido_hasta_hora")
+        if hoy == h and hora is not None and isinstance(hh, int) and hh < 24 and hora >= hh:
+            return None
+        return {"nivel": bol["nivel"], "nivel_texto": NIVEL_TEXTO[bol["nivel"]], "avance": False, "fecha": h.isoformat()}
+    if hoy > h and (hoy - e).days <= MAX_DIAS_SEMANAL:
+        for a in bol.get("avances") or []:
+            if a.get("fecha") == hoy.isoformat() and a.get("nivel") in (1, 2, 3, 4, 5):
+                return {"nivel": a["nivel"], "nivel_texto": NIVEL_TEXTO[a["nivel"]], "avance": True, "fecha": a["fecha"]}
+    return None
+
+
+def vigente(bol: dict, hoy) -> bool:
+    """Hay algo que pintar de este boletín hoy (pronóstico en vigor o, pasado este, el avance del propio boletín para hoy)."""
+    return estado(bol, hoy) is not None
 
 
 def en_temporada(hoy: date) -> bool:
     return hoy.month in MESES_TEMPORADA
 
 
-def reparto(boletines: list[dict], hoy: date) -> dict:
+def reparto(boletines: list[dict], hoy) -> dict:
     """Nivel máximo vigente por macizo y por provincia, con el boletín del que sale."""
     mac, prov = {}, {}
 
-    def poner(d, clave, bol):
-        if clave not in d or bol["nivel"] > d[clave]["nivel"]:
-            d[clave] = {"nivel": bol["nivel"], "nivel_texto": bol["nivel_texto"], "boletin": bol["id"],
-                        "zona": bol["nombre"], "valido_hasta": bol["valido_hasta"]}
+    def poner(d, clave, bol, est):
+        if clave not in d or est["nivel"] > d[clave]["nivel"]:
+            d[clave] = {"nivel": est["nivel"], "nivel_texto": est["nivel_texto"], "boletin": bol["id"],
+                        "zona": bol["nombre"], "valido_hasta": est["fecha"], **({"avance": True} if est["avance"] else {})}
 
     for bol in boletines:
-        if not vigente(bol, hoy):
+        est = estado(bol, hoy)
+        if not est:
             continue
-        poner(mac, bol["macizo"], bol)
+        poner(mac, bol["macizo"], bol, est)
         for p in bol["provincias"]:
-            poner(prov, p, bol)
+            poner(prov, p, bol, est)
     return {"macizos": mac, "provincias": prov}
 
 
@@ -538,14 +716,23 @@ def construir_json(boletines: list[dict], ahora: datetime) -> dict:
     out = []
     for b in boletines:
         x = {k: b.get(k) for k in ("id", "nombre", "url_pdf", "emitido", "valido_desde", "valido_hasta")}
+        x["valido_hasta_hora"] = b.get("valido_hasta_hora")
+        x["fuente"] = b.get("fuente") or "AEMET"
+        x["web"] = b.get("web")
         x["periodicidad"] = b.get("periodicidad")
-        x["vigente"] = vigente(b, hoy)
+        est = estado(b, ahora)
+        x["vigente"] = est is not None
+        x["vigente_por_avance"] = bool(est and est["avance"])
+        x["avances"] = b.get("avances") or []
+        x["niveles_zonas"] = b.get("niveles_zonas") or []
+        x["validez_tipo"] = b.get("validez_tipo")
+        x["evolucion"] = b.get("evolucion")
         x.update({k: b.get(k) for k in ("nivel", "nivel_texto", "subzonas", "situacion", "problemas", "macizo", "provincias",
                                         "motivo_descartado")})
         x["fin_campana"] = bool(b.get("fin_campana"))
         x["cambio_nivel"] = b.get("cambio_nivel")
         out.append(x)
-    r = reparto(boletines, hoy)
+    r = reparto(boletines, ahora)
     return {"generado": ahora.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "fuente": FUENTE,
             "licencia": LICENCIA, "indice": URL_INDICE, "temporada": en_temporada(hoy), "boletines": out,
             "macizos": r["macizos"], "provincias": r["provincias"]}
@@ -553,7 +740,7 @@ def construir_json(boletines: list[dict], ahora: datetime) -> dict:
 
 def actualizar(ruta_json: Path, ruta_hist: Path, carpeta_crudo: Path, ahora: datetime, bajar=None,
                bajar_opendata=None, clave: str | None = None, leer=None) -> tuple[dict, str]:
-    """Una pasada: descarga los cinco boletines (en paralelo), guarda el texto crudo si cambió, interpreta y escribe
+    """Una pasada: descarga los boletines (en paralelo), guarda el texto crudo si cambió, interpreta y escribe
     aludes.json y aludes_hist.csv. Si un boletín falla, se conserva el anterior (su vigencia se vuelve a comprobar).
     Devuelve (datos, mensaje). Nunca lanza."""
     t0 = time.time()
@@ -566,7 +753,7 @@ def actualizar(ruta_json: Path, ruta_hist: Path, carpeta_crudo: Path, ahora: dat
         fut_od = []
         clave = clave if clave is not None else os.environ.get("AEMET_API_KEY", "")
         if clave:
-            for area in sorted({b["area"] for b in BOLETINES if b["area"] is not None}):
+            for area in AREAS_OPENDATA:
                 fut_od.append(ex.submit(bajar_opendata or _bajar_opendata, area, clave))
         res = {f.result()[0]: f.result() for f in futs}
         od = [f.result() for f in fut_od]
@@ -630,31 +817,70 @@ def _chip(nivel: int) -> str:
     return f'<span class="cgnv-al-chip cgnv-al-n{nivel}">{nivel} · {_esc(NIVEL_TEXTO[nivel])}</span>'
 
 
-def _validez(bol: dict) -> str:
+def _validez(bol: dict, est: dict) -> str:
     h = date.fromisoformat(bol["valido_hasta"])
     e = date.fromisoformat(bol["emitido"])
-    if bol["periodicidad"] == "diario":
+    if est["avance"]:
+        return (f"avance para el {fecha_larga(date.fromisoformat(est['fecha']))}, del boletín emitido el {fecha_larga(e)} "
+                f"(su pronóstico era para el {fecha_larga(h)})")
+    hh = bol.get("valido_hasta_hora")
+    if isinstance(hh, int) and hh < 24:
+        return f"válido hasta las {hh} h del {fecha_larga(h)} (publicado el {fecha_larga(e)})"
+    tipo = bol.get("validez_tipo") or ("hasta24" if bol.get("periodicidad") == "diario" else "para")
+    if tipo == "hasta24":
         return f"válido hasta las 24 horas del {fecha_larga(h)} (emitido el {fecha_larga(e)})"
     return f"válido para el {fecha_larga(h)} (emitido el {fecha_larga(e)})"
 
 
-def _bloque_bol(bol: dict) -> str:
+def _fuente(bol: dict) -> str:
+    return bol.get("fuente") or "AEMET"
+
+
+def _zonas_por_nivel(niveles: list[int]) -> str:
+    """«1 zona en 3 · Notable y 2 zonas en 2 · Limitado»: cuántas zonas del boletín hay en cada nivel, sin nombrarlas."""
+    partes = []
+    for n in sorted(set(niveles), reverse=True):
+        k = niveles.count(n)
+        partes.append(f"{k} {'zona' if k == 1 else 'zonas'} en {n} · {NIVEL_TEXTO[n]}")
+    return partes[0] if len(partes) == 1 else ", ".join(partes[:-1]) + " y " + partes[-1]
+
+
+def _bloque_bol(bol: dict, est: dict) -> str:
+    f = _fuente(bol)
     p = ['<div class="cgnv-al-b">',
-         f'<p class="cgnv-psub">{_chip(bol["nivel"])} <b>{_esc(bol["nombre"])}</b>: {_esc(_validez(bol))}</p>']
-    if len(bol["subzonas"]) > 0:
-        p.append('<ul class="cgnv-pt-l">' + "".join(
-            f'<li><b>{_esc(z["nombre"])}</b> {_chip(z["nivel"])}' + (f' <span>{_esc(z["nota"])}</span>' if z.get("nota") else "")
-            + "</li>" for z in bol["subzonas"]) + "</ul>")
-    elif bol.get("problemas"):
-        p.append(f'<p class="cgnv-psub">Problemas de aludes según el boletín: {_esc(", ".join(bol["problemas"]).lower())}.</p>')
-    if bol.get("situacion"):
-        p.append(f'<p class="cgnv-psub">«{_esc(bol["situacion"])}» (AEMET)</p>')
-    p.append(f'<p class="cgnv-pie"><a href="{_esc(bol["url_pdf"])}">Boletín completo de AEMET (PDF)</a></p></div>')
+         f'<p class="cgnv-psub">{_chip(est["nivel"])} <b>{_esc(bol["nombre"])}</b>: {_esc(_validez(bol, est))}</p>']
+    if est["avance"]:
+        p.append('<p class="cgnv-psub">Es el avance que AEMET dio al emitir el boletín, no un pronóstico nuevo: '
+                 'vale como orientación hasta que publique el siguiente.</p>')
+    else:
+        nz = bol.get("niveles_zonas") or []
+        if len(bol.get("subzonas") or []) > 0:
+            p.append('<ul class="cgnv-pt-l">' + "".join(
+                f'<li><b>{_esc(z["nombre"])}</b> {_chip(z["nivel"])}' + (f' <span>{_esc(z["nota"])}</span>' if z.get("nota") else "")
+                + "</li>" for z in bol["subzonas"]) + "</ul>")
+        elif nz:
+            if len(set(nz)) > 1:
+                p.append(f'<p class="cgnv-psub">Es el nivel más alto del boletín, que reparte el Pirineo aragonés en zonas: '
+                         f'{_esc(_zonas_por_nivel(nz))}. Qué zona tiene cada nivel se ve en el mapa del boletín.</p>')
+            else:
+                p.append('<p class="cgnv-psub">El boletín da el mismo nivel a todas sus zonas; el detalle por zona y '
+                         'altitud está en el mapa del boletín.</p>')
+        elif bol.get("problemas"):
+            p.append(f'<p class="cgnv-psub">Problemas de aludes según el boletín: {_esc(", ".join(bol["problemas"]).lower())}.</p>')
+        if bol.get("evolucion"):
+            p.append(f'<p class="cgnv-psub">El boletín lo escribe así: «{_esc(bol["evolucion"])}». Aquí se muestra el más alto.</p>')
+        if bol.get("situacion"):
+            p.append(f'<p class="cgnv-psub">«{_esc(bol["situacion"])}» ({_esc(f)})</p>')
+    enl = (f'<a href="{_esc(bol["url_pdf"])}">Boletín completo de AEMET (PDF)</a>' if f == "AEMET"
+           else f'<a href="{_esc(bol["url_pdf"])}">Boletín completo (PDF, en la web de AEMET)</a>')
+    if bol.get("web"):
+        enl += f' · <a href="{_esc(bol["web"])}">{_esc(bol["web"].split("//")[-1])}</a>'
+    p.append(f'<p class="cgnv-pie">{enl}</p></div>')
     return "".join(p)
 
 
 def _enlaces_cat(ambito: str, clave: str | None) -> str:
-    if (ambito == "macizo" and clave == "pirineo") or (ambito == "provincia" and clave in ("lleida", "girona")):
+    if (ambito == "macizo" and clave == "pirineo") or (ambito == "provincia" and clave in PROVINCIAS_ICGC):
         return (f' Para el Pirineo catalán, el boletín del <a href="{URL_ICGC}">ICGC (Institut Cartogràfic i Geològic de '
                 f'Catalunya)</a> y el del Conselh Generau d\'Aran.')
     return ""
@@ -663,33 +889,40 @@ def _enlaces_cat(ambito: str, clave: str | None) -> str:
 def bloque(datos: dict | None, ambito: str, clave: str | None, lugar: str | None, macizos: dict, ahora: datetime) -> str:
     """HTML del bloque «Peligro de aludes». ambito: «hub», «macizo» o «provincia»; clave: id del macizo o slug de la
     provincia; macizos: {id: (slug de página, nombre)} para el hub. Solo pinta boletines vigentes (su vigencia se
-    comprueba aquí con la fecha de hoy); sin ninguno vigente, una línea en las páginas con boletín y nada en el hub."""
+    comprueba aquí con la fecha y la hora de ahora); sin ninguno vigente, una línea en las páginas con boletín y nada
+    en el hub. Lleida y Girona no tienen boletín de AEMET: llevan una línea que remite al del ICGC."""
     if not datos:
         return ""
     hoy = ahora.astimezone(TZ).date()
     todos = datos.get("boletines", [])
-    vig = [b for b in todos if vigente(b, hoy)]
+    vig = [(b, e) for b in todos if (e := estado(b, ahora))]
     if ambito == "hub":
         if not vig:
             return ""
         li = []
-        for b in sorted(vig, key=lambda x: (-x["nivel"], x["nombre"])):
+        for b, e in sorted(vig, key=lambda x: (-x[1]["nivel"], x[0]["nombre"])):
             slug = macizos.get(b["macizo"], (None, None))[0]
             nombre = _esc(b["nombre"])
             li.append('<li class="cgnv-chip-n">' + (f'<a href="/nieve/{_esc(slug)}/">{nombre}</a>' if slug else nombre)
-                      + f' {_chip(b["nivel"])} {_esc(_validez(b))}</li>')
-        return ('<div class="cgnv-pt cgnv-al"><h2 class="cgnv-panel-h2">Peligro de aludes: boletines de AEMET en vigor</h2>'
-                '<ul class="cgnv-chips">' + "".join(li) + '</ul><p class="cgnv-pie">Fuente: AEMET. ' + _esc(ESCALA_PIE)
+                      + f' {_chip(e["nivel"])} {_esc(_validez(b, e))}</li>')
+        return ('<div class="cgnv-pt cgnv-al"><h2 class="cgnv-panel-h2">Peligro de aludes: boletines en vigor</h2>'
+                '<ul class="cgnv-chips">' + "".join(li) + '</ul><p class="cgnv-pie">Fuente: '
+                + _esc(_fuentes([b for b, _ in vig])) + ". " + _esc(ESCALA_PIE)
                 + f' <a href="{URL_INDICE}">Boletines de AEMET</a>.</p></div>')
     if ambito == "macizo":
-        mios = [b for b in vig if b["macizo"] == clave]
+        mios = [(b, e) for b, e in vig if b["macizo"] == clave]
         con_boletin = clave in MACIZOS_CON_BOLETIN
     else:
-        mios = [b for b in vig if clave in b["provincias"]]
+        mios = [(b, e) for b, e in vig if clave in b["provincias"]]
         con_boletin = clave in PROVINCIAS_CON_BOLETIN
+    titulo = "Peligro de aludes" + (f" en {lugar}" if lugar else "")
+    if ambito == "provincia" and clave in PROVINCIAS_ICGC and not mios:
+        return (f'<div class="cgnv-pt cgnv-al"><h2 class="cgnv-panel-h2">{_esc(titulo)}</h2><p class="cgnv-psub">El boletín de '
+                f'peligro de aludes del Pirineo catalán lo publica el <a href="{URL_ICGC}">ICGC (Institut Cartogràfic i '
+                f'Geològic de Catalunya)</a>, y el del valle de Arán, el Conselh Generau d\'Aran. AEMET no emite uno propio '
+                f'para esta zona, así que aquí no se muestra ningún nivel.</p></div>')
     if not con_boletin and not mios:
         return ""
-    titulo = "Peligro de aludes" + (f" en {lugar}" if lugar else "")
     if not mios:
         if en_temporada(hoy):
             linea = "AEMET no tiene hoy un boletín de aludes en vigor para esta zona."
@@ -698,19 +931,28 @@ def bloque(datos: dict | None, ambito: str, clave: str | None, lugar: str | None
         return (f'<div class="cgnv-pt cgnv-al"><h2 class="cgnv-panel-h2">{_esc(titulo)}</h2><p class="cgnv-psub">{linea} '
                 f'<a href="{URL_INDICE}">Boletines de aludes de AEMET</a>.{_enlaces_cat(ambito, clave)}</p></div>')
     p = ['<div class="cgnv-pt cgnv-al">', f'<h2 class="cgnv-panel-h2">{_esc(titulo)}</h2>']
-    for b in sorted(mios, key=lambda x: (-x["nivel"], x["nombre"])):
-        p.append(_bloque_bol(b))
-    p.append('<p class="cgnv-pie">' + _esc(ESCALA_PIE) + f' Fuente: AEMET. <a href="{URL_INDICE}">Boletines de AEMET</a>.'
-             + _enlaces_cat(ambito, clave) + "</p></div>")
+    for b, e in sorted(mios, key=lambda x: (-x[1]["nivel"], x[0]["nombre"])):
+        p.append(_bloque_bol(b, e))
+    p.append('<p class="cgnv-pie">' + _esc(ESCALA_PIE) + f' Fuente: {_esc(_fuentes([b for b, _ in mios]))}. '
+             f'<a href="{URL_INDICE}">Boletines de AEMET</a>.' + _enlaces_cat(ambito, clave) + "</p></div>")
     return "".join(p)
+
+
+def _fuentes(bols: list[dict]) -> str:
+    fs = list(dict.fromkeys(_fuente(b) for b in bols))
+    if fs == ["AEMET"] or not fs:
+        return "AEMET"
+    if "AEMET" in fs and len(fs) > 1:
+        return "AEMET; el del Pirineo aragonés, " + ", ".join(f for f in fs if f != "AEMET")
+    return ", ".join(fs)
 
 
 def ficha_macizo(datos: dict | None, mid: str, ahora: datetime) -> dict | None:
     """Campo `aludes` de fichas.json: solo en los macizos con boletín vigente (se recalcula con la fecha de hoy)."""
     if not datos:
         return None
-    hoy = ahora.astimezone(TZ).date()
-    r = reparto(datos.get("boletines", []), hoy)["macizos"].get(mid)
+    r = reparto(datos.get("boletines", []), ahora)["macizos"].get(mid)
     if not r:
         return None
-    return {"nivel": r["nivel"], "nivel_texto": r["nivel_texto"], "zona": r["zona"], "valido_hasta": r["valido_hasta"]}
+    return {"nivel": r["nivel"], "nivel_texto": r["nivel_texto"], "zona": r["zona"], "valido_hasta": r["valido_hasta"],
+            **({"avance": True} if r.get("avance") else {})}
