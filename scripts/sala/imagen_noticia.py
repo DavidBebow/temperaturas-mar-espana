@@ -959,11 +959,53 @@ def escena_orangutan(L, rng, n):
         _ave(L, x, y, s)
 
 
+# 27-12-2026 (David, por la Navidad de lluvia récord en Sídney): escena «ciudad_inundada», una ciudad bajo la lluvia con
+# la calle anegada, un coche con el agua por las ventanillas y una farola. Sin rayo y sin montañas.
+def escena_ciudad_inundada(L, rng, n):
+    L.cielo([(0, (226, 232, 242)), (0.55, (198, 208, 226)), (1, (166, 180, 206))])
+    for dx, dy, col in ((-40, -26, (150, 160, 192)), (0, 0, (84, 94, 132))):                      # nubarrón, dos capas
+        for x, y, r in ((1010, 170, 80), (1130, 128, 118), (1290, 100, 140), (1450, 124, 128), (1590, 160, 112)):
+            L.circ(x + dx, y + dy, r, col)
+        L.rect(940 + dx, 160 + dy, W + 60, 246 + dy, col, radio=44)
+    for alto_col in (((120, 132, 166), 0.9, 0), ((70, 82, 122), 1.0, 1)):                         # dos filas de edificios
+        col, a, fila = alto_col
+        x = 860 + fila * 30
+        while x < W:
+            ancho = rng.uniform(70, 130)
+            alto = rng.uniform(150, 300) if fila == 0 else rng.uniform(110, 230)
+            y0 = 700 - alto
+            L.rect(x, y0, x + ancho, 720, col, a)
+            if fila:                                                                              # ventanas encendidas
+                for vy in range(int(y0) + 18, 690, 34):
+                    for vx in range(int(x) + 12, int(x + ancho) - 14, 26):
+                        if rng.uniform(0, 1) < 0.55:
+                            L.rect(vx, vy, vx + 12, vy + 16, (250, 222, 140), 0.9)
+            x += ancho + rng.uniform(6, 22)
+    L.linea([(1012, 720), (1012, 500), (1058, 486)], (40, 48, 78), 9)                             # farola
+    L.circ(1064, 492, 15, (252, 228, 150))
+    L.circ(1064, 492, 34, (252, 228, 150), 0.28)
+    for _ in range(90):                                                                           # la lluvia
+        x, y = rng.uniform(900, 1640), rng.uniform(262, 690)
+        lon = rng.uniform(34, 76)
+        L.linea([(x, y), (x - 0.3 * lon, y + lon)], (236, 240, 250), 3.2, rng.uniform(0.35, 0.7))
+    # el coche, con el agua por las ventanillas
+    cx, cy = 1300, 716
+    L.rect(cx - 150, cy - 40, cx + 150, cy + 40, (196, 70, 62), radio=22)                         # carrocería
+    L.poli([(cx - 96, cy - 38), (cx - 62, cy - 96), (cx + 58, cy - 96), (cx + 100, cy - 38)], (196, 70, 62))   # techo
+    L.poli([(cx - 76, cy - 42), (cx - 52, cy - 84), (cx - 6, cy - 84), (cx - 6, cy - 42)], (206, 226, 240))    # ventanillas
+    L.poli([(cx + 6, cy - 42), (cx + 6, cy - 84), (cx + 50, cy - 84), (cx + 78, cy - 42)], (206, 226, 240))
+    L.circ(cx + 140, cy - 14, 9, (252, 232, 160))                                                 # faro
+    _agua(L, [(706, (96, 122, 168), 0.4), (752, (72, 98, 150), 1.9), (804, (50, 74, 126), 3.1), (856, (32, 50, 98), 0.9)],
+          amp=11, largo=96, cresta=0.5)
+    for x0, an in ((1036, 60), (1250, 110), (1440, 70)):                                          # reflejos en el agua
+        L.rect(x0, 742, x0 + an, 748, (250, 228, 160), 0.35, radio=3)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -980,6 +1022,7 @@ DESCRIPCION = {
     "ciervo": "claro de bosque de montaña con un ciervo macho, una hembra y una cría, SERENA: ciervos, corzos, gamos y renos sin drama",
     "lince": "bosque de montaña con nieve y un lince sobre una roca, SERENA: linces (boreal, ibérico), gato montés y otros felinos sin drama",
     "orangutan": "selva tropical con un orangután colgado de una rama y una cría, SERENA: orangutanes y otros grandes simios y monos sin drama",
+    "ciudad_inundada": "ciudad bajo la lluvia con la calle anegada y un coche con el agua por las ventanillas: inundaciones urbanas, lluvias récord en ciudades",
     "nieve": "montaña nevada con árboles y copos: nevadas, nieve en la montaña, frío y olas de frío",
     "planeta": "la Tierra en rojo con halo de calor: temperatura global, récords mundiales, El Niño",
     "ciudad": "ciudad bajo un sol en franjas: olas de calor, calor en ciudades",
@@ -1001,6 +1044,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("reciclaje", r"recicl|plastic|poliester|botella|\benvase|residuo|\bbasura|vertedero"),
     ("arroyo", r"anguil|(arroyo|cauce|\brio|laguna|lago)\b.{0,40}\bsec[ao]|se seca|secarse|peces muertos"),
     # 26-12: un alud o una riada con «desaparecidos» son personas, no una especie: va antes que «ausencia»
+    ("ciudad_inundada", r"(barrios?|calles?|ciudad|suburbios?|metro|aeropuerto)[^.]{0,40}(inundad|anegad|bajo el agua)|(inunda|anega)[^.]{0,30}(barrios?|calles|la ciudad|suburbios)"),
     ("riada", r"\balud|aluvi|riada|inundac|avalancha|deslizamiento|corrimiento"),
     ("ausencia", r"extin|desaparecid|ultimo ejemplar|ultimos ejemplares|sin rastro|especie perdida|al borde de desaparecer"),
     ("riada", r"riada|inundac|aluvi|\balud|lodo|desbord|crecida|monzon|anega"),
