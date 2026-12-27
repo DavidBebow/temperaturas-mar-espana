@@ -1304,7 +1304,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.19.0";
+var VERSION="2.19.1";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -3252,7 +3252,16 @@ function paisaje(p,A){
   var xs=X(hr),cerca=tv!=null&&Math.abs(X(im)-xs)<64,cx=function(x){return Math.max(52,Math.min(298,x))};
   // la máxima de lo normal y la de hoy: la curva más alta lleva su cifra encima; la otra, debajo
   var yN=Y(p.nx),tN=en(hx),arrN=tN==null||Y(tN)>=yN;
-  s+='<text x="'+cx(X(hx)).toFixed(1)+'" y="'+(arrN?yN-10:yN+22).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="600" fill="#a8b4c2">'+nc(p.nx)+'° lo normal</text>';
+  // «lo normal» se escribe donde no pise «ahora», «hoy», el sol ni la línea de hoy; si no cabe junto a su curva, al pie
+  var oc=[],caja=function(x,y,anc,ancho,alto){var x0=anc==="start"?x:anc==="end"?x-ancho:x-ancho/2;return[x0,y-alto,x0+ancho,y+4]};
+  if(tv!=null){var yo=Y(tv),ao=xs<70?"start":xs>280?"end":"middle",xo=ao==="start"?Math.max(4,xs-12):ao==="end"?Math.min(346,xs+12):xs;
+    oc.push(caja(xo,yo<=Y(nor(hr))?yo-22:yo+34,ao,(nc(tv)+'° '+(A?'ahora':'a esta hora')).length*8.8+6,14),[xs-16,yo-16,xs+16,yo+16])}
+  if(conMax&&!cerca&&hd[im]!=null){var yh=Y(hd[im]);oc.push(caja(cx(X(im)),yh<Y(nor(im))?yh-12:yh+27,"middle",(nc(p.tx)+'° hoy').length*8.8+6,14))}
+  var j,k;for(j=0;j+1<H.length;j++)for(k=0;k<=8;k++){var px=H[j][0]+(H[j+1][0]-H[j][0])*k/8,py=H[j][1]+(H[j+1][1]-H[j][1])*k/8;oc.push([px-3,py-4,px+3,py+4])}
+  var tx=nc(p.nx)+'° lo normal',wn=tx.length*7.4+6,libre=function(x,y){var c=caja(x,y,"middle",wn,12);return!oc.some(function(o){return c[0]<o[2]&&c[2]>o[0]&&c[1]<o[3]&&c[3]>o[1]})};
+  var lx=cx(X(hx)),pos=[[lx,arrN?yN-10:yN+22],[lx,arrN?yN+22:yN-10],[lx,224],[wn/2+6,224],[344-wn/2,224]],el=pos[2];
+  for(j=0;j<pos.length;j++)if(libre(pos[j][0],pos[j][1])){el=pos[j];break}
+  s+='<text x="'+el[0].toFixed(1)+'" y="'+el[1].toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="600" fill="#a8b4c2" stroke="#17202b" stroke-width="4" stroke-linejoin="round" paint-order="stroke">'+tx+'</text>';
   if(conMax&&!cerca&&hd[im]!=null){var yH=Y(hd[im]),arrH=yH<Y(nor(im));
     s+='<text x="'+cx(X(im)).toFixed(1)+'" y="'+(arrH?yH-12:yH+27).toFixed(1)+'" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" stroke="#17202b" stroke-width="5" stroke-linejoin="round" paint-order="stroke">'+nc(p.tx)+'° hoy</text>'}
   // el sol (o la luna), con su cifra por el lado contrario a la silueta
