@@ -1001,11 +1001,63 @@ def escena_ciudad_inundada(L, rng, n):
         L.rect(x0, 742, x0 + an, 748, (250, 228, 160), 0.35, radio=3)
 
 
+# 27-12-2026 (David: «con una imagen acorde a la noticia», los castores y las lenguas urálicas): escena «castor», un
+# río de bosque con una presa de troncos y un castor encima, con su cola plana.
+def _castor(L, x, y, h, mira=1, pelo=(134, 88, 56), sombra=(104, 66, 42), claro=(176, 128, 88), negro=(34, 26, 22)):
+    """Un castor sentado de perfil; (x, y) es el suelo bajo el cuerpo y h su altura."""
+    m = mira
+    L.poli(_elipse(x - m * h * 0.62, y - h * 0.07, h * 0.36, h * 0.085, giro=-m * 0.10), (70, 58, 54))      # cola plana, apoyada
+    for k in range(4):                                                                                    # escamas de la cola
+        L.linea([(x - m * h * (0.40 + k * 0.13), y - h * 0.13), (x - m * h * (0.44 + k * 0.13), y - h * 0.02)], (52, 42, 40), h * 0.012)
+    L.poli(_elipse(x, y - h * 0.42, h * 0.40, h * 0.44), pelo)                                            # cuerpo rechoncho
+    L.poli(_elipse(x + m * h * 0.10, y - h * 0.34, h * 0.24, h * 0.30), claro, 0.55)                      # barriga
+    L.poli(_elipse(x + m * h * 0.20, y - h * 0.86, h * 0.26, h * 0.22), pelo)                             # cabeza
+    L.poli(_elipse(x + m * h * 0.40, y - h * 0.80, h * 0.13, h * 0.11), claro)                            # hocico
+    L.circ(x + m * h * 0.50, y - h * 0.84, h * 0.035, negro)                                              # nariz
+    L.circ(x + m * h * 0.24, y - h * 0.92, h * 0.028, negro)                                              # ojo
+    L.circ(x + m * h * 0.02, y - h * 1.02, h * 0.06, sombra)                                              # oreja
+    L.rect(x + m * h * 0.40 - h * 0.03, y - h * 0.74, x + m * h * 0.40 + h * 0.03, y - h * 0.64, (238, 150, 60))   # incisivos naranjas
+    L.linea([(x + m * h * 0.18, y - h * 0.50), (x + m * h * 0.40, y - h * 0.44)], sombra, h * 0.08)        # patas delanteras
+    L.linea([(x + m * h * 0.20, y - h * 0.62), (x + m * h * 0.70, y - h * 0.34)], (150, 112, 74), h * 0.07)   # la rama que sujeta
+    L.poli(_elipse(x + m * h * 0.14, y - h * 0.05, h * 0.20, h * 0.07), sombra)                           # pata trasera
+
+
+def escena_castor(L, rng, n):
+    L.cielo([(0, (246, 244, 222)), (0.6, (226, 238, 208)), (1, (196, 222, 190))])
+    _sol(L, 1180, 240, 112, (255, 251, 226), ((1.75, 0.2), (1.38, 0.28)))
+    for y, col, alto in ((600, (132, 176, 140), (90, 150)), (668, (70, 126, 100), (130, 210))):            # bosque de ribera
+        def yy(x, y=y):
+            return y + 130 * (1 - _sube(x)) + 9 * math.sin(x / 170 + y)
+        x = 320
+        while x < W + 40:
+            hh = rng.uniform(*alto)
+            _abeto(L, x, yy(x) + 10, hh, col)
+            x += hh * rng.uniform(0.44, 0.66)
+        _loma(L, yy, col)
+    _loma(L, lambda x: 716 + 70 * (1 - _sube(x)) + 8 * math.sin(x / 190 + 0.6), (146, 188, 112))            # orilla de hierba
+    _agua(L, [(752, (110, 168, 196), 0.5), (792, (84, 142, 180), 1.7), (836, (58, 112, 158), 2.9), (872, (40, 84, 128), 0.8)],
+          amp=8, largo=110, cresta=0.4)                                                                    # el estanque
+    palo = ((150, 112, 74), (124, 90, 58), (170, 132, 90))
+    for i in range(46):                                                                                    # la presa: un montón de troncos
+        cx = rng.uniform(1040, 1500)
+        f = 1 - abs(cx - 1270) / 250
+        cy = 800 - f * rng.uniform(0, 78)
+        lon, ang = rng.uniform(60, 130), rng.uniform(-0.5, 0.5)
+        L.linea([(cx - lon * math.cos(ang) / 2, cy - lon * math.sin(ang) / 2), (cx + lon * math.cos(ang) / 2, cy + lon * math.sin(ang) / 2)],
+                palo[i % 3], rng.uniform(9, 16))
+    _castor(L, 1280, 728, 150, mira=-1)
+    L.linea([(1020, 812), (1520, 812)], (232, 244, 250), 5, 0.55)                                          # el agua lamiendo la presa
+    for x in (930, 965, 1560, 1588):                                                                       # juncos
+        L.linea([(x, 800), (x + rng.uniform(-10, 10), 700)], (60, 120, 70), 6)
+    for x, y, s in ((940, 220, 22), (1010, 180, 17), (1450, 170, 19)):
+        _ave(L, x, y, s)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1023,6 +1075,7 @@ DESCRIPCION = {
     "lince": "bosque de montaña con nieve y un lince sobre una roca, SERENA: linces (boreal, ibérico), gato montés y otros felinos sin drama",
     "orangutan": "selva tropical con un orangután colgado de una rama y una cría, SERENA: orangutanes y otros grandes simios y monos sin drama",
     "ciudad_inundada": "ciudad bajo la lluvia con la calle anegada y un coche con el agua por las ventanillas: inundaciones urbanas, lluvias récord en ciudades",
+    "castor": "río de bosque con una presa de troncos y un castor encima, SERENA: castores, nutrias y fauna de río sin drama",
     "nieve": "montaña nevada con árboles y copos: nevadas, nieve en la montaña, frío y olas de frío",
     "planeta": "la Tierra en rojo con halo de calor: temperatura global, récords mundiales, El Niño",
     "ciudad": "ciudad bajo un sol en franjas: olas de calor, calor en ciudades",
@@ -1036,6 +1089,7 @@ DESCRIPCION = {
 _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena del tema
     ("pinguino", r"pinguin"),
     ("lince", r"\blince"),
+    ("castor", r"\bcastor"),
     ("orangutan", r"orangutan|\bgorila|chimpance|\bgibon|\bbonobo"),
     ("ciervo", r"\bcierv|cervatill|\bcorzo|\bgamo\b|\bgamos\b|\breno\b|\brenos\b"),
     ("vertido", r"petrole|\bfuel|\bcrudo|marea negra|chapapote|naufrag|\bpecio|hidrocarbur|oleoducto|derrame de"),
@@ -1074,7 +1128,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
