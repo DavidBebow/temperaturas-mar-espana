@@ -905,11 +905,65 @@ def escena_lince(L, rng, n):
         _ave(L, x, y, s, (70, 88, 96))
 
 
+# 27-12-2026 (David: «que la imagen tenga que ver con los orangutanes»): escena «orangutan», selva tropical con un
+# orangután colgado de una rama y una cría agarrada a una liana.
+def _orangutan(L, x, y, h, pelo=(196, 98, 44), sombra=(158, 74, 34), cara=(92, 70, 62), claro=(214, 150, 110)):
+    """Un orangután colgado: (x, y) es la mano que agarra la rama y h la altura del cuerpo colgando."""
+    g = h * 0.12
+    hx, hy = x + h * 0.02, y + h * 0.62                                                          # hombros
+    L.linea([(x, y), (x - h * 0.04, y + h * 0.30), (hx - h * 0.10, hy)], pelo, g)                # brazo que cuelga de la rama
+    L.linea([(hx + h * 0.16, hy + h * 0.02), (hx + h * 0.40, hy + h * 0.30), (hx + h * 0.36, hy + h * 0.62)], sombra, g)   # el otro brazo, suelto
+    L.poli(_elipse(hx + h * 0.03, hy + h * 0.30, h * 0.25, h * 0.36), pelo)                      # cuerpo
+    L.poli(_elipse(hx + h * 0.05, hy + h * 0.44, h * 0.21, h * 0.22), sombra, 0.55)              # barriga, más oscura
+    for dx, k in ((-0.12, -1), (0.18, 1)):                                                       # patas cortas, recogidas
+        L.linea([(hx + h * dx, hy + h * 0.56), (hx + h * (dx + 0.10 * k), hy + h * 0.80), (hx + h * (dx - 0.02 * k), hy + h * 0.94)], pelo, g * 0.9)
+    for a in range(9):                                                                           # flecos del pelo largo
+        fx = hx - h * 0.20 + a * h * 0.055
+        L.linea([(fx, hy + h * 0.10), (fx - h * 0.015, hy + h * 0.24)], sombra, h * 0.012)
+    cx, cy = hx + h * 0.04, hy - h * 0.10
+    L.poli(_elipse(cx, cy, h * 0.19, h * 0.20), pelo)                                            # cabeza
+    L.poli(_elipse(cx, cy + h * 0.035, h * 0.135, h * 0.145), cara)                              # cara
+    L.poli(_elipse(cx, cy + h * 0.095, h * 0.085, h * 0.062), claro)                             # hocico claro
+    for dx in (-0.05, 0.05):
+        L.circ(cx + h * dx, cy - h * 0.005, h * 0.016, (24, 18, 16))                             # ojos
+    L.linea([(cx - h * 0.035, cy + h * 0.11), (cx + h * 0.035, cy + h * 0.11)], (70, 44, 36), h * 0.01)   # boca
+    L.poli(_elipse(x, y, g * 0.75, g * 0.6), sombra)                                             # la mano en la rama
+
+
+def escena_orangutan(L, rng, n):
+    L.cielo([(0, (250, 246, 214)), (0.55, (228, 240, 196)), (1, (188, 222, 170))])
+    _sol(L, 1150, 230, 120, (255, 251, 222), ((1.8, 0.2), (1.4, 0.28)))
+    for y, col, r in ((560, (150, 198, 132), 62), (640, (96, 166, 100), 78), (730, (48, 128, 82), 92)):   # tres planos de copas
+        x = 520 - r
+        while x < W + r:
+            rr = r * rng.uniform(0.8, 1.25)
+            L.circ(x, y + 150 * (1 - _sube(x)) + rng.uniform(-18, 18), rr, col)
+            x += rr * rng.uniform(0.9, 1.4)
+        _loma(L, lambda xx, y=y: y + 40 + 150 * (1 - _sube(xx)), col)
+    tronco, corteza = (104, 76, 56), (84, 60, 44)
+    L.poli([(1470, 900), (1486, 0), (1570, 0), (1600, 900)], tronco)                             # el árbol grande, a la derecha
+    L.poli([(1548, 900), (1540, 0), (1570, 0), (1600, 900)], corteza)
+    L.poli([(1490, 250), (1210, 318), (930, 300), (900, 314), (1210, 356), (1500, 330)], tronco)  # la rama
+    for x0 in (980, 1090, 1380):                                                                 # lianas
+        L.linea([(x0, 318), (x0 - 10, 470), (x0 + 6, 600)], (70, 120, 70), 7)
+    for cx, cy, r in ((1560, 70, 150), (1400, 110, 120), (1250, 150, 96), (1010, 216, 78), (900, 262, 60), (1130, 200, 70)):   # hojas sobre la rama
+        L.circ(cx, cy, r, (40, 118, 72))
+        L.circ(cx - r * 0.3, cy + r * 0.25, r * 0.6, (58, 140, 84))
+    _orangutan(L, 1240, 338, 330)                                                                # la protagonista
+    _orangutan(L, 1094, 560, 150, pelo=(214, 118, 54), sombra=(176, 92, 42))                     # la cría, en la liana
+    _loma(L, lambda x: 846 + 10 * math.sin(x / 150 + 1.0), (30, 96, 64))                         # maleza en primer plano
+    for x in range(900, W, 70):
+        for k in (-1, 0, 1):
+            L.poli([(x, 880), (x + k * 34 + 8, 790 + abs(k) * 22), (x + 22, 880)], (44, 122, 78))
+    for x, y, s in ((930, 200, 22), (1000, 160, 17)):
+        _ave(L, x, y, s)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -925,6 +979,7 @@ DESCRIPCION = {
     "pinguino": "costa verde y fría con pingüinos en la orilla, SERENA: pingüinos, fósiles y fauna antártica o subantártica sin drama",
     "ciervo": "claro de bosque de montaña con un ciervo macho, una hembra y una cría, SERENA: ciervos, corzos, gamos y renos sin drama",
     "lince": "bosque de montaña con nieve y un lince sobre una roca, SERENA: linces (boreal, ibérico), gato montés y otros felinos sin drama",
+    "orangutan": "selva tropical con un orangután colgado de una rama y una cría, SERENA: orangutanes y otros grandes simios y monos sin drama",
     "nieve": "montaña nevada con árboles y copos: nevadas, nieve en la montaña, frío y olas de frío",
     "planeta": "la Tierra en rojo con halo de calor: temperatura global, récords mundiales, El Niño",
     "ciudad": "ciudad bajo un sol en franjas: olas de calor, calor en ciudades",
@@ -938,6 +993,7 @@ DESCRIPCION = {
 _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena del tema
     ("pinguino", r"pinguin"),
     ("lince", r"\blince"),
+    ("orangutan", r"orangutan|\bgorila|chimpance|\bgibon|\bbonobo"),
     ("ciervo", r"\bcierv|cervatill|\bcorzo|\bgamo\b|\bgamos\b|\breno\b|\brenos\b"),
     ("vertido", r"petrole|\bfuel|\bcrudo|marea negra|chapapote|naufrag|\bpecio|hidrocarbur|oleoducto|derrame de"),
     ("mina", r"\bmina\b|\bminas\b|miner|relave|\bcobre|\blitio|vertido acido|vertido toxico"),
@@ -974,7 +1030,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
