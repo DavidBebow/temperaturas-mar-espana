@@ -1,6 +1,6 @@
 # Cortes de la Frontera (Málaga) ya supera hoy, 27 de diciembre, su récord de máxima para un mes de diciembre: 27,9 °C entre las 14:00 y las 15:00 frente a los 24,6 °C de 2023
 
-**Dato:** Medido por AEMET en su estación de Cortes de la Frontera, a 315 m, máxima de 27,9 °C el 27 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 24,6 °C (12 de diciembre de 2023) · récord absoluto de la estación: 44 °C (16 de agosto de 2021) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Cortes de la Frontera, a 315 m, máxima de 27,9 °C el 27 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 24,6 °C (12 de diciembre de 2023) · récord absoluto de la estación: 44 °C (16 de agosto de 2021) · día en curso, con observaciones hasta las 20:00 (hora local)  
 **Fecha del dato:** 27 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Cortes de la Frontera (Málaga)  
 **Citabilidad:** media · **Exclusivo:** sí

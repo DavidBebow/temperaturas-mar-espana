@@ -1,6 +1,6 @@
 # Alpandeire (Málaga) ya supera hoy, 27 de diciembre, su récord de máxima para un mes de diciembre: 26,5 °C entre las 14:00 y las 15:00 frente a los 26,3 °C de 2023
 
-**Dato:** Medido por AEMET en su estación de Alpandeire, a 676 m, máxima de 26,5 °C el 27 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 26,3 °C (11 de diciembre de 2023) · récord absoluto de la estación: 43,9 °C (15 de agosto de 2021) · día en curso, con observaciones hasta las 18:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Alpandeire, a 676 m, máxima de 26,5 °C el 27 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 26,3 °C (11 de diciembre de 2023) · récord absoluto de la estación: 43,9 °C (15 de agosto de 2021) · día en curso, con observaciones hasta las 20:00 (hora local)  
 **Fecha del dato:** 27 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Alpandeire (Málaga)  
 **Citabilidad:** media · **Exclusivo:** sí
