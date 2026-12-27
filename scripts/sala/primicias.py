@@ -1540,7 +1540,10 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     for b in bolsa:
         # 25-12 (noche): la antigüedad se mira también en las que ya estaban en la bolsa con «en_espana» puesto; si no,
         # las que entraron antes del filtro seguían saliendo (un varamiento de hacía 20 días)
-        if ("en_espana" in b and "circula_dias" in b and "ya_nuestra" in b) or n_es >= MAX_COMPROBAR_ES or float(b.get("puntos") or 0) < MIN_PUNTOS or forzar:
+        # 27-12: lo de «ya la tenemos» se vuelve a mirar cuando escribimos algo nuevo (las dos del Pacífico seguían en la
+        # lista sin marca horas después de publicar la nuestra, porque se habían comprobado antes).
+        al_dia = "ya_nuestra" in b and (b.get("ya_nuestra") or b.get("ya_nuestra_n") == len(nuestras))
+        if ("en_espana" in b and "circula_dias" in b and al_dia) or n_es >= MAX_COMPROBAR_ES or float(b.get("puntos") or 0) < MIN_PUNTOS or forzar:
             continue
         n_es += 1
         if "en_espana" not in b:
@@ -1559,9 +1562,10 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             except Exception as ex:  # noqa: BLE001
                 b["circula_dias"] = 0
                 print(f"antigüedad (lista): {ex}", file=sys.stderr)
-        if "ya_nuestra" not in b:
+        if not al_dia:
             try:   # 26-12: ¿la hemos escrito ya nosotros?
                 b["ya_nuestra"], g = ya_nuestra(b, nuestras, llamar)
+                b["ya_nuestra_n"] = len(nuestras)
                 gastar(g)
             except Exception as ex:  # noqa: BLE001
                 print(f"ya nuestra (lista): {ex}", file=sys.stderr)
