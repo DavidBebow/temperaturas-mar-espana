@@ -286,14 +286,15 @@ def test_noticia_manual_sin_api(tmp_path, monkeypatch):
     """21-12: una noticia escrita en el chat entra como JSON: borrador y Telegram sin llamar a la API."""
     (tmp_path / "docs/prensa/noticias").mkdir(parents=True)
     monkeypatch.setattr(P, "preparar_grafico", lambda *a, **k: None)
-    monkeypatch.setattr(P, "herramientas", lambda raiz: [])
+    monkeypatch.setattr(P, "herramientas", lambda raiz: [{"id": "temperatura_global", "titulo": "Temperatura global", "pagina": "https://calentamientoglobal.es/observatorio-climatico/"}])
     u = "https://a.b/noticia"
     (tmp_path / P.ESTADO).write_text(json.dumps({"vistos": {}, "dias": {"2026-12-17": {
         "borradores": [], "descartes": [], "gasto_usd": 3.4, "redacciones": 9, "pasadas": 9,
         "pendientes": [{"puntos": 7.0, "tipo": "planeta", "it": {"t": "x", "u": u, "d": AHORA.isoformat()}}]}}}))
     j = {"tipo": "planeta", "puntos": 7, "it": {"t": "Title", "m": "Medio", "u": u}, "fuentes": [{"url": u, "medio": "Medio"}],
          "o": {"titulo": "Un título", "entradilla": "e", "que_ha_pasado": "q", "cuerpo": ["c"], "por_que_importa": ["p"],
-               "en_espana": ["s"], "titulo_clima": "Un subtítulo propio de la noticia", "preguntas": []}}
+               "en_espana": ["s"], "titulo_clima": "Un subtítulo propio de la noticia", "preguntas": [],
+               "herramientas": [{"id": "temperatura_global", "texto": P.INVITACION, "ancla": "temperatura global del planeta", "donde": "clima"}]}}
     (tmp_path / "n.json").write_text(json.dumps(j))
     visto = {}
     b = P.manual(tmp_path / "n.json", raiz=tmp_path, ahora=AHORA, publicar=lambda o, it: visto.update(o=o) or {"id": 9, "telegram": "enviado"})
@@ -400,3 +401,16 @@ def test_desde_cuando_ve_una_reposicion_de_hace_meses():
         return {"content": [{"type": "text", "text": '{"misma": [0]}'}]}, 0.001
     dias, gasto = P.desde_cuando(c, AHORA, leer, llamar)
     assert dias > 600 and gasto == 0.001
+
+
+def test_todas_llevan_enlace_a_una_herramienta(tmp_path):
+    """27-12 (David): «deberían llevar todas enlace a nuestras herramientas»."""
+    import pytest
+    cat = [{"id": "temperatura_global", "titulo": "Temperatura global", "pagina": "https://calentamientoglobal.es/observatorio-climatico/"}]
+    e = P.con_invitacion([], cat)                       # la automática sin herramientas recibe la invitación genérica
+    assert len(e) == 1 and e[0]["h"]["id"] == "temperatura_global" and e[0]["ancla"] in e[0]["texto"]
+    assert P.con_invitacion([{"h": cat[0]}], cat) == [{"h": cat[0]}]
+    base = json.loads((Path(P.__file__).parent / "manual" / "2026-12-26-lince-boreal-vosgos.json").read_text(encoding="utf-8"))
+    base["o"]["herramientas"] = []                      # la escrita en el chat sin herramientas se frena
+    with pytest.raises(ValueError, match="herramienta"):
+        P.manual(_escribe(tmp_path, base), raiz=Path(P.__file__).parents[2], simular=True)

@@ -1085,11 +1085,15 @@ Reglas de la noticia, sin excepción:
    España, y «hechos_usados» va vacío. Nunca escribas obviedades del tipo «en España no hay canguros» o «en nuestro
    observatorio no hay datos de esto»: empieza directamente por lo que sí conecta la noticia con España.
 8. «preguntas»: 3 preguntas de lector con respuesta de 1 a 3 frases sacada de las fuentes.
-9. «herramientas»: elige 1 o 2 HERRAMIENTAS NUESTRAS (de la lista que te doy) que de verdad tengan que ver con la noticia.
+9. «herramientas»: elige 1 o 2 HERRAMIENTAS NUESTRAS (de la lista que te doy), las que más tengan que ver con la noticia.
+   SIEMPRE al menos una (27-12, David: «deberían llevar todas enlace a nuestras herramientas»). Si ninguna encaja de
+   verdad, pon solo «temperatura_global» con una frase de invitación que NO finja relación con la noticia, por ejemplo
+   «En calentamientoglobal.es seguimos el clima con datos propios y al día. Se puede empezar por la temperatura global
+   del planeta.», y «donde»: «clima» (va al final del apartado de contexto).
    Para cada una escribe «texto»: una o dos frases (máx. 45 palabras, SIN cifras) que formen parte de la noticia, como un
    párrafo más, y que la mencionen con naturalidad diciendo qué puede consultar ahí el lector (p. ej. «En calentamientoglobal.es
    seguimos a diario … en nuestro mapa de …»). «ancla»: 2 a 6 palabras EXACTAS de ese texto sobre las que irá el enlace.
-   «donde»: «cuerpo» (en mitad del desarrollo) o «en_espana» (tras el apartado de España). Si ninguna encaja, lista vacía.
+   «donde»: «cuerpo» (en mitad del desarrollo) o «en_espana» (tras el apartado de España). Nunca lista vacía.
 10. «grafico»: el id de UNO de NUESTROS GRÁFICOS si de verdad ilustra la noticia (mismo fenómeno o lugar); si no, "".
     Si eliges uno, al menos un párrafo de «en_espana» debe hablar de lo que muestra, sin inventar cifras.
 11. SEO: «seo_titulo» máx. 60 caracteres, «seo_descripcion» máx. 155, «seo_palabra_clave» de 2 a 4 palabras en minúscula
@@ -1175,7 +1179,7 @@ def redactar(c: dict, art: dict | None, originales: list[dict], hechos: list[dic
         fuentes = ([art] if art else []) + originales + leidas
         fallos = comprobar(o, fuentes, hechos, it, ahora)
         if not fallos:
-            o["_enlaces"] = enlaces_herramientas(o, catalogo)
+            o["_enlaces"] = con_invitacion(enlaces_herramientas(o, catalogo), catalogo)
             o["_palabras"] = len(NF.texto_de(o).split())
             o["_modelo"] = MODELO_REDACCION
             return o, "ok", gasto_total, fuentes
@@ -1206,6 +1210,18 @@ def enlaces_herramientas(o: dict, catalogo: list[dict], maximo: int = 2) -> list
             out.append({"h": h, "texto": t, "ancla": ancla, "donde": donde,
                         "tras": int(x["tras"]) if str(x.get("tras") or "").isdigit() else None})   # tras qué párrafo del cuerpo
     return out[:maximo]
+
+
+INVITACION = ("En calentamientoglobal.es seguimos el clima con datos propios y al día. "
+              "Se puede empezar por la temperatura global del planeta.")
+
+
+def con_invitacion(enlaces: list[dict], catalogo: list[dict]) -> list[dict]:
+    """27-12 (David): todas las noticias llevan un enlace nuestro. Si no hay ninguno, la invitación genérica al observatorio."""
+    h = next((x for x in catalogo if x["id"] == "temperatura_global"), None)
+    if enlaces or not h:
+        return enlaces
+    return [{"h": h, "texto": INVITACION, "ancla": "temperatura global del planeta", "donde": "clima", "tras": None}]
 
 
 def recuadro(e: dict) -> str:
@@ -1814,7 +1830,10 @@ def manual(ruta: Path, raiz: Path = N.RAIZ, ahora: datetime | None = None, simul
     fuentes = [{"url": f["url"], "medio": f.get("medio"), "titulo": f.get("titulo") or f.get("medio") or f["url"],
                 "dominio": NF.dominio(f["url"]), "texto": ""} for f in j.get("fuentes") or []]
     o["_hechos_usados"] = j.get("hechos_usados") or []
-    o["_enlaces"] = enlaces_herramientas(o, herramientas(raiz), int(j.get("max_herramientas") or 2))
+    o["_enlaces"] = enlaces_herramientas(o, herramientas(raiz), max(1, int(j.get("max_herramientas") or 2)))
+    if not o["_enlaces"]:   # 27-12 (David): todas las noticias llevan al menos un enlace a una herramienta nuestra
+        raise ValueError("la noticia no enlaza ninguna herramienta nuestra: añade al menos una en «herramientas» "
+                         "(si ninguna encaja, «temperatura_global» con una frase de invitación)")
     o["_palabras"] = len(NF.texto_de(o).split())
     o["_modelo"] = "Claude, en el chat (sin coste de API)"
     # 25-12: el JSON puede traer sus categorías, su rótulo y su nota para Telegram (noticias con nuestros datos, o
