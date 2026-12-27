@@ -1230,6 +1230,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
 #app[data-vista="fotos"]>:not(.tabs){max-width:680px;margin-left:auto;margin-right:auto}
 .zi-m{height:62vh;max-height:none}
 }
+
+/* 2.17.0 */
+.pvs{display:flex;gap:6px;margin:12px 0 2px}
+.pvs button{flex:1;min-height:40px;border-radius:12px;border:1px solid #3a4756;background:none;color:#c3ccd6;font:700 13.5px/1 var(--ff)}
+.pvs button.on{background:#fff;border-color:#fff;color:#0b0f14}
+.pf-dos{display:grid;gap:8px;margin:0 0 12px}
+.pf-b{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:16px;border:1px solid #4a5a6c;color:#fff;font:800 15.5px/1 var(--ff);overflow:hidden}
+.pf-b.pri{min-height:96px;flex-direction:column;gap:8px;background:#e8663a;border-color:#e8663a;color:#0b0f14;font-size:17px}
+.pf-b input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0}
+.pf-b svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.pf-b.pri svg{width:30px;height:30px}
+.pf-av{margin:4px 0 10px;padding:10px 14px;border-radius:14px;color:#fff;font:700 13px/1.3 var(--ff)}
+.pf-av.rojo{background:#a8261c}
+.pf-av.naranja{background:#a3490c}
 </style>
 </head>
 <body>
@@ -1261,7 +1275,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.16.0";
+var VERSION="2.17.0";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -1944,47 +1958,61 @@ function tabMemoria(){
   return h+anioHidro();
 }
 function tabPrevision(){
-  var d=ST.d,h=cabecera("Previsión",subPueblo()),hoy=hoyISO(),pc=ST.ine.slice(0,2),i,j,dias=[],peor=null,lo=1e9,hi=-1e9,hay=0;
-  for(i=0;i<7;i++){var f=sumaDias(hoy,i),v=modDia(f),a=preDia(f),o={f:f,v:v,a:a,r:v.length>=2?rangoM(v):null,n:nuesDia(f)};dias.push(o);if(o.n){lo=Math.min(lo,o.n.tx);hi=Math.max(hi,o.n.tx)}
-    for(j=0;j<v.length;j++){lo=Math.min(lo,v[j].tx);hi=Math.max(hi,v[j].tx);hay++}
-    if(a&&a.nx!=null){lo=Math.min(lo,a.nx);hi=Math.max(hi,a.nx)}
+  // 2.17.0: máximas o mínimas, según el interruptor. K es el dato de cada modelo; NK, su normal.
+  var MIN=ST.pvm==="tn",K=MIN?"tn":"tx",NK=MIN?"nn":"nx";
+  var d=ST.d,h=cabecera("Previsión",subPueblo()),hoy=hoyISO(),pc=ST.ine.slice(0,2),i,j,u,dias=[],peor=null,lo=1e9,hi=-1e9,hay=0;
+  function rg(v){var a=1e9,b=-1e9,p=null,q=null;for(var n=0;n<v.length;n++){if(v[n][K]<a){a=v[n][K];p=v[n]}if(v[n][K]>b){b=v[n][K];q=v[n]}}return{lo:a,hi:b,d:b-a,frio:p,calido:q}}
+  for(i=0;i<7;i++){var f=sumaDias(hoy,i),t=modDia(f),a=preDia(f),v=t.filter(function(x){return x[K]!=null}),o={f:f,v:v,t:t,a:a,r:v.length>=2?rg(v):null,n:nuesDia(f)};dias.push(o);
+    if(o.n&&o.n[K]!=null){lo=Math.min(lo,o.n[K]);hi=Math.max(hi,o.n[K])}
+    for(j=0;j<v.length;j++){lo=Math.min(lo,v[j][K]);hi=Math.max(hi,v[j][K])}
+    hay+=t.length;
+    if(a&&a[NK]!=null&&v.length){lo=Math.min(lo,a[NK]);hi=Math.max(hi,a[NK])}
     if(v.length>=3&&(!peor||o.r.d>peor.r.d))peor=o}
   if(!hay)return h+'<div class="c" style="margin-top:0"><div class="s" style="margin:0">'+((cargando("pr"+pc)||cargando("mo"+pc))?"Cargando la previsión…":"Ahora mismo no hay previsión vigente para este municipio. No enseñamos una caducada.")+'</div></div>';
+  if(MIN&&lo>hi){ST.pvm="tx";return tabPrevision()}   // ningún modelo da mínima: se vuelve a las máximas
   lo-=1.5;hi+=1.5;
   var W=322,H=232,Y=function(t){return 54+(hi-t)/(hi-lo)*(H-86)},X=function(n){return 20+n*47},duda=peor&&peor.r.d>4,
-      g='<svg class="gr" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Máxima prevista de los próximos siete días según cada modelo">',up=[],dn=[];
+      g='<svg class="gr" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(MIN?"Mínima":"Máxima")+' prevista de los próximos siete días según cada modelo">',up=[],dn=[];
   for(i=0;i<7;i++)if(dias[i].r){up.push(X(i)+" "+Y(dias[i].r.hi).toFixed(1));dn.unshift(X(i)+" "+Y(dias[i].r.lo).toFixed(1))}
   if(up.length>1)g+='<path d="M'+up.concat(dn).join(" L")+' Z" fill="#2b3643"/>';
-  var nl=[];for(i=0;i<7;i++)if(dias[i].a&&dias[i].a.nx!=null)nl.push(X(i)+","+Y(dias[i].a.nx).toFixed(1));
+  var nl=[];for(i=0;i<7;i++)if(dias[i].a&&dias[i].a[NK]!=null)nl.push(X(i)+","+Y(dias[i].a[NK]).toFixed(1));
   if(nl.length>1)g+='<polyline points="'+nl.join(" ")+'" fill="none" stroke="#5d6b7c" stroke-width="1.5" stroke-dasharray="4 5"/>';
   var usados=[];
   for(j=MODS.length-1;j>=0;j--){var k=MODS[j][0],pts=[];
-    for(i=0;i<7;i++)for(var u=0;u<dias[i].v.length;u++)if(dias[i].v[u].k===k)pts.push(X(i)+","+Y(dias[i].v[u].tx).toFixed(1));
+    for(i=0;i<7;i++)for(u=0;u<dias[i].v.length;u++)if(dias[i].v[u].k===k)pts.push(X(i)+","+Y(dias[i].v[u][K]).toFixed(1));
     if(!pts.length)continue;usados.unshift(MODS[j]);
     g+=pts.length>1?'<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+MODS[j][2]+'" stroke-width="'+(k==="aemet"?3.5:2)+'" stroke-linecap="round" stroke-linejoin="round"/>':'<circle cx="'+pts[0].split(",")[0]+'" cy="'+pts[0].split(",")[1]+'" r="3" fill="'+MODS[j][2]+'"/>'}
-  var np=[];for(i=0;i<7;i++)if(dias[i].n)np.push(X(i)+","+Y(dias[i].n.tx).toFixed(1));
+  var np=[];for(i=0;i<7;i++)if(dias[i].n&&dias[i].n[K]!=null)np.push(X(i)+","+Y(dias[i].n[K]).toFixed(1));
   if(np.length>1)g+='<polyline points="'+np.join(" ")+'" fill="none" stroke="#141b24" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+np.join(" ")+'" fill="none" stroke="#ff5a36" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>';
   for(i=0;i<7;i++){var es=duda&&dias[i]===peor;g+='<text x="'+X(i)+'" y="'+(H-4)+'" text-anchor="middle" fill="'+(es?"#fff":"#a8b4c2")+'" font-size="11" font-weight="'+(es?700:500)+'">'+(i===0?"hoy":diaCorto(dias[i].f))+'</text>'}
   var sinA=false;
-  for(i=0;i<7;i++){var da=dias[i].a,rr=dias[i].r;
-    if(da&&da.tx!=null){g+='<text x="'+X(i)+'" y="17" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">'+Math.round(da.tx)+'°</text>';
-      if(da.tn!=null)g+='<text x="'+X(i)+'" y="33" text-anchor="middle" fill="#a8b4c2" font-size="11.5" font-weight="600">'+Math.round(da.tn)+'°</text>'}
-    else if(dias[i].v.length){var a1=Math.round(rr?rr.lo:dias[i].v[0].tx),a2=Math.round(rr?rr.hi:dias[i].v[0].tx);sinA=true;
-      g+='<text x="'+X(i)+'" y="17" text-anchor="middle" fill="#e9d39a" font-size="'+(a1===a2?17:12)+'" font-weight="800">'+(a1===a2?a1:a1+'–'+a2)+'°</text>'}}
-  g+='</svg><div class="mt"><div class="mh"><span></span>';
+  // Arriba, siempre lo de AEMET: la máxima en grande y la mínima debajo (en mínimas, al revés de tamaño no: se resalta la mínima).
+  for(i=0;i<7;i++){var da=dias[i].a,tt=dias[i].t,rr=tt.length>=2?rangoM(tt):null;
+    if(da&&da.tx!=null){g+='<text x="'+X(i)+'" y="17" text-anchor="middle" fill="'+(MIN?"#a8b4c2":"#fff")+'" font-size="'+(MIN?13:17)+'" font-weight="'+(MIN?600:800)+'">'+Math.round(da.tx)+'°</text>';
+      if(da.tn!=null)g+='<text x="'+X(i)+'" y="'+(MIN?35:33)+'" text-anchor="middle" fill="'+(MIN?"#fff":"#a8b4c2")+'" font-size="'+(MIN?17:11.5)+'" font-weight="'+(MIN?800:600)+'">'+Math.round(da.tn)+'°</text>'}
+    else if(tt.length&&!MIN){var a1=Math.round(rr?rr.lo:tt[0].tx),a2=Math.round(rr?rr.hi:tt[0].tx);sinA=true;
+      g+='<text x="'+X(i)+'" y="17" text-anchor="middle" fill="#e9d39a" font-size="'+(a1===a2?17:12)+'" font-weight="800">'+(a1===a2?a1:a1+'–'+a2)+'°</text>'}
+    else if(dias[i].v.length&&MIN){var b1=Math.round(dias[i].r?dias[i].r.lo:dias[i].v[0].tn),b2=Math.round(dias[i].r?dias[i].r.hi:dias[i].v[0].tn);sinA=true;
+      g+='<text x="'+X(i)+'" y="35" text-anchor="middle" fill="#e9d39a" font-size="'+(b1===b2?17:12)+'" font-weight="800">'+(b1===b2?b1:b1+'–'+b2)+'°</text>'}}
+  g+='</svg><div class="mt"><div class="mh"><span>'+(MIN?"mínima":"máxima")+'</span>';
   for(i=0;i<7;i++)g+='<span>'+(i===0?"hoy":diaCorto(dias[i].f).slice(0,2))+'</span>';
   g+='</div>';
-  if(np.length){g+='<div class="nu"><span><i style="background:#ff5a36"></i>Nosotros</span>';for(i=0;i<7;i++)g+='<span>'+(dias[i].n?Math.round(dias[i].n.tx)+'°':'<em>·</em>')+'</span>';g+='</div>'}
+  if(np.length){g+='<div class="nu"><span><i style="background:#ff5a36"></i>Nosotros</span>';for(i=0;i<7;i++)g+='<span>'+(dias[i].n&&dias[i].n[K]!=null?Math.round(dias[i].n[K])+'°':'<em>·</em>')+'</span>';g+='</div>'}
   for(j=0;j<usados.length;j++){g+='<div'+(usados[j][0]==="aemet"?' class="ae"':'')+'><span><i style="background:'+usados[j][2]+'"></i>'+usados[j][1]+'</span>';
-    for(i=0;i<7;i++){var val=null;for(u=0;u<dias[i].v.length;u++)if(dias[i].v[u].k===usados[j][0])val=dias[i].v[u].tx;g+='<span>'+(val==null?'<em>·</em>':Math.round(val)+'°')+'</span>'}
+    for(i=0;i<7;i++){var val=null;for(u=0;u<dias[i].v.length;u++)if(dias[i].v[u].k===usados[j][0])val=dias[i].v[u][K];g+='<span>'+(val==null?'<em>·</em>':Math.round(val)+'°')+'</span>'}
     g+='</div>'}
   g+='</div>';
+  var sel='<div class="pvs" role="group" aria-label="Qué temperatura se compara"><button type="button" data-pvm="tx"'+(MIN?'':' class="on"')+' aria-pressed="'+(MIN?"false":"true")+'">Máximas</button><button type="button" data-pvm="tn"'+(MIN?' class="on"':'')+' aria-pressed="'+(MIN?"true":"false")+'">Mínimas</button></div>';
+  var tit=MIN?(duda?"El "+diaLargo(peor.f)+" es el día dudoso en las mínimas: los modelos se separan "+nc(peor.r.d)+"°":peor?(peor.r.d<=2?"Los modelos van juntos en las mínimas toda la semana":"Hasta "+nc(peor.r.d)+"° entre modelos en la mínima, el "+diaLargo(peor.f)):"Las mínimas, modelo a modelo")
+               :(duda?"El "+diaLargo(peor.f)+" es el día dudoso: los modelos se separan "+nc(peor.r.d)+"°":peor?(peor.r.d<=2?"Los modelos van juntos toda la semana":"Hasta "+nc(peor.r.d)+"° entre modelos, el "+diaLargo(peor.f)):"La semana, modelo a modelo");
+  var pie=MIN?'Arriba, la máxima y, resaltada, la mínima que da AEMET para cada día'+(sinA?'; en amarillo, donde AEMET aún no da dato, lo que dan los modelos':'')+'. En el gráfico y en la tabla, la mínima según cada modelo. La franja gris es lo que separa al más frío del más cálido; la línea de puntos, la mínima normal.'
+               :'Arriba, la máxima y la mínima que da AEMET para cada día'+(sinA?'; en amarillo, donde AEMET aún no da dato, lo que dan los modelos':'')+'. En la tabla, la máxima según cada modelo. La franja gris es lo que separa al más frío del más cálido; la línea de puntos, lo normal.';
   var nu=tarjetaNuestra();
-  h+=nu+'<div class="c"'+(nu?'':' style="margin-top:0"')+'><div class="k">'+(duda?"El "+diaLargo(peor.f)+" es el día dudoso: los modelos se separan "+nc(peor.r.d)+"°":peor?(peor.r.d<=2?"Los modelos van juntos toda la semana":"Hasta "+nc(peor.r.d)+"° entre modelos, el "+diaLargo(peor.f)):"La semana, modelo a modelo")+'</div>'+g+'<div class="s">Arriba, la máxima y la mínima que da AEMET para cada día'+(sinA?'; en amarillo, donde AEMET aún no da dato, lo que dan los modelos':'')+'. En la tabla, la máxima según cada modelo. La franja gris es lo que separa al más frío del más cálido; la línea de puntos, lo normal.'+(np.length>1?' La línea gruesa naranja es nuestra previsión, que llega a cinco días.':'')+'</div></div>';
-  if(duda)h+='<div class="c"><div class="sub">El día más dudoso</div><div class="linea"><b style="color:#e9d39a">'+nc(peor.r.lo)+'–'+nc(peor.r.hi)+'°</b><span class="s" style="margin:0">'+esc(diaLargo(peor.f))+' '+(+peor.f.slice(8))+'</span></div><div class="s">El más frío, '+modN(peor.r.frio.k)[1]+'; el más cálido, '+modN(peor.r.calido.k)[1]+'. <b>Confianza baja</b>: vuelve a mirarlo mañana.</div></div>';
+  h+=nu+'<div class="c"'+(nu?'':' style="margin-top:0"')+'><div class="k">'+tit+'</div>'+sel+g+'<div class="s">'+pie+(np.length>1?' La línea gruesa naranja es nuestra previsión, que llega a cinco días.':'')+'</div></div>';
+  if(duda&&!MIN)h+='<div class="c"><div class="sub">El día más dudoso</div><div class="linea"><b style="color:#e9d39a">'+nc(peor.r.lo)+'–'+nc(peor.r.hi)+'°</b><span class="s" style="margin:0">'+esc(diaLargo(peor.f))+' '+(+peor.f.slice(8))+'</span></div><div class="s">El más frío, '+modN(peor.r.frio.k)[1]+'; el más cálido, '+modN(peor.r.calido.k)[1]+'. <b>Confianza baja</b>: vuelve a mirarlo mañana.</div></div>';
   // lluvia: cuántos modelos dan 1 mm o más
   var filas="",mejor=null,alguna=false;
-  for(i=0;i<7;i++){var vv=dias[i].v.filter(function(x){return x.k!=="aemet"&&x.ll!=null}),n=0,cs="";
+  for(i=0;i<7;i++){var vv=dias[i].t.filter(function(x){return x.k!=="aemet"&&x.ll!=null}),n=0,cs="";
     if(vv.length<2)continue;
     for(j=0;j<vv.length;j++){var si=vv[j].ll>=1;if(si)n++;cs+='<i'+(si?' class="si"':'')+'></i>'}
     if(n)alguna=true;if(n*2>=vv.length&&(!mejor||n/vv.length>mejor.n/mejor.m))mejor={n:n,m:vv.length,f:dias[i].f,i:i};
@@ -2037,7 +2065,7 @@ function bloqueAvisos(){
   h+='<div class="s" style="margin-top:12px">Solo llegan cuando pasa algo fuera de lo normal: como mucho uno al día y tres a la semana, y nunca de noche.</div>';
   h+='<div class="s" style="margin-top:6px">Ningún aviso tiene horario si no se lo pones. Con «Poner horario» eliges, en cada uno, qué días y a qué horas quieres que te llegue.</div>';
   h+=bloqueAvisoNiebla(fila,nom);   // 2.12.0
-  h+=aqAjustes(nom,app,sin);h+=ziAjustes(app,sin);        // 2.14.0
+  h+=aqAjustes(nom,app,sin);h+=ziAjustes(app,sin);h+=pfAjustes(app,sin);        // 2.14.0
   if(!app)h+='<div class="aviso">'+(plataforma()==="android"?'Los avisos llegarán a Android en una próxima versión de la app.':'Los avisos solo funcionan en la app instalada en el móvil.')+'</div>';
   else if(sin)h+='<div class="aviso">Elige primero tu pueblo para poder activar los avisos.</div>';
   else if(den&&avAlguno())h+='<div class="aviso">Tienes las notificaciones desactivadas para esta app, así que no te llegará ningún aviso.</div><div style="margin-top:12px"><button type="button" class="btn" data-a="ajustes">Abrir Ajustes</button></div>';
@@ -2081,6 +2109,7 @@ function pushSincronizar(){
   // 2.14.0: el sitio donde está la persona, si lo ha pedido (el pueblo y su punto redondeado, nunca la posición del móvil).
   var aqp=aqPush();if(aqp)b.actual=aqp;
   b.agua=ziPush(vale);   // 2.16.0
+  b.foto={on:(vale&&pfOn())?1:0};   // 2.17.0
   var viejo=ls("cg_push_ant");if(viejo)b.anterior=viejo;
   var firma=JSON.stringify(b);if(firma===ls("cg_push_env"))return;
   b.v=VERSION;ls("cg_push_env",firma);   // se marca al salir; si falla, se desmarca y se reintenta en el siguiente arranque
@@ -2091,11 +2120,12 @@ function pushSincronizar(){
 // La persona ha tocado un aviso: a su pueblo de casa y a la pestaña que toque.
 window.cgAbrirAviso=function(p){
   p=p||{};if(typeof p.av==="string")try{p.av=JSON.parse(p.av)}catch(e){p.av={}}
-  medir("aviso","abierto_"+(/^(manana|aemet|prueba|niebla)$/.test(p.tipo||"")?p.tipo:/^p_/.test(p.tipo||"")?"propio":/^a_/.test(p.tipo||"")?"sitio":"otro"));
+  medir("aviso","abierto_"+(/^(manana|aemet|prueba|niebla|foto)$/.test(p.tipo||"")?p.tipo:/^p_/.test(p.tipo||"")?"propio":/^a_/.test(p.tipo||"")?"sitio":"otro"));
   if(p.id)fetch(PUSHAPI+"abierto",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({id:String(p.id),token:ls("cg_push_tok")||""})}).catch(function(){});
   if(ST.eligiendo){ST.eligiendo=false;ST.msg=""}
   if(p.sitio&&aqAbrir())return;   // 2.14.0: aviso del sitio donde está
   if(ST.casa&&ST.ine){var cs=ST.casa;ST.vis=2;elegir(cs.m,"recordado",cs.p,cs.d)}
+  if(p.pestana==="fotos"&&p.pf_f){pfAbrir(p);return}   // 2.17.0
   if(p.pestana==="agua"){var zs=ziSitios(),zn=0;for(var zk=0;zk<zs.length;zk++)if(zs[zk].e===p.zi_e)zn=zk;ziAbrir(zs.length?zn:null);return}   // 2.16.0
   if(p.pestana==="aviso"){avAbrir(p.sub||p.tipo||"",p.av||{});return}
   if(p.pestana==="niebla"){ST.tab="hoy";ST.det="niebla_cerca";medir("detalle","niebla_cerca");pintar();window.scrollTo(0,0);return}   // 2.12.0
@@ -4393,8 +4423,8 @@ function ftLee(){   // guarda lo escrito antes de repintar
 function ftErr(k){return FT.sub&&FT.sub.campos.indexOf(k)>=0?' aria-invalid="true" class="mal"':''}
 function ftSubir(){
   var S=FT.sub,c=casaAv(),i,o;
-  var h='<div class="zi-top"><button type="button" class="lk" data-ft="muro" style="margin:0">‹ Fotos</button></div><div class="pueblo" style="margin:4px 0 6px">Sube tu foto</div><div class="s" style="margin:0 0 12px">Lluvia, nieve, niebla, una rambla, un embalse, el campo. Lo que estés viendo.</div>';
-  h+='<label class="ft-h'+(S.url?' con':'')+'"><input type="file" id="ft-file" accept="image/jpeg,image/png,image/webp,image/*">'+(S.url?'<img src="'+S.url+'" alt="La foto elegida"><span>Cambiar la foto</span>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.2l1.6-2.3h6.4L16.8 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg><b>Hacer o elegir una foto</b>')+'</label>';
+  var h=pfCabeza(S);
+  h+=pfElegir(S);
   if(S.err)h+='<div class="aviso" role="alert">'+esc(S.err)+'</div>';
   h+='<div class="c ft-fo"><div class="ft-r"><span>Pueblo</span><b>'+esc(c.n||"")+'</b></div>';
   o='<option value="">Elige…</option>';for(i=0;i<FTT.length;i++)o+='<option value="'+FTT[i][0]+'"'+(S.tipo===FTT[i][0]?' selected':'')+'>'+FTT[i][1]+'</option>';
@@ -4493,6 +4523,57 @@ var cgAtras0=window.cgAtras;window.cgAtras=function(){
   }
   return cgAtras0();
 };
+
+// ================================================================================================
+// 2.17.0 · el aviso que pide la foto (solo episodios extremos), hacer la foto o elegirla de la galería,
+//          y máximas o mínimas en Previsión
+// ================================================================================================
+var PFF={lluvia:"de lluvia",nieve:"de nieve",tormentas:"de tormentas",viento:"de viento",costeros:"de temporal en la costa"};
+// Encendido por defecto para quien tiene el aviso de AEMET; si la persona lo toca, manda lo que ella elija.
+function pfOn(){var v=ls("cg_av_pf");return v==="1"||(v==null&&avOn("aem"))}
+var avAlguno0=avAlguno;avAlguno=function(){return avAlguno0()||ls("cg_av_pf")==="1"};
+function pfAjustes(app,sin){
+  return'<div class="avg"><span>Fotos</span><span class="tvnuevo">Nuevo</span></div><button type="button" class="avf" role="switch" data-pf="aviso" aria-checked="'+(pfOn()?"true":"false")+'"'+((sin||!app)?" disabled":"")+'><span class="avt"><b>Pedirme una foto en episodios extremos</b><small>Solo con aviso rojo de AEMET en tu provincia, con aviso naranja por nieve o cuando el pluviómetro confirma una lluvia de aviso naranja. De día, una vez por episodio y como mucho una al día.</small></span><span class="sw" aria-hidden="true"></span></button>';
+}
+function pfToggle(){
+  var c=casaAv();if(!c.ine||!puedeAvisos())return;
+  var on=!pfOn();ls("cg_av_pf",on?"1":"0");medir("aviso",(on?"alta_":"baja_")+"pf");
+  if(on&&PUSH.permiso!=="denegado"&&!PUSH.token){
+    PUSH.esperando=true;PUSH.error="";nativo({t:"push_activar"});
+    setTimeout(function(){if(PUSH.esperando){PUSH.esperando=false;PUSH.error="tiempo";pintar()}},20000);
+  }
+  pushSincronizar();pintar();
+}
+// Se ha tocado el aviso: a Fotos, con la subida abierta y el tipo ya puesto.
+function pfAbrir(p){
+  var t=String(p.pf_t||""),ok=false,i;for(i=0;i<FTT.length;i++)if(FTT[i][0]===t)ok=true;
+  FT.pide={t:ok?t:"",f:PFF[p.pf_f]?String(p.pf_f):"",n:p.pf_n==="rojo"?"rojo":"naranja",h:+p.pf_h||0,mm:/^[0-9]+(,[0-9])?$/.test(String(p.pf_mm||""))?String(p.pf_mm):""};
+  medir("fotos","pide_abrir");ST.tab="fotos";ST.det=null;
+  ftSubirAbre();
+  if(FT.sub){FT.sub.pide=FT.pide;if(FT.pide.t){FT.sub.tipo=FT.pide.t;var el=document.getElementById("ft-tipo");if(el)el.value=FT.pide.t}   // también en el desplegable: al repintar se lee de ahí
+    pintar();window.scrollTo(0,0)}
+}
+function pfVale(S){var q=S&&S.pide;return q&&q.f&&(!q.h||Date.now()/1000<q.h+3600)?q:null}
+function pfCabeza(S){
+  var q=pfVale(S),c=casaAv(),atras='<div class="zi-top"><button type="button" class="lk" data-ft="muro" style="margin:0">‹ Fotos</button></div>';
+  if(!q)return atras+'<div class="pueblo" style="margin:4px 0 6px">Sube tu foto</div><div class="s" style="margin:0 0 12px">Lluvia, nieve, niebla, una rambla, un embalse, el campo. Lo que estés viendo.</div>';
+  var hasta="";if(q.h){var d=new Date(q.h*1000);hasta=" · hasta las "+d.getHours()+":"+p2(d.getMinutes())+(d.toDateString()===new Date().toDateString()?"":" de mañana")}
+  return atras+'<div class="pf-av '+q.n+'">'+(q.mm?"Ya han caído "+q.mm+" l/m² · aviso naranja de AEMET":"Aviso "+q.n+" "+PFF[q.f]+" de AEMET"+hasta)+'</div><div class="pueblo" style="margin:4px 0 6px">Enseña cómo está '+esc(c.n||"tu pueblo")+' ahora</div><div class="s" style="margin:0 0 12px;color:#e6ebf0">Solo desde un sitio seguro: una ventana, un balcón, un portal. No te acerques al agua ni cojas el coche para hacerla.</div>';
+}
+// Sin foto todavía: dos botones, la cámara y la galería. Con foto, la foto y «Cambiar la foto».
+function pfElegir(S){
+  if(S.url)return'<label class="ft-h con"><input type="file" id="ft-file" accept="image/jpeg,image/png,image/webp,image/*"><img src="'+S.url+'" alt="La foto elegida"><span>Cambiar la foto</span></label>';
+  return'<div class="pf-dos"><label class="pf-b pri" data-pf="camara"><input type="file" id="ft-cam" accept="image/*" capture="environment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.2l1.6-2.3h6.4L16.8 8H20v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg><b>Hacer la foto</b></label>'+
+    '<label class="pf-b" data-pf="galeria"><input type="file" id="ft-file" accept="image/jpeg,image/png,image/webp,image/*"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/></svg><b>Elegir una de la galería</b></label></div>';
+}
+document.addEventListener("change",function(ev){var q=ev.target;if(q&&q.id==="ft-cam"&&q.files&&q.files[0])ftElige(q.files[0])});
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-pf],[data-pvm]"):null;if(!b)return;
+  if(b.hasAttribute("data-pvm")){var m=b.getAttribute("data-pvm")==="tn"?"tn":"tx";if(m!==(ST.pvm==="tn"?"tn":"tx")){ST.pvm=m;medir("prevision",m==="tn"?"minimas":"maximas");pintar()}return}
+  var a=b.getAttribute("data-pf");
+  if(a==="aviso")pfToggle();
+  else if(a==="camara"||a==="galeria")medir("fotos",a);
+},true);
 
 ST.ine=ls("cg_ine")||"";ST.nom=ls("cg_nom")||"";ST.met=ls("cg_met")||"";
 if(ST.ine){var pi=ls("cg_pue"),pn=ls("cg_puen");ST.pue=(pi&&pn)?{ine:pi,n:pn,e:ls("cg_pue_e")==="1"?1:0}:{ine:ST.ine,n:ST.nom};ST.dist=parseFloat(ls("cg_dist"))||0}
