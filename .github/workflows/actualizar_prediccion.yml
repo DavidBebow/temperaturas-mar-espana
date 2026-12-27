@@ -34,7 +34,7 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 135
+    timeout-minutes: 155
     permissions:
       contents: write
     steps:
@@ -60,9 +60,10 @@ jobs:
           CG_NORMALES: normales_temperatura.json
           CG_SALIDA: docs/prediccion
           CG_PAUSA: '2.5'
-          CG_TOPE_MIN: '115'
+          CG_TOPE_MIN: '135'
           # Horaria para todos los municipios con pagina de El tiempo (999 desde el 19-11-2026;
-          # 2.999 desde el 26-12-2026: ~6.000 peticiones, unos 100-105 min por pasada, de ahi el tope 115)
+          # 2.999 desde el 26-12-2026: ~6.000 peticiones, 101 min medidos. Desde el 27-12-2026 el mapa
+          # tiene 3.999 municipios (1.000 mas solo con diaria): ~7.000 peticiones, unos 118 min, tope 135)
           CG_PRIORITARIOS: '2999'
         run: python privado/prediccion_municipios.py
 
