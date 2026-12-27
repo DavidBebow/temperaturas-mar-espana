@@ -966,19 +966,28 @@ def desde_cuando(c: dict, ahora: datetime, leer=None, llamar=claude) -> tuple[in
     leer = leer or (lambda u: NF.bajar(u, max_bytes=2_000_000, timeout=20))
     hl, gl = _GN_IDIOMA.get(str(c["it"].get("lang") or "en")[:2], ("en", "US"))
     q = c.get("busqueda_en") if hl == "en" and c.get("busqueda_en") else c["it"]["t"]
-    url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
-        {"q": f"{q} when:45d", "hl": hl, "gl": gl, "ceid": f"{gl}:{hl.split('-')[0]}"})
-    res = []
-    for bloque in re.findall(r"(?is)<item\b.*?</item>", leer(url) or ""):
-        tit = re.search(r"(?is)<title>(.*?)</title>", bloque)
-        fec = re.search(r"(?is)<pubDate>(.*?)</pubDate>", bloque)
-        d = _fecha({"published": fec.group(1)}) if fec else None
-        if tit and d and (ahora - d).days >= DIAS_AVISO_VIEJA:
-            res.append({"t": _txt(tit.group(1)), "d": d})
-    res = sorted(res, key=lambda r: r["d"])[:25]
+    # 27-12 (David pidió «la de los bomberos de Japón»): Google sirvió con fecha de hoy un despacho de marzo de 2025 y la
+    # ventana de 45 días no lo vio. Se busca además el titular tal cual, sin ventana: si ese mismo titular ya existía
+    # hace meses, la noticia es una reposición.
+    res, vistos = [], set()
+    for consulta in (f"{q} when:45d", c["it"]["t"]):
+        url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
+            {"q": consulta, "hl": hl, "gl": gl, "ceid": f"{gl}:{hl.split('-')[0]}"})
+        try:
+            cuerpo = leer(url) or ""
+        except Exception:  # noqa: BLE001
+            cuerpo = ""
+        for bloque in re.findall(r"(?is)<item\b.*?</item>", cuerpo):
+            tit = re.search(r"(?is)<title>(.*?)</title>", bloque)
+            fec = re.search(r"(?is)<pubDate>(.*?)</pubDate>", bloque)
+            d = _fecha({"published": fec.group(1)}) if fec else None
+            if tit and d and (ahora - d).days >= DIAS_AVISO_VIEJA and (_txt(tit.group(1)), d.date()) not in vistos:
+                vistos.add((_txt(tit.group(1)), d.date()))
+                res.append({"t": _txt(tit.group(1)), "d": d})
+    res = sorted(res, key=lambda r: r["d"])[:30]
     if not res:
         return 0, 0.0
-    lista = "\n".join(f"{n}. {r['t']} ({r['d']:%d-%m})" for n, r in enumerate(res))
+    lista = "\n".join(f"{n}. {r['t']} ({r['d']:%d-%m-%Y})" for n, r in enumerate(res))
     usuario = f"NOTICIA: {c['it']['t']} — {c.get('historia') or ''}\n\nTITULARES:\n{lista}"
     d, gasto = llamar(MODELO_TRIAJE, MISMA, [{"role": "user", "content": usuario}], max_tokens=300)
     o = N.json_de(texto_final(d)) or {}

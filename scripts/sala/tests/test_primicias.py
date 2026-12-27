@@ -386,3 +386,17 @@ def _escribe(tmp, j):
     f = tmp / "n.json"
     f.write_text(json.dumps(j, ensure_ascii=False), encoding="utf-8")
     return f
+
+
+def test_desde_cuando_ve_una_reposicion_de_hace_meses():
+    """27-12: «Japan deploys 2,000 firefighters…» era de marzo de 2025; Google lo sirvió con fecha de hoy."""
+    c = {"it": {"t": "Japan deploys 2,000 firefighters to tackle forest blaze", "lang": "en"}, "busqueda_en": "Japan forest fire firefighters"}
+    viejo = ("<rss><channel><item><title>Japan deploys 2,000 firefighters to tackle forest blaze - Al Jazeera</title>"
+             "<pubDate>Mon, 03 Mar 2025 07:00:00 GMT</pubDate></item></channel></rss>")
+    def leer(url):
+        return "<rss><channel></channel></rss>" if "when%3A45d" in url else viejo      # solo aparece sin ventana de fechas
+    def llamar(modelo, sistema, mensajes, **k):
+        assert "03-03-2025" in mensajes[0]["content"]
+        return {"content": [{"type": "text", "text": '{"misma": [0]}'}]}, 0.001
+    dias, gasto = P.desde_cuando(c, AHORA, leer, llamar)
+    assert dias > 600 and gasto == 0.001
