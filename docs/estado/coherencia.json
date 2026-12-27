@@ -1,6 +1,6 @@
 {
- "generado": "2026-12-27T14:04:58+00:00",
- "duracion_s": 3.31,
+ "generado": "2026-12-27T20:14:26+00:00",
+ "duracion_s": 2.29,
  "comprobaciones": [
   {
    "id": "clave",
@@ -11,8 +11,8 @@
   {
    "id": "agrupadas",
    "descripcion": "Las historias agrupadas: lugares del titular = miembros, y misma clave que cada miembro",
-   "evaluadas": 9,
-   "fallos": 0
+   "evaluadas": 8,
+   "fallos": 2
   },
   {
    "id": "titular",
@@ -23,17 +23,40 @@
   {
    "id": "hoy",
    "descripcion": "Ningún bloque «hoy» con fecha_dato anterior a ayer",
-   "evaluadas": 147,
+   "evaluadas": 120,
    "fallos": 0
   },
   {
    "id": "niveles",
    "descripcion": "Las listas por nivel solo contienen elementos de su nivel",
-   "evaluadas": 1,
+   "evaluadas": 0,
    "fallos": 0
   }
  ],
- "n_fallos": 0,
- "fallos": [],
+ "n_fallos": 2,
+ "fallos": [
+  {
+   "comprobacion": "agrupadas",
+   "clave": "mesa-estaciones-tmax-record-mes-2026-12-26-espana|belorado-burgos|repetida",
+   "valores": [
+    {
+     "ruta": "prensa/portada.json#contexto[8](mesa-estaciones-tmax-record-mes-2026-12-26-espana)",
+     "valor": "Belorado (Burgos)"
+    }
+   ],
+   "detalle": "un miembro de la agregada sale también como historia aparte"
+  },
+  {
+   "comprobacion": "agrupadas",
+   "clave": "mesa-estaciones-tmax-record-mes-2026-12-26-espana|cardena-cordoba|repetida",
+   "valores": [
+    {
+     "ruta": "prensa/portada.json#contexto[8](mesa-estaciones-tmax-record-mes-2026-12-26-espana)",
+     "valor": "Cardeña (Córdoba)"
+    }
+   ],
+   "detalle": "un miembro de la agregada sale también como historia aparte"
+  }
+ ],
  "bloqueados": []
 }
