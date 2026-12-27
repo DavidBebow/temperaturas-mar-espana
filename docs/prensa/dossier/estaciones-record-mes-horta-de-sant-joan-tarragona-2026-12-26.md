@@ -1,6 +1,6 @@
-# Horta de Sant Joan (Tarragona) alcanzó el 26 de diciembre al menos 20,8 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
+# Horta de Sant Joan (Tarragona) alcanzó el 26 de diciembre 20,8 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
 
-**Dato:** Medido por AEMET en su estación de Horta de Sant Joan, a 495 m, máxima de 20,8 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 20,6 °C (21 de diciembre de 2019) · récord absoluto de la estación: 40,6 °C (10 de agosto de 2012) · 22 de 24 horas del día con observación  
+**Dato:** Medido por AEMET en su estación de Horta de Sant Joan, a 495 m, máxima de 20,8 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 20,6 °C (21 de diciembre de 2019) · récord absoluto de la estación: 40,6 °C (10 de agosto de 2012) · 24 de 24 horas del día con observación  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Horta de Sant Joan (Tarragona)  
 **Citabilidad:** alta · **Exclusivo:** sí
@@ -19,7 +19,6 @@
 - Récord de la estación, no de la ciudad ni de la provincia: otras estaciones de AEMET de la zona pueden tener valores distintos.
 - El récord anterior es el que figuraba en la tabla de valores extremos de AEMET OpenData el 21 de diciembre de 2026; AEMET la actualiza con retraso.
 - OpenData no publica el año en que empieza la serie de la estación; sus récords se remontan al menos a 2005.
-- Al día le faltan 2 horas de observación en OpenData: la máxima real pudo ser mayor (citar «al menos»).
 
 ## Enlaces
 - Página: https://calentamientoglobal.es/records-de-temperatura/

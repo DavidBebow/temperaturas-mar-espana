@@ -1,6 +1,6 @@
-# Andorra, Horcallana (Teruel) alcanzó el 26 de diciembre al menos 20,2 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
+# Andorra, Horcallana (Teruel) alcanzó el 26 de diciembre 20,2 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
 
-**Dato:** Medido por AEMET en su estación de Andorra, Horcallana, a 762 m, máxima de 20,2 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 19,8 °C (10 de diciembre de 2023) · récord absoluto de la estación: 39,8 °C (18 de julio de 2023) · 23 de 24 horas del día con observación  
+**Dato:** Medido por AEMET en su estación de Andorra, Horcallana, a 762 m, máxima de 20,2 °C el 26 de diciembre (entre las 15:00 y las 16:00, hora local) · récord anterior de diciembre en la estación: 19,8 °C (10 de diciembre de 2023) · récord absoluto de la estación: 39,8 °C (18 de julio de 2023) · 24 de 24 horas del día con observación  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Andorra, Horcallana (Teruel)  
 **Citabilidad:** media · **Exclusivo:** sí
@@ -19,7 +19,6 @@
 - Récord de la estación, no de la ciudad ni de la provincia: otras estaciones de AEMET de la zona pueden tener valores distintos.
 - El récord anterior es el que figuraba en la tabla de valores extremos de AEMET OpenData el 21 de diciembre de 2026; AEMET la actualiza con retraso.
 - OpenData no publica el año en que empieza la serie de la estación; sus récords se remontan al menos a 2010.
-- Al día le faltan 1 horas de observación en OpenData: la máxima real pudo ser mayor (citar «al menos»).
 - Serie corta: la estación tiene menos de 20 años de extremos conocidos.
 
 ## Enlaces

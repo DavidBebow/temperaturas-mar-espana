@@ -1,6 +1,6 @@
-# Cortes de la Frontera (Málaga) alcanzó el 26 de diciembre al menos 25,7 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
+# Cortes de la Frontera (Málaga) alcanzó el 26 de diciembre 25,7 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
 
-**Dato:** Medido por AEMET en su estación de Cortes de la Frontera, a 315 m, máxima de 25,7 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 24,6 °C (12 de diciembre de 2023) · récord absoluto de la estación: 44 °C (16 de agosto de 2021) · 23 de 24 horas del día con observación  
+**Dato:** Medido por AEMET en su estación de Cortes de la Frontera, a 315 m, máxima de 25,7 °C el 26 de diciembre (entre las 14:00 y las 15:00, hora local) · récord anterior de diciembre en la estación: 24,6 °C (12 de diciembre de 2023) · récord absoluto de la estación: 44 °C (16 de agosto de 2021) · 24 de 24 horas del día con observación  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Cortes de la Frontera (Málaga)  
 **Citabilidad:** media · **Exclusivo:** sí
@@ -19,7 +19,6 @@
 - Récord de la estación, no de la ciudad ni de la provincia: otras estaciones de AEMET de la zona pueden tener valores distintos.
 - El récord anterior es el que figuraba en la tabla de valores extremos de AEMET OpenData el 21 de diciembre de 2026; AEMET la actualiza con retraso.
 - OpenData no publica el año en que empieza la serie de la estación; sus récords se remontan al menos a 2011.
-- Al día le faltan 1 horas de observación en OpenData: la máxima real pudo ser mayor (citar «al menos»).
 - Serie corta: la estación tiene menos de 20 años de extremos conocidos.
 
 ## Enlaces
