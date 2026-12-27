@@ -1,6 +1,6 @@
-# Belorado (Burgos) ya supera hoy, 26 de diciembre, su récord de máxima para un mes de diciembre: 19,2 °C entre las 12:00 y las 13:00 frente a los 18,9 °C de 2021
+# Belorado (Burgos) alcanzó el 26 de diciembre al menos 19,2 °C, la temperatura más alta en un mes de diciembre desde que hay registros en su estación de AEMET
 
-**Dato:** Medido por AEMET en su estación de Belorado, a 820 m, máxima de 19,2 °C el 26 de diciembre (entre las 12:00 y las 13:00, hora local) · récord anterior de diciembre en la estación: 18,9 °C (31 de diciembre de 2021) · récord absoluto de la estación: 38,9 °C (14 de agosto de 2021) · día en curso, con observaciones hasta las 22:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Belorado, a 820 m, máxima de 19,2 °C el 26 de diciembre (entre las 12:00 y las 13:00, hora local) · récord anterior de diciembre en la estación: 18,9 °C (31 de diciembre de 2021) · récord absoluto de la estación: 38,9 °C (14 de agosto de 2021) · 21 de 24 horas del día con observación  
 **Fecha del dato:** 26 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Belorado (Burgos)  
 **Citabilidad:** alta · **Exclusivo:** sí
@@ -19,7 +19,7 @@
 - Récord de la estación, no de la ciudad ni de la provincia: otras estaciones de AEMET de la zona pueden tener valores distintos.
 - El récord anterior es el que figuraba en la tabla de valores extremos de AEMET OpenData el 21 de diciembre de 2026; AEMET la actualiza con retraso.
 - OpenData no publica el año en que empieza la serie de la estación; sus récords se remontan al menos a 1993.
-- Día en curso: la cifra puede cambiar hasta la medianoche (hora UTC). Citar siempre con la hora.
+- Al día le faltan 3 horas de observación en OpenData: la máxima real pudo ser mayor (citar «al menos»).
 
 ## Enlaces
 - Página: https://calentamientoglobal.es/records-de-temperatura/
