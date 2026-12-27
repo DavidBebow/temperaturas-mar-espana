@@ -1,6 +1,6 @@
 # Manilva (Málaga) ya supera hoy, 27 de diciembre, su récord de máxima para un mes de diciembre: 28,9 °C entre las 13:00 y las 14:00 frente a los 26,8 °C de 2025
 
-**Dato:** Medido por AEMET en su estación de Manilva, a 140 m, máxima de 28,9 °C el 27 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 26,8 °C (7 de diciembre de 2025) · récord absoluto de la estación: 43,5 °C (16 de agosto de 2021) · día en curso, con observaciones hasta las 20:00 (hora local)  
+**Dato:** Medido por AEMET en su estación de Manilva, a 140 m, máxima de 28,9 °C el 27 de diciembre (entre las 13:00 y las 14:00, hora local) · récord anterior de diciembre en la estación: 26,8 °C (7 de diciembre de 2025) · récord absoluto de la estación: 43,5 °C (16 de agosto de 2021) · día en curso, con observaciones hasta las 21:00 (hora local)  
 **Fecha del dato:** 27 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Manilva (Málaga)  
 **Citabilidad:** media · **Exclusivo:** sí
