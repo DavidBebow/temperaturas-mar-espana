@@ -977,6 +977,11 @@ muertos ya estaba contado en España con 54). Responde SOLO JSON: {"misma": [ín
 # (una cría de guacamayo nacida en octubre, un estudio de hacía diez días). Antes de enseñar una candidata en la lista se
 # mira desde cuándo circula la historia: de 3 a 7 días lleva aviso; con más de una semana, no llega a la lista.
 DIAS_AVISO_VIEJA, DIAS_FUERA_VIEJA = 3, 8
+# 28-12: el tiburón «redescubierto en YouTube» (un artículo del 16-12, ya en Meteored y El Debate) entró en la lista con
+# un 9, «0 días» y «sin rastro en España». Las tres comparaciones (antigüedad, España, ya nuestra) pedían la respuesta en
+# 200-300 tokens, y Haiku gasta parte en pensar (pasó igual en el triaje el 20-12): si se corta, no hay JSON y la noticia
+# pasa por nueva. Se les da margen de sobra y, si aun así no responden, queda en el registro.
+MARGEN_COMPARAR = 4000
 _GN_IDIOMA = {"en": ("en", "US"), "fr": ("fr", "FR"), "pt": ("pt-BR", "BR"), "de": ("de", "DE"), "it": ("it", "IT"), "es": ("es", "ES")}
 
 
@@ -1002,7 +1007,7 @@ def ya_nuestra(c: dict, nuestras: list[str], llamar=claude) -> tuple[str, float]
         return "", 0.0
     lista = "\n".join(f"{n}. {t}" for n, t in enumerate(nuestras))
     usuario = f"CANDIDATA: {c['it']['t']} — {c.get('historia') or ''}\n{(c['it'].get('resumen') or '')[:300]}\n\nNUESTROS TÍTULOS:\n{lista}"
-    d, gasto = llamar(MODELO_TRIAJE, NUESTRA, [{"role": "user", "content": usuario}], max_tokens=200)
+    d, gasto = llamar(MODELO_TRIAJE, NUESTRA, [{"role": "user", "content": usuario}], max_tokens=MARGEN_COMPARAR)
     i = (N.json_de(texto_final(d)) or {}).get("misma")
     return (nuestras[int(i)] if str(i).isdigit() and int(i) < len(nuestras) else ""), gasto
 
@@ -1035,8 +1040,10 @@ def desde_cuando(c: dict, ahora: datetime, leer=None, llamar=claude) -> tuple[in
         return 0, 0.0
     lista = "\n".join(f"{n}. {r['t']} ({r['d']:%d-%m-%Y})" for n, r in enumerate(res))
     usuario = f"NOTICIA: {c['it']['t']} — {c.get('historia') or ''}\n\nTITULARES:\n{lista}"
-    d, gasto = llamar(MODELO_TRIAJE, MISMA, [{"role": "user", "content": usuario}], max_tokens=300)
+    d, gasto = llamar(MODELO_TRIAJE, MISMA, [{"role": "user", "content": usuario}], max_tokens=MARGEN_COMPARAR)
     o = N.json_de(texto_final(d)) or {}
+    if "misma" not in o:   # 28-12: que se vea en el registro si la respuesta llega cortada o sin JSON
+        print("comparación sin respuesta legible; fin:", d.get("stop_reason"), "uso:", d.get("usage"), file=sys.stderr)
     idx = [int(i) for i in (o.get("misma") or []) if str(i).lstrip("-").isdigit() and 0 <= int(i) < len(res)]
     return (max((ahora - res[i]["d"]).days for i in idx) if idx else 0), gasto
 
@@ -1049,8 +1056,10 @@ def ya_en_espana(c: dict, leer=None, llamar=claude) -> tuple[list[dict], float]:
         return [], 0.0
     lista = "\n".join(f"{n}. {r['t']} ({r['medio']})" for n, r in enumerate(es))
     usuario = f"NOTICIA: {c['it']['t']} — {c.get('historia') or ''}\n{c['it'].get('resumen') or ''}\n\nTITULARES:\n{lista}"
-    d, gasto = llamar(MODELO_TRIAJE, MISMA, [{"role": "user", "content": usuario}], max_tokens=300)
+    d, gasto = llamar(MODELO_TRIAJE, MISMA, [{"role": "user", "content": usuario}], max_tokens=MARGEN_COMPARAR)
     o = N.json_de(texto_final(d)) or {}
+    if "misma" not in o:   # 28-12: que se vea en el registro si la respuesta llega cortada o sin JSON
+        print("comparación sin respuesta legible; fin:", d.get("stop_reason"), "uso:", d.get("usage"), file=sys.stderr)
     idx = {int(i) for i in (o.get("misma") or []) if str(i).lstrip("-").isdigit()}
     return [es[i] for i in sorted(idx) if 0 <= i < len(es)], gasto
 
