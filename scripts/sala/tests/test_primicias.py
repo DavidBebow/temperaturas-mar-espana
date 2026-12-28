@@ -122,7 +122,7 @@ def test_fuentes_del_mundo_se_suman_sin_quitar_ninguna():
     """20-12: se amplían las fuentes; las 34 de antes siguen, en el mismo orden y al principio."""
     assert P.FEEDS[:len(P.FEEDS_BASE)] == P.FEEDS_BASE and len(P.FEEDS_BASE) == 34
     assert len(P.FEEDS) > 80 and len({f[1] for f in P.FEEDS}) == len(P.FEEDS)
-    assert len(P.ACTIVAS_2512) == 36 and len(P.FEEDS) == 97 + 36      # 25-12: se suman 24 fuentes y 12 búsquedas de Google
+    assert len(P.ACTIVAS_2512) == 36 and len(P.FEEDS) == 97 + 36 + len(P.ESPANA)      # 25-12: 24 fuentes y 12 búsquedas de Google; 28-12: el carril de España
     g = [f for f in P.FEEDS if "news.google.com/rss/search" in f[1]]
     assert len(g) == 12 and all("when%3A1d" in f[1] for f in g)
     crudo = ('<rss><channel><item><title>New frog species found in Peru - Mongabay</title><link>https://news.google.com/rss/articles/A</link>'
@@ -414,3 +414,39 @@ def test_todas_llevan_enlace_a_una_herramienta(tmp_path):
     base["o"]["herramientas"] = []                      # la escrita en el chat sin herramientas se frena
     with pytest.raises(ValueError, match="herramienta"):
         P.manual(_escribe(tmp_path, base), raiz=Path(P.__file__).parents[2], simular=True)
+
+
+def test_carril_de_ciencia_hecha_en_espana(tmp_path):
+    """28-12 (David): el estudio de la Universidad de Alicante sobre la subida del mar tardó seis días en llegar, porque el
+    motor mira fuera de España. Carril aparte: se recoge (también de medios españoles), se puntúa con su propia mesa, no
+    se redacta sola aunque tenga un 9 y va en su bloque de la lista."""
+    gn = ("<rss><channel>"
+          "<item><title>La subida del nivel del mar cambió la caza de los últimos cazadores-recolectores - Agencia SINC</title>"
+          "<link>https://news.google.com/rss/articles/AAA</link><source url=\"https://www.agenciasinc.es\">Agencia SINC</source>"
+          f"<pubDate>{(AHORA - timedelta(hours=2)):%a, %d %b %Y %H:%M:%S} GMT</pubDate></item>"
+          "<item><title>La Universidad entrega sus premios anuales de investigación - Información</title>"
+          "<link>https://news.google.com/rss/articles/BBB</link><source url=\"https://www.informacion.es\">Información</source>"
+          f"<pubDate>{(AHORA - timedelta(hours=3)):%a, %d %b %Y %H:%M:%S} GMT</pubDate></item></channel></rss>")
+    feed = P.ESPANA[3]
+    assert feed in P.FEEDS and "gl=ES" in feed[1]
+    its, _ = P.recoger(tmp_path, AHORA, set(), lambda u, *a, **k: gn, [feed])
+    assert [it["m"] for it in its] == ["Agencia SINC"] and its[0]["carril"] == "es"     # el de los premios no pasa el filtro de tema
+    assert P.leer_google("x", gn, "es") == []                                           # en el carril del mundo siguen fuera
+    mesas = []
+    def llamar(modelo, sistema, mensajes, **k):
+        if "elegidos" in sistema:
+            mesas.append("es" if sistema.startswith(P.TRIAJE_ES[:60]) else "mundo")
+            return {"content": [{"type": "text", "text": json.dumps({"elegidos": [{"i": 0, "puntos": 9, "tipo": "planeta",
+                    "historia": "La subida del mar cambió la caza prehistórica en Valencia", "busqueda_es": "subida mar caza"}]})}]}, 0.001
+        return {"content": [{"type": "text", "text": '{"misma": [], "titulo": ""}'}]}, 0.001
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, simular=False, leer=lambda u, *a, **k: gn if u == feed[1] else GN_VACIO, llamar=llamar,
+                 feeds=[feed], publicar=lambda o, it: (_ for _ in ()).throw(AssertionError("no se redacta sola")))
+    assert mesas == ["es"] and not r["creados"]
+    est = json.loads((tmp_path / P.ESTADO).read_text(encoding="utf-8"))
+    dia = est["dias"][r["fecha"]]
+    b = dia["pendientes"][0]
+    assert b["it"]["carril"] == "es" and b["en_espana"] == []
+    dia["pendientes"].append({"puntos": 8, "historia": "Un glaciar de Nepal se parte", "it": {"u": "https://x.org/a", "t": "Glacier", "m": "X", "d": AHORA.isoformat()}})
+    dia["resumenes"] = []
+    t = P.resumen_cola(est, dia, AHORA + timedelta(minutes=5), lambda x: "ok")
+    assert t.index("Un glaciar de Nepal") < t.index("Ciencia hecha en España") < t.index("La subida del mar cambió")

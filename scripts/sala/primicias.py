@@ -499,6 +499,30 @@ _ACT_2512 = {'Current Biology', 'Pensoft (especies nuevas)', 'Science Advances',
 ACTIVAS_2512 = {u for n, u, _ in MAS_2512 if n in _ACT_2512 or n.startswith("Google Noticias")}
 GENERALISTAS |= {u for n, u, _ in MAS_2512 if n == "ReliefWeb (novedades)"}
 
+# 28-12 (David): «esta noticia tenía que haber llegado a nosotros antes». Un estudio de la Universidad de Alicante sobre la
+# subida del mar tardó seis días en llegar porque el motor mira fuera de España y deja fuera a los medios de aquí. Segundo
+# carril, «Ciencia hecha en España»: notas de SINC, del CSIC y de universidades. No compiten como primicia del mundo (aquí
+# otros medios las tienen el mismo día): se puntúan aparte, nunca se redactan solas y van en su propio bloque de la lista.
+_TEMAS_ES = ('(clima OR "cambio climático" OR "nivel del mar" OR sequía OR incendios OR glaciares OR temperaturas)',
+             "(especie OR biodiversidad OR ecosistema OR Mediterráneo OR océano OR humedal OR bosques)")
+ESPANA = [
+    ("España · SINC", "https://www.agenciasinc.es/rss/feed/noticias", "es"),
+    ("España · SINC", "https://www.agenciasinc.es/feed", "es"),
+    ("España · CSIC", "https://www.csic.es/es/rss/actualidad-del-csic", "es"),
+    ("España · Google (SINC)", _gn("site:agenciasinc.es", "es", "ES"), "es"),
+    ("España · Google (CSIC)", _gn("site:csic.es", "es", "ES"), "es"),
+    ("España · Google (estudio de una universidad, clima)", _gn(f"estudio universidad {_TEMAS_ES[0]}", "es", "ES"), "es"),
+    ("España · Google (estudio de una universidad, naturaleza)", _gn(f"estudio universidad {_TEMAS_ES[1]}", "es", "ES"), "es"),
+    ("España · Google (investigadores del CSIC)", _gn(f"investigadores CSIC {_TEMAS_ES[0]}", "es", "ES"), "es"),
+    ("España · Google (investigación liderada)", _gn(f'"investigación liderada por" {_TEMAS_ES[0]}', "es", "ES"), "es"),
+    ("España · Google (investigación liderada, naturaleza)", _gn(f'"investigación liderada por" {_TEMAS_ES[1]}', "es", "ES"), "es"),
+]
+ESPANA_URLS = {u for _, u, _ in ESPANA}
+TEMA_ES = (r"clima|calentamiento|nivel del mar|\bmar\b|oceano|mediterraneo|atlantico|cantabrico|sequia|lluvia|inundac|dana\b|"
+           r"incendio|glaciar|nieve|temperatura|ola de calor|calor\b|especie|fauna|flora|biodiversidad|ecosistema|bosque|"
+           r"\brios?\b|humedal|costa|playa|aves?\b|peces|emision|\bco2\b|carbono|contaminacion|deshielo|agua\b|acuifero|"
+           r"embalse|desertific|erosion|polen|plaga|cosecha|vinedo|olivar|pirineo|artico|antart")
+
 FEEDS_BASE = list(FEEDS)
 _ya = {x[1] for x in FEEDS_BASE}
 FEEDS = list(FEEDS_BASE)
@@ -506,6 +530,7 @@ for _f in NUEVAS + CANDIDATAS + MAS_2512:
     if _f[1] in ACTIVAS_MUNDO | ACTIVAS_2512 and _f[1] not in _ya:
         _ya.add(_f[1])
         FEEDS.append(_f)
+FEEDS += ESPANA
 
 
 def pasa_filtro(it: dict, url_feed: str) -> bool:
@@ -513,6 +538,8 @@ def pasa_filtro(it: dict, url_feed: str) -> bool:
     t = N._norm(f"{it.get('t')} {it.get('resumen') or ''}")
     if url_feed in FILTRO:
         return bool(re.search(FILTRO[url_feed], t))
+    if url_feed in ESPANA_URLS:
+        return bool(re.search(TEMA_ES, t))
     if url_feed in GENERALISTAS:
         return bool(re.search(TEMA, t))
     return True
@@ -652,7 +679,7 @@ def bajar_feed(url: str, timeout: int = 25) -> str:
         return cuerpo.decode("utf-8", "ignore")
 
 
-def leer_google(nombre: str, crudo: str, lang: str) -> list[dict]:
+def leer_google(nombre: str, crudo: str, lang: str, espana: bool = False) -> list[dict]:
     """Una búsqueda de Google Noticias: el medio es el de <source>, el titular va sin la coletilla « - Medio» y el enlace
     es el de Google (abre el artículo). Fuera los medios de España: no serían primicia."""
     out = []
@@ -664,7 +691,7 @@ def leer_google(nombre: str, crudo: str, lang: str) -> list[dict]:
         if not (tit and lnk and src):
             continue
         medio, dom = _txt(src.group(2)), NF.dominio(src.group(1))
-        if es_de_espana_medio({"dom": dom, "medio": medio}):
+        if es_de_espana_medio({"dom": dom, "medio": medio}) and not espana:
             continue
         t = _txt(tit.group(1))
         if t.endswith(" - " + medio):
@@ -683,7 +710,7 @@ def leer_feed(nombre: str, url: str, lang: str, leer=None) -> list[dict]:
     if not crudo:
         return []
     if "news.google.com/rss/search" in url:
-        return leer_google(nombre, crudo, lang)
+        return leer_google(nombre, crudo, lang, espana=url in ESPANA_URLS)
     entradas = []
     try:
         import feedparser  # noqa: PLC0415
@@ -752,6 +779,8 @@ def recoger(raiz: Path, ahora: datetime, vistos: set[str], leer=None, feeds=FEED
             estado_feeds[url] = its
             continue
         estado_feeds[url] = len(its)
+        if url in ESPANA_URLS:
+            its = [{**it, "carril": "es"} for it in its]
         todos += [it for it in its if pasa_filtro(it, url)]
     todos += de_clima_directo(raiz)
     vistos_u, out = set(), []
@@ -863,7 +892,25 @@ Devuelve los 12 mejores (aunque tengan menos de 7), ordenados de mayor a menor, 
 «tipo»: fauna si el protagonista es un animal, una planta o un ecosistema; planeta para todo lo demás."""
 
 
-def triaje(items: list[dict], hechas: list[str], llamar=claude) -> tuple[list[dict], float]:
+TRIAJE_ES = """Eres el jefe de mesa de calentamientoglobal.es, un medio español de clima y medio ambiente. Te paso titulares
+de las últimas horas sobre CIENCIA HECHA EN ESPAÑA: notas de universidades, del CSIC y de la agencia SINC, y lo que los medios
+cuentan de ellas. No buscamos primicia mundial (otros medios españoles las tendrán hoy): buscamos darlas el mismo día.
+Puntúa cada uno de 0 a 10 según el interés para un lector español de clima, agua, mar, fuego, nieve y naturaleza:
+- 9-10: un estudio nuevo con un hallazgo claro y llamativo sobre el clima o la naturaleza de España o del Mediterráneo
+  (un récord, una tendencia medida, una especie, la costa, los ríos, los glaciares, el pasado del clima).
+- 7-8: un estudio nuevo y sólido de un centro español, de alcance menor o sobre otro lugar del mundo.
+- 0-6: premios, convenios, jornadas, cursos, nombramientos, opinión, entrevistas, divulgación sin estudio nuevo, salud,
+  tecnología o economía sin relación con el clima o la naturaleza, o lo que repita una de las historias YA HECHAS.
+Si varios titulares cuentan el mismo estudio, quédate con uno: el de la universidad, el CSIC o SINC antes que el de un diario.
+Devuelve los 6 mejores (aunque tengan menos de 7), ordenados de mayor a menor, como JSON:
+{"elegidos": [{"i": n, "puntos": n, "tipo": "fauna"|"planeta", "historia": "la historia en 8 palabras en español",
+  "por_que": "por qué interesa, 1 frase", "busqueda_es": "3-5 palabras para buscarla en Google Noticias en español",
+  "busqueda_en": "3-5 palabras en inglés"}]}
+«tipo»: fauna si el protagonista es un animal, una planta o un ecosistema; planeta para todo lo demás."""
+
+
+def triaje(items: list[dict], hechas: list[str], llamar=claude, sistema: str | None = None) -> tuple[list[dict], float]:
+    sistema = sistema or TRIAJE
     if not items:
         return [], 0.0
     lineas = []
@@ -874,14 +921,14 @@ def triaje(items: list[dict], hechas: list[str], llamar=claude) -> tuple[list[di
     usuario = "YA HECHAS (no repetir):\n" + ("\n".join("- " + h for h in hechas[-40:]) or "- ninguna") + \
               "\n\nTITULARES:\n" + "\n".join(lineas)
     # 20-12: Haiku gasta parte de la respuesta en pensar (2.818 de 4.000 en la pasada que falló); se le da margen de sobra
-    d, gasto = llamar(MODELO_TRIAJE, TRIAJE, [{"role": "user", "content": usuario}], max_tokens=12000)
+    d, gasto = llamar(MODELO_TRIAJE, sistema, [{"role": "user", "content": usuario}], max_tokens=12000)
     crudo = texto_final(d)
     o = N.json_de(crudo) or {}
     if not o.get("elegidos"):
         # 20-12: una respuesta llegó cortada («"tipo":» y nada más) y se perdieron 14 titulares, uno de nota 8. Se repite
         # una vez con más margen; si tampoco sale, la pasada no da esos titulares por vistos (ver pasada()).
         print("triaje sin elegidos; fin:", d.get("stop_reason"), "uso:", d.get("usage"), "respuesta:", crudo[:800], file=sys.stderr)
-        d, g2 = llamar(MODELO_TRIAJE, TRIAJE + "\nResponde directamente con el JSON, sin explicaciones.",
+        d, g2 = llamar(MODELO_TRIAJE, sistema + "\nResponde directamente con el JSON, sin explicaciones.",
                        [{"role": "user", "content": usuario}], max_tokens=16000)
         gasto += g2
         crudo = texto_final(d)
@@ -1513,8 +1560,17 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         elif forzar:
             elegidos, g = [{"it": items[0], "puntos": 10.0, "tipo": "fauna" if re.search(NF.FAUNA, N._norm(items[0]["t"])) else "planeta",
                             "historia": items[0]["t"], "busqueda_es": forzar, "forzada": True}], 0.0
-        else:
-            elegidos, g = triaje(items, hechas, llamar)
+        else:   # 28-12: dos mesas; la de España se puntúa aparte para no quitar sitio a las del mundo
+            mundo, espana = [it for it in items if it.get("carril") != "es"], [it for it in items if it.get("carril") == "es"]
+            elegidos, g = triaje(mundo, hechas, llamar)
+            if espana:
+                el_es, g_es = triaje(espana, hechas, llamar, TRIAJE_ES)
+                g += g_es
+                if not el_es:   # si esta mesa falla, sus titulares se vuelven a mirar en la siguiente pasada
+                    items = mundo
+                if not elegidos and mundo and el_es:
+                    items = espana
+                elegidos = elegidos + el_es
         gastar(g)
     except Exception as ex:  # noqa: BLE001
         res["motivo"] = f"triaje: {ex}"
@@ -1562,6 +1618,8 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         if ("en_espana" in b and "circula_dias" in b and al_dia) or n_es >= MAX_COMPROBAR_ES or float(b.get("puntos") or 0) < MIN_PUNTOS or forzar:
             continue
         n_es += 1
+        if "en_espana" not in b and b["it"].get("carril") == "es":
+            b["en_espana"] = []   # nace en España: no se gasta en comprobarlo
         if "en_espana" not in b:
             try:
                 ya_es, g = ya_en_espana({**b, "it": {**b["it"]}}, leer, llamar)
@@ -1601,8 +1659,8 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     for c in elegidos:
         if c["puntos"] < MIN_PUNTOS:
             break
-        if not c.get("forzada") and c["it"].get("via") == "google":
-            continue   # 25-12: lo que llega por una búsqueda de Google Noticias no se redacta solo; va a la lista
+        if not c.get("forzada") and (c["it"].get("via") == "google" or c["it"].get("carril") == "es"):
+            continue   # 28-12: tampoco se redacta sola la ciencia hecha en España. 25-12: lo que llega por una búsqueda de Google Noticias no se redacta solo; va a la lista
         if not c.get("forzada") and c["puntos"] < NOTA_AUTO:
             res["lista"] = f"{len(dia.get('pendientes') or [])} candidatas de menos de {NOTA_AUTO} esperan en la lista de Telegram a que David elija"
             break   # van de mayor a menor nota: el resto tampoco se redacta sola
@@ -1742,7 +1800,11 @@ def resumen_cola(est: dict, dia: dict, ahora: datetime, enviar=enviar_telegram) 
     lin = [f"📋 <b>Noticias publicables para elegir</b> · {ahora.astimezone(N.MADRID):%H:%M}",
            f"{len(cola)} noticia{'s' if len(cola) != 1 else ''} de nota {MIN_PUNTOS} o más: {por_que}. "
            f"Hoy: {nb} borradores y {gasto:.2f} $ de {TOPE_USD_DIA:.2f} $."]
+    cola = [b for b in cola if b["it"].get("carril") != "es"] + [b for b in cola if b["it"].get("carril") == "es"]
+    n_mundo = sum(1 for b in cola if b["it"].get("carril") != "es")
     for n, b in enumerate(cola[:MAX_RESUMEN], 1):
+        if n == n_mundo + 1:
+            lin.append(("\n" if n_mundo else "") + "🇪🇸 <b>Ciencia hecha en España</b> (otros medios la tendrán hoy: para darla el mismo día)")
         lin.append(f"{n}. <b>{float(b.get('puntos') or 0):.0f}</b> · {e(b.get('historia') or b['it']['t'])} — "
                    f"<a href=\"{html.escape(b['it']['u'])}\">{e(b['it'].get('m') or 'fuente')}</a>"
                    + (f"\n    <i>{e(b['por_que'])}</i>" if b.get("por_que") else "")
