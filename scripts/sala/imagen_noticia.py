@@ -1053,11 +1053,63 @@ def escena_castor(L, rng, n):
         _ave(L, x, y, s)
 
 
+# 28-12-2026 (tiburón de puntas negras visto vivo por primera vez en vídeos de pescadores): escena «tiburon», aguas
+# claras y poco profundas sobre fondo de arena, con tiburones de puntas negras nadando en grupo.
+def _tiburon(L, x, y, l, mira=1, lomo=(112, 132, 138), vientre=(232, 236, 228), negro=(30, 34, 40), a=1.0):
+    """Un tiburón de puntas negras de perfil; (x, y) es el centro del cuerpo y l su largo."""
+    m = mira
+    def p(dx, dy):
+        return (x + m * dx * l, y + dy * l)
+    L.poli([p(-0.36, -0.01), p(-0.50, -0.20), p(-0.455, -0.215), p(-0.40, -0.06), p(-0.47, 0.11), p(-0.44, 0.115), p(-0.34, 0.02)], lomo, a)  # cola
+    L.poli([p(-0.50, -0.20), p(-0.455, -0.215), p(-0.435, -0.15), p(-0.47, -0.13)], negro, a)                 # banda negra en lo alto de la cola
+    L.poli([p(-0.47, 0.11), p(-0.44, 0.115), p(-0.43, 0.085)], negro, a)
+    cuerpo = [p(0.50, 0.005), p(0.44, -0.035), p(0.30, -0.075), p(0.10, -0.092), p(-0.10, -0.075), p(-0.28, -0.035), p(-0.38, -0.012),
+              p(-0.38, 0.016), p(-0.26, 0.035), p(-0.06, 0.07), p(0.16, 0.078), p(0.34, 0.058), p(0.46, 0.03)]
+    L.poli(cuerpo, lomo, a)
+    L.poli([p(0.47, 0.022), p(0.34, 0.012), p(0.10, 0.02), p(-0.20, 0.02), p(-0.26, 0.035), p(-0.06, 0.07), p(0.16, 0.078), p(0.34, 0.058),
+            p(0.46, 0.03)], vientre, a)                                                                          # vientre claro
+    L.poli([p(0.14, -0.088), p(0.03, -0.215), p(-0.02, -0.20), p(-0.04, -0.082)], lomo, a)                    # aleta dorsal
+    L.poli([p(0.03, -0.215), p(-0.02, -0.20), p(-0.012, -0.165), p(0.045, -0.178)], negro, a)                 # su punta negra
+    L.poli([p(-0.22, -0.05), p(-0.27, -0.085), p(-0.29, -0.035)], lomo, a)                                    # segunda dorsal
+    L.poli([p(-0.27, -0.085), p(-0.285, -0.062), p(-0.258, -0.068)], negro, a)
+    L.poli([p(0.20, 0.06), p(0.06, 0.20), p(0.03, 0.185), p(0.08, 0.066)], lomo, a)                           # aleta pectoral
+    L.poli([p(0.06, 0.20), p(0.03, 0.185), p(0.045, 0.15), p(0.085, 0.165)], negro, a)
+    L.poli([p(-0.12, 0.062), p(-0.19, 0.105), p(-0.20, 0.05)], lomo, a)                                       # pélvica
+    L.poli([p(-0.19, 0.105), p(-0.198, 0.082), p(-0.168, 0.088)], negro, a)
+    L.circ(*p(0.385, -0.018), l * 0.011, negro, a)                                                             # ojo
+    for k in range(4):                                                                                         # hendiduras branquiales
+        L.linea([p(0.265 - k * 0.022, -0.02), p(0.26 - k * 0.022, 0.03)], (86, 104, 112), l * 0.006, a)
+
+
+def escena_tiburon(L, rng, n):
+    L.cielo([(0, (206, 240, 236)), (0.35, (120, 208, 214)), (0.72, (58, 162, 190)), (1, (36, 118, 160))])     # agua clara, de arriba abajo
+    for k in range(7):                                                                                         # rayos de luz que entran
+        x0 = 180 + k * 215 + rng.uniform(-40, 40)
+        w = rng.uniform(40, 90)
+        L.poli([(x0, 0), (x0 + w, 0), (x0 + w - 260, 760), (x0 - 300, 760)], (236, 252, 246), 0.10)
+    for k in range(9):                                                                                         # el brillo de la superficie
+        x0 = rng.uniform(0, W)
+        L.rect(x0, 14 + rng.uniform(0, 26), x0 + rng.uniform(90, 220), 22 + rng.uniform(0, 26), (246, 254, 250), 0.5, radio=4)
+    _loma(L, lambda x: 770 + 26 * math.sin(x / 260 + 0.4) + 10 * math.sin(x / 90), (226, 206, 160))            # fondo de arena
+    _loma(L, lambda x: 822 + 18 * math.sin(x / 200 + 2.0), (206, 184, 138))
+    for k in range(26):                                                                                        # ondas de la arena
+        x0, y0 = rng.uniform(0, W), rng.uniform(800, 890)
+        L.linea([(x0, y0), (x0 + rng.uniform(50, 120), y0 + rng.uniform(-4, 4))], (186, 164, 120), 3, 0.7)
+    for x0 in (1180, 1250, 1500):                                                                              # unas rocas con coral
+        L.circ(x0, 800, rng.uniform(34, 58), (150, 120, 120))
+        L.circ(x0 + 30, 790, rng.uniform(20, 34), (214, 128, 110))
+    _tiburon(L, 1300, 300, 250, mira=-1, lomo=(96, 150, 168), vientre=(170, 206, 212), negro=(52, 84, 104))    # dos al fondo
+    _tiburon(L, 960, 620, 300, mira=-1, lomo=(100, 146, 160), vientre=(184, 212, 214), negro=(46, 74, 92))
+    _tiburon(L, 1170, 470, 640, mira=-1)                                                                       # el protagonista
+    for x0, y0, s in ((1040, 250, 9), (1075, 232, 7), (1100, 262, 8), (1500, 600, 9), (1532, 620, 7)):         # pececillos
+        L.poli(_elipse(x0, y0, s * 2, s), (240, 214, 120))
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1075,6 +1127,7 @@ DESCRIPCION = {
     "lince": "bosque de montaña con nieve y un lince sobre una roca, SERENA: linces (boreal, ibérico), gato montés y otros felinos sin drama",
     "orangutan": "selva tropical con un orangután colgado de una rama y una cría, SERENA: orangutanes y otros grandes simios y monos sin drama",
     "ciudad_inundada": "ciudad bajo la lluvia con la calle anegada y un coche con el agua por las ventanillas: inundaciones urbanas, lluvias récord en ciudades",
+    "tiburon": "aguas claras y poco profundas sobre arena con tiburones de puntas negras nadando, SERENA: tiburones y rayas vivos, hallazgos",
     "castor": "río de bosque con una presa de troncos y un castor encima, SERENA: castores, nutrias y fauna de río sin drama",
     "nieve": "montaña nevada con árboles y copos: nevadas, nieve en la montaña, frío y olas de frío",
     "planeta": "la Tierra en rojo con halo de calor: temperatura global, récords mundiales, El Niño",
@@ -1090,6 +1143,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("pinguino", r"pinguin"),
     ("lince", r"\blince"),
     ("castor", r"\bcastor"),
+    ("tiburon", r"\btibur"),
     ("orangutan", r"orangutan|\bgorila|chimpance|\bgibon|\bbonobo"),
     ("ciervo", r"\bcierv|cervatill|\bcorzo|\bgamo\b|\bgamos\b|\breno\b|\brenos\b"),
     ("vertido", r"petrole|\bfuel|\bcrudo|marea negra|chapapote|naufrag|\bpecio|hidrocarbur|oleoducto|derrame de"),
@@ -1128,7 +1182,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
