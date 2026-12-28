@@ -506,9 +506,8 @@ GENERALISTAS |= {u for n, u, _ in MAS_2512 if n == "ReliefWeb (novedades)"}
 _TEMAS_ES = ('(clima OR "cambio climático" OR "nivel del mar" OR sequía OR incendios OR glaciares OR temperaturas)',
              "(especie OR biodiversidad OR ecosistema OR Mediterráneo OR océano OR humedal OR bosques)")
 ESPANA = [
-    ("España · SINC", "https://www.agenciasinc.es/rss/feed/noticias", "es"),
-    ("España · SINC", "https://www.agenciasinc.es/feed", "es"),
-    ("España · CSIC", "https://www.csic.es/es/rss/actualidad-del-csic", "es"),
+    # 28-12: los canales directos de SINC y del CSIC que se probaron no responden desde GitHub (404 y sin respuesta); se
+    # llega a los dos por Google Noticias, que sí funciona (7 búsquedas, probadas ese día).
     ("España · Google (SINC)", _gn("site:agenciasinc.es", "es", "ES"), "es"),
     ("España · Google (CSIC)", _gn("site:csic.es", "es", "ES"), "es"),
     ("España · Google (estudio de una universidad, clima)", _gn(f"estudio universidad {_TEMAS_ES[0]}", "es", "ES"), "es"),

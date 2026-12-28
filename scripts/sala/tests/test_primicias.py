@@ -427,7 +427,7 @@ def test_carril_de_ciencia_hecha_en_espana(tmp_path):
           "<item><title>La Universidad entrega sus premios anuales de investigación - Información</title>"
           "<link>https://news.google.com/rss/articles/BBB</link><source url=\"https://www.informacion.es\">Información</source>"
           f"<pubDate>{(AHORA - timedelta(hours=3)):%a, %d %b %Y %H:%M:%S} GMT</pubDate></item></channel></rss>")
-    feed = P.ESPANA[3]
+    feed = P.ESPANA[0]
     assert feed in P.FEEDS and "gl=ES" in feed[1]
     its, _ = P.recoger(tmp_path, AHORA, set(), lambda u, *a, **k: gn, [feed])
     assert [it["m"] for it in its] == ["Agencia SINC"] and its[0]["carril"] == "es"     # el de los premios no pasa el filtro de tema
