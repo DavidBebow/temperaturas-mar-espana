@@ -1,6 +1,6 @@
-# València marcó el 25 de diciembre su máxima más alta para esa fecha desde 1940: 22,4 °C
+# València registró el 25 de diciembre una máxima de 23 °C, la más alta para esa fecha en la serie que empieza en 1940
 
-**Dato:** 22,4 °C (corregido a escala ERA5: 22,9 °C) · récord anterior para la fecha 22 °C (1995)  
+**Dato:** AEMET, estación de Valencia: 23 °C · reanálisis ERA5 en la celda de València: 22,9 °C · récord anterior de la serie para la fecha: 22 °C (1995)  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** València  
 **Citabilidad:** media · **Exclusivo:** sí
@@ -16,9 +16,8 @@
 
 ## Límites (decirlos antes de que los descubran)
 - Dato provisional: ERA5 lo consolidará en unos seis días y puede moverlo unas décimas.
-- Análisis meteorológico en una celda de ~9 km, no la estación oficial de AEMET: la cifra de AEMET puede diferir.
 - La rareza compara dos climas (1961-1990 y 1996-2025) de la serie del reanálisis ERA5 en la celda de la capital; no atribuye este día a una causa y su intervalo es del 90 %.
-- COMPROBAR: pendiente de que AEMET publique el dato de la estación de Valencia (llega con 2-4 días de retraso).
+- La cifra es la medida por AEMET en su estación. El carácter de récord sale de la serie diaria del reanálisis ERA5 desde 1940 (celda de ~25 km), contrastada ese día con la estación (diferencia 0,1 °C).
 
 ## Enlaces
 - Página: https://calentamientoglobal.es/cambio-climatico-en-valencia/
