@@ -123,7 +123,7 @@ def test_fuentes_del_mundo_se_suman_sin_quitar_ninguna():
     assert P.FEEDS[:len(P.FEEDS_BASE)] == P.FEEDS_BASE and len(P.FEEDS_BASE) == 34
     assert len(P.FEEDS) > 80 and len({f[1] for f in P.FEEDS}) == len(P.FEEDS)
     assert len(P.ACTIVAS_2512) == 36 and len(P.FEEDS) == 97 + 36 + len(P.ESPANA)      # 25-12: 24 fuentes y 12 búsquedas de Google; 28-12: el carril de España
-    g = [f for f in P.FEEDS if "news.google.com/rss/search" in f[1]]
+    g = [f for f in P.FEEDS if "news.google.com/rss/search" in f[1] and f[1] not in P.ESPANA_URLS]
     assert len(g) == 12 and all("when%3A1d" in f[1] for f in g)
     crudo = ('<rss><channel><item><title>New frog species found in Peru - Mongabay</title><link>https://news.google.com/rss/articles/A</link>'
              '<pubDate>Fri, 25 Dec 2026 09:00:00 GMT</pubDate><source url="https://news.mongabay.com">Mongabay</source></item>'
