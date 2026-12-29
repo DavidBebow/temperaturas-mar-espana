@@ -226,7 +226,7 @@ def texto_lista(piezas: list[dict], ahora: datetime) -> str:
     """El mensaje de Telegram con las piezas de nuestros datos para que David elija. No cuesta nada."""
     e = lambda x: html.escape(str(x or ""), quote=False)  # noqa: E731
     lin = [f"📊 <b>Noticias con nuestros datos para elegir</b> · {ahora.astimezone(N.MADRID):%H:%M}",
-           "Salen de la sala de prensa y ningún medio las tiene. No se ha redactado ninguna ni se ha gastado presupuesto.", ""]
+           "Salen de la sala de prensa, con nuestros datos. No se comprueba si algún medio ha dado ya la cifra: lo miro al escribirla. No se ha redactado ninguna ni se ha gastado presupuesto.", ""]
     for n, d in enumerate(piezas, 1):
         nid = d.get("noticia_id")
         u = f"{WEB}/prensa/noticia/{nid}/" if nid else f"{WEB}/prensa/"
