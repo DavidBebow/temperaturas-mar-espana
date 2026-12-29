@@ -1237,11 +1237,86 @@ def escena_rana(L, rng, n):
     _rana(L, 1180, 520, 330, mira=-1)
 
 
+# 29-12-2026 (el último árbol de la isla de Sable): escena «duna_caballo», dunas con hierba junto al mar, un tronco
+# seco y retorcido de poco más de un metro y un caballo salvaje a su lado. Serena, sin dramatismo.
+def _caballo(L, x, y, l, mira=1, col=(96, 62, 40), crin=(52, 34, 24), a=1.0):
+    """Un caballo de perfil, de pie; (x, y) es el centro del tronco y l el largo del cuerpo."""
+    m = mira
+    def p(dx, dy):
+        return (x + m * dx * l, y + dy * l)
+    for dx in (-0.34, -0.24, 0.24, 0.33):                                                                        # patas
+        L.poli([p(dx - 0.035, 0.10), p(dx + 0.035, 0.10), p(dx + 0.025, 0.60), p(dx - 0.025, 0.60)], col if dx in (-0.24, 0.33) else crin, a)
+    L.poli(_elipse(*p(0.0, 0.0), l * 0.44, l * 0.20), col, a)                                                    # cuerpo
+    L.poli([p(0.28, -0.14), p(0.50, -0.46), p(0.62, -0.44), p(0.44, 0.02)], col, a)                              # cuello
+    L.poli([p(0.50, -0.46), p(0.60, -0.52), p(0.78, -0.34), p(0.76, -0.27), p(0.60, -0.32)], col, a)             # cabeza
+    L.poli([p(0.55, -0.50), p(0.57, -0.60), p(0.61, -0.51)], col, a)                                             # oreja
+    L.poli([p(0.30, -0.18), p(0.50, -0.50), p(0.44, -0.50), p(0.24, -0.16)], crin, a)                            # crin
+    L.poli([p(-0.42, -0.08), p(-0.58, 0.02), p(-0.60, 0.34), p(-0.52, 0.36), p(-0.46, 0.06)], crin, a)           # cola
+    L.circ(*p(0.66, -0.40), l * 0.012, (20, 16, 14), a)
+
+
+def escena_duna_caballo(L, rng, n):
+    L.cielo([(0, (150, 188, 214)), (0.40, (206, 224, 228)), (0.56, (236, 234, 220))])
+    for k in range(5):                                                                                            # nubes largas
+        x0, y0 = rng.uniform(0, W), rng.uniform(80, 300)
+        L.rect(x0, y0, x0 + rng.uniform(260, 520), y0 + 26, (246, 248, 246), 0.6, radio=13)
+    L.rect(0, 500, W, 600, (88, 132, 158))                                                                        # el Atlántico
+    for k in range(10):
+        x0, y0 = rng.uniform(0, W), rng.uniform(510, 590)
+        L.rect(x0, y0, x0 + rng.uniform(80, 200), y0 + 5, (226, 238, 240), 0.6, radio=2)
+    _loma(L, lambda x: 590 + 46 * math.sin(x / 330 + 0.6) + 14 * math.sin(x / 110), (228, 210, 168))              # dunas
+    _loma(L, lambda x: 680 + 38 * math.sin(x / 260 + 2.2), (150, 170, 104))                                       # hierba de duna
+    _loma(L, lambda x: 770 + 22 * math.sin(x / 200 + 1.0), (120, 148, 86))
+    for k in range(130):                                                                                          # briznas al viento
+        x0 = rng.uniform(0, W)
+        y0 = 690 + 38 * math.sin(x0 / 260 + 2.2) + rng.uniform(0, 200)
+        h0 = rng.uniform(22, 50)
+        L.linea([(x0, y0), (x0 + h0 * 0.55, y0 - h0)], ((176, 190, 120), (132, 158, 92), (200, 204, 140))[k % 3], 3, 0.9)
+    bx, by = 1010, 770                                                                                            # el tronco seco
+    gris, gris2 = (150, 140, 128), (112, 104, 96)
+    L.linea([(bx, by), (bx - 10, by - 80), (bx + 24, by - 150), (bx + 8, by - 210)], gris2, 30)
+    L.linea([(bx, by), (bx - 10, by - 80), (bx + 24, by - 150), (bx + 8, by - 210)], gris, 20)
+    for pts in ([(bx + 14, by - 120), (bx + 90, by - 170), (bx + 130, by - 160)], [(bx - 4, by - 90), (bx - 70, by - 140)],
+                [(bx + 12, by - 200), (bx + 50, by - 250)]):
+        L.linea(pts, gris2, 13)
+        L.linea(pts, gris, 8)
+    _caballo(L, 1330, 640, 380, mira=-1)                                                                          # el caballo, junto al tronco
+
+
+# 29-12-2026 (las mujeres tacanas que leen las señales del bosque): escena «ave_selva», selva al anochecer con luna y
+# un ave nocturna posada, erguida, en la punta de un tronco, como el guajojó.
+def escena_ave_selva(L, rng, n):
+    L.cielo([(0, (236, 208, 160)), (0.45, (206, 186, 150)), (1, (120, 150, 120))])                               # anochecer cálido
+    L.circ(1210, 250, 120, (252, 244, 214))                                                                       # la luna, baja y grande
+    L.circ(1210, 250, 150, (252, 244, 214), 0.25)
+    for k, (col, base) in enumerate((((120, 158, 122), 560), ((78, 124, 92), 640), ((46, 92, 66), 730))):         # tres planos de copas
+        _loma(L, lambda x, k=k, base=base: base + 34 * math.sin(x / (150 + 40 * k) + k) + 18 * math.sin(x / 47 + 2 * k), col)
+    for k in range(9):                                                                                            # palmeras a contraluz
+        x0 = rng.uniform(0, W)
+        y0 = 650 + rng.uniform(-20, 40)
+        L.linea([(x0, y0 + 160), (x0 + rng.uniform(-14, 14), y0)], (40, 78, 58), 8)
+        for ang in (-2.6, -2.1, -1.57, -1.0, -0.5):
+            L.linea([(x0, y0), (x0 + 70 * math.cos(ang), y0 + 70 * math.sin(ang) + 18)], (40, 78, 58), 7)
+    tx = 1200                                                                                                     # el tronco tronchado
+    L.poli([(tx - 44, 900), (tx - 34, 520), (tx - 10, 470), (tx + 22, 500), (tx + 36, 520), (tx + 48, 900)], (62, 50, 40))
+    L.poli([(tx - 34, 520), (tx - 10, 470), (tx + 4, 520), (tx - 6, 900), (tx - 44, 900)], (84, 68, 54))
+    cx, cy = tx - 4, 380                                                                                          # el ave: erguida, como una prolongación del tronco
+    L.poli([(cx - 40, cy + 110), (cx - 46, cy - 10), (cx - 30, cy - 86), (cx + 6, cy - 110), (cx + 36, cy - 84), (cx + 44, cy - 6),
+            (cx + 34, cy + 110)], (128, 106, 84))
+    L.poli([(cx - 20, cy + 100), (cx - 6, cy + 190), (cx + 14, cy + 190), (cx + 24, cy + 100)], (104, 86, 68))    # cola
+    for k in range(14):                                                                                           # plumaje moteado
+        L.circ(cx + rng.uniform(-32, 30), cy + rng.uniform(-50, 100), rng.uniform(4, 8), (88, 72, 58))
+    for s in (-1, 1):                                                                                             # ojos grandes
+        L.circ(cx + s * 20 + 2, cy - 62, 17, (240, 200, 80))
+        L.circ(cx + s * 20 + 2, cy - 62, 9, (26, 22, 18))
+    L.poli([(cx - 6, cy - 44), (cx + 2, cy - 30), (cx + 10, cy - 44)], (60, 48, 40))                              # pico corto
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1259,6 +1334,8 @@ DESCRIPCION = {
     "lince": "bosque de montaña con nieve y un lince sobre una roca, SERENA: linces (boreal, ibérico), gato montés y otros felinos sin drama",
     "orangutan": "selva tropical con un orangután colgado de una rama y una cría, SERENA: orangutanes y otros grandes simios y monos sin drama",
     "ciudad_inundada": "ciudad bajo la lluvia con la calle anegada y un coche con el agua por las ventanillas: inundaciones urbanas, lluvias récord en ciudades",
+    "duna_caballo": "dunas con hierba junto al mar, un tronco seco y un caballo salvaje, SERENA: islas, dunas, caballos, árboles singulares",
+    "ave_selva": "selva al anochecer con luna y un ave nocturna posada en un tronco, SERENA: saberes indígenas, aves de la Amazonía",
     "rana": "suelo de selva con roca caliza y una rana pequeña y parda, SERENA: ranas, sapos y otros anfibios, especies nuevas",
     "pepino_mar": "fondo rocoso con algas rojas y una lupa que muestra un pepino de mar diminuto, SERENA: invertebrados marinos nuevos",
     "tortuga": "playa al atardecer con una tortuga marina subiendo por la arena, SERENA: tortugas que anidan, nidos, crías",
