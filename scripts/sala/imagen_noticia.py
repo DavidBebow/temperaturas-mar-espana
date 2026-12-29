@@ -1190,11 +1190,58 @@ def escena_pepino_mar(L, rng, n):
     L.circ(cx - r * 0.45, cy - r * 0.5, 34, (255, 255, 255), 0.45)                                                # el brillo del cristal
 
 
+# 29-12-2026 (rana diminuta nueva de los bosques de caliza de Samar): escena «rana», suelo de bosque con roca caliza y
+# hojarasca, y una rana pequeña y parda sobre la piedra.
+def _rana(L, x, y, l, mira=1, a=1.0):
+    m = mira
+    def p(dx, dy):
+        return (x + m * dx * l, y + dy * l)
+    piel, osc, clara = (176, 142, 96), (128, 98, 62), (224, 204, 160)
+    L.poli([p(-0.30, 0.02), p(-0.52, -0.10), p(-0.60, 0.10), p(-0.44, 0.22), p(-0.20, 0.20)], osc, a)                    # muslo trasero
+    L.poli([p(-0.44, 0.22), p(-0.66, 0.26), p(-0.70, 0.32), p(-0.40, 0.32)], piel, a)                                 # pie trasero
+    L.poli(_elipse(*p(-0.05, 0.02), l * 0.40, l * 0.22), piel, a)                                                     # cuerpo
+    L.poli(_elipse(*p(0.0, 0.12), l * 0.30, l * 0.10), clara, a)
+    L.poli([p(0.22, -0.16), p(0.44, -0.14), p(0.56, -0.02), p(0.52, 0.10), p(0.30, 0.14), p(0.16, 0.04)], piel, a)        # cabeza
+    L.circ(*p(0.34, -0.15), l * 0.075, osc, a)                                                                        # ojo saltón
+    L.circ(*p(0.345, -0.15), l * 0.05, (236, 196, 90), a)
+    L.poli(_elipse(*p(0.35, -0.15), l * 0.035, l * 0.016), (26, 22, 18), a)
+    L.linea([p(0.56, 0.02), p(0.36, 0.06)], osc, l * 0.012, a)                                                        # boca
+    L.poli([p(0.16, 0.12), p(0.24, 0.30), p(0.36, 0.33), p(0.38, 0.29), p(0.28, 0.24), p(0.26, 0.10)], osc, a)           # pata delantera
+    for dx, dy, r in ((-0.20, -0.08, 0.035), (-0.02, -0.12, 0.03), (0.10, -0.06, 0.028), (-0.32, 0.0, 0.03), (0.02, 0.0, 0.024)):
+        L.circ(*p(dx, dy), l * r, osc, a)                                                                             # manchas de camuflaje
+
+
+def escena_rana(L, rng, n):
+    L.cielo([(0, (222, 240, 212)), (0.5, (182, 220, 178)), (1, (132, 186, 130))])                                  # claro de selva, con bruma
+    for k in range(7):                                                                                             # troncos al fondo
+        x0 = 80 + k * 240 + rng.uniform(-50, 50)
+        w = rng.uniform(30, 70)
+        L.rect(x0, 0, x0 + w, 700, (120, 168, 132), 0.45)
+    for k in range(5):
+        x0 = 200 + k * 300 + rng.uniform(-60, 60)
+        L.poli([(x0, 0), (x0 + 80, 0), (x0 - 120, 680), (x0 - 240, 680)], (250, 252, 230), 0.22)                   # luz entre las copas
+    for k in range(16):                                                                                            # helechos
+        x0, y0 = rng.uniform(0, W), rng.uniform(640, 720)
+        for s in (-1, 0, 1):
+            L.poli([(x0, y0), (x0 + s * 60 + rng.uniform(-10, 10), y0 - rng.uniform(70, 130)), (x0 + s * 26, y0 - 20)], (52, 122, 72), 0.9)
+    _loma(L, lambda x: 700 + 20 * math.sin(x / 180), (70, 60, 44))                                                 # suelo
+    L.poli([(760, 900), (800, 640), (930, 560), (1180, 540), (1420, 590), (1540, 700), (1600, 760), (1600, 900)], (198, 196, 184))   # roca caliza
+    L.poli([(930, 560), (1180, 540), (1420, 590), (1300, 640), (1000, 630)], (224, 222, 210))
+    for a1, b1, a2, b2 in ((900, 700, 980, 860), (1120, 660, 1100, 840), (1340, 680, 1420, 880)):
+        L.linea([(a1, b1), (a2, b2)], (150, 148, 138), 6)                                                          # grietas de la caliza
+    for k in range(22):                                                                                            # hojarasca
+        x0, y0 = rng.uniform(0, 760), rng.uniform(740, 880)
+        L.poli(_elipse(x0, y0, rng.uniform(22, 40), rng.uniform(8, 14)), ((150, 96, 48), (176, 124, 60), (120, 82, 44))[k % 3], 0.95)
+    for x0 in (860, 1480):                                                                                         # musgo
+        L.poli(_elipse(x0, 640 if x0 < 1000 else 690, 70, 22), (86, 140, 70))
+    _rana(L, 1180, 520, 330, mira=-1)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1212,6 +1259,7 @@ DESCRIPCION = {
     "lince": "bosque de montaña con nieve y un lince sobre una roca, SERENA: linces (boreal, ibérico), gato montés y otros felinos sin drama",
     "orangutan": "selva tropical con un orangután colgado de una rama y una cría, SERENA: orangutanes y otros grandes simios y monos sin drama",
     "ciudad_inundada": "ciudad bajo la lluvia con la calle anegada y un coche con el agua por las ventanillas: inundaciones urbanas, lluvias récord en ciudades",
+    "rana": "suelo de selva con roca caliza y una rana pequeña y parda, SERENA: ranas, sapos y otros anfibios, especies nuevas",
     "pepino_mar": "fondo rocoso con algas rojas y una lupa que muestra un pepino de mar diminuto, SERENA: invertebrados marinos nuevos",
     "tortuga": "playa al atardecer con una tortuga marina subiendo por la arena, SERENA: tortugas que anidan, nidos, crías",
     "tiburon": "aguas claras y poco profundas sobre arena con tiburones de puntas negras nadando, SERENA: tiburones y rayas vivos, hallazgos",
@@ -1233,6 +1281,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("tiburon", r"\btibur"),
     ("tortuga", r"\btortuga"),
     ("pepino_mar", r"pepino de mar|holoturia"),
+    ("rana", r"\branas?\b|\bsapos?\b|anfibio"),
     ("orangutan", r"orangutan|\bgorila|chimpance|\bgibon|\bbonobo"),
     ("ciervo", r"\bcierv|cervatill|\bcorzo|\bgamo\b|\bgamos\b|\breno\b|\brenos\b"),
     ("vertido", r"petrole|\bfuel|\bcrudo|marea negra|chapapote|naufrag|\bpecio|hidrocarbur|oleoducto|derrame de"),
@@ -1271,7 +1320,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar", "rana") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
