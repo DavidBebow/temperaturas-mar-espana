@@ -1305,7 +1305,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.20.0";
+var VERSION="2.20.1";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -1354,6 +1354,9 @@ function medir(e,k){
   }catch(x){}
 }
 function medirUna(e,k){var c=e+"|"+k;if(ST.medidos[c])return;ST.medidos[c]=1;medir(e,k)}
+// 2.20.1: «instalación de verdad» = el móvil elige su pueblo por primera vez (los robots de las tiendas abren la app y no eligen nada).
+// Quien ya tenía pueblo antes de esta versión no cuenta como nuevo.
+if(ls("cg_ine")&&!ls("cg_alta_p"))ls("cg_alta_p","0");
 // Dispositivos nuevos, activos hoy y activos en el mes: con una marca de fecha guardada en el móvil, sin identificador.
 function medirActivo(){
   var hoy=hoyISO(),mes=hoy.slice(0,7);
@@ -1478,6 +1481,7 @@ function elegir(m,met,p,d){
   var vis=ST.vis||0;ST.vis=0;if(vis===2&&aqEnSitio())ST.aqCasa=1;
   if(vis===1){if(!ST.casa&&ST.ine)ST.casa={m:{ine:ST.ine,n:ST.nom},p:ST.pue,d:ST.dist}}else ST.casa=null;
   ST.ine=m.ine;ST.nom=m.n;ST.pue={ine:p.ine,n:p.n,e:p.e?1:0};ST.dist=d;ST.met=met;ST.msg="";ST.res=[];ST.eligiendo=false;ST.d=null;ST.prov=null;ST.ficha=null;ST.off=false;ST.fallo="";
+  if(!vis&&!ls("cg_alta_p")){ls("cg_alta_p",hoyISO());medir("activo","pueblo")}
   if(!vis){ls("cg_ine",m.ine);ls("cg_nom",m.n);ls("cg_met",met);ls("cg_pue",p.ine);ls("cg_puen",p.n);ls("cg_pue_e",p.e?"1":"0");ls("cg_dist",String(d));ST.det=null;guardarPueblo();pushSincronizar();if(ST.tab!=="hoy"){ST.tab="hoy";medir("pestana","hoy")}}
   else{ST.det=null;if(ST.tab==="mapa"){ST.tab="hoy";medir("pestana","hoy")}window.scrollTo(0,0)}
   medirUna("muni",m.ine);medirUna("metodo",met);
