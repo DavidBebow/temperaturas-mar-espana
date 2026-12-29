@@ -297,6 +297,7 @@ div.vr{min-height:56px}
 .ea .btn.pri{background:#f2f0ea;border-color:#f2f0ea;color:#14100c}
 /* 2.8.0 · «Tu vida» en Memoria */
 .tvw>.tv{margin-top:0}
+.bv{padding-bottom:0}.bvp{font:700 12.5px/1.3 var(--ff);letter-spacing:.4px;text-transform:uppercase;color:#ffb38a;margin:6px 4px 8px}.bvk{font-size:26px;line-height:1.12;margin:0 4px}.bv>.s{margin:10px 4px 0}.bvdos{display:flex;gap:8px;margin-top:10px}.bvop{flex:1;min-width:0;min-height:44px;padding:0 8px;border-radius:14px;border:1px solid #2b3643;background:transparent;color:inherit;font:700 14px/1.15 var(--ff);cursor:pointer}.bvop.on{background:#cfd8e3;border-color:#cfd8e3;color:#0b1a2a}.bvg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}.bvg .nbt{color:#fff}.bvno{color:var(--tinta2)}.bvhl{margin:6px 0 0;padding:0 0 4px}.bv .nbh{margin-top:8px}.bv .avf:first-child{margin-top:12px}.bvfin{position:sticky;bottom:0;z-index:5;margin-top:6px;padding:18px 0 calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:stretch;gap:2px;background:linear-gradient(to bottom,rgba(11,15,20,0),var(--bg) 26%)}.bvok{width:100%;min-height:52px;border-radius:26px;font-size:16px}.bvno2{justify-content:center;margin:0;color:var(--tinta2)}
 .tvnuevo{display:inline-block;padding:3px 8px;border-radius:8px;background:rgba(232,102,58,.22);color:#ffb38a;font:700 11.5px/1.3 var(--ff);letter-spacing:.6px;text-transform:uppercase}
 .tv .tvcab,.tvnov .tvcab{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tvmod{display:flex;gap:8px;margin-top:14px}
@@ -1304,7 +1305,7 @@ var MAPA="https://davidbebow.github.io/temperaturas-mar-espana/municipios_mapa.j
 var WEB="https://calentamientoglobal.es";
 var PROVS="https://davidbebow.github.io/temperaturas-mar-espana/provincias/";
 var MEDIR="https://calentamientoglobal.es/app/mn";
-var VERSION="2.19.1";
+var VERSION="2.20.0";
 var PUSHAPI="https://calentamientoglobal.es/wp-json/cg-push/v1/";
 // Código INE de provincia (dos primeras cifras del municipio) → fichero de la provincia.
 var PROV={"01":"alava","02":"albacete","03":"alicante","04":"almeria","05":"avila","06":"badajoz","07":"baleares","08":"barcelona","09":"burgos","10":"caceres","11":"cadiz","12":"castellon","13":"ciudad_real","14":"cordoba","15":"a_coruna","16":"cuenca","17":"girona","18":"granada","19":"guadalajara","20":"gipuzkoa","21":"huelva","22":"huesca","23":"jaen","24":"leon","25":"lleida","26":"la_rioja","27":"lugo","28":"madrid","29":"malaga","30":"murcia","31":"navarra","32":"ourense","33":"asturias","34":"palencia","35":"las_palmas","36":"pontevedra","37":"salamanca","38":"sc_tenerife","39":"cantabria","40":"segovia","41":"sevilla","42":"soria","43":"tarragona","44":"teruel","45":"toledo","46":"valencia","47":"valladolid","48":"bizkaia","49":"zamora","50":"zaragoza","51":"ceuta","52":"melilla"};
@@ -3595,9 +3596,102 @@ function detalleAciertos(){
   o+='</div></div><div class="fuente" style="text-align:center">Previsión que daba cada modelo la tarde anterior, frente a lo medido por AEMET en '+esc((ayerDe()&&ayerDe().m.en)||"su estación")+'. Los últimos días son provisionales hasta que AEMET los valida.</div>';
   return o;
 }
+// ---------- 2.20.0: pantalla inicial de avisos ----------
+// Sale una sola vez, justo después de elegir el pueblo, a quien nunca ha tocado los avisos (también a quien ya
+// tenía la app). Se elige de qué avisar y cuándo; nada se guarda ni se pide permiso hasta pulsar «Activar avisos».
+// «Lo que no es normal» enciende de una vez heladas y calores, días fuera de lo normal y balance del mes.
+var BV_F=[["man","El de la mañana","Si lo de hoy es normal o no en tu pueblo."],
+["aem","AEMET naranja y rojo","En cuanto se emite. El rojo llega siempre."],
+["nn","Lo que no es normal","Primera helada, calor que no toca o un cambio de golpe. La víspera."],
+["ll","Lluvia que cuenta","Cuando vengan 20 l/m² o más en un día. La víspera."],
+["pf","Pedirte una foto","Solo con un episodio extremo en tu pueblo."],
+["nb","Niebla","Niebla a menos de 30 km de tu pueblo. Uno al día como mucho."],
+["aq","Donde esté","También del sitio donde estés cuando salgas de tu pueblo."]];
+var BV_H={man:1,aem:1,nn:1,ll:1,nb:1};   // los que admiten horario
+function bvVirgen(){var k=["man","aem","hc","fn","ll","bm","nb","pf"],i;for(i=0;i<k.length;i++)if(ls(k[i]==="pf"?"cg_av_pf":avClave(k[i]))!=null)return false;return true}
+function bvToca(){
+  if(!ST.ine||ST.eligiendo||ST.casa||ST.tab!=="hoy"||ST.det||!puedeAvisos()||ls("cg_bv")!=null||!ls("cg_ine")||PUSH.permiso==="denegado")return false;
+  try{if(aqEnSitio())return false}catch(e){}
+  if(!bvVirgen()){ls("cg_bv","0");return false}   // ya eligió sus avisos en «Tú»: no se le vuelve a preguntar
+  if(!ST.bv){ST.bv={on:{man:1,aem:1,nn:1,ll:1,pf:1,nb:0,aq:0},com:null,pro:{},ab:""};medir("bienvenida","ver")}
+  return true;
+}
+function bvHor(id){return id==="com"?ST.bv.com:ST.bv.pro[id]}
+function bvEditor(id){
+  var v=bvHor(id),h="",g;if(!v)return"";
+  function grupo(n,bits,t,a,b){
+    var on=!!(v[0]&bits),r='<div class="bvg"><span class="nbt">'+t+'</span><button type="button" class="hrb'+(on?"":" bvno")+'" data-bv="g" data-id="'+id+'" data-g="'+bits+'" aria-pressed="'+(on?"true":"false")+'">'+(on?"Avisar":"No avisar")+'</button></div>';
+    if(on)r+='<div class="nbhoras"><label>Desde<input type="time" data-bvh="'+a+'" data-id="'+id+'" value="'+horHHMM(v[a])+'"></label><label>Hasta<input type="time" data-bvh="'+b+'" data-id="'+id+'" value="'+horHHMM(v[b])+'"></label></div>';
+    return r;
+  }
+  h+=grupo(0,31,"Lunes a viernes",1,2)+grupo(1,96,"Sábado y domingo",3,4);
+  if(!v[0])h+='<div class="aviso">Sin ningún día, '+(id==="com"?"los avisos no te llegarán":"este aviso no te llegará")+'.</div>';
+  return h;
+}
+function bvPantalla(){
+  var B=ST.bv,c=casaAv(),nom=esc(c.n||"tu pueblo"),h,i,f,on,hay=false;
+  h='<div class="bv"><div class="bvp">Avisos</div><div class="k bvk">¿De qué te avisamos en '+nom+'?</div>'+
+    '<div class="s">Deja encendido lo que te interese. Lo puedes cambiar cuando quieras en «Tú».</div>';
+  h+='<div class="c"><div class="nbt" style="color:#fff">¿Cuándo pueden llegar?</div><div class="bvdos">'+
+    '<button type="button" class="bvop'+(B.com?"":" on")+'" data-bv="cual" aria-pressed="'+(B.com?"false":"true")+'">A cualquier hora</button>'+
+    '<button type="button" class="bvop'+(B.com?" on":"")+'" data-bv="hor" aria-pressed="'+(B.com?"true":"false")+'">Solo en un horario</button></div>';
+  if(B.com)h+=bvEditor("com")+'<div class="s">Lo que salga fuera de horario te llega al empezar el siguiente, si sigue vigente. El aviso rojo de AEMET llega siempre.</div>';
+  h+='</div><div class="c" style="padding-top:6px">';
+  for(i=0;i<BV_F.length;i++){
+    f=BV_F[i];on=!!B.on[f[0]];if(on)hay=true;
+    h+='<button type="button" class="avf" role="switch" data-bv="t" data-k="'+f[0]+'" aria-checked="'+(on?"true":"false")+'"><span class="avt"><b>'+f[1]+'</b><small>'+(f[0]==="nb"?f[2].replace("30",String(NB_KM)):f[2])+'</small></span><span class="sw" aria-hidden="true"></span></button>';
+    if(on&&BV_H[f[0]]&&(B.com||B.pro[f[0]]||f[0]==="nb")){   // el horario propio se ofrece al elegir «Solo en un horario» y siempre en la niebla
+      if(B.pro[f[0]])h+='<div class="nbh">'+bvEditor(f[0])+'<div class="hrp"><button type="button" class="hrb" data-bv="proq" data-k="'+f[0]+'">Quitar horario propio</button></div></div>';
+      else h+='<div class="hrl bvhl"><span>'+(B.com?"Con el horario de arriba":"A cualquier hora")+'</span><button type="button" class="hrb" data-bv="pro" data-k="'+f[0]+'">Horario propio</button></div>';
+    }
+  }
+  h+='</div><div class="s" style="margin:14px 4px 0">'+(hay?"Al activar, el móvil te pedirá permiso para enviarte notificaciones. ":"")+'Son un servicio informativo y pueden fallar o retrasarse. Ante tiempo adverso, consulta siempre AEMET y el 112.</div>'+
+    '<div class="bvfin"><button type="button" class="btn pri bvok" data-bv="ok">'+(hay?"Activar avisos":"Seguir sin avisos")+'</button>'+
+    (hay?'<button type="button" class="lk bvno2" data-bv="no">Ahora no</button>':'')+'</div></div>';
+  return h;
+}
+function bvActivar(){
+  var B=ST.bv,o=B.on,alg=false;
+  function pon(k,v){ls(avClave(k),v?"1":"0");if(v){alg=true;medir("aviso","alta_"+(k==="man"?"manana":k==="aem"?"aemet":k))}}
+  pon("man",o.man);pon("aem",o.aem);pon("hc",o.nn);pon("fn",o.nn);pon("bm",o.nn);pon("ll",o.ll);pon("nb",o.nb);
+  ls("cg_av_pf",o.pf?"1":"0");if(o.pf){alg=true;medir("aviso","alta_pf")}
+  ls("cg_avn_v","1");if(o.nb)ls("cg_nbn_v","1");
+  HOR_K.forEach(function(k){var d=(k==="hc"||k==="fn"||k==="bm")?"nn":k,v=o[d]?(B.pro[d]||B.com):null;horGuardar(k,v?v.slice():null)});
+  if(B.com||Object.keys(B.pro).length)medir("bienvenida","horario");
+  if(o.aq&&alg){ls("cg_aq","1");ls("cg_aqn_v","1");medir("sigue","alta");ST.aq=null;ST.aqB=0;ls("cg_aq_ult",null);ls("cg_aq_t",null)}
+  ls("cg_bv","1");ST.bv=null;medir("bienvenida",alg?"activar":"ninguno");
+  if(alg&&PUSH.permiso!=="denegado"&&!PUSH.token){
+    PUSH.esperando=true;PUSH.error="";nativo({t:"push_activar"});
+    setTimeout(function(){if(PUSH.esperando){PUSH.esperando=false;PUSH.error="tiempo";pintar()}},20000);
+  }
+  pushSincronizar();pintar();window.scrollTo(0,0);
+  if(o.aq&&alg)try{aqMirar(true)}catch(e){}
+}
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest?ev.target.closest("[data-bv]"):null;if(!b||!ST.bv)return;
+  var a=b.getAttribute("data-bv"),k=b.getAttribute("data-k"),B=ST.bv,id,v,bits;
+  if(a==="t"){B.on[k]=B.on[k]?0:1;if(!B.on[k])delete B.pro[k]}
+  else if(a==="cual")B.com=null;
+  else if(a==="hor"){if(!B.com)B.com=[127,480,1320,600,1320]}   // de 8:00 a 22:00 entre semana y de 10:00 a 22:00 el fin de semana, para empezar a ajustar
+  else if(a==="pro")B.pro[k]=(B.com||[127,480,1320,600,1320]).slice();
+  else if(a==="proq")delete B.pro[k];
+  else if(a==="g"){id=b.getAttribute("data-id");v=bvHor(id);bits=+b.getAttribute("data-g");if(!v||(bits!==31&&bits!==96))return;v[0]^=bits}
+  else if(a==="ok"){bvActivar();return}
+  else if(a==="no"){ls("cg_bv","1");ST.bv=null;medir("bienvenida","ahora_no");pintar();window.scrollTo(0,0);return}
+  else return;
+  pintar();
+},true);
+document.addEventListener("change",function(ev){
+  var e=ev.target;if(!e||!e.getAttribute||!e.getAttribute("data-bvh")||!ST.bv)return;
+  var i=+e.getAttribute("data-bvh"),m=horDeHHMM(e.value),v=bvHor(e.getAttribute("data-id"));
+  if(m==null||!v||i<1||i>4)return;
+  v[i]=m;
+},true);
 function pintar(){
+  ST.bvV=false;
   var app=document.getElementById("app"),h;
   if(!ST.ine||ST.eligiendo)h=selector();
+  else if((ST.bvV=bvToca()))h=bvPantalla();
   else if(ST.tab==="tu")h=tu();
   else if(ST.tab==="lluvia")h=tabLluvia();
   else if(ST.tab==="prevision")h=tabPrevision();
@@ -3615,8 +3709,8 @@ function pintar(){
     else h+=(nucOk()&&nuc().prov?'<div class="aviso" style="margin:0 0 12px">Provisional en Canarias: el modelo que usamos no ve bien el relieve de las islas. Lo estamos comprobando.</div>':'')+aqTira()+heroe()+(aqEnSitio()?aqContraste()+aqPregunta():(avNovedadSiToca()||nbNovedad()||aqNovedad()))+bloquesAyer()+avisosAemet()+ziHoy()+tarjetaNiebla()+tarjetaModelos()+tarjetaMemoria()+semana()+resumenLluvia()+tarjetaNieve()+embalses()+frio()+nuHoy()+titulares()+'<div style="text-align:center"><button type="button" class="lk" data-t="titulares">Titulares de toda España ›</button></div>'+'<div class="fuente" style="text-align:center;margin-top:20px">Datos de AEMET y MITECO, elaborados por calentamientoglobal.es</div>';
   }
   var q=document.getElementById("q"),foco=q&&document.activeElement===q,val=q?q.value:"";
-  app.setAttribute("data-vista",(!ST.ine||ST.eligiendo)?"":(ST.tab==="hoy"?(ST.det?"detalle":"hoy"):ST.tab));   // la usa el CSS de pantalla ancha
-  app.innerHTML=((ST.casa&&ST.ine&&!ST.eligiendo&&!(ST.tab==="hoy"&&!ST.det&&aqEnSitio()))?'<button type="button" class="volver" data-a="casa">'+ICO_ATRAS+'<span>Volver a '+esc(ST.casa.p?ST.casa.p.n:ST.casa.m.n)+'</span></button>':"")+h+((ST.ine&&!ST.eligiendo)?barraTabs():"");
+  app.setAttribute("data-vista",(!ST.ine||ST.eligiendo||ST.bvV)?"":(ST.tab==="hoy"?(ST.det?"detalle":"hoy"):ST.tab));   // la usa el CSS de pantalla ancha
+  app.innerHTML=((ST.casa&&ST.ine&&!ST.eligiendo&&!(ST.tab==="hoy"&&!ST.det&&aqEnSitio()))?'<button type="button" class="volver" data-a="casa">'+ICO_ATRAS+'<span>Volver a '+esc(ST.casa.p?ST.casa.p.n:ST.casa.m.n)+'</span></button>':"")+h+((ST.ine&&!ST.eligiendo&&!ST.bvV)?barraTabs():"");
   if(foco){var q2=document.getElementById("q");if(q2){q2.value=val;q2.focus()}}
 }
 document.addEventListener("click",function(ev){
