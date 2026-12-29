@@ -1153,11 +1153,48 @@ def escena_tortuga(L, rng, n):
     _tortuga(L, 1130, 745, 390, mira=-1)
 
 
+# 29-12-2026 (nueva especie de pepino de mar de 5 mm en Canarias): escena «pepino_mar», fondo rocoso con algas rojas y,
+# dentro de una lupa, el animal: alargado como un gusano, anaranjado y con su corona de tentáculos.
+def escena_pepino_mar(L, rng, n):
+    L.cielo([(0, (150, 220, 226)), (0.45, (62, 158, 190)), (1, (26, 92, 138))])                                  # agua
+    for k in range(6):
+        x0 = 120 + k * 270 + rng.uniform(-40, 40)
+        L.poli([(x0, 0), (x0 + 70, 0), (x0 - 190, 700), (x0 - 300, 700)], (232, 250, 246), 0.09)
+    _loma(L, lambda x: 700 + 40 * math.sin(x / 210) + 22 * math.sin(x / 70 + 1), (58, 66, 84))                   # roca volcánica
+    _loma(L, lambda x: 780 + 26 * math.sin(x / 160 + 2), (44, 50, 66))
+    for k in range(34):                                                                                           # algas rojas
+        x0 = rng.uniform(0, W)
+        y0 = 705 + 40 * math.sin(x0 / 210) + rng.uniform(0, 150)
+        alto = rng.uniform(40, 110)
+        col = ((176, 46, 70), (204, 70, 88), (150, 34, 62))[k % 3]
+        L.poli([(x0 - 9, y0), (x0 - 16 + rng.uniform(-14, 14), y0 - alto), (x0 + rng.uniform(-10, 10), y0 - alto * 0.55),
+                (x0 + 16 + rng.uniform(-14, 14), y0 - alto * 0.95), (x0 + 9, y0)], col, 0.95)
+    cx, cy, r = 1180, 440, 270                                                                                    # la lupa
+    L.linea([(cx + r * 0.72, cy + r * 0.72), (cx + r * 1.22, cy + r * 1.22)], (40, 46, 58), 46)
+    L.circ(cx, cy, r + 16, (40, 46, 58))
+    L.circ(cx, cy, r, (214, 240, 240))
+    pts = [(cx - 220 + 340 * u, cy + 20 + 50 * math.sin(u * 3.4 + 0.3)) for u in [k / 30 for k in range(31)]]     # el cuerpo, como un gusano
+    L.linea(pts, (188, 96, 52), 78)
+    L.linea(pts, (244, 150, 96), 64)
+    L.linea([(x, y - 12) for x, y in pts[2:-2]], (252, 196, 150), 14, 0.8)
+    for k in range(3, 29, 2):                                                                                     # manchas rojizas y papilas
+        x, y = pts[k]
+        L.circ(x + rng.uniform(-8, 8), y + rng.uniform(-14, 18), rng.uniform(4, 7), (208, 84, 62))
+    bx, by = pts[-1]
+    for k in range(10):                                                                                           # la corona de tentáculos
+        ang = -1.25 + k * 0.28
+        ex, ey = bx + 74 * math.cos(ang), by + 74 * math.sin(ang)
+        L.linea([(bx + 10, by), (ex, ey)], (250, 176, 122), 9)
+        for s in (-0.5, 0.5):
+            L.linea([(ex, ey), (ex + 18 * math.cos(ang + s), ey + 18 * math.sin(ang + s))], (250, 176, 122), 5)
+    L.circ(cx - r * 0.45, cy - r * 0.5, 34, (255, 255, 255), 0.45)                                                # el brillo del cristal
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1175,6 +1212,7 @@ DESCRIPCION = {
     "lince": "bosque de montaña con nieve y un lince sobre una roca, SERENA: linces (boreal, ibérico), gato montés y otros felinos sin drama",
     "orangutan": "selva tropical con un orangután colgado de una rama y una cría, SERENA: orangutanes y otros grandes simios y monos sin drama",
     "ciudad_inundada": "ciudad bajo la lluvia con la calle anegada y un coche con el agua por las ventanillas: inundaciones urbanas, lluvias récord en ciudades",
+    "pepino_mar": "fondo rocoso con algas rojas y una lupa que muestra un pepino de mar diminuto, SERENA: invertebrados marinos nuevos",
     "tortuga": "playa al atardecer con una tortuga marina subiendo por la arena, SERENA: tortugas que anidan, nidos, crías",
     "tiburon": "aguas claras y poco profundas sobre arena con tiburones de puntas negras nadando, SERENA: tiburones y rayas vivos, hallazgos",
     "castor": "río de bosque con una presa de troncos y un castor encima, SERENA: castores, nutrias y fauna de río sin drama",
@@ -1194,6 +1232,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("castor", r"\bcastor"),
     ("tiburon", r"\btibur"),
     ("tortuga", r"\btortuga"),
+    ("pepino_mar", r"pepino de mar|holoturia"),
     ("orangutan", r"orangutan|\bgorila|chimpance|\bgibon|\bbonobo"),
     ("ciervo", r"\bcierv|cervatill|\bcorzo|\bgamo\b|\bgamos\b|\breno\b|\brenos\b"),
     ("vertido", r"petrole|\bfuel|\bcrudo|marea negra|chapapote|naufrag|\bpecio|hidrocarbur|oleoducto|derrame de"),
@@ -1232,7 +1271,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
