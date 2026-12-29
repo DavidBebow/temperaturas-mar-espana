@@ -7,7 +7,7 @@
 
 ## Contexto
 - Serie de récords 1940-2026 (ERA5); dato del día provisional (análisis IFS).
-- Rareza: Un día así ocurría una vez cada 20 años en 1961-1990 y ahora una vez cada 4,6 años: es 4,4 veces más probable (intervalo 1,2-12).
+- Rareza: Un día así ocurría una vez cada 21 años en 1961-1990 y ahora una vez cada 4,7 años: es 4,4 veces más probable (intervalo 1,2-12).
 
 ## Fuente y método
 - **Fuente:** ECMWF IFS (análisis) vía Open-Meteo, CC BY 4.0; récords sobre ERA5 (Copernicus) 1940-2026
