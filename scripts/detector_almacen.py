@@ -938,7 +938,9 @@ def ejecutar(raiz: Path = RAIZ, hoy: date | None = None, ref: Path | None = None
     r13(C, hielo, desde, hasta, salida)
     for clave, lim in (("capitales_hasta", 12), ("estaciones_hasta", 25)):
         v = est["datos"].get(clave)
-        if not v or (hoy - date.fromisoformat(v)).days > lim:
+        # 29-12: con referencias recién refrescadas la ventana empieza al día siguiente de su último dato y puede no traer
+        # todavía ninguno nuevo: eso no es un atraso. Se cuenta desde el último dato conocido, sea de la ventana o de ellas.
+        if (hoy - date.fromisoformat(v or str(C.hasta_ref))).days > lim:
             est["estado"] = "datos_atrasados"
             est["mensaje"] = (est["mensaje"] + f" {clave.split('_')[0]}: último dato {v or 'ninguno'}.").strip()
     est["datos_descartados"] = list(DATOS_DESCARTADOS)
