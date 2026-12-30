@@ -1423,11 +1423,48 @@ def escena_lago_glaciar(L, rng, n):
         L.poli([(x0 - r, y0), (x0 - r * 0.4, y0 - r * 0.8), (x0 + r * 0.7, y0 - r * 0.6), (x0 + r, y0)], ((150, 146, 142), (98, 96, 96), (176, 172, 168))[k % 3])
 
 
+# 30-12-2026 (el día con más tornados de Alemania): escena «tornado», nube oscura de la que baja un embudo hasta un campo
+# llano con un pueblo y su iglesia.
+def escena_tornado(L, rng, n):
+    L.cielo([(0, (232, 236, 242)), (0.6, (206, 214, 226)), (1, (184, 194, 208))])
+    for x0, y0, r in ((980, 150, 150), (1160, 110, 190), (1370, 130, 200), (1540, 170, 160), (1250, 210, 170), (1080, 230, 120), (1460, 240, 130)):   # la base de la tormenta
+        L.circ(x0, y0, r, (150, 160, 184))
+    for x0, y0, r in ((1040, 120, 140), (1220, 70, 190), (1420, 90, 190), (1560, 130, 150), (1300, 170, 150)):
+        L.circ(x0, y0, r, (70, 78, 108))
+    L.rect(1040, 0, W, 90, (70, 78, 108))
+    izq = [(1180 + 0, 250), (1215, 330), (1238, 410), (1250, 490), (1268, 570), (1262, 640), (1268, 700)]         # el embudo, que se estrecha y se tuerce
+    der = [(1430, 250), (1372, 330), (1338, 410), (1318, 490), (1318, 570), (1302, 640), (1296, 700)]
+    L.poli(izq + der[::-1], (92, 100, 128))
+    L.poli([izq[0], izq[1], izq[2], (1290, 410), (1300, 330), (1310, 250)], (112, 120, 148))
+    for k in range(9):                                                                                           # bandas de giro
+        t = k / 9
+        y0 = 270 + t * 400
+        a = 1195 + t * 72
+        b = 1418 - t * 118
+        L.linea([(a, y0), ((a + b) / 2, y0 + 14), (b, y0 + 4)], (60, 66, 94), 4)
+    _loma(L, lambda x: 700 + 60 * (1 - _sube(x, 300, 800)) + 8 * math.sin(x / 150), (170, 182, 130))               # campos
+    _loma(L, lambda x: 760 + 40 * (1 - _sube(x, 300, 800)) + 6 * math.sin(x / 110 + 1), (136, 156, 104))
+    for k in range(26):                                                                                          # polvo y restos al pie
+        x0, y0 = 1282 + rng.uniform(-110, 110), 700 + rng.uniform(-70, 14)
+        L.circ(x0, y0, rng.uniform(8, 26), (150, 140, 124), 0.5)
+    for k in range(14):
+        x0, y0 = 1282 + rng.uniform(-150, 150), rng.uniform(560, 690)
+        L.linea([(x0, y0), (x0 + rng.uniform(-14, 14), y0 + rng.uniform(-8, 8))], (84, 76, 70), 4)
+    for x0, w, h, col in ((900, 70, 50, (236, 226, 208)), (980, 60, 44, (226, 214, 198)), (1500, 76, 52, (236, 226, 208)), (1420, 56, 40, (226, 214, 198))):   # el pueblo
+        y0 = 712
+        L.rect(x0, y0 - h, x0 + w, y0, col)
+        L.poli([(x0 - 8, y0 - h), (x0 + w / 2, y0 - h - 34), (x0 + w + 8, y0 - h)], (150, 78, 62))
+    L.rect(1052, 630, 1082, 712, (236, 226, 208))                                                                 # la iglesia
+    L.poli([(1046, 630), (1067, 570), (1088, 630)], (84, 92, 112))
+    L.rect(1082, 668, 1150, 712, (226, 214, 198))
+    L.poli([(1076, 668), (1116, 640), (1156, 668)], (150, 78, 62))
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1455,6 +1492,7 @@ DESCRIPCION = {
     "tiburon": "aguas claras y poco profundas sobre arena con tiburones de puntas negras nadando, SERENA: tiburones y rayas vivos, hallazgos",
     "castor": "río de bosque con una presa de troncos y un castor encima, SERENA: castores, nutrias y fauna de río sin drama",
     "lago_glaciar": "cordillera nevada con una lengua de glaciar que baja a un lago turquesa retenido por piedras, SERENA: lagos glaciares, glaciares de montaña y su riesgo de desbordamiento",
+    "tornado": "nube oscura con un embudo que baja a un campo llano con un pueblo: tornados y mangas",
     "nieve": "montaña nevada con árboles y copos: nevadas, nieve en la montaña, frío y olas de frío",
     "planeta": "la Tierra en rojo con halo de calor: temperatura global, récords mundiales, El Niño",
     "ciudad": "ciudad bajo un sol en franjas: olas de calor, calor en ciudades",
@@ -1490,6 +1528,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("incendio", r"incendi|fuego|\barde|ardio|ardie|quema|\bhumo|llamas"),
     ("tormenta", r"huracan|ciclon|tifon|tormenta|borrasca|\bdana\b|temporal|lluvi|tromba|precipitac|granizo|tornado|\brayo|\bmm\b|\bl/m"),
     ("lago_glaciar", r"lagos? glaciar"),
+    ("tornado", r"\btornados?\b(?! de fuego)"),
     ("nieve", r"(?<!sin )\bnieve|(?<!sierra )\bnevad|\bnieva|\bnevo\b"),
     ("hielo", r"hielo|glaciar|artico|antarti|\bpolar|nieve|nevad|iceberg|permafrost|groenlandia|helada|\bfrio|pinguin|deshielo"),
     ("sequia", r"sequia|desiert|\barid|desertific|sin agua|\bsed\b|cosecha"),
