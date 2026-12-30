@@ -7,26 +7,41 @@ permissions:
 jobs:
   prueba:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
           repository: DavidBebow/clima-scripts
+          ref: claude/embalses-1-7-0
           token: ${{ secrets.SCRIPTS_TOKEN }}
           path: clima-scripts
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q requests aia pypdf
-      - name: Sonda
+      - run: |
+          pip install -q requests aia pypdf playwright
+          sudo apt-get update -qq; sudo apt-get install -y -qq mdbtools >/dev/null
+      - name: Ensayo
+        env:
+          SALIDA_DIR: ${{ github.workspace }}/docs
+          ARCHIVO_DIR: ${{ github.workspace }}/archivo/embalses_diario
         run: |
-          cd clima-scripts
+          curl -s https://visor.saichcantabrico.es/robots.txt | head -20; echo "--- robots segura"; curl -s https://saihweb.chsegura.es/robots.txt | head -20
+          echo "=== SEMANAL"; python clima-scripts/embalses_generar.py
+          echo "=== FICHAS"; python - <<'P'
+          import sys, json; sys.path.insert(0,'clima-scripts')
+          import embalses_generar as g
+          s,_=g.leer_mdb(); print("fichas verian", max(v[-1][0] for v in s.values()), s["LA SERENA"][-2:] if "LA SERENA" in s else [k for k in s if "SERENA" in k])
+          P
+          echo "=== DIARIO"; python clima-scripts/embalses_diario_generar.py
           python - <<'P'
-          import re, embalses_diario_generar as d
-          t=d.pedir("https://saihweb.chsegura.es/apps/iVisor/inicial.php").text
-          i=t.find("SAIH SEGURA"); print("SEG>",t[max(0,i-600):i+3500])
-          for m in re.finditer(r"\$\.ajax|LeerDatos|fecha|hora|\.php",t): print("S..",repr(t[max(0,m.start()-60):m.end()+120]))
-          t=d.pedir("https://visor.saichcantabrico.es/informes/embalses-diario/").text
-          i=t.find("Descargar"); print("CAN>",t[max(0,i-2500):i+4000])
-          for m in re.finditer(r"(?i)<script[^>]*src=[^>]*>|ajax[^\n]{0,150}|\.csv|\.pdf|\.json",t): print("C..",repr(t[max(0,m.start()-80):m.end()+100]))
+          import json
+          d=json.load(open("docs/embalses/diario.json")); print(json.dumps(d["resumen"],ensure_ascii=False))
+          for e in d["embalses"]:
+              if e["fuente"] in("segura","cantabrico") or e.get("clave") in("CIURANA","PORMA (JUAN BENET)"): print(e["nombre"],e["fuente"],e["fecha_dato"],e["hora_dato"],e["volumen_hm3"],e["capacidad_hm3"],e["pct"],"bol",e.get("vol_boletin_hm3"),"24h",e["var_24h_hm3"],"dud",e["dudoso"],"vig",e["vigente"],e.get("slug"))
+          g=json.load(open("docs/embalses/diario_diag.json")); print(g.get("extra")); print(g["descartadas"]); print(g["dudosas"])
+          n=json.load(open("docs/embalses.json")); print(n["boletin_fecha"],n["boletin_fecha_anterior"],n["fuente"],n["nacional"])
           P
