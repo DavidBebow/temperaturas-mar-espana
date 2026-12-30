@@ -34,7 +34,12 @@ jobs:
           echo "=== FICHAS"; python - <<'P'
           import sys, json; sys.path.insert(0,'clima-scripts')
           import embalses_generar as g
-          s,_=g.leer_mdb(); print("fichas verian", max(v[-1][0] for v in s.values()), s["LA SERENA"][-2:] if "LA SERENA" in s else [k for k in s if "SERENA" in k])
+          s,_=g.leer_mdb(); 
+          full={k:v[-1] for k,v in s.items()}
+          t={k:[x for x in v if x[0]<'2026-12-29'] for k,v in s.items()}; g.completar_con_arcgis(t)
+          print("ARCGIS distintos del ZIP:",[(k,t[k][-1],full[k]) for k in t if full[k][0]=='2026-12-29' and t[k][-1]!=full[k]])
+          a=max(v[-1][0] for v in t.values()); g.metricas_desde_series(t); print("fecha tras completar",a)
+          print("fichas verian", max(v[-1][0] for v in s.values()), s["LA SERENA"][-2:] if "LA SERENA" in s else [k for k in s if "SERENA" in k])
           P
           echo "=== DIARIO"; python clima-scripts/embalses_diario_generar.py
           python - <<'P'
