@@ -1,6 +1,6 @@
-# Sequía cálida en La Rioja: sequía moderada y 1,6 °C más que lo normal en diciembre de 2026
+# Sequía cálida en La Rioja: sequía moderada y 1,5 °C más que lo normal en diciembre de 2026
 
-**Dato:** La Rioja está en «sequía moderada» en el Monitor de sequía (SPI-12 de 0,4) y la media de diciembre de 2026 hasta el 29 de diciembre de 2026 es de 8,2 °C, 1,6 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
+**Dato:** La Rioja está en «sequía moderada» en el Monitor de sequía (SPI-12 de 0,4) y la media de diciembre de 2026 hasta el 29 de diciembre de 2026 es de 8,1 °C, 1,5 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
 **Fecha del dato:** 29 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** La Rioja  
 **Citabilidad:** alta · **Exclusivo:** sí
