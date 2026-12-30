@@ -1396,11 +1396,38 @@ def escena_esponjas(L, rng, n):
         L.circ(x0 - m * l * 0.62, y0 - l * 0.06, l * 0.07, (26, 22, 18))
 
 
+# 30-12-2026 (los lagos glaciares vigilados en Shimla): escena «lago_glaciar», cordillera nevada con una lengua de hielo que
+# baja hasta un lago turquesa retenido por una morrena de piedras.
+def escena_lago_glaciar(L, rng, n):
+    L.cielo([(0, (232, 238, 246)), (0.55, (208, 222, 238)), (1, (186, 204, 226))])
+    _nube(L, 1040, 170, 36, (250, 251, 253), 0.8)
+    _cordillera(L, [(520, 900), (720, 560), (860, 470), (960, 520), (1130, 330), (1260, 440), (1400, 300), (1520, 400), (1700, 900)],
+                (176, 190, 212), (156, 172, 198), nieve=(246, 249, 253), alto_nieve=90)
+    _cordillera(L, [(700, 900), (900, 560), (1010, 430), (1100, 500), (1270, 250), (1420, 420), (1500, 360), (1640, 520), (1720, 900)],
+                (112, 126, 152), (90, 104, 134), nieve=(255, 255, 255), alto_nieve=130)
+    L.poli([(1235, 330), (1305, 330), (1380, 470), (1330, 560), (1250, 640), (1120, 640), (1170, 560), (1215, 450)], (232, 242, 250))   # la lengua del glaciar
+    for k in range(7):                                                                                           # grietas
+        y0 = 370 + k * 36
+        L.linea([(1225 - k * 12, y0), (1300 + k * 8, y0 + 10)], (176, 204, 226), 4)
+    L.poli([(1120, 640), (1250, 640), (1262, 664), (1110, 664)], (198, 224, 240))                                 # el frente de hielo
+    _loma(L, lambda x: 640 + 150 * (1 - _sube(x, 300, 700)) + 10 * math.sin(x / 120), (150, 150, 152))           # la ladera de roca
+    L.poli(_elipse(1180, 700, 300, 46), (64, 176, 186))                                                           # el lago
+    L.poli(_elipse(1150, 692, 200, 22), (120, 208, 212), 0.6)
+    for x0, y0, r in ((1090, 676, 12), (1230, 690, 9), (1160, 712, 7)):                                           # témpanos
+        L.poli([(x0 - r, y0), (x0 - r * 0.3, y0 - r), (x0 + r, y0 - r * 0.4), (x0 + r * 0.8, y0)], (244, 250, 254))
+    _loma(L, lambda x: 742 + 26 * math.sin(x / 90) + 70 * (1 - _sube(x, 500, 500)), (124, 120, 118))   # la morrena que lo retiene
+    for k in range(120):                                                                                         # piedras
+        x0 = rng.uniform(560, W)
+        y0 = rng.uniform(760, H)
+        r = rng.uniform(4, 15)
+        L.poli([(x0 - r, y0), (x0 - r * 0.4, y0 - r * 0.8), (x0 + r * 0.7, y0 - r * 0.6), (x0 + r, y0)], ((150, 146, 142), (98, 96, 96), (176, 172, 168))[k % 3])
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1427,6 +1454,7 @@ DESCRIPCION = {
     "tortuga": "playa al atardecer con una tortuga marina subiendo por la arena, SERENA: tortugas que anidan, nidos, crías",
     "tiburon": "aguas claras y poco profundas sobre arena con tiburones de puntas negras nadando, SERENA: tiburones y rayas vivos, hallazgos",
     "castor": "río de bosque con una presa de troncos y un castor encima, SERENA: castores, nutrias y fauna de río sin drama",
+    "lago_glaciar": "cordillera nevada con una lengua de glaciar que baja a un lago turquesa retenido por piedras, SERENA: lagos glaciares, glaciares de montaña y su riesgo de desbordamiento",
     "nieve": "montaña nevada con árboles y copos: nevadas, nieve en la montaña, frío y olas de frío",
     "planeta": "la Tierra en rojo con halo de calor: temperatura global, récords mundiales, El Niño",
     "ciudad": "ciudad bajo un sol en franjas: olas de calor, calor en ciudades",
@@ -1461,6 +1489,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("riada", r"riada|inundac|aluvi|\balud|lodo|desbord|crecida|monzon|anega"),
     ("incendio", r"incendi|fuego|\barde|ardio|ardie|quema|\bhumo|llamas"),
     ("tormenta", r"huracan|ciclon|tifon|tormenta|borrasca|\bdana\b|temporal|lluvi|tromba|precipitac|granizo|tornado|\brayo|\bmm\b|\bl/m"),
+    ("lago_glaciar", r"lagos? glaciar"),
     ("nieve", r"(?<!sin )\bnieve|(?<!sierra )\bnevad|\bnieva|\bnevo\b"),
     ("hielo", r"hielo|glaciar|artico|antarti|\bpolar|nieve|nevad|iceberg|permafrost|groenlandia|helada|\bfrio|pinguin|deshielo"),
     ("sequia", r"sequia|desiert|\barid|desertific|sin agua|\bsed\b|cosecha"),
