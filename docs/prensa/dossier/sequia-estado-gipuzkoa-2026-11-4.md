@@ -6,7 +6,7 @@
 **Citabilidad:** media · **Exclusivo:** sí
 
 ## Contexto
-- Lluvia desde el 1 de octubre en San Sebastián: 386.9 mm.
+- Lluvia desde el 1 de octubre en San Sebastián: 392.8 mm.
 - Días sin lluvia de 1 mm en la capital: 0.
 
 ## Fuente y método
