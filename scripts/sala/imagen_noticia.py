@@ -1312,11 +1312,95 @@ def escena_ave_selva(L, rng, n):
     L.poli([(cx - 6, cy - 44), (cx + 2, cy - 30), (cx + 10, cy - 44)], (60, 48, 40))                              # pico corto
 
 
+# 30-12-2026 (el ibis crestado que vuelve a criar en libertad en China): escena «ibis», arrozal inundado entre lomas con
+# pinos y dos ibis blancos de cara roja y pico largo y curvo.
+def _ibis(L, x, y, l, mira=1):
+    m = mira
+    def p(dx, dy):
+        return (x + m * dx * l, y + dy * l)
+    for dx in (-0.12, 0.16):                                                                                      # patas rojas
+        L.linea([p(dx, 0.25), p(dx + 0.03, 1.0)], (206, 70, 60), max(3, l * 0.05))
+    L.poli([p(-1.0, 0.1), p(-0.55, -0.32), p(0.1, -0.42), p(0.55, -0.25), p(0.62, 0.1), p(0.25, 0.4), p(-0.4, 0.38)], (250, 246, 240))   # cuerpo
+    L.poli([p(-1.0, 0.1), p(-0.5, 0.0), p(0.1, 0.12), p(-0.4, 0.38)], (244, 222, 214))                             # ala, con un punto rosado
+    L.poli([p(0.3, -0.3), p(0.55, -0.95), p(0.78, -0.98), p(0.62, 0.0)], (250, 246, 240))                          # cuello
+    for k in range(5):                                                                                            # la cresta, hacia atrás
+        L.linea([p(0.56, -1.05), p(0.18 - k * 0.03, -1.0 + k * 0.11)], (250, 246, 240), max(3, l * 0.05))
+    L.circ(*p(0.68, -1.05), l * 0.19, (250, 246, 240))
+    L.circ(*p(0.76, -1.03), l * 0.13, (214, 62, 52))                                                               # la cara roja
+    L.circ(*p(0.76, -1.06), l * 0.035, (30, 26, 24))
+    pico = [p(0.86 + 0.75 * u, -1.0 + 0.62 * u * u) for u in [k / 12 for k in range(13)]]                          # pico largo y curvo
+    L.linea(pico, (40, 38, 40), max(4, l * 0.08))
+    L.circ(*pico[-1], max(3, l * 0.05), (206, 70, 60))
+
+
+def escena_ibis(L, rng, n):
+    L.cielo([(0, (236, 238, 226)), (0.5, (214, 230, 222)), (1, (176, 208, 196))])                                  # mañana clara
+    _sol(L, 1260, 190, 70, (252, 240, 200))
+    for k, (col, base) in enumerate((((168, 196, 184), 430), ((122, 164, 140), 500), ((84, 132, 104), 560))):     # lomas de las Qinling
+        _loma(L, lambda x, k=k, base=base: base + 40 * math.sin(x / (190 + 50 * k) + k * 1.7) + 16 * math.sin(x / 60 + k), col)
+    for k in range(16):                                                                                           # pinos en la ladera
+        _abeto(L, rng.uniform(700, W), 560 + rng.uniform(-10, 30), rng.uniform(50, 90), (52, 96, 74))
+    L.rect(0, 600, W, H, (150, 196, 196))                                                                          # el arrozal inundado
+    for k in range(5):                                                                                            # caballones
+        y0 = 640 + k * 62
+        L.linea([(0, y0 + 10 * math.sin(k)), (W, y0 - 14 + 8 * math.cos(k))], (112, 148, 104), 10 + 2 * k)
+    for k in range(260):                                                                                          # matas de arroz
+        x0, y0 = rng.uniform(0, W), rng.uniform(615, H)
+        t = 10 + (y0 - 600) / 14
+        L.linea([(x0, y0), (x0 + rng.uniform(-4, 4), y0 - t)], (96, 160, 92), 3)
+    _ibis(L, 1120, 660, 150, 1)
+    _ibis(L, 760, 640, 96, -1)
+    L.poli([(1040, 812), (1200, 806), (1210, 818), (1050, 824)], (120, 170, 172), 0.6)                             # reflejo
+
+
+# 30-12-2026 (los arrecifes de esponjas de cristal de la Columbia Británica): escena «esponjas», fondo marino con
+# esponjas en forma de copa y de dedos, pálidas y anaranjadas, y peces de roca entre ellas.
+def _esponja(L, rng, x, y, alto, col, borde):
+    a = alto
+    L.poli([(x - a * 0.16, y), (x - a * 0.42, y - a * 0.95), (x - a * 0.2, y - a * 1.02), (x + a * 0.22, y - a * 1.0),
+            (x + a * 0.44, y - a * 0.92), (x + a * 0.18, y)], col)
+    L.poli([(x - a * 0.42, y - a * 0.95), (x - a * 0.2, y - a * 1.02), (x + a * 0.22, y - a * 1.0), (x + a * 0.44, y - a * 0.92),
+            (x + a * 0.2, y - a * 0.84), (x - a * 0.2, y - a * 0.86)], borde)                                      # la boca de la copa
+    for k in range(int(a / 9)):                                                                                   # poros
+        L.circ(x + rng.uniform(-0.22, 0.24) * a, y - rng.uniform(0.1, 0.8) * a, rng.uniform(2, 5), borde, 0.8)
+
+
+def escena_esponjas(L, rng, n):
+    L.cielo([(0, (190, 230, 226)), (0.55, (128, 198, 206)), (1, (40, 104, 136))])                                     # agua, más oscura al fondo
+    for k in range(5):
+        x0 = 200 + k * 300 + rng.uniform(-40, 40)
+        L.poli([(x0, 0), (x0 + 60, 0), (x0 - 160, 620), (x0 - 250, 620)], (232, 250, 246), 0.07)
+    _loma(L, lambda x: 690 + 50 * math.sin(x / 260 + 1) + 20 * math.sin(x / 80), (40, 78, 100))                    # el montículo del arrecife
+    _loma(L, lambda x: 770 + 30 * math.sin(x / 170 + 2), (28, 58, 80))
+    cols = (((246, 226, 170), (206, 170, 104)), ((244, 196, 128), (204, 136, 70)), ((250, 240, 214), (214, 196, 150)))
+    lista = []
+    for k in range(20):                                                                                           # las esponjas, de lejos a cerca
+        x0 = rng.uniform(40, W - 40)
+        y0 = 705 + 50 * math.sin(x0 / 260 + 1) + rng.uniform(0, 150)
+        lista.append((y0, x0, rng.uniform(70, 130) + (y0 - 700) * 0.45, k))
+    for y0, x0, alto, k in sorted(lista):
+        c, b = cols[k % 3]
+        if k % 4 == 3:                                                                                            # de dedos
+            for d in (-0.6, -0.2, 0.2, 0.6):
+                L.linea([(x0, y0), (x0 + d * alto * 0.5, y0 - alto * (0.9 - abs(d) * 0.3))], c, alto * 0.14)
+                L.circ(x0 + d * alto * 0.5, y0 - alto * (0.9 - abs(d) * 0.3), alto * 0.07, b)
+        else:
+            _esponja(L, rng, x0, y0, alto, c, b)
+    for k in range(7):                                                                                            # peces de roca
+        x0, y0, l = rng.uniform(560, W - 80), rng.uniform(330, 600), rng.uniform(34, 58)
+        m = 1 if k % 2 else -1
+        col = ((214, 96, 62), (188, 74, 56))[k % 2]
+        L.poli([(x0 - m * l, y0), (x0 - m * l * 0.3, y0 - l * 0.42), (x0 + m * l * 0.7, y0 - l * 0.1), (x0 + m * l * 0.7, y0 + l * 0.14),
+                (x0 - m * l * 0.3, y0 + l * 0.38)], col)
+        L.poli([(x0 + m * l * 0.6, y0), (x0 + m * l * 1.1, y0 - l * 0.34), (x0 + m * l * 1.1, y0 + l * 0.34)], col)
+        L.circ(x0 - m * l * 0.62, y0 - l * 0.06, l * 0.07, (26, 22, 18))
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1335,6 +1419,8 @@ DESCRIPCION = {
     "orangutan": "selva tropical con un orangután colgado de una rama y una cría, SERENA: orangutanes y otros grandes simios y monos sin drama",
     "ciudad_inundada": "ciudad bajo la lluvia con la calle anegada y un coche con el agua por las ventanillas: inundaciones urbanas, lluvias récord en ciudades",
     "duna_caballo": "dunas con hierba junto al mar, un tronco seco y un caballo salvaje, SERENA: islas, dunas, caballos, árboles singulares",
+    "ibis": "arrozal inundado entre lomas con pinos y dos ibis blancos de cara roja, SERENA: ibis y aves zancudas que se recuperan",
+    "esponjas": "fondo marino con esponjas de cristal en forma de copa y peces de roca, SERENA: esponjas, arrecifes de aguas frías y fondos profundos",
     "ave_selva": "selva al anochecer con luna y un ave nocturna posada en un tronco, SERENA: saberes indígenas, aves de la Amazonía",
     "rana": "suelo de selva con roca caliza y una rana pequeña y parda, SERENA: ranas, sapos y otros anfibios, especies nuevas",
     "pepino_mar": "fondo rocoso con algas rojas y una lupa que muestra un pepino de mar diminuto, SERENA: invertebrados marinos nuevos",
@@ -1358,6 +1444,8 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("tiburon", r"\btibur"),
     ("tortuga", r"\btortuga"),
     ("pepino_mar", r"pepino de mar|holoturia"),
+    ("ibis", r"\bibis"),
+    ("esponjas", r"esponjas? de cristal|arrecifes? de esponjas"),
     ("rana", r"\branas?\b|\bsapos?\b|anfibio"),
     ("orangutan", r"orangutan|\bgorila|chimpance|\bgibon|\bbonobo"),
     ("ciervo", r"\bcierv|cervatill|\bcorzo|\bgamo\b|\bgamos\b|\breno\b|\brenos\b"),
@@ -1397,7 +1485,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar", "rana") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar", "rana", "ibis", "esponjas") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
