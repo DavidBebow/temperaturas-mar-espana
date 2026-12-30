@@ -1,0 +1,24 @@
+name: Sondeo polen (manual)
+
+# Diagnostico a mano de las fuentes del polen. No escribe nada en el repositorio.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  sondeo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/polen
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests cdsapi
+      - env:
+          EWDS_TOKEN: ${{ secrets.EWDS_TOKEN }}
+        run: python scripts/polen/sondeo.py
