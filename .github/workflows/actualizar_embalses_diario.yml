@@ -6,8 +6,8 @@ name: Actualizar embalses (avance diario)
 #
 # Capa de AVANCE DIARIO, aparte del boletin semanal (actualizar_embalses.yml,
 # que no se toca): lecturas provisionales de los organismos de cuenca
-# (Duero, Cataluna, Guadalquivir, Hidrosur, Segura, Galicia Costa, Mino-Sil
-# y Jucar).
+# (Duero, Cataluna, Guadalquivir, Hidrosur, Segura, Cantabrico, Galicia Costa,
+# Mino-Sil, Ebro y Jucar).
 #
 #   docs/embalses/diario.json        foto del dia + variaciones
 #   docs/embalses/diario_fichas.json lo mismo por ficha, con la serie diaria
@@ -63,7 +63,9 @@ jobs:
           python-version: '3.12'
 
       - name: Instalar dependencias
-        run: pip install requests aia pypdf
+        # playwright (1.7.0): abre con el Chrome del runner el parte del Cantabrico, que
+        # pinta su tabla con JavaScript. No descarga navegadores.
+        run: pip install requests aia pypdf playwright
 
       - name: Leer las fuentes diarias
         env:
