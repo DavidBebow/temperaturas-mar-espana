@@ -8,7 +8,8 @@ def prueba(nombre, f):
     try:
         print(f"[{nombre}] {f()}", flush=True)
     except Exception as e:  # diagnostico: interesa el mensaje
-        print(f"[{nombre}] FALLO {type(e).__name__}: {str(e)[:600]}", flush=True)
+        r = getattr(e, "response", None)
+        print(f"[{nombre}] FALLO {type(e).__name__}: {str(e)[:600]} {r.text[:600] if r is not None else ''}", flush=True)
 
 def ads():
     import cdsapi

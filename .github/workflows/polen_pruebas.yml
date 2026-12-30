@@ -1,0 +1,82 @@
+name: Pruebas polen (manual)
+
+# Rehace las pruebas de la prevision propia de polen con el tiempo PREVISTO por ECMWF.
+# Se lanza a mano. Guarda las previsiones de las capitales y el resultado en archivo/polen/.
+# No toca docs/ ni la web.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: polen-pruebas
+  cancel-in-progress: false
+
+jobs:
+  ecmwf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: "2024", a: "2024-02-02", b: "2024-07-31" }
+          - { n: "2025", a: "2024-12-01", b: "2025-07-31" }
+          - { n: "2026", a: "2025-12-01", b: "2026-07-31" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/polen
+            archivo/polen
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests numpy eccodes
+      - name: Descargar la prevision (si no esta ya)
+        run: |
+          mkdir -p sal
+          if [ -f archivo/polen/ecmwf_${{ matrix.n }}.csv.gz ]; then cp archivo/polen/ecmwf_${{ matrix.n }}.csv.gz sal/; else
+          python scripts/polen/ecmwf_archivo.py ${{ matrix.a }} ${{ matrix.b }} sal/ecmwf_${{ matrix.n }}.csv.gz; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ecmwf-${{ matrix.n }}
+          path: sal
+
+  prueba:
+    needs: ecmwf
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/polen
+            archivo/polen
+            archivo/aemet_diario
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests numpy
+      - uses: actions/download-artifact@v4
+        with:
+          path: bajado
+          merge-multiple: true
+      - name: Probar
+        run: |
+          mkdir -p archivo/polen
+          cp bajado/*.csv.gz archivo/polen/
+          python scripts/polen/prueba_propia.py archivo/polen/prueba_propia.json archivo/polen/ecmwf_*.csv.gz
+      - name: Guardar
+        run: |
+          git config user.name  "GitHub Actions Bot"
+          git config user.email "actions@github.com"
+          git add archivo/polen
+          git diff --staged --quiet && exit 0
+          git commit -m "polen: pruebas con tiempo previsto [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main && git push && exit 0
+            sleep $((i*7))
+          done
+          exit 1
