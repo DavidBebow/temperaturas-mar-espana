@@ -22,20 +22,11 @@ jobs:
         run: |
           cd clima-scripts
           python - <<'P'
-          import re, json, requests, embalses_diario_generar as d, embalses_generar as g
-          for u in ("https://saihweb.chsegura.es/apps/iVisor/inicial.php","https://visor.saichcantabrico.es/informes/embalses-diario/"):
-              print("=====",u)
-              try:
-                  t=d.pedir(u).text
-                  print(len(t))
-                  for c in d.filas_html(t)[:60]: print(json.dumps(c,ensure_ascii=False)[:420])
-                  for m in list(re.finditer(r"(?i)fuensanta|hm3|30-12|DIC,|08:|<iframe[^>]*>|informes/[^\"' ]+",t))[:25]: print("  ..",repr(t[max(0,m.start()-120):m.end()+160]))
-              except Exception as e: print("ERR",type(e).__name__,str(e)[:300])
-          print("===== arcgis")
-          m=json.load(open("datos/embalses_maestro.json"))
-          r=requests.get(g.ARCGIS_ACTUAL+"/query",params={"where":"1=1","outFields":"embalse_nombre,agua_total,agua_actual,fecha,boletin_num","resultRecordCount":2000,"returnGeometry":"false","f":"json"},headers=g.CABECERA,timeout=60).json()
-          f=[x["attributes"] for x in r["features"]]
-          k={g.norm_clave(x["embalse_nombre"]) for x in f}
-          print(len(f),len(k),r.get("exceededTransferLimit"),{(x["fecha"],x["boletin_num"]) for x in f},sum(x["agua_total"] or 0 for x in f),sum(x["agua_actual"] or 0 for x in f), "nulos",[x["embalse_nombre"] for x in f if x["agua_actual"] is None])
-          print("no en maestro",sorted(k-set(m))); print("faltan",sorted(set(m)-k))
+          import re, embalses_diario_generar as d
+          t=d.pedir("https://saihweb.chsegura.es/apps/iVisor/inicial.php").text
+          i=t.find("SAIH SEGURA"); print("SEG>",t[max(0,i-600):i+3500])
+          for m in re.finditer(r"\$\.ajax|LeerDatos|fecha|hora|\.php",t): print("S..",repr(t[max(0,m.start()-60):m.end()+120]))
+          t=d.pedir("https://visor.saichcantabrico.es/informes/embalses-diario/").text
+          i=t.find("Descargar"); print("CAN>",t[max(0,i-2500):i+4000])
+          for m in re.finditer(r"(?i)<script[^>]*src=[^>]*>|ajax[^\n]{0,150}|\.csv|\.pdf|\.json",t): print("C..",repr(t[max(0,m.start()-80):m.end()+100]))
           P
