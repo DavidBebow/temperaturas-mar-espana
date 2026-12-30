@@ -1,0 +1,41 @@
+name: Prueba embalses (rama, no publica)
+on:
+  push:
+    branches: ['claude/prueba-embalses']
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: DavidBebow/clima-scripts
+          token: ${{ secrets.SCRIPTS_TOKEN }}
+          path: clima-scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q requests aia pypdf
+      - name: Sonda
+        run: |
+          cd clima-scripts
+          python - <<'P'
+          import re, json, requests, embalses_diario_generar as d, embalses_generar as g
+          for u in ("https://saihweb.chsegura.es/apps/iVisor/inicial.php","https://visor.saichcantabrico.es/informes/embalses-diario/"):
+              print("=====",u)
+              try:
+                  t=d.pedir(u).text
+                  print(len(t))
+                  for c in d.filas_html(t)[:60]: print(json.dumps(c,ensure_ascii=False)[:420])
+                  for m in list(re.finditer(r"(?i)fuensanta|hm3|30-12|DIC,|08:|<iframe[^>]*>|informes/[^\"' ]+",t))[:25]: print("  ..",repr(t[max(0,m.start()-120):m.end()+160]))
+              except Exception as e: print("ERR",type(e).__name__,str(e)[:300])
+          print("===== arcgis")
+          m=json.load(open("datos/embalses_maestro.json"))
+          r=requests.get(g.ARCGIS_ACTUAL+"/query",params={"where":"1=1","outFields":"embalse_nombre,agua_total,agua_actual,fecha,boletin_num","resultRecordCount":2000,"returnGeometry":"false","f":"json"},headers=g.CABECERA,timeout=60).json()
+          f=[x["attributes"] for x in r["features"]]
+          k={g.norm_clave(x["embalse_nombre"]) for x in f}
+          print(len(f),len(k),r.get("exceededTransferLimit"),{(x["fecha"],x["boletin_num"]) for x in f},sum(x["agua_total"] or 0 for x in f),sum(x["agua_actual"] or 0 for x in f), "nulos",[x["embalse_nombre"] for x in f if x["agua_actual"] is None])
+          print("no en maestro",sorted(k-set(m))); print("faltan",sorted(set(m)-k))
+          P
