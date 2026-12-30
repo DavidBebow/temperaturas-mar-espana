@@ -1,4 +1,4 @@
-"""Prueba de la prevision propia de platano, cipres y urticaceas en Madrid.
+"""Prueba de la prevision propia de polen en Madrid, sin usar CAMS.
 
 Regla: para cada temporada de prueba (2024, 2025, 2026) se ajusta SOLO con temporadas
 anteriores. El dia de emision I se conocen el polen hasta I-3 y el tiempo hasta I-1;
@@ -9,8 +9,9 @@ import csv, datetime as dt, gzip, json, sys
 import numpy as np
 import fuentes
 
-UMBRAL = {"cipres": (50, 200), "platano": (50, 200), "urticaceas": (10, 20)}  # moderado desde / alto por encima de
-VENTANA = {"cipres": ("12-15", "04-15"), "platano": ("03-01", "04-30"), "urticaceas": ("02-01", "07-31")}
+UMBRAL = {"cipres": (50, 200), "platano": (50, 200), "urticaceas": (10, 20), "gramineas": (10, 50), "olivo": (50, 200)}  # moderado desde / alto por encima de
+VENTANA = {"cipres": ("12-15", "04-15"), "platano": ("03-01", "04-30"), "urticaceas": ("02-01", "07-31"),
+           "gramineas": ("03-15", "07-31"), "olivo": ("04-15", "06-30")}
 RETRASO = 3
 D = dt.timedelta
 
@@ -91,7 +92,8 @@ def nota(p, o, f, k):
     g = np.random.default_rng(1); u = np.unique(sem); ix = {s: np.where(sem == s)[0] for s in u}
     boot = np.array([r(np.concatenate([ix[s] for s in g.choice(u, len(u))])) for _ in range(500)])
     lo, hi = np.nanpercentile(boot, [5, 95], axis=0)
-    z = lambda i: [None if np.isnan(base[i]) else round(float(base[i])), round(float(lo[i])), round(float(hi[i]))]
+    e = lambda x: None if np.isnan(x) else round(float(x))
+    z = lambda i: [e(base[i]), e(lo[i]), e(hi[i])]
     return {"dias": len(a), "altos": int((b == 2).sum()), "detecta": z(0), "acierta": z(1), "nivel_exacto": z(2)}
 
 
