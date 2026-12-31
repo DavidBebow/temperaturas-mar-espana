@@ -1507,11 +1507,53 @@ def escena_guepardo(L, rng, n):
         L.linea([(x0, y0), (x0 + rng.uniform(-8, 8), y0 - rng.uniform(16, 44))], ((226, 196, 124), (188, 152, 84))[k % 2], 3)
 
 
+# 31-12-2026 (los tapires que vuelven a la Mata Atlántica de Río): escena «tapir», claro de selva con un tapir adulto de
+# cuerpo robusto y trompa corta, y helechos en primer plano.
+def _tapir(L, x, y, l, mira=1):
+    m = mira
+    gris, osc, claro = (112, 98, 92), (82, 70, 66), (150, 136, 128)
+    def p(dx, dy):
+        return (x + m * dx * l, y + dy * l)
+    for dx in (-0.72, -0.5, 0.42, 0.62):                                                                           # patas cortas y gruesas
+        L.poli([p(dx - 0.09, 0.0), p(dx + 0.09, 0.0), p(dx + 0.08, 0.62), p(dx - 0.08, 0.62)], osc if dx in (-0.5, 0.42) else gris)
+    L.poli(_elipse(x - m * 0.05 * l, y - 0.22 * l, 0.92 * l, 0.44 * l), gris)                                       # cuerpo de barril
+    L.poli(_elipse(x - m * 0.7 * l, y - 0.28 * l, 0.34 * l, 0.4 * l), gris)                                         # grupa redonda
+    L.poli([p(0.6, -0.56), p(1.0, -0.62), p(1.28, -0.42), p(1.42, -0.2), p(1.36, 0.0), p(1.22, -0.06), p(1.0, -0.02), p(0.7, 0.06)], gris)   # cabeza alargada
+    L.poli([p(1.36, -0.24), p(1.5, -0.12), p(1.52, 0.1), p(1.42, 0.16), p(1.34, 0.0)], osc)                          # la trompa corta, hacia abajo
+    L.linea([p(0.3, -0.62), p(0.62, -0.6), p(0.9, -0.6)], osc, max(4, l * 0.06))                                    # la crin corta del cuello
+    L.poli([p(0.84, -0.54), p(0.88, -0.76), p(1.02, -0.58)], osc)                                                   # oreja con el borde claro
+    L.linea([p(0.88, -0.76), p(1.02, -0.58)], (236, 230, 222), max(3, l * 0.03))                                   # la crin corta del cuello
+    L.circ(*p(1.1, -0.36), l * 0.035, (24, 20, 18))
+    L.poli(_elipse(x + m * 0.1 * l, y - 0.02 * l, 0.5 * l, 0.12 * l), claro, 0.5)
+
+
+def escena_tapir(L, rng, n):
+    L.cielo([(0, (226, 240, 220)), (0.5, (190, 222, 186)), (1, (130, 184, 136))])
+    for k in range(6):                                                                                            # luz entre los árboles
+        x0 = 150 + k * 280 + rng.uniform(-40, 40)
+        L.poli([(x0, 0), (x0 + 70, 0), (x0 - 120, 640), (x0 - 220, 640)], (250, 252, 226), 0.1)
+    for k in range(9):                                                                                            # troncos del fondo
+        x0 = 900 + k * 84 + rng.uniform(-24, 24)
+        a = rng.uniform(16, 34)
+        L.rect(x0, 0, x0 + a, 640, (86, 116, 92))
+    for k in range(14):                                                                                           # copas
+        L.circ(rng.uniform(980, W), rng.uniform(-20, 130), rng.uniform(90, 150), (72, 132, 88), 0.9)
+    _loma(L, lambda x: 640 + 14 * math.sin(x / 200), (92, 142, 86))
+    _loma(L, lambda x: 720 + 12 * math.sin(x / 140 + 1), (70, 118, 70))
+    _tapir(L, 1140, 650, 190, 1)
+    for k in range(13):                                                                                           # helechos
+        x0 = 620 + k * 82 + rng.uniform(-20, 20)
+        y0 = rng.uniform(800, 880)
+        for d in (-1, -0.5, 0, 0.5, 1):
+            L.linea([(x0, y0), (x0 + d * 60, y0 - 90 + abs(d) * 46)], ((60, 128, 72), (44, 104, 60))[k % 2], 7)
+    _loma(L, lambda x: 850 + 10 * math.sin(x / 90), (52, 98, 58))
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1531,6 +1573,7 @@ DESCRIPCION = {
     "ciudad_inundada": "ciudad bajo la lluvia con la calle anegada y un coche con el agua por las ventanillas: inundaciones urbanas, lluvias récord en ciudades",
     "duna_caballo": "dunas con hierba junto al mar, un tronco seco y un caballo salvaje, SERENA: islas, dunas, caballos, árboles singulares",
     "guepardo": "llanura seca con acacias y una hembra de guepardo con dos crías, SERENA: guepardos y grandes felinos de sabana",
+    "tapir": "claro de selva con un tapir adulto y helechos, SERENA: tapires y grandes herbívoros de bosque tropical",
     "ibis": "arrozal inundado entre lomas con pinos y dos ibis blancos de cara roja, SERENA: ibis y aves zancudas que se recuperan",
     "esponjas": "fondo marino con esponjas de cristal en forma de copa y peces de roca, SERENA: esponjas, arrecifes de aguas frías y fondos profundos",
     "ave_selva": "selva al anochecer con luna y un ave nocturna posada en un tronco, SERENA: saberes indígenas, aves de la Amazonía",
@@ -1560,6 +1603,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("pepino_mar", r"pepino de mar|holoturia"),
     ("ibis", r"\bibis"),
     ("guepardo", r"guepardo"),
+    ("tapir", r"\btapir"),
     ("esponjas", r"esponjas? de cristal|arrecifes? de esponjas"),
     ("rana", r"\branas?\b|\bsapos?\b|anfibio"),
     ("orangutan", r"orangutan|\bgorila|chimpance|\bgibon|\bbonobo"),
@@ -1602,7 +1646,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar", "rana", "ibis", "esponjas", "guepardo") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar", "rana", "ibis", "esponjas", "guepardo", "tapir") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
