@@ -1,0 +1,85 @@
+name: Archivo CAMS de polen y comparacion (manual)
+
+# Descarga del ADS el archivo de polen de CAMS (guarda solo 3 anos) y compara en Madrid
+# CAMS corregido con la prevision propia. Deja todo en archivo/polen/. No toca docs/ ni la web.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: polen-pruebas
+  cancel-in-progress: false
+
+jobs:
+  cams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - { m: prevision, n: "2024", a: "2024-02-15", b: "2024-07-31" }
+          - { m: prevision, n: "2025", a: "2025-02-15", b: "2025-07-31" }
+          - { m: prevision, n: "2026", a: "2026-02-15", b: "2026-07-31" }
+          - { m: serie, n: "2024", a: "2024-01-02", b: "2024-12-31" }
+          - { m: serie, n: "2025", a: "2025-01-01", b: "2025-12-31" }
+          - { m: serie, n: "2026", a: "2026-01-01", b: "2026-12-30" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/polen
+            archivo/polen
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests cdsapi numpy xarray netCDF4
+      - name: Descargar (si no esta ya)
+        env:
+          EWDS_TOKEN: ${{ secrets.EWDS_TOKEN }}
+        run: |
+          mkdir -p sal; F=cams_${{ matrix.m }}_${{ matrix.n }}.csv.gz
+          if [ -f archivo/polen/$F ]; then cp archivo/polen/$F sal/; else
+          python scripts/polen/cams_archivo.py ${{ matrix.m }} ${{ matrix.a }} ${{ matrix.b }} sal/$F; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cams-${{ matrix.m }}-${{ matrix.n }}
+          path: sal
+
+  comparar:
+    needs: cams
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/polen
+            archivo/polen
+            archivo/aemet_diario
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests numpy
+      - uses: actions/download-artifact@v4
+        with:
+          path: bajado
+          merge-multiple: true
+      - run: |
+          cp bajado/*.csv.gz archivo/polen/
+          python scripts/polen/prueba_cams.py archivo/polen/prueba_cams.json archivo/polen
+      - name: Guardar
+        run: |
+          git config user.name  "GitHub Actions Bot"
+          git config user.email "actions@github.com"
+          git add archivo/polen
+          git diff --staged --quiet && exit 0
+          git commit -m "polen: archivo de CAMS y comparacion [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main && git push && exit 0
+            sleep $((i*7))
+          done
+          exit 1

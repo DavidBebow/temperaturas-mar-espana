@@ -97,13 +97,8 @@ def nota(p, o, f, k):
     return {"dias": len(a), "altos": int((b == 2).sum()), "detecta": z(0), "acierta": z(1), "nivel_exacto": z(2)}
 
 
-def main(salida, *ficheros):
-    obs = fuentes.madrid()
-    T = {}
-    for r in csv.DictReader(gzip.open("archivo/aemet_diario/3195.csv.gz", "rt")):
-        if r["fecha"] >= "2009-09-01" and r["tmax"] and r["tmin"]:
-            T[dt.date.fromisoformat(r["fecha"])] = (float(r["tmax"]), float(r["tmin"]), float(r["prec"] or 0))
-    G = acumulados(T)
+def prevision(ficheros, T):
+    """Prevision de ECMWF para Madrid sin su sesgo de temperatura."""
     bruto = {}
     for f in ficheros:
         for r in csv.DictReader(gzip.open(f, "rt")):
@@ -116,8 +111,19 @@ def main(salida, *ficheros):
              for J in [I - D(i)] for b in [bruto.get((J, h))] if b and J + D(h) in T]
         s = np.mean(e, axis=0) if len(e) >= 7 else (0, 0)
         prev[I, h] = (x[0] - s[0], x[1] - s[1], x[2])
+    return prev
+
+
+def main(salida, *ficheros):
+    obs = fuentes.madrid()
+    T = {}
+    for r in csv.DictReader(gzip.open("archivo/aemet_diario/3195.csv.gz", "rt")):
+        if r["fecha"] >= "2009-09-01" and r["tmax"] and r["tmin"]:
+            T[dt.date.fromisoformat(r["fecha"])] = (float(r["tmax"]), float(r["tmin"]), float(r["prec"] or 0))
+    G = acumulados(T)
+    prev = prevision(ficheros, T)
     res = {"generado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "retraso_polen_dias": RETRASO,
-           "umbrales": UMBRAL, "margen": "90 %, remuestreo por semanas", "pasadas_ecmwf": len({i for i, _ in bruto}), "pruebas": []}
+           "umbrales": UMBRAL, "margen": "90 %, remuestreo por semanas", "pasadas_ecmwf": len({i for i, _ in prev}), "pruebas": []}
     for sitio in ["MADRID"] + sorted(c for c in obs if c != "MADRID"):
         for k in UMBRAL:
             o = {dt.date.fromisoformat(d): v for d, v in obs[sitio].get(k, {}).items()}
