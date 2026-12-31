@@ -1549,11 +1549,66 @@ def escena_tapir(L, rng, n):
     _loma(L, lambda x: 850 + 10 * math.sin(x / 90), (52, 98, 58))
 
 
+# 31-12-2026 (los gatos monteses que crían en Inglaterra): escena «gato_montes», claro de bosque de robles con una gata
+# montesa rayada, de cola gruesa y anillada, y dos crías.
+def _gato_montes(L, x, y, l, mira=1, cria=False):
+    m = mira
+    pelo, claro, osc = (158, 138, 108), (206, 192, 164), (52, 44, 38)
+    def p(dx, dy):
+        return (x + m * dx * l, y + dy * l)
+    cola = [p(-0.9, -0.3), p(-1.2, -0.2), p(-1.42, 0.02), p(-1.52, 0.28)]                                          # cola gruesa, de punta roma
+    L.linea(cola, pelo, max(8, l * 0.2))
+    for k in (0.35, 0.6, 0.85):                                                                                   # anillos negros
+        a = cola[1][0] + (cola[3][0] - cola[1][0]) * k, cola[1][1] + (cola[3][1] - cola[1][1]) * k
+        L.circ(a[0], a[1], max(5, l * 0.1), osc)
+    L.circ(*cola[-1], max(5, l * 0.11), osc)
+    for dx in (-0.72, -0.5, 0.4, 0.6):                                                                             # patas
+        L.poli([p(dx - 0.1, -0.1), p(dx + 0.1, -0.1), p(dx + 0.06, 0.46), p(dx + 0.12, 0.5), p(dx - 0.06, 0.5)], pelo)
+        L.linea([p(dx - 0.05, 0.2), p(dx + 0.06, 0.2)], osc, max(2, l * 0.025))
+    L.poli(_elipse(x - m * 0.08 * l, y - 0.28 * l, 0.86 * l, 0.36 * l), pelo)                                       # cuerpo robusto
+    L.poli(_elipse(x + m * 0.05 * l, y - 0.1 * l, 0.5 * l, 0.12 * l), claro, 0.6)
+    for k in range(7):                                                                                            # rayas oscuras y nítidas
+        dx = -0.7 + k * 0.2
+        L.linea([p(dx, -0.56 + 0.1 * abs(k - 3) / 3), p(dx + 0.06, -0.36), p(dx + 0.01, -0.16)], osc, max(3, l * 0.03))
+    r = 0.36 if cria else 0.31
+    L.circ(*p(0.86, -0.66), l * r, pelo)                                                                           # cabeza ancha
+    L.poli([p(0.62, -0.84), p(0.66, -1.12), p(0.86, -0.94)], pelo)                                                  # orejas
+    L.poli([p(0.9, -0.94), p(1.08, -1.12), p(1.12, -0.82)], pelo)
+    L.circ(*p(0.96, -0.52), l * 0.13, claro)
+    for dx in (0.74, 1.0):                                                                                         # ojos ámbar
+        L.circ(*p(dx, -0.7), l * 0.055, (222, 170, 60))
+        L.circ(*p(dx, -0.7), l * 0.022, (20, 18, 16))
+    L.poli([p(0.9, -0.56), p(0.98, -0.56), p(0.94, -0.5)], (150, 90, 84))
+    for dx in (0.72, 0.84, 0.96):                                                                                  # rayas de la frente
+        L.linea([p(dx, -0.96), p(dx + 0.02, -0.8)], osc, max(2, l * 0.025))
+
+
+def escena_gato_montes(L, rng, n):
+    L.cielo([(0, (236, 240, 216)), (0.5, (204, 222, 180)), (1, (148, 180, 124))])
+    for k in range(5):                                                                                            # luz entre las ramas
+        x0 = 260 + k * 300 + rng.uniform(-40, 40)
+        L.poli([(x0, 0), (x0 + 60, 0), (x0 - 130, 660), (x0 - 220, 660)], (252, 250, 222), 0.1)
+    for x0, a in ((1480, 70), (980, 44), (1290, 30)):                                                              # robles
+        L.poli([(x0 - a, 700), (x0 - a * 0.6, 200), (x0 - a * 0.8, 0), (x0 + a * 0.8, 0), (x0 + a * 0.6, 200), (x0 + a, 700)], (96, 80, 62))
+        L.linea([(x0, 260), (x0 - a * 3, 120)], (96, 80, 62), a * 0.4)
+        L.linea([(x0, 320), (x0 + a * 2.6, 170)], (96, 80, 62), a * 0.36)
+    for k in range(16):                                                                                           # hojas
+        L.circ(rng.uniform(900, W), rng.uniform(-30, 120), rng.uniform(70, 130), (104, 146, 84), 0.85)
+    _loma(L, lambda x: 660 + 16 * math.sin(x / 210), (120, 158, 92))
+    _loma(L, lambda x: 740 + 12 * math.sin(x / 150 + 1), (96, 134, 76))
+    _gato_montes(L, 1150, 690, 150, 1)
+    _gato_montes(L, 740, 770, 64, 1, cria=True)
+    _gato_montes(L, 1420, 770, 60, -1, cria=True)
+    for k in range(200):                                                                                          # hierba
+        x0, y0 = rng.uniform(0, W), rng.uniform(790, H)
+        L.linea([(x0, y0), (x0 + rng.uniform(-6, 6), y0 - rng.uniform(14, 36))], ((84, 128, 68), (62, 104, 54))[k % 2], 3)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1574,6 +1629,7 @@ DESCRIPCION = {
     "duna_caballo": "dunas con hierba junto al mar, un tronco seco y un caballo salvaje, SERENA: islas, dunas, caballos, árboles singulares",
     "guepardo": "llanura seca con acacias y una hembra de guepardo con dos crías, SERENA: guepardos y grandes felinos de sabana",
     "tapir": "claro de selva con un tapir adulto y helechos, SERENA: tapires y grandes herbívoros de bosque tropical",
+    "gato_montes": "claro de bosque de robles con una gata montesa rayada y dos crías, SERENA: gatos monteses y pequeños felinos de bosque",
     "ibis": "arrozal inundado entre lomas con pinos y dos ibis blancos de cara roja, SERENA: ibis y aves zancudas que se recuperan",
     "esponjas": "fondo marino con esponjas de cristal en forma de copa y peces de roca, SERENA: esponjas, arrecifes de aguas frías y fondos profundos",
     "ave_selva": "selva al anochecer con luna y un ave nocturna posada en un tronco, SERENA: saberes indígenas, aves de la Amazonía",
@@ -1603,6 +1659,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("pepino_mar", r"pepino de mar|holoturia"),
     ("ibis", r"\bibis"),
     ("guepardo", r"guepardo"),
+    ("gato_montes", r"gatos? mont[eé]s"),
     ("tapir", r"\btapir"),
     ("esponjas", r"esponjas? de cristal|arrecifes? de esponjas"),
     ("rana", r"\branas?\b|\bsapos?\b|anfibio"),
@@ -1646,7 +1703,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar", "rana", "ibis", "esponjas", "guepardo", "tapir") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar", "rana", "ibis", "esponjas", "guepardo", "tapir", "gato_montes") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
