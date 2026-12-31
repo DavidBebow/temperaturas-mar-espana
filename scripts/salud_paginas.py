@@ -27,7 +27,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BASE = "https://calentamientoglobal.es"
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "docs" / "salud" / "paginas.json"
@@ -64,6 +64,14 @@ LIMITES = [  # (prefijo de ruta, días)
 SECCIONES = [
     ("sección «Desde 1981» (mensual)",
      re.compile(r'<(section|div)[^>]*class="[^"]*cglluv-d81[^"]*"[^>]*>.*?</\1>', re.S | re.I), 40),
+    # La nota de método de esa misma sección, que la ficha repite en «Cómo se mide…» (31-12-2026).
+    ("nota de método de la sección mensual",
+     re.compile(r'<p\b[^>]*>(?:(?!</p>).)*?se recalcula una vez al mes.*?</p>', re.S | re.I), 40),
+]
+# Herramientas de temporada: fuera de esos meses conservan la última pasada, con su fecha
+# (mismo margen de 300 días que publicar_resumenes_wp.py): (ruta, meses activos, días).
+TEMPORADA = [
+    ("/canicula-en-espana-ahora/", range(6, 10), 300),
 ]
 # Páginas fijas, además de las del manifiesto de herramientas.
 FIJAS = [
@@ -144,6 +152,7 @@ def fechas_viejas(texto: str, hoy: date, limite: int) -> list[dict]:
 
 def revisar_html(ruta: str, h: str, hoy: date) -> list[dict]:
     limite = next((d for pref, d in LIMITES if ruta.startswith(pref)), LIMITE_DEFECTO)
+    limite = next((d for r, meses, d in TEMPORADA if ruta == r and hoy.month not in meses), limite)
     hallazgos = []
     for nombre, patron, dias in SECCIONES:
         for trozo in patron.finditer(h):
