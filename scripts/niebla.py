@@ -52,6 +52,10 @@ MAX_EDAD_MIN = 90                # observaciones más viejas no cuentan
 # AEMET da una observación por hora y la publica entre 30 y 60 minutos después (desde el 9-dic-2026 a menudo más
 # de 34): con 90 minutos, la pasada de «y media» se quedaba sin ninguna estación. El METAR sigue en 90.
 AEMET_MAX_EDAD_MIN = 130
+# 31-12-2026: con AEMET caída, cinco intentos de 90 s agotaban los 5 minutos del trabajo y se perdía también lo de la DGT
+# y los aeropuertos. Ahora AEMET tiene un presupuesto total; al agotarse, la pasada sigue con las otras fuentes.
+AEMET_TIMEOUT_S = 30
+AEMET_PRESUPUESTO_S = 90
 UMBRAL_NIEBLA_M = 1000
 UMBRAL_BRUMA_M = 5000
 KEEPALIVE_MIN = 20               # sin cambios, se reescribe igualmente pasado este tiempo: la hora del widget es la de la última comprobación
@@ -309,7 +313,7 @@ def _aemet_get(url: str, clave: str | None = None):
     if clave:
         cab["api_key"] = clave
     req = urllib.request.Request(url, headers=cab)
-    with urllib.request.urlopen(req, timeout=90) as r:
+    with urllib.request.urlopen(req, timeout=AEMET_TIMEOUT_S) as r:
         crudo = r.read()
     try:
         return json.loads(crudo.decode("utf-8"))
@@ -321,7 +325,7 @@ def pedir_aemet() -> list:
     clave = (os.environ.get("AEMET_API_KEY") or "").strip()
     if not clave:
         raise RuntimeError("falta el secreto AEMET_API_KEY")
-    ultimo = None
+    ultimo, fin = None, time.monotonic() + AEMET_PRESUPUESTO_S
     for i in range(5):
         try:
             r = _aemet_get(AEMET_URL, clave)
@@ -330,8 +334,10 @@ def pedir_aemet() -> list:
             return _aemet_get(r["datos"])
         except Exception as e:           # noqa: BLE001
             ultimo = e
-            if i < 4:
-                time.sleep(10 * (i + 1))
+            espera = 10 * (i + 1)
+            if i == 4 or time.monotonic() + espera >= fin:
+                break
+            time.sleep(espera)
     raise RuntimeError(f"{type(ultimo).__name__}: {ultimo}")
 
 

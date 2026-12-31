@@ -36,4 +36,15 @@ jobs:
           git config --local user.email "accion@github.com"
           git config --local user.name "GitHub Actions Bot"
           git add docs/reloj_climatico.json
-          git diff --staged --quiet || (git commit -m "Reloj climático actualizado: $(date +'%d/%m/%Y %H:%M')" && git pull --rebase && git push)
+          if git diff --staged --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Reloj climático actualizado: $(date +'%d/%m/%Y %H:%M')"
+          # 31-12-2026: con un solo intento, si otro flujo publicaba en ese momento el push se rechazaba y el dato
+          # del dia se perdia. Se reintenta, y se baja solo main: bajar todas las ramas tardaba mas de 2 minutos.
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            if git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+            git rebase --abort 2>/dev/null || true
+            echo "Push rechazado (intento $i), reintento en $((i*5)) s"
+            sleep $((i*5))
+          done
+          if [ "$ok" -ne 1 ]; then echo "No se pudo publicar tras 6 intentos"; exit 1; fi

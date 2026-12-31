@@ -47,8 +47,16 @@ jobs:
           git add docs/provincias/
           git diff --cached --quiet && echo "Sin cambios" && exit 0
           git commit -m "Agregador provincial: actualización automática"
-          git pull --rebase origin main
-          git push
+          # 31-12-2026: con un solo intento, si otro flujo publicaba en ese momento el push se rechazaba y el dato
+          # del dia se perdia. Se reintenta, y se baja solo main: bajar todas las ramas tardaba mas de 2 minutos.
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            if git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main; then ok=1; break; fi
+            git rebase --abort 2>/dev/null || true
+            echo "Push rechazado (intento $i), reintento en $((i*5)) s"
+            sleep $((i*5))
+          done
+          if [ "$ok" -ne 1 ]; then echo "No se pudo publicar tras 6 intentos"; exit 1; fi
 
       # Bloque SSR de las 52 fichas provinciales (metas cg_ssr_html / cg_ssr_jsonld).
       # Sin este paso los bloques se quedan congelados en la fecha en que se
