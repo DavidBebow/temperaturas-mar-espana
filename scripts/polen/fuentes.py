@@ -1,5 +1,5 @@
 """Lectura de las mediciones abiertas de polen. Sin dependencias fuera de requests."""
-import csv, io, time
+import csv, io, re, time
 import requests
 
 _HIST = "https://datos.comunidad.madrid/dataset/b0f1e9eb-dfe6-4baf-8167-4fa7a0710509/resource/{}/download/{}.csv"
@@ -14,8 +14,13 @@ _ANIOS = {
     2024: "58005206-9020-4c4e-8cd0-16089760f02f", 2025: "fc197e69-c3fb-4cea-a763-4609d9a66fad",
     2026: "31a5495c-e68b-4f36-8caf-6c48d5150406"}
 VIVO = "https://datos.comunidad.madrid/dataset/e608aace-3593-43a3-8c91-02332137fa83/resource/1f2c4851-b69b-4daa-85ae-89f56cabc67d/download/mediciones_polen.csv"
-TIPOS = [("Gram", "gramineas"), ("Oliv", "olivo"), ("Cupr", "cipres"), ("Plátano", "platano"),
-         ("Urtic", "urticaceas"), ("Abedul", "abedul"), ("Aliso", "aliso"), ("Artem", "artemisa")]
+# Patron sin tildes: en dos de los ficheros anuales vienen rotas ("Pl?tano", "Gram?neas").
+TIPOS = [("Gram.neas", "gramineas"), ("Olivo", "olivo"), ("Cupres.ceas", "cipres"), ("Pl.tano", "platano"),
+         ("Urtic", "urticaceas"), ("Quercus", "quercus"), ("Pinos", "pino"), ("Abedul", "abedul"), ("Aliso", "aliso"),
+         ("Corylus", "avellano"), ("Fresno", "fresno"), ("Olmos", "olmo"), ("Populus", "chopo"), ("Sauces", "sauce"),
+         ("Moreras", "morera"), ("Arce", "arce"), ("Casta.o", "castano"), ("Eucalipto", "eucalipto"), ("Aligustre", "aligustre"),
+         ("Plantago", "llanten"), ("Quenopodi.ceas", "quenopodiaceas"), ("Artemis", "artemisa"), ("Rumex", "acedera"),
+         ("Compuestas", "compuestas"), ("Ericaceae", "brezo")]
 CIUDAD = ("ALER", "AYTM", "FACF")  # captadores dentro de Madrid capital
 
 
@@ -42,7 +47,7 @@ def palinocam(txt, obs):
     """Suma a obs[captador][tipo][fecha] = granos/m3. Las celdas vacias se saltan: no son ceros."""
     for r in csv.DictReader(io.StringIO(txt), delimiter=";"):
         v = (r.get("granos_de_polen_x_metro_cubico") or "").strip().replace(",", ".")
-        k = next((t for p, t in TIPOS if (r.get("tipo_polinico") or "").startswith(p)), None)
+        k = next((t for p, t in TIPOS if re.match(p, r.get("tipo_polinico") or "")), None)
         if not v or not k:
             continue
         v = float(v)
