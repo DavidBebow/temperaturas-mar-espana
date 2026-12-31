@@ -1,6 +1,6 @@
-# Murcia lleva en lo que va de diciembre de 2026 con 12,8 °C de media: un mes que en 1961-1990 ocurría una vez cada 35 años y ahora es 6,0 veces más probable
+# Murcia lleva en lo que va de diciembre de 2026 con 12,8 °C de media: un mes que en 1961-1990 ocurría una vez cada 35 años y ahora es 6,1 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 35 años en 1961-1990 y ahora una vez cada 5,8 años: es 6,0 veces más probable (intervalo 1,9-30). Serie: serie diaria de la celda de Murcia del reanálisis ERA5.  
+**Dato:** Un mes así ocurría una vez cada 35 años en 1961-1990 y ahora una vez cada 5,8 años: es 6,1 veces más probable (intervalo 1,9-30). Serie: serie diaria de la celda de Murcia del reanálisis ERA5.  
 **Fecha del dato:** 30 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Murcia  
 **Citabilidad:** media · **Exclusivo:** sí

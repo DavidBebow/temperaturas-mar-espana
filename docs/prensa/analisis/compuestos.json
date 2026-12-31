@@ -5,8 +5,8 @@
    "cumple": true,
    "provincias": [
     "cantabria",
-    "alava",
-    "teruel"
+    "teruel",
+    "alava"
    ],
    "umbrales": {
     "nivel_min": 2,
@@ -23,16 +23,38 @@
      "mes": "diciembre de 2026",
      "tipo_mes": "en_curso",
      "hasta": "2026-12-30",
-     "media": 12.0,
+     "media": 12.1,
      "media_ahora": 10.4,
      "media_antes": 9.6,
-     "anomalia": 1.6,
+     "anomalia": 1.7,
      "PR": 2.3,
      "pr_min": 0.9,
-     "pr_max": 7.1,
+     "pr_max": 7.2,
      "significativo": false,
      "spi12": -0.21,
      "hidro_pct": 97,
+     "fuente_t": "era5",
+     "citabilidad": "media"
+    },
+    {
+     "slug": "teruel",
+     "provincia": "Teruel",
+     "cod": "44",
+     "nivel": 3,
+     "nivel_texto": "Sequía severa",
+     "mes": "diciembre de 2026",
+     "tipo_mes": "en_curso",
+     "hasta": "2026-12-30",
+     "media": 6.6,
+     "media_ahora": 5.0,
+     "media_antes": 4.0,
+     "anomalia": 1.6,
+     "PR": 1.8,
+     "pr_min": 0.4,
+     "pr_max": 6.4,
+     "significativo": false,
+     "spi12": -0.98,
+     "hidro_pct": 84,
      "fuente_t": "era5",
      "citabilidad": "media"
     },
@@ -54,29 +76,7 @@
      "pr_max": 8.3,
      "significativo": false,
      "spi12": -1.03,
-     "hidro_pct": 96,
-     "fuente_t": "era5",
-     "citabilidad": "media"
-    },
-    {
-     "slug": "teruel",
-     "provincia": "Teruel",
-     "cod": "44",
-     "nivel": 3,
-     "nivel_texto": "Sequía severa",
-     "mes": "diciembre de 2026",
-     "tipo_mes": "en_curso",
-     "hasta": "2026-12-30",
-     "media": 6.5,
-     "media_ahora": 5.0,
-     "media_antes": 4.0,
-     "anomalia": 1.5,
-     "PR": 1.8,
-     "pr_min": 0.4,
-     "pr_max": 6.1,
-     "significativo": false,
-     "spi12": -0.98,
-     "hidro_pct": 84,
+     "hidro_pct": 95,
      "fuente_t": "era5",
      "citabilidad": "media"
     }
@@ -84,16 +84,16 @@
   },
   "mar_y_dana": {
    "cumple": false,
-   "mar_anomalia": 0.81,
-   "mar_ultimo": "2026-12-28",
-   "mar_sst": 16.347,
-   "mar_puesto": 6,
+   "mar_anomalia": 0.73,
+   "mar_ultimo": "2026-12-30",
+   "mar_sst": 16.166,
+   "mar_puesto": 8,
    "mar_de": 46,
    "dana_en_curso": false,
    "dana_prevista": false,
    "dana": {
-    "ultimo_dato": "2026-12-29",
-    "run": "2026-12-30T00:00Z",
+    "ultimo_dato": "2026-12-30",
+    "run": "2026-12-31T00:00Z",
     "sistemas": 0
    },
    "umbrales": {
@@ -135,8 +135,8 @@
    "ambito": "provincial",
    "fecha_dato": "2026-12-30",
    "provisional": true,
-   "titular": "Sequía cálida en Cantabria: sequía severa y 1,6 °C más que lo normal en diciembre de 2026",
-   "dato": "Cantabria está en «sequía severa» en el Monitor de sequía (SPI-12 de -0,2) y la media de diciembre de 2026 hasta el 30 de diciembre de 2026 es de 12,0 °C, 1,6 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.",
+   "titular": "Sequía cálida en Cantabria: sequía severa y 1,7 °C más que lo normal en diciembre de 2026",
+   "dato": "Cantabria está en «sequía severa» en el Monitor de sequía (SPI-12 de -0,2) y la media de diciembre de 2026 hasta el 30 de diciembre de 2026 es de 12,1 °C, 1,7 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.",
    "contexto": [
     "Menos lluvia y más calor es la combinación que seca más deprisa el suelo y los embalses."
    ],
@@ -151,6 +151,32 @@
    "fuente": "AEMET, ERA5 (Copernicus/ECMWF) y cálculo propio de calentamientoglobal.es",
    "serie_desde": "1961",
    "pagina": "https://calentamientoglobal.es/sequia/cantabria/"
+  },
+  {
+   "serie": "compuestos",
+   "tipo": "compuesto",
+   "indicador": "sequia_calida",
+   "territorio": "Teruel",
+   "provincia": "Teruel",
+   "ambito": "provincial",
+   "fecha_dato": "2026-12-30",
+   "provisional": true,
+   "titular": "Sequía cálida en Teruel: sequía severa y 1,6 °C más que lo normal en diciembre de 2026",
+   "dato": "Teruel está en «sequía severa» en el Monitor de sequía (SPI-12 de -1,0) y la media de diciembre de 2026 hasta el 30 de diciembre de 2026 es de 6,6 °C, 1,6 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.",
+   "contexto": [
+    "Menos lluvia y más calor es la combinación que seca más deprisa el suelo y los embalses."
+   ],
+   "metodo": "Provincia con nivel de sequía 2 o más en el Monitor (SPI a 6 y 12 meses de la estación de su capital) y la media del mes en curso (o del último mes cerrado, si el en curso lleva menos de 10 días) al menos 1,5 °C por encima de la media de ese mes en 1996-2025 en la misma serie.",
+   "limites": [
+    "SPI calculado por calentamientoglobal.es, no es el índice oficial de MITECO",
+    "La anomalía es de una estación (la de la capital), no de toda la provincia",
+    "Temperatura de la celda ERA5 de la capital: reanálisis, no medida"
+   ],
+   "citabilidad": "media",
+   "exclusivo": true,
+   "fuente": "AEMET, ERA5 (Copernicus/ECMWF) y cálculo propio de calentamientoglobal.es",
+   "serie_desde": "1961",
+   "pagina": "https://calentamientoglobal.es/sequia/teruel/"
   },
   {
    "serie": "compuestos",
@@ -181,39 +207,13 @@
   {
    "serie": "compuestos",
    "tipo": "compuesto",
-   "indicador": "sequia_calida",
-   "territorio": "Teruel",
-   "provincia": "Teruel",
-   "ambito": "provincial",
-   "fecha_dato": "2026-12-30",
-   "provisional": true,
-   "titular": "Sequía cálida en Teruel: sequía severa y 1,5 °C más que lo normal en diciembre de 2026",
-   "dato": "Teruel está en «sequía severa» en el Monitor de sequía (SPI-12 de -1,0) y la media de diciembre de 2026 hasta el 30 de diciembre de 2026 es de 6,5 °C, 1,5 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.",
-   "contexto": [
-    "Menos lluvia y más calor es la combinación que seca más deprisa el suelo y los embalses."
-   ],
-   "metodo": "Provincia con nivel de sequía 2 o más en el Monitor (SPI a 6 y 12 meses de la estación de su capital) y la media del mes en curso (o del último mes cerrado, si el en curso lleva menos de 10 días) al menos 1,5 °C por encima de la media de ese mes en 1996-2025 en la misma serie.",
-   "limites": [
-    "SPI calculado por calentamientoglobal.es, no es el índice oficial de MITECO",
-    "La anomalía es de una estación (la de la capital), no de toda la provincia",
-    "Temperatura de la celda ERA5 de la capital: reanálisis, no medida"
-   ],
-   "citabilidad": "media",
-   "exclusivo": true,
-   "fuente": "AEMET, ERA5 (Copernicus/ECMWF) y cálculo propio de calentamientoglobal.es",
-   "serie_desde": "1961",
-   "pagina": "https://calentamientoglobal.es/sequia/teruel/"
-  },
-  {
-   "serie": "compuestos",
-   "tipo": "compuesto",
    "indicador": "sequia_calida_varias",
    "territorio": "España",
    "ambito": "nacional",
    "fecha_dato": "2026-12-30",
    "provisional": true,
-   "titular": "Sequía cálida en 3 provincias: sequía moderada o peor y hasta 1,6 °C más que lo normal",
-   "dato": "Con sequía moderada o peor y el mes al menos 1,5 °C por encima de lo normal: Cantabria, Álava y Teruel. Anomalía media, 1,5 °C.",
+   "titular": "Sequía cálida en 3 provincias: sequía moderada o peor y hasta 1,7 °C más que lo normal",
+   "dato": "Con sequía moderada o peor y el mes al menos 1,5 °C por encima de lo normal: Cantabria, Teruel y Álava. Anomalía media, 1,6 °C.",
    "contexto": [
     "Cada provincia se mide con la estación de su capital."
    ],
@@ -228,8 +228,8 @@
    "pagina": "https://calentamientoglobal.es/sequia/",
    "miembros_slug": [
     "cantabria",
-    "alava",
-    "teruel"
+    "teruel",
+    "alava"
    ]
   },
   {
@@ -1128,5 +1128,5 @@
    "pagina": "https://calentamientoglobal.es/el-tiempo/zaragoza/"
   }
  ],
- "generado": "2026-12-31T16:06:44Z"
+ "generado": "2026-12-31T18:28:02Z"
 }
