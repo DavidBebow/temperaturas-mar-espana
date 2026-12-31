@@ -50,3 +50,19 @@ prueba("Madrid", url("https://datos.comunidad.madrid/dataset/e608aace-3593-43a3-
 prueba("Euskadi", url("https://opendata.euskadi.eus/contenidos/ds_informes_estudios/mediciones_polen_2026/es_def/adjuntos/Bilbao.csv"))
 prueba("Zaragoza", url("https://www.zaragoza.es/sede/servicio/informacion-polen/Cupressaceae.json"))
 prueba("CyL", url("https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/informacion-polinica-actual/records?limit=1"))
+
+
+def codigos():
+    import collections, csv, io, fuentes
+    tipos = collections.Counter()
+    for a, u in [(a, fuentes._HIST.format(i, a)) for a, i in fuentes._ANIOS.items()] + [("vivo", fuentes.VIVO)]:
+        n = collections.defaultdict(lambda: [0, 0, "9", "0"]); neg = 0; ej = set()
+        for r in csv.DictReader(io.StringIO(fuentes.texto(fuentes.bajar(u))), delimiter=";"):
+            v = (r["granos_de_polen_x_metro_cubico"] or "").strip(); f = r["fecha_lectura"][:10]
+            x = n[r["captador"]]; x[0] += 1; x[1] += not v; x[2] = min(x[2], f); x[3] = max(x[3], f)
+            tipos[r["tipo_polinico"]] += 1
+            if v and not v.replace(".", "").replace(",", "").isdigit(): ej.add(v)
+        print("CAPT", a, {k: tuple(x) for k, x in sorted(n.items())}, sorted(ej)[:8], flush=True)
+    print("TIPOS", dict(tipos))
+
+prueba("codigos", codigos)
