@@ -29,11 +29,15 @@ jobs:
             scripts/polen
             archivo/polen
             docs/polen
+            archivo/aemet_diario
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q requests
+      - run: pip install -q requests numpy eccodes
       - run: python scripts/polen.py ${{ inputs.historia && '--historia' || '' }}
+      - name: Prevision experimental de Madrid
+        continue-on-error: true
+        run: python scripts/polen/prevision.py hoy
       - name: Guardar
         run: |
           git config user.name  "GitHub Actions Bot"
