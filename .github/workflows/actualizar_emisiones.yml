@@ -31,7 +31,6 @@ jobs:
 
       - name: Guardar cambios
         run: |
-          git config --local user.email "accion@github.com"
-          git config --local user.name "GitHub Actions Bot"
-          git add docs/emisiones_co2.json
-          git diff --staged --quiet || (git commit -m "Emisiones CO2 actualizadas: $(date +'%d/%m/%Y %H:%M')" && git pull --rebase && git push)
+          # 31-12-2026: guardado común, resiste que otros flujos publiquen a la vez
+          bash scripts/guardar.sh "Emisiones CO2 actualizadas: $(date +'%d/%m/%Y %H:%M')" \
+            docs/emisiones_co2.json

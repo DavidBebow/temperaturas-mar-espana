@@ -55,26 +55,9 @@ jobs:
       - name: Guardar cambios
         id: guardar                                       # ← IndexNow: id para leer el output
         run: |
-          git config --local user.email "accion@github.com"
-          git config --local user.name "GitHub Actions Bot"
-          git pull --rebase --autostash
-          git add docs/incendios.json docs/historial_incendios.json docs/historial_frp.json
-          if git diff --staged --quiet; then
-            echo "No hay cambios que guardar"
-            echo "changed=false" >> "$GITHUB_OUTPUT"      # ← IndexNow: sin cambios
-          else
-            git commit -m "Incendios actualizados: $(date +'%d/%m/%Y %H:%M')"
-            for intento in 1 2 3 4 5; do
-              if git push; then
-                echo "changed=true" >> "$GITHUB_OUTPUT"   # ← IndexNow: publicado con éxito
-                exit 0
-              fi
-              echo "Push falló. Reintentando en 15 segundos... intento $intento/5"
-              sleep 15
-            done
-            echo "No se pudo hacer push después de 5 intentos"
-            exit 1
-          fi
+          # 31-12-2026: guardado común, resiste que otros flujos publiquen a la vez
+          bash scripts/guardar.sh "Incendios actualizados: $(date +'%d/%m/%Y %H:%M')" \
+            docs/incendios.json docs/historial_incendios.json docs/historial_frp.json
       # ← IndexNow: solo si el JSON público cambió y se publicó. continue-on-error
       # para que un fallo aquí (clave no añadida, throttling 429, red) nunca tumbe
       # el job: el dato de incendios ya está publicado, que es lo crítico.

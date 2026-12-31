@@ -64,18 +64,9 @@ jobs:
       - name: Publicar JSON agregados en este repo
         id: publicar                                    # ← IndexNow: id para leer el output
         run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add docs/boyas_mapa.json docs/boyas_modelo_metricas.json
-          if git diff --cached --quiet; then
-            echo "Público sin cambios"
-            echo "changed=false" >> "$GITHUB_OUTPUT"   # ← IndexNow: no hubo cambios
-          else
-            git commit -m "Actualización boyas y modelo $(date -u +%F)"
-            git pull --rebase
-            git push
-            echo "changed=true" >> "$GITHUB_OUTPUT"    # ← IndexNow: sí hubo cambios
-          fi
+          # 31-12-2026: guardado común, resiste que otros flujos publiquen a la vez
+          bash scripts/guardar.sh "Actualización boyas y modelo $(date -u +%F)" \
+            docs/boyas_mapa.json docs/boyas_modelo_metricas.json
       # Guardar el histórico incremental en el privado es deseable pero NO
       # crítico: si el token no tiene permiso de escritura, no debe tumbar el
       # job (el mapa ya se ha publicado). Con SCRIPTS_TOKEN en Read+Write,

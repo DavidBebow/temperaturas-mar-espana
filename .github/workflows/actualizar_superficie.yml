@@ -45,19 +45,6 @@ jobs:
 
       - name: Guardar cambios
         run: |
-          git config --local user.email "accion@github.com"
-          git config --local user.name "GitHub Actions Bot"
-          git pull --rebase --autostash
-          git add docs/superficie_incendios.json
-          if git diff --staged --quiet; then
-            echo "No hay cambios que guardar"
-          else
-            git commit -m "Superficie quemada actualizada: $(date +'%d/%m/%Y %H:%M')"
-            for intento in 1 2 3 4 5; do
-              git push && exit 0
-              echo "Push fallo. Reintentando en 15 segundos... intento $intento/5"
-              sleep 15
-            done
-            echo "No se pudo hacer push despues de 5 intentos"
-            exit 1
-          fi
+          # 31-12-2026: guardado común, resiste que otros flujos publiquen a la vez
+          bash scripts/guardar.sh "Superficie quemada actualizada: $(date +'%d/%m/%Y %H:%M')" \
+            docs/superficie_incendios.json
