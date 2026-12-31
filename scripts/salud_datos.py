@@ -251,6 +251,13 @@ def _entero(x: float) -> int:
     return int(math.floor(float(x) + 0.5))
 
 
+def _cuadra(total, suma: float, margen: float = 0.05) -> bool:
+    """¿Es `total` el redondeo de `suma`? Los días se publican con dos decimales, así que
+    la suma rehecha aquí baila unas centésimas: si cae pegada a un ,5 valen los dos enteros
+    (31-12-2026: Lleida, 75 publicado y 75,50 rehecho)."""
+    return total in (_entero(suma - margen), _entero(suma + margen))
+
+
 def _lista(nombres: list[str], n: int = 6) -> str:
     return ", ".join(nombres[:n]) + (f" y {len(nombres) - n} más" if len(nombres) > n else "")
 
@@ -262,14 +269,15 @@ def c_calor_mortalidad(d: dict) -> list:
     dias = d.get("dias") or []
     va = d.get("verano_actual") or {}
     if dias and all("exacto" in x for x in dias) and va.get("atribuibles_calor") is not None:
-        suma = _entero(sum(x["exacto"] for x in dias))
-        if va["atribuibles_calor"] != suma:
+        exacta = sum(x["exacto"] for x in dias)
+        suma = _entero(exacta)
+        if not _cuadra(va["atribuibles_calor"], exacta):
             out.append(("error", f"el total nacional del verano ({va['atribuibles_calor']}) no es la suma "
                                   f"de sus días ({suma})"))
     malas = []
     for slug, p in (d.get("provincias") or {}).items():
         vals = p.get("valores_exactos")
-        if vals and p.get("verano") is not None and p["verano"] != _entero(sum(vals)):
+        if vals and p.get("verano") is not None and not _cuadra(p["verano"], sum(vals)):
             malas.append(f"{p.get('nombre', slug)} ({p['verano']} frente a {_entero(sum(vals))})")
     if malas:
         out.append(("error", "el total del verano no es la suma de sus días en " + _lista(malas)))
