@@ -1,0 +1,48 @@
+name: Polen
+# Mediciones de polen (Comunidad de Madrid, red Palinocam). Salida en docs/polen/ y archivo en archivo/polen/.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+    - cron: '23 13 * * *'
+  workflow_dispatch:
+    inputs:
+      historia:
+        description: "Bajar tambien 2010-2025 (solo la primera vez)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: polen
+  cancel-in-progress: false
+
+jobs:
+  polen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/polen
+            archivo/polen
+            docs/polen
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - run: python scripts/polen.py ${{ inputs.historia && '--historia' || '' }}
+      - name: Guardar
+        run: |
+          git config user.name  "GitHub Actions Bot"
+          git config user.email "actions@github.com"
+          git add archivo/polen docs/polen
+          git diff --staged --quiet && exit 0
+          git commit -m "Polen: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main && git push && exit 0
+            sleep $((i*7))
+          done
+          exit 1
