@@ -562,25 +562,20 @@ IDIOMAS = [
 IDIOMAS_URLS = {u for _, u, _ in IDIOMAS}
 FEEDS += IDIOMAS
 
-# GDELT: índice gratuito de prensa mundial, traducida al inglés para buscar. Pide una consulta cada 5 segundos como mucho,
-# así que en cada pasada se hacen unas pocas y van rotando. Fuera español (llega a España en horas) e inglés (ya cubierto).
-_GD = " -sourcelang:spanish -sourcelang:english"
-GDELT = [
-    '("record rainfall" OR "record heat" OR "record temperature" OR "hottest day" OR "coldest day")' + _GD,
-    '("new species" OR "rediscovered" OR "thought extinct" OR "declared extinct")' + _GD,
-    '("whales stranded" OR "washed ashore" OR "mass death" OR "fish died" OR "birds died")' + _GD,
-    '(glacier OR permafrost OR "ice shelf" OR "sea ice")' + _GD,
-    '("flash flood" OR landslide OR "state of emergency") (rain OR flood)' + _GD,
-    '("coral bleaching" OR "marine heatwave" OR "jellyfish" OR "red tide")' + _GD,
-    '(drought OR wildfire) (villagers OR farmers OR herders OR wildlife)' + _GD,
-    '(reintroduced OR "released into the wild" OR "born in the wild") (species OR animals)' + _GD,
-]
-GDELT_POR_PASADA = 3
-GDELT_HORAS = 6             # cada consulta vuelve cada hora y media, más o menos: hay solape de sobra
-MAX_GDELT = 120
-GDELT_LANG = {"indonesian": "id", "hindi": "hi", "japanese": "ja", "arabic": "ar", "turkish": "tr", "german": "de", "russian": "ru",
-              "portuguese": "pt", "french": "fr", "italian": "it", "chinese": "zh", "korean": "ko", "vietnamese": "vi", "thai": "th",
-              "persian": "fa", "bengali": "bn", "urdu": "ur", "greek": "el", "polish": "pl", "ukrainian": "uk"}
+# GDELT: índice abierto y gratuito de la prensa mundial. Su buscador responde 429 desde GitHub (la dirección la comparte mucha
+# gente), así que se usan los ficheros que publica cada 15 minutos para descargar: toda la prensa que no está en inglés, con
+# el titular original, el idioma y los temas de cada artículo. Solo pasa lo que trata de esto en sus primeras líneas.
+GDELT_URL = "http://data.gdeltproject.org/gdeltv2/{:%Y%m%d%H%M%S}.translation.gkg.csv.zip"
+GDELT_TEMAS = (r"^(ENV_CLIMATECHANGE|ENV_SPECIES|ENV_CORAL|ENV_OVERFISH|ENV_POACHING|ENV_DEFORESTATION|SELF_IDENTIFIED_ENVIRON_DISASTER|"
+               r"NATURAL_DISASTER_(?!EARTHQUAKE|TREMOR|AFTERSHOCK|VOLCAN|EPICENT|SEISM|MAGNITUDE|QUAKE)|WB_\d+_(CLIMATE_CHANGE|BIODIVERSITY|WILDLIFE|DROUGHT|FLOOD|COASTAL|OCEAN|ENDANGERED|PROTECTED_AREAS)|"
+               r"TAX_WORLD(MAMMALS|BIRDS|FISH|REPTILES|AMPHIB|INSECTS))")
+GDELT_ANIMALES = r"^TAX_WORLD"   # un animal nombrado de pasada no basta: tiene que salir dos veces
+GDELT_TRAMOS = 4            # ficheros (de 15 minutos) que se leen como mucho por pasada
+MAX_GDELT, MAX_GDELT_IDIOMA = 200, 25
+GDELT_FUERA = {"spa", "eng", "cat", "glg", "eus"}   # español e idiomas de España: llegan aquí en horas
+GDELT_LANG = {"ind": "id", "hin": "hi", "jpn": "ja", "ara": "ar", "tur": "tr", "deu": "de", "rus": "ru", "por": "pt", "fra": "fr",
+              "ita": "it", "zho": "zh", "kor": "ko", "vie": "vi", "tha": "th", "fas": "fa", "ben": "bn", "urd": "ur", "ell": "el",
+              "pol": "pl", "ukr": "uk", "nld": "nl", "swe": "sv", "nor": "no", "dan": "da", "fin": "fi", "isl": "is"}
 
 
 def pasa_filtro(it: dict, url_feed: str) -> bool:
@@ -813,44 +808,75 @@ def de_clima_directo(raiz: Path) -> list[dict]:
     return out
 
 
-def de_gdelt(ahora: datetime, leer=None, pausa: float = 6.0) -> tuple[list[dict], dict]:
-    """Titulares de GDELT: unas pocas consultas por pasada, rotando. Si no responde, la pasada sigue sin él."""
-    import time  # noqa: PLC0415
-    leer = leer or (lambda u: NF.bajar(u, max_bytes=2_000_000, timeout=25))
-    turno = int(ahora.timestamp() // 1800) * GDELT_POR_PASADA
-    out, estado, titulos = [], {}, set()
-    for k in range(GDELT_POR_PASADA):
-        n = (turno + k) % len(GDELT)
-        if k:
-            time.sleep(pausa)
-        url = "https://api.gdeltproject.org/api/v2/doc/doc?" + urllib.parse.urlencode(
-            {"query": GDELT[n], "mode": "artlist", "maxrecords": 75, "timespan": f"{GDELT_HORAS}h", "sort": "datedesc", "format": "json"})
+def _bajar_zip(url: str) -> str:
+    import io  # noqa: PLC0415
+    import zipfile  # noqa: PLC0415
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=60) as r:
+        crudo = r.read(60_000_000)
+    with zipfile.ZipFile(io.BytesIO(crudo)) as z:
+        with z.open(z.namelist()[0]) as f:
+            return f.read(400_000_000).decode("utf-8", "ignore")
+
+
+def de_gdelt(ahora: datetime, desde: str | None = None, leer=None) -> tuple[list[dict], dict, str | None]:
+    """Titulares de GDELT aparecidos desde la última pasada. Devuelve (titulares, estado, último tramo leído)."""
+    leer = leer or _bajar_zip
+    fin = ahora.replace(minute=ahora.minute // 15 * 15, second=0, microsecond=0)
+    tramos = [fin - timedelta(minutes=15 * k) for k in range(GDELT_TRAMOS + 1)]
+    tramos = [t for t in tramos if not desde or t.isoformat() > desde]
+    out, estado, hasta, leidos = [], {}, None, 0
+    for t in tramos:   # del más nuevo al más viejo; el último puede no estar publicado todavía
+        if leidos >= GDELT_TRAMOS:
+            break
         try:
-            crudo = leer(url) or ""
-            arts = (json.loads(crudo, strict=False).get("articles") or []) if crudo.strip().startswith("{") else None
-            if arts is None:
-                raise ValueError("respuesta sin JSON: " + crudo.strip()[:60])
+            crudo = leer(GDELT_URL.format(t))
         except Exception as ex:  # noqa: BLE001
-            estado[f"GDELT {n + 1}"] = f"error: {str(ex)[:80]}"
+            estado[f"GDELT {t:%H:%M}"] = f"error: {str(ex)[:60]}"
             continue
-        estado[f"GDELT {n + 1}"] = len(arts)
-        for a in arts:
-            u, t = str(a.get("url") or ""), _txt(a.get("title"))
-            dom = NF.dominio(u) if u.startswith("http") else ""
-            clave = N._norm(t)
-            if not dom or not t or clave in titulos or es_de_espana_medio({"dom": dom, "medio": ""}):
+        leidos += 1
+        hasta = hasta or t.isoformat()
+        n = 0
+        for linea in crudo.split("\n"):
+            c = linea.split("\t")
+            if len(c) < 27 or not c[4].startswith("http"):
                 continue
-            try:
-                d = datetime.strptime(str(a.get("seendate")), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
-            except ValueError:
+            m = re.search(r"srclc:(\w+)", c[25])
+            idioma = m.group(1) if m else ""
+            if idioma in GDELT_FUERA:
                 continue
-            titulos.add(clave)   # la misma nota de agencia sale en decenas de webs: entra una vez
-            out.append({"id": _id(u), "t": t, "u": u, "m": dom, "dom": dom, "lang": GDELT_LANG.get(str(a.get("language") or "").lower(), ""),
-                        "d": d, "resumen": "", "lugar": a.get("sourcecountry"), "via": "gdelt", "carril": "idiomas"})
-    return out[:MAX_GDELT], estado
+            hits = []
+            for x in c[8].split(";"):
+                tema, _, pos = x.partition(",")
+                if re.search(GDELT_TEMAS, tema):
+                    hits.append((int(pos) if pos.isdigit() else 9999, tema))
+            fuertes = [h for h in hits if not re.search(GDELT_ANIMALES, h[1])]
+            if not hits or min(h[0] for h in hits) > 400 or (not fuertes and len(hits) < 2):
+                continue
+            tit = re.search(r"(?s)<PAGE_TITLE>(.*?)</PAGE_TITLE>", c[26])
+            tit = _txt(tit.group(1)) if tit else ""
+            dom = NF.dominio(c[4])
+            if len(tit) < 8 or es_de_espana_medio({"dom": dom, "medio": ""}):
+                continue
+            n += 1
+            lugar = (c[9].split(";")[0].split("#") + ["", ""])[1]
+            out.append({"id": _id(c[4]), "t": tit[:220], "u": c[4], "m": dom, "dom": dom, "lang": GDELT_LANG.get(idioma, idioma), "d": t,
+                        "resumen": "", "lugar": lugar, "via": "gdelt", "carril": "idiomas", "_peso": len(hits)})
+        estado[f"GDELT {t:%H:%M}"] = n
+    # Lo que más trata del tema, primero; la misma nota de agencia entra una vez, y ningún idioma se queda con todo el sitio
+    out.sort(key=lambda x: x["_peso"], reverse=True)
+    vistos, por_idioma, fin_out = set(), {}, []
+    for x in out:
+        clave = N._norm(x["t"])[:60]
+        if clave in vistos or por_idioma.get(x["lang"], 0) >= MAX_GDELT_IDIOMA:
+            continue
+        vistos.add(clave)
+        por_idioma[x["lang"]] = por_idioma.get(x["lang"], 0) + 1
+        x.pop("_peso")
+        fin_out.append(x)
+    return fin_out[:MAX_GDELT], estado, hasta
 
 
-def recoger(raiz: Path, ahora: datetime, vistos: set[str], leer=None, feeds=FEEDS, gdelt: bool = False) -> tuple[list[dict], dict]:
+def recoger(raiz: Path, ahora: datetime, vistos: set[str], leer=None, feeds=FEEDS, gdelt: dict | None = None) -> tuple[list[dict], dict]:
     from concurrent.futures import ThreadPoolExecutor  # noqa: PLC0415
 
     def una(f):   # 20-12: con casi cien fuentes se leen de diez en diez, para que la pasada dure lo mismo que antes
@@ -872,8 +898,8 @@ def recoger(raiz: Path, ahora: datetime, vistos: set[str], leer=None, feeds=FEED
             its = [{**it, "carril": "idiomas"} for it in its]
         todos += [it for it in its if pasa_filtro(it, url)]
     todos += de_clima_directo(raiz)
-    if gdelt:
-        its, e = de_gdelt(ahora)
+    if gdelt is not None:   # lleva «desde» (último tramo leído) y se queda con «hasta»
+        its, e, gdelt["hasta"] = de_gdelt(ahora, gdelt.get("desde"))
         estado_feeds.update(e)
         todos += its
     vistos_u, out = set(), []
@@ -1747,7 +1773,8 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
     # 24-12: ya no se corta aquí por cupo o por gasto: aunque no se pueda redactar más, se sigue buscando y puntuando
     # (céntimos) para que las listas de Telegram tengan todo lo publicable. Los topes se aplican abajo, al ir a redactar.
 
-    items, estado_feeds = recoger(raiz, ahora, set() if forzar else set(est["vistos"]), leer, feeds, gdelt=feeds is FEEDS and not forzar)
+    gd = {"desde": est.get("gdelt_hasta")} if feeds is FEEDS and not forzar else None
+    items, estado_feeds = recoger(raiz, ahora, set() if forzar else set(est["vistos"]), leer, feeds, gdelt=gd)
     de_bolsa = None
     if forzar:   # 21-12: lo pedido puede estar esperando en la bolsa (se busca también por su resumen en español)
         pal = [w for w in N._norm(forzar).split() if len(w) > 2]
@@ -1806,7 +1833,10 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
         return res
     if elegidos or not items:   # 20-12: solo se dan por vistos si el triaje ha respondido; si falla, se reintentan en la siguiente pasada
         for it in items:
-            est["vistos"][it["id"]] = hoy
+            if it.get("via") != "gdelt":   # los de GDELT no se apuntan (serían miles): basta con saber hasta qué tramo se leyó
+                est["vistos"][it["id"]] = hoy
+        if gd and gd.get("hasta"):
+            est["gdelt_hasta"] = gd["hasta"]
     else:
         res["motivo"] = "el triaje no ha respondido bien; estos titulares se vuelven a mirar en la siguiente pasada"
         guardar()
@@ -1821,7 +1851,9 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
 
     def repetida(c):
         a = _pal(c.get("historia"))
-        return len(a) >= 4 and any(len(a & _pal(b.get("historia"))) >= 0.7 * min(len(a), len(_pal(b.get("historia"))) or 99) for b in bolsa)
+        return len(a) >= 4 and any(len(a & _pal(b.get("historia"))) >= 0.7 * min(len(a), len(_pal(b.get("historia"))) or 99) for b in bolsa + leidas_fuera)
+    # 1-1-2027: una historia que ya se leyó y se dejó fuera hoy no se paga otra vez cuando llega por otro medio
+    leidas_fuera = [{"historia": d.get("historia")} for d in dia.get("descartes") or [] if "tras leerla" in str(d.get("motivo")) and d.get("historia")]
     for c in elegidos:
         if c["puntos"] >= NOTA_REPESCA and c["it"]["u"] not in vistos_bolsa and not (repetida(c) and not c.get("forzada")):
             bolsa.append({**{k: c.get(k) for k in ("puntos", "tipo", "historia", "por_que", "busqueda_es", "busqueda_en", "forzada")},
@@ -2255,8 +2287,8 @@ if __name__ == "__main__":
         with ThreadPoolExecutor(max_workers=12) as ex:
             for linea in ex.map(probar, lista):
                 print(linea)
-        its, e = de_gdelt(datetime.now(timezone.utc))
-        print("GDELT", e, *[f"  {x['lang'] or '?'} {x['dom']}: {x['t'][:90]}" for x in its[:25]], sep="\n")
+        its, e, _h = de_gdelt(datetime.now(timezone.utc))
+        print("GDELT", e, *[f"  {x['lang'] or '?'} {x['dom']}: {x['t'][:90]}" for x in its[:120]], sep="\n")
         sys.exit(0)
     r = pasada(simular=a.simular, forzar=a.forzar.strip() or None)
     print(f"Nuevos titulares: {r.get('nuevos', 0)} · gasto de la pasada: {r['gasto_usd']:.3f} $")

@@ -124,7 +124,7 @@ def test_fuentes_del_mundo_se_suman_sin_quitar_ninguna():
     assert len(P.FEEDS) > 80 and len({f[1] for f in P.FEEDS}) == len(P.FEEDS)
     assert len(P.ACTIVAS_2512) == 36 and len(P.FEEDS) == 97 + 36 + len(P.ESPANA) + len(P.IDIOMAS)      # 25-12: 24 fuentes y 12 búsquedas de Google; 28-12: el carril de España
     g = [f for f in P.FEEDS if "news.google.com/rss/search" in f[1] and f[1] not in P.ESPANA_URLS]
-    assert len(g) == 12 and all("when%3A1d" in f[1] for f in g)
+    assert len(g) == 12 + len(P.IDIOMAS) and all("when%3A1d" in f[1] for f in g)
     crudo = ('<rss><channel><item><title>New frog species found in Peru - Mongabay</title><link>https://news.google.com/rss/articles/A</link>'
              '<pubDate>Fri, 25 Dec 2026 09:00:00 GMT</pubDate><source url="https://news.mongabay.com">Mongabay</source></item>'
              '<item><title>Una rana nueva - El País</title><link>https://news.google.com/rss/articles/B</link>'
@@ -516,19 +516,30 @@ def test_sin_dinero_para_leer_la_lista_sigue_saliendo(tmp_path, monkeypatch):
     assert "Glaciar partido" in t and "Sin leer" in t
 
 
+def _gkg(url, titulo, idioma, temas):
+    c = [""] * 27
+    c[4], c[8], c[9], c[25], c[26] = url, temas, "1#Indonesia#ID", f"srclc:{idioma};eng:x", f"<PAGE_TITLE>{titulo}</PAGE_TITLE>"
+    return "\t".join(c)
+
+
 def test_gdelt():
+    """1-1-2027: ficheros de 15 minutos; el más nuevo puede no estar, y solo se lee lo posterior a la última pasada."""
+    agua = "NATURAL_DISASTER_FLOOD,40;TAX_X,90"
+    fich = "\n".join([_gkg("https://kompas.com/a", "Paus terdampar di Jawa", "ind", "TAX_WORLDMAMMALS_WHALE,10;TAX_WORLDMAMMALS_WHALE,80"),
+                      _gkg("https://otra.co.id/a", "Paus terdampar di Jawa", "ind", agua), _gkg("https://x.de/a", "Politik und Hund", "deu", "TAX_WORLDMAMMALS_DOG,10"),
+                      _gkg("https://x.de/b", "Lange Rede", "deu", "NATURAL_DISASTER_FLOOD,4000"), _gkg("https://y.mx/a", "Inundaciones graves", "spa", agua), "rota"])
+    pedidas = []
     def leer(u):
-        if leer.n == 0:
-            leer.n = 1
-            return "Please limit requests to one every 5 seconds"
-        return json.dumps({"articles": [
-            {"url": "https://kompas.com/a", "title": "Paus terdampar di Jawa", "seendate": "20261217T080000Z", "language": "Indonesian", "sourcecountry": "Indonesia"},
-            {"url": "https://otra.co.id/a", "title": "Paus terdampar di Jawa", "seendate": "20261217T080000Z", "language": "Indonesian"},
-            {"url": "https://elpais.com/a", "title": "Una ballena", "seendate": "20261217T080000Z", "language": "Galician"}]})
-    leer.n = 0
-    its, e = P.de_gdelt(AHORA, leer, pausa=0)
-    assert [(i["lang"], i["dom"], i["carril"]) for i in its] == [("id", "kompas.com", "idiomas")]
-    assert sum("error" in str(v) for v in e.values()) == 1 and len(e) == P.GDELT_POR_PASADA
+        pedidas.append(u)
+        if "090000" in u:
+            raise OSError("404")
+        return fich
+    its, e, hasta = P.de_gdelt(AHORA, None, leer)
+    assert len(its) == 1 and its[0]["lang"] == "id" and its[0]["carril"] == "idiomas" and len(pedidas) == 5
+    assert "error" in e["GDELT 09:00"] and hasta == (AHORA - timedelta(minutes=15)).isoformat()
+    pedidas.clear()
+    P.de_gdelt(AHORA + timedelta(minutes=15), hasta, leer)
+    assert len(pedidas) == 2      # las 09:15 y las 09:00, que antes no estaba
 
 
 def test_medios_de_espana_por_dominio_entero():
