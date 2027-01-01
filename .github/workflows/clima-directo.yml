@@ -92,13 +92,7 @@ jobs:
       - name: Guardar estado
         if: always()
         run: |
-          git config user.name  "clima-directo-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git pull --rebase --autostash
-          git add datos estado
-          if git diff --staged --quiet; then
-            echo "Sin cambios de estado."
-          else
-            git commit -m "clima en directo: $(date -u +'%d/%m/%Y %H:%M UTC') [skip ci]"
-            git push
-          fi
+          # 1-1-2027: guardado común, resiste que otros flujos publiquen a la vez.
+          # Fichero a fichero: en estado/ también escribe «Temporales en directo».
+          bash scripts/guardar.sh "clima en directo: $(date -u +'%d/%m/%Y %H:%M UTC') [skip ci]" \
+            estado/clima_directo.json datos/VERSION datos/gazetteer.json datos/mundo_paths.json
