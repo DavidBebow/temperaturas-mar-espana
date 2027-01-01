@@ -1689,11 +1689,54 @@ def escena_pato(L, rng, n):
         L.linea([(cx - r, cy + 16), (cx + r, cy + 16)], (170, 208, 200), 4)
 
 
+# 01-01-2027 (Bélgica cierra su año más cálido desde 1833): escena «casas_calor», hilera de casas de hastial
+# escalonado, como las de las plazas de Flandes y Bruselas, bajo un sol grande y una curva de temperatura que sube.
+def _casa_hastial(L, x, base, ancho, alto, col, oscuro):
+    L.rect(x, base - alto, x + ancho, base, col)
+    pasos, cx = 4, x + ancho / 2
+    for k in range(pasos):                                                                                         # el hastial en escalera
+        m = ancho / 2 * (1 - (k + 1) / (pasos + 1))
+        y1 = base - alto - k * 22
+        L.rect(cx - m, y1 - 22, cx + m, y1, col)
+    filas = max(2, int(alto // 70))
+    for f in range(filas):                                                                                        # ventanas
+        for c in range(3):
+            wx = x + ancho * (0.16 + 0.27 * c)
+            wy = base - alto + 26 + f * 64
+            L.rect(wx, wy, wx + ancho * 0.14, wy + 38, oscuro)
+    L.rect(cx - ancho * 0.1, base - 56, cx + ancho * 0.1, base, oscuro)                                            # puerta
+
+
+def escena_casas_calor(L, rng, n):
+    L.cielo([(0, (255, 240, 206)), (0.55, (253, 214, 150)), (1, (244, 168, 104))])
+    _sol(L, 1330, 210, 120, (255, 226, 140))
+    pts = []                                                                                                      # la temperatura, de 1833 a hoy: plana y al final hacia arriba
+    for k in range(60):
+        t = k / 59
+        x0 = 880 + t * 680
+        y0 = 500 - 30 * t - 170 * t ** 4 + 14 * math.sin(k * 1.7) * (1 - 0.5 * t)
+        pts.append((x0, y0))
+    L.linea(pts, (206, 70, 44), 7)
+    L.circ(pts[-1][0], pts[-1][1], 15, (206, 70, 44))
+    cols = (((196, 110, 70), (96, 48, 34)), ((226, 176, 110), (120, 78, 44)), ((170, 84, 60), (84, 38, 30)), ((214, 150, 92), (110, 66, 40)), ((188, 98, 64), (92, 44, 32)))
+    x0 = 640
+    k = 0
+    while x0 < W:
+        ancho, alto = rng.uniform(120, 160), rng.uniform(170, 260)
+        col, oscuro = cols[k % len(cols)]
+        _casa_hastial(L, x0, 800, ancho, alto, col, oscuro)
+        x0 += ancho + 4
+        k += 1
+    L.rect(0, 800, W, H, (122, 62, 44))                                                                            # el empedrado de la plaza
+    for k in range(9):
+        L.linea([(0, 816 + k * 11), (W, 816 + k * 11)], (140, 76, 54), 2)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral, "pato": escena_pato}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral, "pato": escena_pato, "casas_calor": escena_casas_calor}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1717,6 +1760,7 @@ DESCRIPCION = {
     "gato_montes": "claro de bosque de robles con una gata montesa rayada y dos crías, SERENA: gatos monteses y pequeños felinos de bosque",
     "coral": "arrecife somero con corales de colores a un lado y blancos al otro: blanqueamiento de corales, arrecifes en riesgo",
     "pato": "laguna tranquila dentro de la selva con dos patos oscuros de cabeza blanca, SERENA: patos y aves acuáticas de bosque",
+    "casas_calor": "casas de hastial escalonado (Bélgica, Países Bajos, Flandes) bajo un sol grande y una curva de temperatura que sube: año más cálido en Bélgica u Holanda",
     "ibis": "arrozal inundado entre lomas con pinos y dos ibis blancos de cara roja, SERENA: ibis y aves zancudas que se recuperan",
     "esponjas": "fondo marino con esponjas de cristal en forma de copa y peces de roca, SERENA: esponjas, arrecifes de aguas frías y fondos profundos",
     "ave_selva": "selva al anochecer con luna y un ave nocturna posada en un tronco, SERENA: saberes indígenas, aves de la Amazonía",
