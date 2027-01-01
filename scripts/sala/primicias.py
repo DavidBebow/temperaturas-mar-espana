@@ -54,7 +54,7 @@ MAX_DIA = 4                 # borradores automáticos al día (David, 24-12; era
 # que haya». Solo se redactan solas las de NOTA_AUTO o más; las de 7 y 8 van a la lista de Telegram y, la que David elige,
 # se escribe en el chat (--manual) sin gasto de API.
 NOTA_AUTO = 9
-MAX_COMPROBAR_ES = 16        # candidatas nuevas por pasada en las que se mira si ya la han dado medios españoles (para la lista)
+MAX_COMPROBAR_ES = 10        # candidatas nuevas por pasada en las que se mira si ya la han dado medios españoles (para la lista)
 MAX_REDACCIONES_DIA = 10
 MAX_REDACCIONES_PASADA = 1
 MAX_TRIAJE = 320            # titulares nuevos que mira Haiku por pasada
@@ -1075,7 +1075,14 @@ def triaje(items: list[dict], hechas: list[str], llamar=claude, sistema: str | N
 def google_noticias_es(q: str, leer=None) -> list[dict]:
     leer = leer or (lambda u: NF.bajar(u, max_bytes=2_000_000, timeout=20))
     url = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": f"{q} when:7d", "hl": "es", "gl": "ES", "ceid": "ES:es"})
-    crudo = leer(url)
+    try:
+        crudo = leer(url)
+    except urllib.error.HTTPError as ex:   # 1-1-2027: un solo reintento con pausa si Google pide ir más despacio
+        if ex.code != 429:
+            raise
+        import time  # noqa: PLC0415
+        time.sleep(15)
+        crudo = leer(url)
     out = []
     for bloque in re.findall(r"(?is)<item\b.*?</item>", crudo or ""):
         tit = re.search(r"(?is)<title>(.*?)</title>", bloque)
@@ -1899,7 +1906,7 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
             bolsa.remove(b)
     nuestras = nuestras_recientes(est, ahora)
     n_es = 0   # 24-12: para la lista, se anota en cada candidata nueva si ya la tienen medios españoles (no la descarta)
-    for b in bolsa:
+    for b in sorted(bolsa, key=lambda b: float(b.get("puntos") or 0), reverse=True):   # 1-1-2027: primero las de más nota
         # 25-12 (noche): la antigüedad se mira también en las que ya estaban en la bolsa con «en_espana» puesto; si no,
         # las que entraron antes del filtro seguían saliendo (un varamiento de hacía 20 días)
         # 27-12: lo de «ya la tenemos» se vuelve a mirar cuando escribimos algo nuevo (las dos del Pacífico seguían en la
@@ -1917,8 +1924,13 @@ def pasada(raiz: Path = N.RAIZ, ahora: datetime | None = None, simular: bool = F
                 ya_es, g = ya_en_espana({**b, "it": {**b["it"]}}, leer, llamar)
                 gastar(g)
                 b["en_espana"] = sorted({r["medio"] for r in ya_es})[:4]
+                b.pop("espana_fallos", None)
             except Exception as ex:  # noqa: BLE001
-                b["en_espana"] = []
+                # 1-1-2027: si Google no contesta (429) no se da por «sin rastro en España»: se reintenta en las dos pasadas
+                # siguientes y, mientras, la lista lo dice.
+                b["espana_fallos"] = b.get("espana_fallos", 0) + 1
+                if b["espana_fallos"] >= 3:
+                    b["en_espana"] = []
                 print(f"comprobación en España (lista): {ex}", file=sys.stderr)
         if "circula_dias" not in b:
             try:   # 25-12: ¿desde cuándo circula?
@@ -2123,6 +2135,7 @@ def resumen_cola(est: dict, dia: dict, ahora: datetime, enviar=enviar_telegram) 
                    f"<a href=\"{html.escape(b['it'].get('u_real') or b['it']['u'])}\">{e(b['it'].get('m_real') or b['it'].get('m') or 'fuente')}</a>"
                    + _detalle(b, e)
                    + (f"\n    ⚠️ Ya en España: {e(', '.join(b['en_espana']))}" if b.get("en_espana") else "")
+                   + ("\n    ❔ Sin comprobar si ya está en España" if b.get("espana_fallos") and not b.get("en_espana") else "")
                    + (f"\n    🔁 Ya la tenemos: «{e(b['ya_nuestra'])}»" if b.get("ya_nuestra") else "")
                    + (f"\n    ⏳ Circula desde hace {int(b['circula_dias'])} días" if int(b.get("circula_dias") or 0) >= DIAS_AVISO_VIEJA else ""))
     if len(cola) > MAX_RESUMEN:
