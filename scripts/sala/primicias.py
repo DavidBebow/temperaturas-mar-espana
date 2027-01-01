@@ -568,7 +568,7 @@ FEEDS += IDIOMAS
 GDELT_URL = "http://data.gdeltproject.org/gdeltv2/{:%Y%m%d%H%M%S}.translation.gkg.csv.zip"
 GDELT_TEMAS = (r"^(ENV_CLIMATECHANGE|ENV_SPECIES|ENV_CORAL|ENV_OVERFISH|ENV_POACHING|ENV_DEFORESTATION|SELF_IDENTIFIED_ENVIRON_DISASTER|"
                r"NATURAL_DISASTER_(?!EARTHQUAKE|TREMOR|AFTERSHOCK|VOLCAN|EPICENT|SEISM|MAGNITUDE|QUAKE)|WB_\d+_(CLIMATE_CHANGE|BIODIVERSITY|WILDLIFE|DROUGHT|FLOOD|COASTAL|OCEAN|ENDANGERED|PROTECTED_AREAS)|"
-               r"TAX_WORLD(MAMMALS|BIRDS|FISH|REPTILES|AMPHIB|INSECTS))")
+               r"TAX_WORLD(MAMMALS|BIRDS|FISH|REPTILES|AMPHIB|INSECTS)_(?!(HUMAN|MAN|MEN|DOGS?|CATS?|KITTEN|PUPPY|HORSES?|COWS?|CATTLE|GOATS?|SHEEP|PIGS?|CHICKENS?|RAT|MOUSE|BULL|OX)$))")
 GDELT_ANIMALES = r"^TAX_WORLD"   # un animal nombrado de pasada no basta: tiene que salir dos veces
 GDELT_TRAMOS = 4            # ficheros (de 15 minutos) que se leen como mucho por pasada
 MAX_GDELT, MAX_GDELT_IDIOMA = 200, 25
@@ -860,7 +860,7 @@ def de_gdelt(ahora: datetime, desde: str | None = None, leer=None) -> tuple[list
             n += 1
             lugar = (c[9].split(";")[0].split("#") + ["", ""])[1]
             out.append({"id": _id(c[4]), "t": tit[:220], "u": c[4], "m": dom, "dom": dom, "lang": GDELT_LANG.get(idioma, idioma), "d": t,
-                        "resumen": "", "lugar": lugar, "via": "gdelt", "carril": "idiomas", "_peso": len(hits)})
+                        "resumen": "", "lugar": lugar, "via": "gdelt", "carril": "idiomas", "_peso": sum((3 if h in fuertes else 1) for h in hits if h[0] <= 1500)})
         estado[f"GDELT {t:%H:%M}"] = n
     # Lo que más trata del tema, primero; la misma nota de agencia entra una vez, y ningún idioma se queda con todo el sitio
     out.sort(key=lambda x: x["_peso"], reverse=True)
