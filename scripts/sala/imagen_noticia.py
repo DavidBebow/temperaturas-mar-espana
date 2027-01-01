@@ -1604,11 +1604,55 @@ def escena_gato_montes(L, rng, n):
         L.linea([(x0, y0), (x0 + rng.uniform(-6, 6), y0 - rng.uniform(14, 36))], ((84, 128, 68), (62, 104, 54))[k % 2], 3)
 
 
+# 01-01-2027 (la previsión del quinto blanqueamiento mundial de corales): escena «coral», arrecife somero con corales
+# ramificados y de cúpula; los de la derecha, blancos, y los demás todavía con color.
+def _coral_rama(L, rng, x, y, alto, col, nivel=3, ang=-90.0):
+    if nivel == 0 or alto < 10:
+        L.circ(x, y, max(4, alto * 0.16), col)
+        return
+    x1 = x + alto * math.cos(math.radians(ang))
+    y1 = y + alto * math.sin(math.radians(ang))
+    L.linea([(x, y), (x1, y1)], col, max(5, alto * 0.16))
+    for d in (-28, 24):
+        _coral_rama(L, rng, x1, y1, alto * 0.68, col, nivel - 1, ang + d + rng.uniform(-8, 8))
+
+
+def escena_coral(L, rng, n):
+    L.cielo([(0, (200, 236, 236)), (0.5, (128, 208, 214)), (1, (50, 138, 162))])                                   # agua clara y poco profunda
+    for k in range(6):
+        x0 = 180 + k * 280 + rng.uniform(-40, 40)
+        L.poli([(x0, 0), (x0 + 70, 0), (x0 - 140, 660), (x0 - 240, 660)], (244, 252, 246), 0.09)
+    _loma(L, lambda x: 720 + 40 * math.sin(x / 240 + 1) + 14 * math.sin(x / 70), (190, 176, 150))                  # fondo de arena y roca
+    _loma(L, lambda x: 800 + 24 * math.sin(x / 150 + 2), (160, 146, 124))
+    vivos = ((232, 112, 96), (240, 164, 80), (176, 108, 168), (96, 168, 132))
+    blanco, sombra = (250, 248, 240), (222, 220, 210)
+    piezas = []
+    for k in range(15):
+        x0 = 620 + k * 66 + rng.uniform(-18, 18)
+        piezas.append((740 + 40 * math.sin(x0 / 240 + 1) + rng.uniform(0, 70), x0, k))
+    for y0, x0, k in sorted(piezas):
+        muerto = x0 > 1090 + rng.uniform(-60, 60)                                                                  # el blanqueamiento avanza desde la derecha
+        col = blanco if muerto else vivos[k % 4]
+        if k % 3 == 0:                                                                                            # coral de cúpula
+            r = rng.uniform(46, 76)
+            L.poli([q for q in _elipse(x0, y0, r, r * 0.7) if q[1] <= y0 + 1], col)
+            for j in range(5):
+                L.linea([(x0 - r * 0.7 + j * r * 0.35, y0 - r * 0.1), (x0 - r * 0.6 + j * r * 0.3, y0 - r * 0.5)], sombra if muerto else (250, 240, 220), 3)
+        else:
+            _coral_rama(L, rng, x0, y0 + 10, rng.uniform(64, 96), col)
+    for k in range(6):                                                                                            # peces, solo sobre la parte viva
+        x0, y0, l = rng.uniform(640, 1040), rng.uniform(430, 640), rng.uniform(22, 34)
+        m = 1 if k % 2 else -1
+        col = ((250, 200, 60), (60, 120, 200))[k % 2]
+        L.poli([(x0 - m * l, y0), (x0, y0 - l * 0.45), (x0 + m * l * 0.7, y0), (x0, y0 + l * 0.45)], col)
+        L.poli([(x0 + m * l * 0.6, y0), (x0 + m * l * 1.1, y0 - l * 0.4), (x0 + m * l * 1.1, y0 + l * 0.4)], col)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1630,6 +1674,7 @@ DESCRIPCION = {
     "guepardo": "llanura seca con acacias y una hembra de guepardo con dos crías, SERENA: guepardos y grandes felinos de sabana",
     "tapir": "claro de selva con un tapir adulto y helechos, SERENA: tapires y grandes herbívoros de bosque tropical",
     "gato_montes": "claro de bosque de robles con una gata montesa rayada y dos crías, SERENA: gatos monteses y pequeños felinos de bosque",
+    "coral": "arrecife somero con corales de colores a un lado y blancos al otro: blanqueamiento de corales, arrecifes en riesgo",
     "ibis": "arrozal inundado entre lomas con pinos y dos ibis blancos de cara roja, SERENA: ibis y aves zancudas que se recuperan",
     "esponjas": "fondo marino con esponjas de cristal en forma de copa y peces de roca, SERENA: esponjas, arrecifes de aguas frías y fondos profundos",
     "ave_selva": "selva al anochecer con luna y un ave nocturna posada en un tronco, SERENA: saberes indígenas, aves de la Amazonía",
@@ -1659,6 +1704,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("pepino_mar", r"pepino de mar|holoturia"),
     ("ibis", r"\bibis"),
     ("guepardo", r"guepardo"),
+    ("coral", r"\bcoral(es)?\b|blanqueamiento"),
     ("gato_montes", r"gatos? mont[eé]s"),
     ("tapir", r"\btapir"),
     ("esponjas", r"esponjas? de cristal|arrecifes? de esponjas"),
