@@ -122,7 +122,7 @@ def test_fuentes_del_mundo_se_suman_sin_quitar_ninguna():
     """20-12: se amplían las fuentes; las 34 de antes siguen, en el mismo orden y al principio."""
     assert P.FEEDS[:len(P.FEEDS_BASE)] == P.FEEDS_BASE and len(P.FEEDS_BASE) == 34
     assert len(P.FEEDS) > 80 and len({f[1] for f in P.FEEDS}) == len(P.FEEDS)
-    assert len(P.ACTIVAS_2512) == 36 and len(P.FEEDS) == 97 + 36 + len(P.ESPANA)      # 25-12: 24 fuentes y 12 búsquedas de Google; 28-12: el carril de España
+    assert len(P.ACTIVAS_2512) == 36 and len(P.FEEDS) == 97 + 36 + len(P.ESPANA) + len(P.IDIOMAS)      # 25-12: 24 fuentes y 12 búsquedas de Google; 28-12: el carril de España
     g = [f for f in P.FEEDS if "news.google.com/rss/search" in f[1] and f[1] not in P.ESPANA_URLS]
     assert len(g) == 12 and all("when%3A1d" in f[1] for f in g)
     crudo = ('<rss><channel><item><title>New frog species found in Peru - Mongabay</title><link>https://news.google.com/rss/articles/A</link>'
@@ -450,3 +450,88 @@ def test_carril_de_ciencia_hecha_en_espana(tmp_path):
     dia["resumenes"] = []
     t = P.resumen_cola(est, dia, AHORA + timedelta(minutes=5), lambda x: "ok")
     assert t.index("Un glaciar de Nepal") < t.index("Ciencia hecha en España") < t.index("La subida del mar cambió")
+
+
+def _lector(respuestas, contenido=()):
+    """API simulada para la lectura: la respuesta depende del titular."""
+    def llamar(modelo, sistema, msgs, max_tokens=4000, herramientas=None, timeout=300):
+        t = msgs[0]["content"]
+        if "nota definitiva" in sistema:
+            o = next(v for k, v in respuestas.items() if k in t)
+            return {"content": [*contenido, {"type": "text", "text": json.dumps(o)}]}, 0.002
+        if "elegidos" in sistema:
+            return {"content": [{"type": "text", "text": json.dumps({"elegidos": [
+                {"i": n, "puntos": p, "tipo": "fauna", "historia": h} for n, (p, h) in enumerate(llamar.notas)]})}]}, 0.001
+        return {"content": [{"type": "text", "text": '{"misma": []}'}]}, 0.001
+    return llamar
+
+
+def _rss(titulos, horas=2):
+    f = f"{(AHORA - timedelta(hours=horas)):%a, %d %b %Y %H:%M:%S} +0000"
+    return "<rss><channel>" + "".join(f"<item><title>{t}</title><link>https://m.org/{n}</link><pubDate>{f}</pubDate></item>"
+                                      for n, t in enumerate(titulos)) + "</channel></rss>"
+
+
+def test_leer_antes_de_puntuar(tmp_path):
+    """1-1-2027: la nota definitiva sale del artículo; se repescan las de 6 y un 9 nacido de la lectura no se redacta solo."""
+    rss = _rss(["Alfa glacier", "Beta whale", "Gamma bird", "Delta list"])
+    base = {"leido": True, "causa": "", "fecha_del_hecho": "2026-12-16", "busqueda_es": "x"}
+    llamar = _lector({"Alfa": {**base, "puntos": 8, "historia": "Un glaciar se parte en Nepal", "novedad": "Se ha partido <b>un glaciar</b>."},
+                      "Beta": {**base, "puntos": 9, "historia": "Veinte ballenas varan en Java", "novedad": "Han varado veinte."},
+                      "Gamma": {**base, "puntos": 7, "causa": "antigua", "fecha_del_hecho": "2026-10-01", "historia": "Un ave vuelve a Samoa", "novedad": "Fue en octubre."},
+                      "Delta": {**base, "puntos": 4, "historia": "Lista de lugares bonitos del año", "novedad": "Es una lista."}})
+    llamar.notas = [(7, "Glaciar partido en dos"), (6, "Ballenas en la playa Java"), (8, "Ave rara regresa Samoa"), (6, "Lista lugares bonitos viajar")]
+    texto = "<article>" + "palabra " * 300 + "</article>"
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, leer=lambda u, *a, **k: rss if u == "https://x/rss" else (GN_VACIO if "news.google" in u else texto),
+                 llamar=llamar, feeds=[("X", "https://x/rss", "en")], publicar=lambda o, it: (_ for _ in ()).throw(AssertionError("no se redacta sola")))
+    est = json.loads((tmp_path / P.ESTADO).read_text())
+    dia = est["dias"][r["fecha"]]
+    assert sorted(b["puntos"] for b in dia["pendientes"]) == [8, 9] and not r["creados"]
+    assert dia["leidas"] == 4 and dia["repescadas"] == 1 and len(est["vistos"]) == 4
+    assert {d["motivo"].split(":")[0] for d in dia["descartes"]} == {"tras leerla — antigua", "tras leerla — baja de 6 a 4"}
+    dia["resumenes"] = []
+    t = P.resumen_cola(est, dia, AHORA + timedelta(minutes=5), lambda x: "ok")
+    assert "Veinte ballenas" in t and "Mejor de lo que decía" in t and "Se ha partido un glaciar" in t
+
+
+def test_lectura_de_google_busca_y_no_se_fia_de_la_direccion_escrita():
+    b = lambda: {"puntos": 7.0, "historia": "h", "it": {"t": "Zeta", "u": "https://news.google.com/rss/articles/A", "m": "M", "d": AHORA.isoformat()}}  # noqa: E731
+    o = {"Zeta": {"leido": True, "puntos": 8, "url": "https://real.org/a", "novedad": "n", "historia": "h"}}
+    visto = [{"type": "web_search_tool_result", "content": [{"url": "https://real.org/a"}]}]
+    x, _ = P.leer_candidata(b(), AHORA, llamar=_lector(o, visto))
+    assert x["leido"] and x["url"] == "https://real.org/a"
+    visto[0]["content"][0]["url"] = "https://otra.org/b"
+    assert P.leer_candidata(b(), AHORA, llamar=_lector(o, visto))[0]["url"] == ""
+    assert not P.leer_candidata(b(), AHORA, llamar=_lector(o))[0]["leido"]      # dice que la leyó, pero no abrió nada
+
+
+def test_sin_dinero_para_leer_la_lista_sigue_saliendo(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "TOPE_LECTURA_DIA", 0.0)
+    llamar = _lector({})
+    llamar.notas = [(8, "Glaciar partido en dos mitades")]
+    r = P.pasada(raiz=tmp_path, ahora=AHORA, leer=lambda u, *a, **k: _rss(["Alfa"]) if u == "https://x/rss" else GN_VACIO,
+                 llamar=llamar, feeds=[("X", "https://x/rss", "en")])
+    est = json.loads((tmp_path / P.ESTADO).read_text())
+    t = P.resumen_cola(est, est["dias"][r["fecha"]], AHORA + timedelta(hours=4), lambda x: "ok")
+    assert "Glaciar partido" in t and "Sin leer" in t
+
+
+def test_gdelt():
+    def leer(u):
+        if leer.n == 0:
+            leer.n = 1
+            return "Please limit requests to one every 5 seconds"
+        return json.dumps({"articles": [
+            {"url": "https://kompas.com/a", "title": "Paus terdampar di Jawa", "seendate": "20261217T080000Z", "language": "Indonesian", "sourcecountry": "Indonesia"},
+            {"url": "https://otra.co.id/a", "title": "Paus terdampar di Jawa", "seendate": "20261217T080000Z", "language": "Indonesian"},
+            {"url": "https://elpais.com/a", "title": "Una ballena", "seendate": "20261217T080000Z", "language": "Galician"}]})
+    leer.n = 0
+    its, e = P.de_gdelt(AHORA, leer, pausa=0)
+    assert [(i["lang"], i["dom"], i["carril"]) for i in its] == [("id", "kompas.com", "idiomas")]
+    assert sum("error" in str(v) for v in e.values()) == 1 and len(e) == P.GDELT_POR_PASADA
+
+
+def test_medios_de_espana_por_dominio_entero():
+    es = lambda d, m="": P.es_de_espana_medio({"dom": d, "medio": m})  # noqa: E731
+    assert es("as.com") and es("marca.com") and es("tiempo.com") and es("elpais.com") and es("cadena.ser.es") and es("infobae.com/espana") and es("motor.elpais.com")
+    assert not es("kompas.com") and not es("eltiempo.com") and not es("", "Copernicus") and not es("bbc.co.uk")
