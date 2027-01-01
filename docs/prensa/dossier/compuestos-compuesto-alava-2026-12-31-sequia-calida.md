@@ -1,6 +1,6 @@
-# Sequía cálida en Álava: sequía extrema y 1,5 °C más que lo normal en diciembre de 2026
+# Sequía cálida en Álava: sequía extrema y 1,6 °C más que lo normal en diciembre de 2026
 
-**Dato:** Álava está en «sequía extrema» en el Monitor de sequía (SPI-12 de -1,0) y la media de diciembre de 2026 es de 7,3 °C, 1,5 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
+**Dato:** Álava está en «sequía extrema» en el Monitor de sequía (SPI-12 de -1,0) y la media de diciembre de 2026 es de 7,4 °C, 1,6 °C por encima de la media de ese mes en 1996-2025; el cociente de probabilidad frente a 1961-1990 no es significativo.  
 **Fecha del dato:** 31 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Álava  
 **Citabilidad:** media · **Exclusivo:** sí

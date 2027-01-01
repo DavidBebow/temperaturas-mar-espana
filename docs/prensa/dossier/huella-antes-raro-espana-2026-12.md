@@ -16,7 +16,7 @@
 |---|---|---|---|---|---|
 | Las Palmas | 19,9 | 258 | 2,9 | 91 (26-más de 1.000) | AEMET |
 | Santa Cruz de Tenerife | 20,8 | 882 | 12 | 72 (12-más de 1.000) | AEMET |
-| Murcia | 12,9 | 40 | 6,7 | 6,1 (1,8-42) | ERA5 |
+| Murcia | 12,9 | 41 | 6,7 | 6,1 (1,8-43) | ERA5 |
 | Barcelona | 11,9 | 28 | 5,3 | 5,2 (2,3-18) | AEMET |
 | Cuenca | 6,9 | 14 | 3,9 | 3,6 (1,7-15) | AEMET |
 | Soria | 5,2 | 11 | 3,6 | 3,1 (1,4-8,5) | AEMET |
@@ -29,7 +29,7 @@
 | Barcelona | Un mes así ocurría una vez cada 28 años en 1961-1990 y ahora una vez cada 5,3 años: es 5,2 veces más probable (intervalo 2,3-18). Serie: serie mensual de la estación de AEMET de Barcelona Aeropuerto. | [huella-antes-raro-barcelona-2026-12-31](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/huella-antes-raro-barcelona-2026-12-31.md) |
 | Cuenca | Un mes así ocurría una vez cada 14 años en 1961-1990 y ahora una vez cada 3,9 años: es 3,6 veces más probable (intervalo 1,7-15). Serie: serie mensual de la estación de AEMET de Cuenca. | [huella-antes-raro-cuenca-2026-12-31](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/huella-antes-raro-cuenca-2026-12-31.md) |
 | Las Palmas | Un mes así ocurría una vez cada 258 años en 1961-1990 y ahora una vez cada 2,9 años: es 91 veces más probable (intervalo 26-más de 1.000). Serie: serie mensual de la estación de AEMET de aeropuerto de Gran Canaria. | [huella-antes-raro-las-palmas-2026-12-31](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/huella-antes-raro-las-palmas-2026-12-31.md) |
-| Murcia | Un mes así ocurría una vez cada 40 años en 1961-1990 y ahora una vez cada 6,7 años: es 6,1 veces más probable (intervalo 1,8-42). Serie: serie diaria de la celda de Murcia del reanálisis ERA5. | [huella-antes-raro-murcia-2026-12-31](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/huella-antes-raro-murcia-2026-12-31.md) |
+| Murcia | Un mes así ocurría una vez cada 41 años en 1961-1990 y ahora una vez cada 6,7 años: es 6,1 veces más probable (intervalo 1,8-43). Serie: serie diaria de la celda de Murcia del reanálisis ERA5. | [huella-antes-raro-murcia-2026-12-31](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/huella-antes-raro-murcia-2026-12-31.md) |
 | Santa Cruz de Tenerife | Un mes así ocurría una vez cada 882 años en 1961-1990 y ahora una vez cada 12 años: es 72 veces más probable (intervalo 12-más de 1.000). Serie: serie mensual de la estación de AEMET de Santa Cruz de Tenerife. | [huella-antes-raro-santa-cruz-de-tenerife-2026-12-31](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/huella-antes-raro-santa-cruz-de-tenerife-2026-12-31.md) |
 | Soria | Un mes así ocurría una vez cada 11 años en 1961-1990 y ahora una vez cada 3,6 años: es 3,1 veces más probable (intervalo 1,4-8,5). Serie: serie mensual de la estación de AEMET de Soria. | [huella-antes-raro-soria-2026-12-31](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/huella-antes-raro-soria-2026-12-31.md) |
 | Valencia | Un mes así ocurría una vez cada 16 años en 1961-1990 y ahora una vez cada 5,4 años: es 3,0 veces más probable (intervalo 1,1-9,3). Serie: serie mensual de la estación de AEMET de València. | [huella-antes-raro-valencia-2026-12-31](https://davidbebow.github.io/temperaturas-mar-espana/prensa/dossier/huella-antes-raro-valencia-2026-12-31.md) |
