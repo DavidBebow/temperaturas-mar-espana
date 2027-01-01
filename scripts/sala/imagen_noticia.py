@@ -1648,11 +1648,52 @@ def escena_coral(L, rng, n):
         L.poli([(x0 + m * l * 0.6, y0), (x0 + m * l * 1.1, y0 - l * 0.4), (x0 + m * l * 1.1, y0 + l * 0.4)], col)
 
 
+# 01-01-2027 (el pato de alas blancas de Assam en los humedales restaurados de Nameri): escena «pato», laguna
+# tranquila dentro de la selva con un pato oscuro de cabeza blanca moteada y mancha blanca en el ala.
+def _pato(L, x, y, l, mira=1):
+    m = mira
+    oscuro, ala, blanco, pico = (46, 52, 44), (236, 236, 226), (240, 238, 228), (226, 170, 60)
+    L.poli(_elipse(x, y, l * 0.5, l * 0.2), oscuro)                                                                # cuerpo sobre el agua
+    L.poli([(x - m * l * 0.42, y - l * 0.1), (x - m * l * 0.66, y - l * 0.2), (x - m * l * 0.4, y + l * 0.08)], oscuro)  # cola
+    L.poli(_elipse(x - m * l * 0.04, y - l * 0.06, l * 0.24, l * 0.09), ala)                                       # mancha blanca del ala
+    L.poli([(x + m * l * 0.26, y - l * 0.08), (x + m * l * 0.3, y - l * 0.44), (x + m * l * 0.44, y - l * 0.44), (x + m * l * 0.44, y - l * 0.02)], blanco)  # cuello
+    L.circ(x + m * l * 0.4, y - l * 0.48, l * 0.11, blanco)                                                        # cabeza
+    for dx, dy in ((0.34, -0.34), (0.4, -0.24), (0.36, -0.52), (0.44, -0.4), (0.33, -0.18)):                       # motas oscuras
+        L.circ(x + m * l * dx, y + l * dy, l * 0.016, oscuro)
+    L.poli([(x + m * l * 0.48, y - l * 0.52), (x + m * l * 0.68, y - l * 0.46), (x + m * l * 0.48, y - l * 0.42)], pico)
+    L.circ(x + m * l * 0.43, y - l * 0.5, l * 0.018, (30, 30, 30))
+
+
+def escena_pato(L, rng, n):
+    L.cielo([(0, (232, 240, 214)), (0.45, (196, 224, 186)), (1, (120, 176, 140))])                                # claro de selva
+    _sol(L, 1240, 170, 64, (252, 244, 204))
+    for k, (col, base) in enumerate((((150, 196, 150), 380), ((96, 156, 110), 450), ((56, 116, 80), 520))):       # selva al fondo
+        _loma(L, lambda x, k=k, base=base: base + 34 * math.sin(x / (120 + 40 * k) + k * 2.1) + 18 * math.sin(x / 44 + k), col)
+    for k in range(9):                                                                                            # troncos altos a la derecha
+        x0 = 980 + k * 72 + rng.uniform(-14, 14)
+        L.rect(x0, 300 + rng.uniform(0, 80), x0 + 16, 580, (70, 60, 44))
+        L.circ(x0 + 8, 300 + rng.uniform(-10, 60), rng.uniform(60, 90), (44, 104, 70))
+    L.rect(0, 570, W, H, (112, 168, 160))                                                                          # la laguna
+    for k in range(7):
+        y0 = 610 + k * 42
+        L.linea([(rng.uniform(0, 300), y0), (rng.uniform(W - 500, W), y0 + rng.uniform(-6, 6))], (150, 196, 186), 3)
+    for k in range(70):                                                                                           # carrizo en la orilla
+        x0 = rng.uniform(900, W)
+        L.linea([(x0, 580), (x0 + rng.uniform(-8, 8), 580 - rng.uniform(20, 56))], (88, 136, 76), 4)
+    for k in range(6):                                                                                            # hojas flotantes
+        x0, y0 = rng.uniform(620, 1500), rng.uniform(810, 870)
+        L.poli(_elipse(x0, y0, rng.uniform(26, 40), 9), (86, 146, 96))
+    _pato(L, 1080, 730, 300, 1)
+    _pato(L, 1420, 632, 140, -1)
+    for cx, cy, r in ((1080, 756, 190), (1420, 646, 90)):                                                          # ondas
+        L.linea([(cx - r, cy + 16), (cx + r, cy + 16)], (170, 208, 200), 4)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral, "pato": escena_pato}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1675,6 +1716,7 @@ DESCRIPCION = {
     "tapir": "claro de selva con un tapir adulto y helechos, SERENA: tapires y grandes herbívoros de bosque tropical",
     "gato_montes": "claro de bosque de robles con una gata montesa rayada y dos crías, SERENA: gatos monteses y pequeños felinos de bosque",
     "coral": "arrecife somero con corales de colores a un lado y blancos al otro: blanqueamiento de corales, arrecifes en riesgo",
+    "pato": "laguna tranquila dentro de la selva con dos patos oscuros de cabeza blanca, SERENA: patos y aves acuáticas de bosque",
     "ibis": "arrozal inundado entre lomas con pinos y dos ibis blancos de cara roja, SERENA: ibis y aves zancudas que se recuperan",
     "esponjas": "fondo marino con esponjas de cristal en forma de copa y peces de roca, SERENA: esponjas, arrecifes de aguas frías y fondos profundos",
     "ave_selva": "selva al anochecer con luna y un ave nocturna posada en un tronco, SERENA: saberes indígenas, aves de la Amazonía",
@@ -1703,6 +1745,7 @@ _RX_ESCENA = (   # de más concreto a más general; lo que no case usa la escena
     ("tortuga", r"\btortuga"),
     ("pepino_mar", r"pepino de mar|holoturia"),
     ("ibis", r"\bibis"),
+    ("pato", r"\bpatos?\b"),
     ("guepardo", r"guepardo"),
     ("coral", r"\bcoral(es)?\b|blanqueamiento"),
     ("gato_montes", r"gatos? mont[eé]s"),
@@ -1749,7 +1792,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar", "rana", "ibis", "esponjas", "guepardo", "tapir", "gato_montes") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar", "rana", "ibis", "esponjas", "guepardo", "tapir", "gato_montes", "pato") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
