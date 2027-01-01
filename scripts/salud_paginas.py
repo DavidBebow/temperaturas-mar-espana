@@ -27,7 +27,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BASE = "https://calentamientoglobal.es"
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "docs" / "salud" / "paginas.json"
@@ -54,6 +54,7 @@ LIMITES = [  # (prefijo de ruta, días)
     ("/caudal-rios-espana-mapa/", 4),
     ("/prensa/", 8),
     ("/sequia/", 3),
+    ("/cuanto-le-cuesta-a-espana-el-cambio-climatico-en-euros/", 9),  # se recalcula los lunes
     # Datos anuales: la frase lleva la fecha del último balance y es correcta todo el año.
     ("/glaciares-estado/", 400),
     ("/grados-dia-calefaccion-refrigeracion-en-espana/", 400),
