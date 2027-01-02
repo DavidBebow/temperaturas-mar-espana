@@ -171,7 +171,9 @@ def hoy():
     P0, (T, prev) = leer_polen(), leer_tiempo(); G = acumulados(T)
     pr = json.loads((ARCH / "prueba_prevision.json").read_text(encoding="utf-8"))["pruebas"]
     pas = I if (I, 3) in prev else I - D(1)
-    out = {"generado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "clase": "experimental", "ciudad": "madrid", "pasada_ecmwf": str(pas), "tipos": {}}
+    out = {"generado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "clase": "experimental", "ciudad": "madrid", "pasada_ecmwf": str(pas),
+           "acierto": {x["tipo"]: {"detecta": x["prevision"]["detecta"], "acierta": x["prevision"]["acierta"], "altos": x["prevision"]["altos"]}
+                       for x in pr if x["retraso_medicion"] == 3 and x["dias_vista"] == 1}, "tipos": {}}
     for k, o in P0.items():
         u = max(o); ret = (pas - u).days; z = {"nombre_tipo": k, "ultima_medicion": str(u), "retraso": ret}
         if not dentro(I, k):
