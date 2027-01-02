@@ -107,8 +107,44 @@ def resumen(s, k, n=None):
     if len(prev) >= 5:
         r["misma_fecha_antes"] = {"temporadas": len(prev), "desde": prev[0]["temporada"], "suma_mediana": round(st.median(f["suma"] for f in prev)),
                                   **({"dias_alto_mediana": st.median(f["dias_alto"] for f in prev)} if "dias_alto" in prev[0] else {})}
-    r["_todas"] = T
+    # ultima temporada completa (con el 80 % de los dias) frente a las anteriores completas
+    Z = []
+    for t in sorted({temporada(d, k) for d in x}):
+        i0, i1 = inicio(t, k), inicio(t + 1, k)
+        if i1 - D(3) > u:
+            continue
+        z = {d: v for d, v in x.items() if i0 <= d < i1}
+        if len(z) < .8 * (i1 - i0).days:
+            continue
+        p = max(z, key=z.get)
+        Z.append({"temporada": t, "suma": round(sum(z.values())), "pico": round(z[p], 1), "pico_fecha": str(p),
+                  **({"dias_alto": sum(nivel(v, k) == "alto" for v in z.values())} if TIPOS[k][1] is not None else {})})
+    if Z:
+        r["ultima_completa"] = dict(Z[-1])
+        if len(Z) >= 6:
+            a = Z[:-1]
+            r["ultima_completa"].update(antes=len(a), desde=a[0]["temporada"], suma_mediana=round(st.median(f["suma"] for f in a)))
+            if "dias_alto" in a[0]:
+                r["ultima_completa"]["dias_alto_mediana"] = st.median(f["dias_alto"] for f in a)
+    r["_todas"], r["_completas"] = T, Z
     return r
+
+
+def calendario(c, k):
+    """Por mes: 0 casi nada, 1 poco (bajo), 2 moderado, 3 alto, con la mediana del dia mas fuerte del mes.
+    En los tipos sin escala: 1 algo, 2 su epoca fuerte (la mitad de su maximo). Y los meses que suman el 70 % del polen."""
+    a, b = TIPOS[k][1:3]; n, suma = [], []
+    for m in range(1, 13):
+        i0 = (dt.date(2025, m, 1) - dt.date(2025, 1, 1)).days
+        i1 = ((dt.date(2025, m + 1, 1) if m < 12 else dt.date(2026, 1, 1)) - dt.date(2025, 1, 1)).days
+        v = [x for x in c[i0:i1] if x]
+        n.append((max((x[1] for x in v), default=0), max((x[2] for x in v), default=0))); suma.append(sum(x[1] + x[2] for x in v))
+    top = max(x[0] for x in n)
+    niv = [(3 if x > b else 2 if x >= a else int(q >= 1)) if a is not None else (2 if top >= 1 and x >= top / 2 else int(q >= 1)) for x, q in n]
+    o = sorted(range(12), key=lambda i: -suma[i]); f = []
+    while o and sum(suma[i] for i in f) < .7 * sum(suma):
+        f.append(o.pop(0))
+    return niv, sorted(i + 1 for i in f)
 
 
 def costumbre(s, hasta):
@@ -152,7 +188,7 @@ def construir(obs, fuente_ok, ahora):
         return {"fecha_dato": lim, "dias_de_retraso": (hoy - dt.date.fromisoformat(lim)).days,
                 "domina": dom["tipo"] if dom["ultimo"]["granos_m3"] > 0 else None, "tipos": r}
 
-    limpia = lambda f: {**f, "tipos": [{a: b for a, b in z.items() if a != "_todas"} for z in f["tipos"]]}
+    limpia = lambda f: {**f, "tipos": [{a: b for a, b in z.items() if a[0] != "_"} for z in f["tipos"]]}
     M = ficha(ciudad, cuantos)
     caps = {}
     for c, sl in SLUG.items():
@@ -164,13 +200,21 @@ def construir(obs, fuente_ok, ahora):
     escribir(SAL / "madrid.json", {**com, "id": "madrid", "nombre": "Madrid", "clase": "medido",
              "nota": "Media de los captadores de Arganzuela, Barrio de Salamanca y Ciudad Universitaria con dato ese día.",
              **limpia(M), "captadores": [{"id": c, "slug": SLUG[c], "nombre": CAPTADORES[c][0], "lat": CAPTADORES[c][1], "lon": CAPTADORES[c][2], **res(f)} for c, f in caps.items()]})
+    fichas = {}
     for z in M["tipos"]:
         k = z["tipo"]; u = dt.date.fromisoformat(z["ultimo"]["fecha"])
         serie = ciudad[k]
-        escribir(SAL / "madrid" / "tipo" / f"{k}.json", {**com, "ciudad": "madrid", **{a: b for a, b in z.items() if a != "_todas"},
-                 "temporadas_a_la_misma_fecha": z["_todas"], "costumbre_dia_del_anio": costumbre(serie, u.year),
+        cos = costumbre(serie, u.year); cal, fuertes = calendario(cos, k)
+        fichas[k] = {"nombre": z["nombre"], "calendario": cal, "meses_fuertes": fuertes, "ultimo": z["ultimo"], "ultima_completa": z.get("ultima_completa")}
+        escribir(SAL / "madrid" / "tipo" / f"{k}.json", {**com, "ciudad": "madrid", **{a: b for a, b in z.items() if a[0] != "_"},
+                 "temporadas_a_la_misma_fecha": z["_todas"], "costumbre_dia_del_anio": cos, "calendario": cal, "meses_fuertes": fuertes, "completas": z["_completas"],
                  "serie": [[str(d), round(serie[str(d)], 1) if str(d) in serie else None] for d in (u - D(i) for i in range(729, -1, -1))],
                  "captadores": {SLUG[c]: [y["ultimo"]["granos_m3"], y["ultimo"]["nivel"], y["ultimo"]["fecha"]] for c, f in caps.items() for y in f["tipos"] if y["tipo"] == k}})
+    tot = sum(f["ultima_completa"]["suma_mediana"] for f in fichas.values() if (f["ultima_completa"] or {}).get("suma_mediana"))
+    for f in fichas.values():
+        if (f["ultima_completa"] or {}).get("suma_mediana") is not None:
+            f["parte"] = round(100 * f["ultima_completa"]["suma_mediana"] / tot, 1)  # % del polen de un año normal
+    escribir(SAL / "tipos.json", {**com, "ciudad": "madrid", "tipos": fichas})
     b = io.StringIO(); w = csv.writer(b, lineterminator="\n"); w.writerow(["fecha", "captador", "tipo", "granos_m3"])
     for c in SLUG:
         for k in TIPOS:
@@ -193,6 +237,8 @@ def comprobar(ahora):
     assert I["generado"] == M["generado"] == ahora
     assert len(M["captadores"]) == 10, len(M["captadores"])
     assert len(M["tipos"]) == len(TIPOS), len(M["tipos"])
+    F = lee("tipos.json")["tipos"]
+    assert set(F) == set(TIPOS) and all(len(f["calendario"]) == 12 for f in F.values())
     for f in [M] + [lee(f"madrid/captador/{s}.json") for s in SLUG.values()]:
         assert f["fecha_dato"] <= hoy, f["fecha_dato"]
         for z in f["tipos"]:
