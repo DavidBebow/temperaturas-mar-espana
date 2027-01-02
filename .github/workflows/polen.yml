@@ -35,6 +35,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -q requests numpy eccodes
       - run: python scripts/polen.py ${{ inputs.historia && '--historia' || '' }}
+      - name: Euskadi, Zaragoza y Castilla y Leon
+        continue-on-error: true
+        run: python scripts/polen/redes.py ${{ inputs.historia && '--historia' || '' }}
       - name: Prevision experimental de Madrid
         continue-on-error: true
         run: python scripts/polen/prevision.py hoy
