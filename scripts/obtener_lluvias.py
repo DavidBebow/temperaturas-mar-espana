@@ -193,8 +193,8 @@ def get_daily_prec(url, lat, lon, start, end, timeout=60):
     return [], []
 
 
-def obtener_serie(prov, ini_anual, fin):
-    """UNA sola llamada al ARCHIVO por provincia, del 1 de enero a `fin`.
+def obtener_serie(prov, ini, fin):
+    """UNA sola llamada al ARCHIVO por provincia, de `ini` a `fin`.
 
     Antes eran dos llamadas a dos endpoints distintos: /v1/archive para el
     acumulado anual y /v1/forecast para la semana y el dia. Y ahi estaba el
@@ -213,18 +213,20 @@ def obtener_serie(prov, ini_anual, fin):
     las mismas unidades y a distinta escala, una al lado de la otra.
 
     Ahora todo —dia, semana y ano— sale de la misma serie y de la misma fuente.
-    Devuelve (fecha_ultimo_dato, lista de mm) o (None, []).
+    Devuelve (fecha_ultimo_dato, lista de mm, mm del año de ese último dato) o (None, [], None).
     """
-    fechas, mm = get_daily_prec(ARCHIVE_URL, prov["lat"], prov["lon"], ini_anual, fin)
+    fechas, mm = get_daily_prec(ARCHIVE_URL, prov["lat"], prov["lon"], ini, fin)
     if not fechas:
-        return None, []
+        return None, [], None
     # El archivo va con retraso variable: los ultimos dias pueden venir a None.
     # Se recortan en vez de contarlos como cero, que restaria lluvia inventada.
     while mm and mm[-1] is None:
         mm.pop(); fechas.pop()
     if not mm:
-        return None, []
-    return datetime.strptime(fechas[-1], "%Y-%m-%d"), [x if x is not None else 0.0 for x in mm]
+        return None, [], None
+    mm = [x if x is not None else 0.0 for x in mm]
+    anio = fechas[-1][:4]
+    return datetime.strptime(fechas[-1], "%Y-%m-%d"), mm, sum(x for f, x in zip(fechas, mm) if f[:4] == anio)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -268,7 +270,6 @@ def color_anomalia(a):
 
 def procesar_lluvias():
     hoy       = datetime.now()
-    ini_anual = datetime(hoy.year, 1, 1)
     # Se pide hasta HOY y luego se recorta lo que el archivo aun no tenga, en vez
     # de suponer un retraso fijo de 2 dias. El retraso varia, y con el fijo el
     # JSON decia "fecha_datos 05/09" mientras el mapa rotulaba esa columna como
@@ -277,6 +278,12 @@ def procesar_lluvias():
     # de modelo (el 30-9-2026 a las 07:40 ya traia 1,8 mm para A Coruña), que se
     # colaba en el acumulado y en "el ultimo dia" como si fuera observado.
     tope = hoy - timedelta(days=1)
+    # Cambio de año (2-1-2027): pidiendo siempre desde el 1 de enero en curso, el día
+    # 1 el tramo salía al revés (fin antes que inicio) y se publicó el mapa vacío; y
+    # hasta el 7, la «semana» sumaba menos de 7 días contra una normal de 7. En los
+    # primeros diez días se pide también el año anterior; el acumulado es siempre el
+    # del año al que pertenece el último dato.
+    ini = datetime((tope - timedelta(days=10)).year, 1, 1)
 
     print("Open-Meteo (archivo) · %d provincias" % len(PROVINCIAS))
 
@@ -285,7 +292,7 @@ def procesar_lluvias():
 
     for i, prov in enumerate(PROVINCIAS, 1):
         print("  [%02d/%d] %s..." % (i, len(PROVINCIAS), prov["nombre"]), end=" ", flush=True)
-        fecha, serie = obtener_serie(prov, ini_anual, tope)
+        fecha, serie, suma_anual = obtener_serie(prov, ini, tope)
         if fecha is None:
             print("SIN DATOS")
             continue
@@ -296,7 +303,7 @@ def procesar_lluvias():
 
         mm_dia    = round(serie[-1], 1)
         mm_semana = round(sum(serie[-7:]), 1)
-        mm_anual  = round(sum(serie), 1)
+        mm_anual  = round(suma_anual, 1)
 
         media_diaria    = round(normal_dia(meses, fecha), 2)
         media_semana    = round(normal_ventana(meses, fecha, 7), 1)
@@ -338,6 +345,11 @@ def procesar_lluvias():
         # mapa que parecen "no llovio". Mejor enterarse en el registro de la accion.
         print("\nAVISO: %d de %d provincias sin datos."
               % (len(PROVINCIAS) - len(provincias_resultado), len(PROVINCIAS)))
+
+    if len(provincias_resultado) < 45:
+        # El mismo mínimo que exige el vigilante: antes que un mapa vacío, el de ayer.
+        raise SystemExit("ERROR: solo %d provincias con datos. Se conserva el JSON anterior."
+                         % len(provincias_resultado))
 
     os.makedirs("docs", exist_ok=True)
     output = {

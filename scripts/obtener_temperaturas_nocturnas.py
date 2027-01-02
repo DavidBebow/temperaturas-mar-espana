@@ -102,6 +102,29 @@ IDEMA_ANTERIOR = {'motril': '6172O', 'valencia': '8416Y', 'murcia': '7228', 'car
 ahora = datetime.now(TZ)
 hoy  = ahora.date()
 ayer = hoy - timedelta(days=1)
+ayer_real = ayer          # la última noche de verdad; `hoy` y `ayer` pueden retrasarse, ver abajo
+
+
+def ajustar_cambio_de_anyo():
+    """AEMET publica con unos días de retraso. Del 1 al 15 de enero, mientras no haya
+    ningún dato del año nuevo, se sigue trabajando con el año anterior (como si fuera
+    31 de diciembre): se completan sus últimos días y la página no se queda en blanco."""
+    global hoy, ayer
+    if hoy.month != 1 or hoy.day > 15:
+        return
+    try:
+        with open(JSON_PATH, encoding="utf-8") as f:
+            if any((c.get("ultimo_dato") or "").startswith(f"{hoy.year}-") for c in json.load(f)["ciudades"]):
+                return      # el año nuevo ya empezó en lo publicado: no se vuelve atrás
+    except (OSError, ValueError, KeyError):
+        pass
+    if ayer.year == hoy.year:
+        for idema in ("3195", "5783", "8416"):      # Madrid Retiro, Sevilla, Valencia
+            datos = aemet_tramo(idema, date(hoy.year, 1, 1), ayer) or []
+            if any(parse_float(r.get("tmin")) is not None for r in datos):
+                return
+    hoy = ayer = date(hoy.year - 1, 12, 31)
+    print(f"📅 AEMET aún no publica datos de {hoy.year + 1}: se sigue con {hoy.year}.")
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Cargar el histórico previo (si existe)
@@ -138,7 +161,21 @@ def cargar_historico():
 def fmt(d):
     return d.strftime("%Y-%m-%dT00:00:00UTC")
 
+# Peticiones seguidas sin respuesta. Con AEMET caída (1-1-2027) cada una gastaba cinco
+# intentos y el proceso tardaba dos horas: tras 8 seguidas se deja para otra pasada.
+FALLOS = {"seguidos": 0}
+MAX_FALLOS = 8
+
 def aemet_tramo(idema, fecha_ini, fecha_fin, intentos=5):
+    if FALLOS["seguidos"] >= MAX_FALLOS:
+        return None
+    datos = _aemet_tramo(idema, fecha_ini, fecha_fin, intentos)
+    FALLOS["seguidos"] = FALLOS["seguidos"] + 1 if datos is None else 0
+    if FALLOS["seguidos"] == MAX_FALLOS:
+        print("⚠️  AEMET no responde: no se le pide nada más en esta pasada.")
+    return datos
+
+def _aemet_tramo(idema, fecha_ini, fecha_fin, intentos):
     """Lista de registros diarios. [] si AEMET responde que no hay datos para ese
     tramo (estado 404); None si la petición falla (se reintentará otro día)."""
     url = (
@@ -312,7 +349,8 @@ def procesar_ciudad(args):
     hist_mes_ant = None if cambio_estacion else (
         hist_previo.get("_resumen_mes_ant") if isinstance(hist_previo, dict) else None)
 
-    if mes_cambio or hist_mes_ant is None or not isinstance(hist_mes_ant, dict):
+    # Si la otra vez falló AEMET y se guardó vacío, se vuelve a pedir
+    if mes_cambio or not isinstance(hist_mes_ant, dict) or hist_mes_ant.get("media_min") is None:
         print(f"    {ciudad['nombre']}: recalculando mes año anterior...")
         inicio_mes_ant = date(anyo_ant, mes_act, 1)
         fin_mes_ant    = (date(anyo_ant, mes_act % 12 + 1, 1) - timedelta(days=1)) \
@@ -336,7 +374,7 @@ def procesar_ciudad(args):
     maxs_mes  = [d.get("tmax") for f, d in hist_diario.items() if f.startswith(mes_str)]
     mins_anyo = [d.get("tmin") for d in hist_diario.values()]
 
-    ayer_str = ayer.strftime("%Y-%m-%d")
+    ayer_str = ayer_real.strftime("%Y-%m-%d")
     dato_ayer = hist_diario.get(ayer_str, {})
     t_min_anoche = dato_ayer.get("tmin")
     t_max_ayer = dato_ayer.get("tmax")
@@ -398,6 +436,7 @@ def procesar():
         print("ERROR: AEMET_API_KEY no definida.")
         raise SystemExit(1)
 
+    ajustar_cambio_de_anyo()
     os.makedirs("docs", exist_ok=True)
 
     # Cargar histórico anterior
@@ -439,7 +478,7 @@ def procesar():
                 resultado[idx] = {
                     "id": c["id"], "nombre": c["nombre"], "ccaa": c["ccaa"],
                     "lat": c["lat"], "lon": c["lon"],
-                    "fecha_anoche": ayer.strftime("%Y-%m-%d"),
+                    "fecha_anoche": ayer_real.strftime("%Y-%m-%d"),
                     "t_min_anoche": None,
                     "t_max_ayer": None,
                     "media_min_mes": None, "media_max_mes": None,
@@ -468,7 +507,7 @@ def procesar():
     output = {
         "ultima_actualizacion":   ahora.isoformat(),
         "fecha_legible":          ahora.strftime("%d/%m/%Y a las %H:%M"),
-        "fecha_anoche":           ayer.strftime("%Y-%m-%d"),
+        "fecha_anoche":           ayer_real.strftime("%Y-%m-%d"),
         "mes_actual":             MESES[hoy.month - 1].capitalize(),
         "anyo_actual":            hoy.year,
         "mes_anterior_ref":       f"{MESES[hoy.month - 1]} {hoy.year - 1}",
