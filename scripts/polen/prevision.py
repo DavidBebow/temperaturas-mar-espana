@@ -88,9 +88,12 @@ def variables(o, T, G, prev, I, h, cos, ret, real):
     t = I + D(h)
     L = [np.log1p(o[I - D(i)]) for i in range(ret, ret + 5) if I - D(i) in o]
     corte = I - D(RET_T) if real else t
-    dia = lambda d: T.get(d) if d <= corte else prev.get((d, 0)) if d < I else prev.get((I, (d - I).days))
+    # si AEMET se retrasa mas de lo habitual, ese dia tambien se rellena con ECMWF (hasta 10 dias)
+    dia = lambda d: T[d] if d <= corte and d in T else prev.get((d, 0)) if d < I and real else prev.get((I, (d - I).days)) if real else None
     v = [dia(t - D(i)) for i in range(8)]
     base = min(corte, I - D(1))
+    for _ in range(10):
+        if real and base not in G: base -= D(1)
     if not L or any(x is None for x in v) or base not in G:
         return None
     g, c = G[base]; d = base + D(1)
