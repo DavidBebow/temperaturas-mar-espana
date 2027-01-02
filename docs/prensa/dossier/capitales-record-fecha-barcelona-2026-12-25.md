@@ -1,6 +1,6 @@
-# Barcelona marcó el 25 de diciembre su máxima más alta para esa fecha desde 1940: 19,9 °C
+# Barcelona registró el 25 de diciembre una máxima de 18,9 °C, la más alta para esa fecha en la serie que empieza en 1940
 
-**Dato:** 19,9 °C · normal para la fecha 13,6 °C  
+**Dato:** AEMET, estación de Barcelona: 18,9 °C · reanálisis ERA5 en la celda de Barcelona: 19,9 °C  
 **Fecha del dato:** 25 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Barcelona  
 **Citabilidad:** media · **Exclusivo:** sí
@@ -16,10 +16,9 @@
 - **Método:** Reanálisis ERA5 (Copernicus/ECMWF) en la celda de Barcelona, serie diaria desde 1940; récords calculados día del año a día del año sobre toda la serie.
 
 ## Límites (decirlos antes de que los descubran)
-- Reanálisis en una celda de ~25 km, no la estación oficial de AEMET: la cifra de AEMET puede diferir.
 - ERA5 consolida con unos seis días de retraso; los últimos días son preliminares.
 - La rareza compara dos climas (1961-1990 y 1996-2025) de la serie del reanálisis ERA5 en la celda de la capital; no atribuye este día a una causa y su intervalo es del 90 %.
-- COMPROBAR: pendiente de que AEMET publique el dato de la estación de Barcelona (llega con 2-4 días de retraso).
+- La cifra es la medida por AEMET en su estación. El carácter de récord sale de la serie diaria del reanálisis ERA5 desde 1940 (celda de ~25 km), contrastada ese día con la estación (diferencia 1 °C).
 
 ## Enlaces
 - Página: https://calentamientoglobal.es/cambio-climatico-en-barcelona/
