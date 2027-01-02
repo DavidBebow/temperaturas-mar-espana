@@ -2,7 +2,7 @@
 /**
  * Plugin Name: CG · Polen
  * Description: Polen en España: hub /polen/, página de ciudad, una por captador y una por tipo. Datos vivos de GitHub Pages pintados en el servidor.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: calentamientoglobal.es
  *
  * Cómo se publica: al activarlo crea la página «Polen en España hoy» (slug «polen») EN BORRADOR. Mientras sea
@@ -11,15 +11,19 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 final class CG_Polen {
-	const V    = '1.0.0';
+	const V    = '1.1.0';
 	const BASE = 'https://davidbebow.github.io/temperaturas-mar-espana/polen/';
+	/** Segunda vía: el mismo fichero en el repositorio, por si Pages va con retraso. */
+	const RAW  = 'https://raw.githubusercontent.com/DavidBebow/temperaturas-mar-espana/main/docs/polen/';
 	const TTL  = 1800;
 	const MES  = array( 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre' );
 	const DIA  = array( 'domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado' );
 	const COL  = array( 'sin polen' => '#c9c9cf', 'bajo' => '#1a8749', 'moderado' => '#f2b705', 'alto' => '#cb181d', '' => '#c9c9cf' );
 	const TXT  = array( 'sin polen' => '#1d1d1f', 'bajo' => '#fff', 'moderado' => '#1d1d1f', 'alto' => '#fff', '' => '#1d1d1f' );
 	const CIUDAD = array( 'ALER', 'AYTM', 'FACF' );
-	const MEDIDAS = array( 'madrid', 'avila', 'burgos', 'leon', 'palencia', 'salamanca', 'segovia', 'soria', 'valladolid', 'zamora', 'alava', 'guipuzcoa', 'bizkaia', 'zaragoza' );
+	/** Provincia del mapa => ciudad. Un dato de hace más de VIEJO días no se pinta como si fuera de ahora. */
+	const MEDIDAS = array( 'madrid' => 'madrid', 'avila' => 'avila', 'burgos' => 'burgos', 'leon' => 'leon', 'palencia' => 'palencia', 'salamanca' => 'salamanca', 'segovia' => 'segovia', 'soria' => 'soria', 'valladolid' => 'valladolid', 'zamora' => 'zamora', 'alava' => 'vitoria', 'guipuzcoa' => 'san_sebastian', 'bizkaia' => 'bilbao', 'zaragoza' => 'zaragoza' );
+	const VIEJO = 21;
 
 	private static $tipos = null;
 	private static $cache = array();
@@ -75,6 +79,7 @@ final class CG_Polen {
 		if ( ! $id ) { return; }
 		add_rewrite_rule( '^polen/?$', 'index.php?page_id=' . $id . '&cg_polen=hub', 'top' );
 		add_rewrite_rule( '^polen/madrid/?$', 'index.php?page_id=' . $id . '&cg_polen=ciudad', 'top' );
+		add_rewrite_rule( '^polen/([a-z-]+)/?$', 'index.php?page_id=' . $id . '&cg_polen=lugar&cg_polen_h=$matches[1]', 'top' );
 		add_rewrite_rule( '^polen/madrid/([a-z-]+)/?$', 'index.php?page_id=' . $id . '&cg_polen=hoja&cg_polen_h=$matches[1]', 'top' );
 		if ( get_option( 'cgpol_v' ) !== self::V ) {
 			update_option( 'cgpol_v', self::V, true );
@@ -92,6 +97,11 @@ final class CG_Polen {
 		$q = (string) get_query_var( 'cg_polen' );
 		if ( ! $q && self::pagina() && is_page( self::pagina() ) ) { $q = 'hub'; }
 		if ( ! $q ) { return $r = null; }
+		if ( 'lugar' === $q ) {
+			$h = (string) get_query_var( 'cg_polen_h' );
+			if ( 'madrid' !== $h && in_array( str_replace( '-', '_', $h ), self::MEDIDAS, true ) ) { return $r = array( 'lugar', $h ); }
+			return $r = array( '404', $h );
+		}
 		if ( 'hoja' !== $q ) { return $r = array( 'ciudad' === $q ? 'ciudad' : 'hub', '' ); }
 		$h = (string) get_query_var( 'cg_polen_h' );
 		foreach ( self::tipos() as $k => $t ) { if ( $t['slug'] === $h ) { return $r = array( 'tipo', $k ); } }
@@ -114,7 +124,7 @@ final class CG_Polen {
 			$wp_query->set_404(); status_header( 404 ); nocache_headers();
 			return;
 		}
-		if ( isset( $_GET['embed'] ) && ! is_404() && in_array( $r[0], array( 'ciudad', 'tipo', 'captador' ), true ) ) { self::incrustado( $r ); }
+		if ( isset( $_GET['embed'] ) && ! is_404() && in_array( $r[0], array( 'ciudad', 'tipo', 'captador', 'lugar' ), true ) ) { self::incrustado( $r ); }
 	}
 
 	public static function sin_redireccion( $u ) { return get_query_var( 'cg_polen' ) ? false : $u; }
@@ -126,19 +136,33 @@ final class CG_Polen {
 		if ( array_key_exists( $f, self::$cache ) ) { return self::$cache[ $f ]; }
 		$k = 'cgpol_' . md5( $f );
 		$d = get_transient( $k );
-		if ( ! is_array( $d ) ) {
-			$r = wp_remote_get( self::BASE . $f, array( 'timeout' => 6 ) );
-			$d = ( ! is_wp_error( $r ) && 200 === (int) wp_remote_retrieve_response_code( $r ) ) ? json_decode( wp_remote_retrieve_body( $r ), true ) : null;
-			if ( is_array( $d ) && ! empty( $d['generado'] ) ) {
+		if ( ! self::vale( $f, $d ) ) {
+			$d = null;
+			foreach ( array( self::BASE, self::RAW ) as $b ) {
+				$r = wp_remote_get( $b . $f, array( 'timeout' => 6 ) );
+				$x = ( ! is_wp_error( $r ) && 200 === (int) wp_remote_retrieve_response_code( $r ) ) ? json_decode( wp_remote_retrieve_body( $r ), true ) : null;
+				if ( self::vale( $f, $x ) ) { $d = $x; break; }
+			}
+			if ( $d ) {
 				set_transient( $k, $d, self::TTL );
 				update_option( $k . '_ok', $d, false );
 			} else {
 				$d = get_option( $k . '_ok' );
-				$d = is_array( $d ) ? $d : null;
+				$d = self::vale( $f, $d ) ? $d : null;
 				if ( $d ) { set_transient( $k, $d, 300 ); }
 			}
 		}
 		return self::$cache[ $f ] = $d;
+	}
+
+	/** ¿Está entero? Un fichero antiguo o a medias no se usa. */
+	private static function vale( $f, $d ) {
+		if ( ! is_array( $d ) || empty( $d['generado'] ) ) { return false; }
+		if ( 'index.json' === $f && empty( $d['ciudades']['madrid']['slug'] ) ) { return false; }
+		if ( 0 === strpos( $f, 'ciudad/' ) && ! ( 'granos' === ( $d['clase'] ?? '' ) ? isset( $d['graficos'] ) : isset( $d['empatan'], $d['semanas'] ) ) ) { return false; }
+		$q = 'index.json' === $f ? array( 'escala', 'ciudades' ) : ( 'tipos.json' === $f ? array( 'tipos' ) : ( 'madrid.json' === $f ? array( 'tipos', 'captadores', 'fecha_dato' ) : ( 0 === strpos( $f, 'madrid/tipo/' ) ? array( 'ultimo', 'serie', 'calendario', 'meses_fuertes', 'completas', 'costumbre_dia_del_anio' ) : ( 0 === strpos( $f, 'madrid/captador/' ) ? array( 'tipos', 'fecha_dato', 'nombre' ) : ( 0 === strpos( $f, 'ciudad/' ) ? array( 'tipos', 'fecha_dato', 'clase', 'fuente' ) : array( 'tipos' ) ) ) ) ) );
+		foreach ( $q as $c ) { if ( empty( $d[ $c ] ) ) { return false; } }
+		return true;
 	}
 
 	private static function tipos() {
@@ -168,6 +192,11 @@ final class CG_Polen {
 	private static function granos( $v ) { return self::n( $v, 1 ) . ( 1.0 === (float) $v ? ' grano' : ' granos' ); }
 	private static function may( $s ) { return mb_strtoupper( mb_substr( $s, 0, 1 ) ) . mb_substr( $s, 1 ); }
 	private static function lista( $a ) { $u = array_pop( $a ); return $a ? implode( ', ', $a ) . ' y ' . $u : (string) $u; }
+	/** Nombres de plantas: muchos llevan ya un «y» dentro. */
+	private static function nombres( $K ) {
+		$T = self::tipos(); $a = array(); foreach ( $K as $k ) { $a[] = $T[ $k ]['n']; }
+		return count( $a ) > 1 && strpos( implode( '', $a ), ' y ' ) ? preg_replace( '/, ([^,]+)$/', ', y de $1', implode( ', ', $a ) ) : self::lista( $a );
+	}
 	private static function u( $r = '' ) { return home_url( '/polen/' . $r ); }
 	private static function ni( $x, $t = '' ) {
 		$x = (string) $x;
@@ -186,7 +215,7 @@ final class CG_Polen {
 			foreach ( $mig as $t => $u ) { $m[] = $u ? '<a href="' . esc_url( $u ) . '">' . $t . '</a>' : $t; }
 			$o .= '<nav class="cgem-mig" aria-label="Estás en">' . implode( ' › ', $m ) . '</nav>';
 		}
-		$o .= '<div class="cgem-vivo"><span></span>Última medición: ' . self::fe( $fecha, true ) . '</div><h1 class="cgem-h1 n" style="max-width:20ch"><span>' . $sp . '</span>' . $h1 . '</h1><p class="cgem-entr">' . $frase . '</p><nav class="cgem-nav" aria-label="En esta página">';
+		$o .= '<div class="cgem-vivo"><span' . ( time() - strtotime( $fecha ) > self::VIEJO * 86400 ? ' style="background:#9a9aa3;animation:none;box-shadow:none"' : '' ) . '></span>Última medición: ' . self::fe( $fecha, true ) . '</div><h1 class="cgem-h1 n" style="max-width:20ch"><span>' . $sp . '</span>' . $h1 . '</h1><p class="cgem-entr">' . $frase . '</p><nav class="cgem-nav" aria-label="En esta página">';
 		foreach ( $nav as $a => $t ) { $o .= '<a href="#' . $a . '">' . $t . '</a>'; }
 		return $o . '</nav></header>';
 	}
@@ -328,42 +357,43 @@ final class CG_Polen {
 		return self::sec( 'preguntas', 'Preguntas frecuentes' ) . '<div class="cgem-ac">' . $o . '</div>';
 	}
 
-	private static function reutilizar( $titulo, $url, $embed = true ) {
+	private static function reutilizar( $titulo, $url, $csv = 'madrid.csv', $red = 'la Red Palinocam, Comunidad de Madrid', $que = 'El CSV trae las mediciones de los diez captadores de Madrid de los dos últimos años.' ) {
+		$embed = true;
 		$hoy  = wp_date( 'Y-m-d' );
-		$cita = 'CalentamientoGlobal.es (' . substr( $hoy, 0, 4 ) . '). ' . $titulo . ', con datos de la Red Palinocam, Comunidad de Madrid. ' . $url . ' · consultado el ' . self::fe( $hoy, true ) . ' · CC BY 4.0';
-		$cod  = '<iframe src="' . $url . '?embed=1" width="100%" height="420" style="border:0" loading="lazy" title="' . $titulo . ' · calentamientoglobal.es"></iframe><p style="font:13px/1.4 sans-serif;margin:6px 0 0">Gráfico: <a href="' . $url . '">' . $titulo . ' · CalentamientoGlobal.es</a> · datos Red Palinocam · CC BY 4.0</p>';
-		return self::sec( 'reutilizar', 'Llévate los datos', 'Puedes usarlos en tu web o en tu trabajo. Solo pedimos que cites la fuente.' ) . '<div class="cgem-c s12"><div class="cgem-re"><a href="' . self::BASE . 'madrid.csv" download data-cgp="descarga_datos" data-f="csv">Descargar CSV</a>'
+		$cita = 'CalentamientoGlobal.es (' . substr( $hoy, 0, 4 ) . '). ' . $titulo . ', con datos de ' . $red . '. ' . $url . ' · consultado el ' . self::fe( $hoy, true ) . ' · CC BY 4.0';
+		$cod  = '<iframe src="' . $url . '?embed=1" width="100%" height="420" style="border:0" loading="lazy" title="' . $titulo . ' · calentamientoglobal.es"></iframe><p style="font:13px/1.4 sans-serif;margin:6px 0 0">Gráfico: <a href="' . $url . '">' . $titulo . ' · CalentamientoGlobal.es</a> · datos de ' . $red . '</p>';
+		return self::sec( 'reutilizar', 'Llévate los datos', 'Puedes usarlos en tu web o en tu trabajo. Solo pedimos que cites la fuente.' ) . '<div class="cgem-c s12"><div class="cgem-re"><a href="' . self::BASE . $csv . '" download data-cgp="descarga_datos" data-f="csv">Descargar CSV</a>'
 			. ( $embed ? '<button type="button" data-cgp="insertar_copiado" data-c="' . esc_attr( $cod ) . '">Copiar código para insertar</button>' : '' )
-			. '<button type="button" data-cgp="cita_copiada" data-c="' . esc_attr( $cita ) . '">Copiar cita</button></div><p class="cgem-d" style="margin-top:12px">El CSV trae las mediciones de los diez captadores de Madrid de los dos últimos años.</p></div>';
+			. '<button type="button" data-cgp="cita_copiada" data-c="' . esc_attr( $cita ) . '">Copiar cita</button></div><p class="cgem-d" style="margin-top:12px">' . $que . '</p></div>';
 	}
 
 	const FU = '<p class="cgem-fu">Mediciones: Red Palinocam, Comunidad de Madrid (CC BY 4.0). Tiempo previsto: ECMWF (CC BY 4.0). Tiempo medido: AEMET. Sobre las plantas: «Aerobiología y polinosis en Castilla y León» (Junta de Castilla y León), informes de la Red Palinocam y SEAIC. Esta página informa del polen en el aire y no sustituye al consejo de un alergólogo.</p>';
 
 	/** Un año día a día: la línea de la temporada, la franja habitual y el corte de nivel alto. */
-	private static function grafico( $d, $k ) {
+	private static function grafico( $d, $k, $lugar = 'Madrid', $desde = '2010' ) {
 		$e = self::escala(); $alto = self::con_escala( $k ) ? $e[ $k ]['alto_por_encima_de'] : 0;
 		$s = array(); foreach ( $d['serie'] as $x ) { $s[ $x[0] ] = $x[1]; }
 		$f = array_keys( $s ); $fin = end( $f ); $n = 365; $t0 = strtotime( $fin . ' 12:00:00 UTC' ) - ( $n - 1 ) * 86400;
 		$W = 1100; $H = 330; $B = 290; $mx = max( 20, $alto * 1.2 ); $P = array();
 		for ( $i = 0; $i < $n; $i++ ) {
 			$t = $t0 + $i * 86400; $j = min( 364, (int) gmdate( 'z', $t ) - ( gmdate( 'L', $t ) && (int) gmdate( 'z', $t ) > 58 ? 1 : 0 ) );
-			$v = isset( $s[ gmdate( 'Y-m-d', $t ) ] ) ? $s[ gmdate( 'Y-m-d', $t ) ] : null; $c = $d['costumbre_dia_del_anio'][ $j ];
+			$v = isset( $s[ gmdate( 'Y-m-d', $t ) ] ) ? $s[ gmdate( 'Y-m-d', $t ) ] : null; $c = $d['costumbre_dia_del_anio'] ? $d['costumbre_dia_del_anio'][ $j ] : null;
 			$P[] = array( $t, $v, $c ); $mx = max( $mx, (float) $v, $c ? $c[2] : 0 );
 		}
 		$x = function ( $i ) use ( $W, $n ) { return round( 56 + $i * ( $W - 76 ) / ( $n - 1 ) ); };
 		$y = function ( $v ) use ( $B, $mx ) { return round( $B - ( $B - 20 ) * log( 1 + $v ) / log( 1 + $mx * 1.1 ) ); };
-		$up = array(); $dn = array(); $l = ''; $pen = false; $mes = '';
+		$up = array(); $dn = array(); $l = ''; $pen = false; $mes = ''; $hueco = 0;
 		foreach ( $P as $i => $q ) {
 			if ( $q[2] ) { $up[] = $x( $i ) . ',' . $y( $q[2][2] ); array_unshift( $dn, $x( $i ) . ',' . $y( $q[2][0] ) ); }
-			if ( null === $q[1] ) { $pen = false; } else { $l .= ( $pen ? 'L' : 'M' ) . $x( $i ) . ',' . $y( $q[1] ); $pen = true; }
+			if ( null === $q[1] ) { if ( ++$hueco > 3 ) { $pen = false; } } else { $hueco = 0; $l .= ( $pen ? 'L' : 'M' ) . $x( $i ) . ',' . $y( $q[1] ); $pen = true; }
 			if ( 15 === (int) gmdate( 'j', $q[0] ) ) { $mes .= '<text x="' . $x( $i ) . '" y="' . ( $H - 12 ) . '" font-size="15" text-anchor="middle">' . substr( self::MES[ gmdate( 'n', $q[0] ) - 1 ], 0, 3 ) . '</text>'; }
 		}
-		$o = '<div class="cgem-grf"><svg class="cgem-gr" viewBox="0 0 ' . $W . ' ' . $H . '" role="img" aria-label="' . $d['nombre'] . ' en Madrid, día a día, en los últimos doce meses, frente a lo habitual"><path d="M' . implode( 'L', array_merge( $up, $dn ) ) . 'Z" fill="#cfe3f7"/>';
+		$o = '<div class="cgem-grf"><svg class="cgem-gr" viewBox="0 0 ' . $W . ' ' . $H . '" role="img" aria-label="' . $d['nombre'] . ' en ' . $lugar . ', día a día, en los últimos doce meses">' . ( $up ? '<path d="M' . implode( 'L', array_merge( $up, $dn ) ) . 'Z" fill="#cfe3f7"/>' : '' );
 		if ( $alto ) { $o .= '<line x1="56" x2="' . ( $W - 20 ) . '" y1="' . $y( $alto ) . '" y2="' . $y( $alto ) . '" stroke="#cb181d" stroke-dasharray="6 5"/>'; }
-		$o .= '<path d="' . $l . '" fill="none" stroke="#1d1d1f" stroke-width="2.2" stroke-linejoin="round"/>';
+		$o .= '<path d="' . $l . '" fill="none" stroke="#1d1d1f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
 		$pr = 999;
 		foreach ( array( 0, 10, 50, 200, 1000, 5000 ) as $v ) { if ( $v <= $mx && $pr - $y( $v ) > 18 ) { $o .= '<text x="48" y="' . ( $y( $v ) + 5 ) . '" font-size="15" text-anchor="end">' . self::n( $v ) . '</text>'; $pr = $y( $v ); } }
-		return $o . $mes . '</svg></div><div class="cgem-ley" style="color:#3a3a3f"><span><i style="background:#1d1d1f"></i>Últimos 12 meses</span><span><i style="background:#cfe3f7;height:12px"></i>Lo habitual (la mitad central de los días, desde 2010)</span>' . ( $alto ? '<span><i style="background:#cb181d"></i>Nivel alto: más de ' . $alto . '</span>' : '' ) . '</div><p class="cgem-d">Granos por m³. La escala vertical se comprime hacia arriba para que se vean los días bajos.</p>';
+		return $o . $mes . '</svg></div><div class="cgem-ley" style="color:#3a3a3f"><span><i style="background:#1d1d1f"></i>Últimos 12 meses</span>' . ( $up ? '<span><i style="background:#cfe3f7;height:12px"></i>Lo habitual (la mitad central de los días, desde ' . $desde . ')</span>' : '' ) . ( $alto ? '<span><i style="background:#cb181d"></i>Nivel alto: más de ' . $alto . '</span>' : '' ) . '</div><p class="cgem-d">Granos por m³. La escala vertical se comprime hacia arriba para que se vean los días bajos.</p>';
 	}
 
 	/* ------------------------------------------------------------ Páginas */
@@ -378,7 +408,7 @@ final class CG_Polen {
 			error_log( 'cg-polen: ' . $e->getMessage() . ' en ' . $e->getLine() );
 			$h = '';
 		}
-		if ( ! $h ) { $h = '<header class="cgem-cab"><h1 class="cgem-h1 n">Polen en España hoy</h1><p class="cgem-entr">Ahora mismo no podemos leer los datos. Vuelve a intentarlo en unos minutos.</p></header>'; }
+		if ( ! $h ) { $h = '<header class="cgem-cab"><h1 class="cgem-h1 n">' . preg_replace( '/:.*$/', '', self::titulo( 'Polen en España hoy' ) ) . '</h1><p class="cgem-entr">Ahora mismo no podemos leer los datos. Vuelve a intentarlo en unos minutos.</p></header>'; }
 		return '<style>' . file_get_contents( __DIR__ . '/inc/estilo.css' ) . '</style><div class="cgem cgem-o"><div class="cgem-w">' . $h . '</div></div>';
 	}
 
@@ -390,6 +420,8 @@ final class CG_Polen {
 		$x = self::domina( $d ); $T = self::tipos();
 		if ( ! $x ) { return 'El último recuento' . $en . ', del ' . self::fe( $d['fecha_dato'] ) . ', no encontró polen de ningún tipo.'; }
 		$u = $x['ultimo'];
+		if ( ! isset( $u['granos_m3'] ) && 'bajo' === $u['nivel'] && count( $d['empatan'] ) > 1 ) { return 'El último parte' . $en . ', del ' . self::fe( $u['fecha'] ) . ', no pasa de nivel <b>bajo</b> en ninguno de sus tipos.'; }
+		if ( ! isset( $u['granos_m3'] ) ) { return 'El último parte' . $en . ', del ' . self::fe( $u['fecha'] ) . ', da nivel <b>' . $u['nivel'] . '</b> de ' . self::nombres( $d['empatan'] ) . '.'; }
 		return 'El último recuento' . $en . ', del ' . self::fe( $u['fecha'] ) . ', da ' . ( $u['nivel'] ? 'nivel <b>' . $u['nivel'] . '</b> de ' : '' ) . $T[ $x['tipo'] ]['n'] . ': ' . self::granos( $u['granos_m3'] ) . ' por metro cúbico.';
 	}
 	private static function frase_prev() {
@@ -400,8 +432,9 @@ final class CG_Polen {
 	private static function negro( $d, $t, $pie, $bt = '' ) {
 		$x = self::domina( $d );
 		if ( ! $x ) { return '<p class="cgem-t">' . $t . '</p><p class="cgem-v cgem-g">Sin polen</p><p class="cgem-d cgem-pie">' . $pie . '</p>' . $bt; }
-		$u = $x['ultimo'];
-		return '<p class="cgem-t">' . $t . '</p><p class="cgem-v cgem-g">' . $x['nombre'] . '</p><p class="cgem-l">' . ( $u['nivel'] ? 'Nivel ' . $u['nivel'] . ': ' : '' ) . self::granos( $u['granos_m3'] ) . ' por m³</p>' . ( $u['nivel'] ? self::barra( $u['nivel'] ) : '' ) . '<p class="cgem-d cgem-pie">' . $pie . '</p>' . $bt;
+		$u = $x['ultimo']; $e = isset( $d['empatan'] ) ? count( $d['empatan'] ) : 1;
+		if ( $e > 1 ) { return '<p class="cgem-t">' . $t . '</p><p class="cgem-v cgem-g">Nivel ' . $u['nivel'] . '</p><p class="cgem-l">' . self::may( preg_replace( '/, y de /', ', y ', self::nombres( $d['empatan'] ) ) ) . '</p>' . self::barra( $u['nivel'] ) . '<p class="cgem-d cgem-pie">' . $pie . '</p>' . $bt; }
+		return '<p class="cgem-t">' . $t . '</p><p class="cgem-v cgem-g">' . $x['nombre'] . '</p><p class="cgem-l">' . ( isset( $u['granos_m3'] ) ? ( $u['nivel'] ? 'Nivel ' . $u['nivel'] . ': ' : '' ) . self::granos( $u['granos_m3'] ) . ' por m³' : 'Nivel ' . $u['nivel'] ) . '</p>' . ( $u['nivel'] ? self::barra( $u['nivel'] ) : '' ) . '<p class="cgem-d cgem-pie">' . $pie . '</p>' . $bt;
 	}
 
 	private static function pag_hub() {
@@ -409,21 +442,26 @@ final class CG_Polen {
 		if ( ! $M || ! self::escala() || ! self::dato( 'tipos.json' ) ) { return ''; }
 		$d = self::domina( $M ); $niv = $d ? (string) $d['ultimo']['nivel'] : 'sin polen'; $mes = (int) wp_date( 'n' ); $T = self::tipos(); $F = self::dato( 'tipos.json' ); $ahora = array();
 		foreach ( $F['tipos'] as $k => $z ) { if ( self::con_escala( $k ) && in_array( $mes, $z['meses_fuertes'], true ) && max( $z['calendario'] ) > 0 ) { $ahora[] = $T[ $k ]['n']; } }
-		$fr = self::frase_dom( $M, ' en Madrid' ) . ( $ahora ? ' En ' . self::MES[ $mes - 1 ] . ' está allí la época fuerte de ' . ( count( $ahora ) > 1 && strpos( implode( '', $ahora ), ' y ' ) ? preg_replace( '/, ([^,]+)$/', ', y de $1', implode( ', ', $ahora ) ) : self::lista( $ahora ) ) . '.' : '' );
-		$h  = self::cab( $M['fecha_dato'], 'Polen en España hoy', 'Niveles por ciudad y previsión', $fr, array( 'mapa' => 'El mapa', 'tipos' => 'Tipos de polen', 'calendario' => 'Calendario', 'ano' => self::anio_rotulo(), 'escala' => 'La escala', 'preguntas' => 'Preguntas' ) );
+		$fr = self::frase_dom( $M, ' en Madrid' ) . self::frase_varias() . ( $ahora ? ' En ' . self::MES[ $mes - 1 ] . ' está allí la época fuerte de ' . ( count( $ahora ) > 1 && strpos( implode( '', $ahora ), ' y ' ) ? preg_replace( '/, ([^,]+)$/', ', y de $1', implode( ', ', $ahora ) ) : self::lista( $ahora ) ) . '.' : '' );
+		$h  = self::cab( $M['fecha_dato'], 'Polen en España hoy', 'Niveles por ciudad y previsión', $fr, array( 'mapa' => 'Ciudades', 'tipos' => 'Tipos de polen', 'calendario' => 'Calendario', 'ano' => self::anio_rotulo(), 'escala' => 'La escala', 'preguntas' => 'Preguntas' ) );
 		$h .= '<div class="cgem-m"><div class="cgem-c cgem-negro s7">' . self::negro( $M, 'Madrid', 'Medido el ' . self::fe( $M['fecha_dato'] ) . '.', '<a class="cgem-bt" style="margin-top:14px" href="' . self::u( 'madrid/' ) . '">Ver el polen en Madrid</a>' ) . '</div><div class="cgem-c cgem-azul s5">' . self::azul( 'Previsión experimental. Su acierto está en la página de Madrid.' ) . '</div></div>';
-		$svg = preg_replace_callback( '/<path data-p="([^"]+)"/', function ( $m ) use ( $niv ) {
-			$c = 'madrid' === $m[1] ? self::COL[ $niv ] : ( in_array( $m[1], self::MEDIDAS, true ) ? '#0058b0' : ( in_array( $m[1], array( 'las-palmas', 'tenerife' ), true ) ? '#dcdce2' : '#cfe3f7' ) );
-			return '<path fill="' . $c . '"';
+		$C = self::ciudades();
+		$svg = preg_replace_callback( '/<path data-p="([^"]+)" d="([^"]+)"[^>]*>(?:<\/path>)?/', function ( $m ) use ( $C ) {
+			$c = isset( self::MEDIDAS[ $m[1] ] ) && isset( $C[ self::MEDIDAS[ $m[1] ] ] ) ? $C[ self::MEDIDAS[ $m[1] ] ] : null;
+			if ( $c ) { return '<a href="' . self::u( $c['slug'] . '/' ) . '" aria-label="' . $c['nombre'] . ': ' . ( $c['viejo'] ? 'sin dato reciente' : ( 'sin polen' === $c['nivel'] ? '' : 'nivel ' ) . $c['nivel'] ) . '"><path fill="' . ( $c['viejo'] ? '#6f9fd0' : ( 'sin polen' === $c['nivel'] ? '#9a9aa3' : self::COL[ (string) $c['nivel'] ] ) ) . '" d="' . $m[2] . '"><title>' . $c['nombre'] . '</title></path></a>'; }
+			return '<path fill="' . ( in_array( $m[1], array( 'las-palmas', 'tenerife' ), true ) ? '#dcdce2' : '#dbe8f5' ) . '" d="' . $m[2] . '"></path>';
 		}, file_get_contents( __DIR__ . '/inc/mapa.svg' ) );
-		$h .= self::sec( 'mapa', 'Dónde se mide y dónde se calcula', 'En 14 ciudades hay un captador con datos abiertos. De momento tenemos conectada Madrid; las demás van entrando.' )
-			. '<div class="cgem-c s12"><div class="cgem-mapa2">' . $svg . '<div class="cgem-ley2"><span><i style="background:' . self::COL[ $niv ] . '"></i><span><b><a href="' . self::u( 'madrid/' ) . '" style="color:inherit">Madrid: ' . ( 'sin polen' === $niv || ! $niv ? 'sin polen' : 'nivel ' . $niv ) . '</a></b><em>Medido el ' . self::fe( $M['fecha_dato'] ) . '</em></span></span><span><i style="background:#0058b0"></i><span><b>Con medición abierta</b><em>Zaragoza, Bilbao, San Sebastián, Vitoria y las nueve capitales de Castilla y León</em></span></span><span><i style="background:#cfe3f7"></i><span><b>Solo modelo</b><em>El programa europeo Copernicus, sin captador abierto que lo confirme. Ceuta y Melilla están aquí</em></span></span><span><i style="background:#dcdce2"></i><span><b>Sin dato</b><em>Canarias queda fuera del modelo europeo</em></span></span></div></div></div>';
+		$ley = '';
+		foreach ( array( 'bajo', 'moderado', 'alto' ) as $l ) { $ley .= '<span><i style="background:' . self::COL[ $l ] . '"></i><span><b>Nivel ' . $l . '</b></span></span>'; }
+		$h .= self::sec( 'mapa', 'Las 14 ciudades que miden', 'El color es el del polen que más pesa en su última medición. Toca una para ver todos sus tipos.' )
+			. '<div class="cgem-c s12"><div class="cgem-mapa2">' . $svg . '<div class="cgem-ley2">' . $ley . '<span><i style="background:#9a9aa3"></i><span><b>Sin polen</b></span></span><span><i style="background:#6f9fd0"></i><span><b>Sin dato reciente</b><em>Su red lleva más de tres semanas sin publicar. La de Castilla y León para cada invierno</em></span></span><span><i style="background:#dbe8f5"></i><span><b>Sin medición abierta</b><em>Preparamos una previsión con el modelo europeo Copernicus</em></span></span><span><i style="background:#dcdce2"></i><span><b>Canarias</b><em>Queda fuera de ese modelo</em></span></span></div></div></div>' . self::tabla_ciudades( $C );
 		$h .= self::fichas();
 		$h .= self::sec( 'calendario', 'Qué polen toca cada mes', 'El nivel habitual en Madrid en el momento fuerte de cada mes, con las mediciones desde 2010.' ) . self::calendario();
 		$h .= self::anio() . self::tabla_escala();
 		$h .= self::faq( array(
 			'¿Qué polen da más alergia en España?' => 'El de las gramíneas, según la Sociedad Española de Alergología (SEAIC). En el sur pesa mucho el del olivo y en la costa mediterránea, el de la parietaria. En invierno manda el ciprés.',
 			'¿Qué diferencia hay entre medir y calcular?' => 'Un captador aspira aire y un técnico cuenta los granos: eso es una medición. Un modelo calcula cuánto polen debería haber según la vegetación y el tiempo. En Madrid lo hemos comparado y el modelo europeo se queda muy corto: no señaló ninguno de los días de nivel alto de gramíneas de 2025 y 2026.',
+			'¿Por qué solo hay 14 ciudades?' => 'Porque son las que publican sus mediciones en abierto y dejan reutilizarlas. Hay más redes que miden en España, pero hace falta su permiso.',
 			'¿Por qué no está Canarias?' => 'Porque el modelo europeo no llega hasta las islas y no hemos encontrado mediciones abiertas y al día.',
 			'¿Qué hago si tengo síntomas?' => 'Consulta a tu médico o a un alergólogo. Aquí contamos cuánto polen hay en el aire, no qué tratamiento seguir.',
 		) );
@@ -437,7 +475,7 @@ final class CG_Polen {
 			$url = self::u( 'madrid/' . $T[ $z['tipo'] ]['slug'] . '/' ); $u = $z['ultimo'];
 			if ( $u['granos_m3'] > 0 ) {
 				$n++;
-				$con .= '<div class="cgem-c s4"><p class="cgem-t">' . $z['nombre'] . '</p><p class="cgem-v cgem-md">' . self::n( $u['granos_m3'], 1 ) . '<span> granos/m³</span></p>' . self::ni( $u['nivel'] ) . '<p class="cgem-d">' . self::fe( $u['fecha'] ) . ( ! empty( $u['tendencia'] ) && 'estable' !== $u['tendencia'] ? ' · ' . $u['tendencia'] : '' ) . '</p><p class="cgem-d cgem-pie"><a href="' . $url . '" style="color:#b23a10;font-weight:600;text-decoration:none">Ver ' . $T[ $z['tipo'] ]['n'] . ' →</a></p></div>';
+				$con .= '<div class="cgem-c s4"><p class="cgem-t">' . $z['nombre'] . '</p><p class="cgem-v cgem-md">' . self::n( $u['granos_m3'], 1 ) . '<span>&nbsp;' . ( 1.0 === (float) $u['granos_m3'] ? 'grano' : 'granos' ) . '/m³</span></p>' . self::ni( $u['nivel'] ) . '<p class="cgem-d">' . self::fe( $u['fecha'] ) . ( ! empty( $u['tendencia'] ) && 'estable' !== $u['tendencia'] ? ' · ' . $u['tendencia'] : '' ) . '</p><p class="cgem-d cgem-pie"><a href="' . $url . '" style="color:#b23a10;font-weight:600;text-decoration:none">Ver ' . $T[ $z['tipo'] ]['n'] . ' →</a></p></div>';
 			} else { $sin .= '<a class="cgem-chip" style="background:#f2f2f4" href="' . $url . '">' . $z['nombre'] . '</a>'; }
 		}
 		$s = 1 === $n % 3 ? 's8' : ( 2 === $n % 3 ? 's4' : 's12' );
@@ -531,16 +569,152 @@ final class CG_Polen {
 		return $h . self::reutilizar( 'Polen en ' . $con . ' hoy', self::u( 'madrid/' . self::slug_cap( $s ) . '/' ) ) . self::FU;
 	}
 
+	/* ------------------------------------------------------------ Otras ciudades */
+
+	private static function ciudades() {
+		$I = self::dato( 'index.json' ); $o = array(); $hoy = strtotime( wp_date( 'Y-m-d' ) );
+		foreach ( $I ? $I['ciudades'] : array() as $k => $c ) {
+			if ( empty( $c['slug'] ) ) { continue; }
+			$c += array( 'empatan' => 1 );
+			$c['viejo'] = ( $hoy - strtotime( $c['fecha_dato'] ) ) / 86400 > self::VIEJO; $o[ $k ] = $c;
+		}
+		return $o;
+	}
+
+	/** Solo con dos o más ciudades con dato reciente, aparte de Madrid. */
+	private static function frase_varias() {
+		$C = array_filter( self::ciudades(), function ( $c ) { return ! $c['viejo']; } ); $T = self::tipos();
+		if ( count( $C ) < 3 ) { return ''; }
+		foreach ( array( 'alto', 'moderado' ) as $l ) {
+			$n = array();
+			foreach ( $C as $c ) { foreach ( $c['tipos'] as $k => $v ) { if ( $l === $v[1] ) { $n[ $k ] = isset( $n[ $k ] ) ? $n[ $k ] + 1 : 1; } } }
+			if ( $n ) { arsort( $n ); $k = key( $n ); return ' De las ' . count( $C ) . ' ciudades con dato reciente, ' . $n[ $k ] . ( 1 === $n[ $k ] ? ' tiene' : ' tienen' ) . ' nivel <b>' . $l . '</b> de ' . $T[ $k ]['n'] . '.'; }
+		}
+		return ' Ninguna de las ' . count( $C ) . ' ciudades con dato reciente pasa de nivel bajo.';
+	}
+
+	private static function tabla_ciudades( $C ) {
+		$T = self::tipos(); $f = ''; $r = array( 'alto' => 3, 'moderado' => 2, 'bajo' => 1 );
+		uasort( $C, function ( $a, $b ) use ( $r ) {
+			$x = $a['viejo'] <=> $b['viejo']; if ( $x ) { return $x; }
+			$x = ( isset( $r[ $b['nivel'] ] ) ? $r[ $b['nivel'] ] : 0 ) <=> ( isset( $r[ $a['nivel'] ] ) ? $r[ $a['nivel'] ] : 0 );
+			return $x ? $x : strcmp( remove_accents( $a['nombre'] ), remove_accents( $b['nombre'] ) );
+		} );
+		foreach ( $C as $c ) {
+			$f .= '<tr><td><b><a href="' . self::u( $c['slug'] . '/' ) . '">' . $c['nombre'] . '</a></b></td><td style="white-space:normal">' . ( $c['domina'] ? self::may( $T[ $c['domina'] ]['n'] ) . ( $c['empatan'] > 1 ? ' y ' . ( 2 === $c['empatan'] ? 'otro más' : 'otros ' . ( $c['empatan'] - 1 ) ) : '' ) : 'Ninguno' ) . '</td><td>' . ( $c['viejo'] ? '<span class="cgem-ni" style="background:#dbe8f5;color:#1d1d1f">Sin dato nuevo</span>' : self::ni( $c['nivel'] ) ) . '</td><td>' . self::fc( $c['fecha_dato'] ) . '</td></tr>';
+		}
+		return '<div class="cgem-c s12" style="margin-top:16px"><table class="cgem-tab"><thead><tr><th>Ciudad</th><th>Polen con más nivel</th><th>Nivel</th><th>Medido</th></tr></thead><tbody>' . $f . '</tbody></table></div>';
+	}
+
+	private static function frase_lugar( $d ) {
+		return self::frase_dom( $d, '' ) . ( $d['dias_de_retraso'] > self::VIEJO ? ' Desde entonces su red no ha publicado más datos.' : '' );
+	}
+
+	private static function pag_lugar( $s ) {
+		$d = self::dato( 'ciudad/' . $s . '.json' ); $T = self::tipos();
+		if ( ! $d || ! self::escala() ) { return ''; }
+		$n = $d['nombre']; $gr = 'granos' === $d['clase']; $viejo = $d['dias_de_retraso'] > self::VIEJO; $Z = self::por_tipo( $d['tipos'] ); $mes = (int) wp_date( 'n' );
+		$cal = array_filter( $Z, function ( $z ) { return ! empty( $z['calendario'] ) && self::con_escala( $z['tipo'] ); } );
+		$nav = array( 'tipos' => 'Tipos' ); if ( $gr ) { $nav['dia'] = 'Día a día'; } else { $nav['semanas'] = 'Semana a semana'; }
+		if ( $cal ) { $nav['calendario'] = 'Calendario'; $nav['ano'] = 'Último año'; } $nav['escala'] = 'La escala'; $nav['otras'] = 'Otras ciudades';
+		$h = self::cab( $d['fecha_dato'], 'Polen en ' . $n . ' hoy', 'Niveles por tipo y calendario', self::frase_lugar( $d ), $nav, array( 'Polen en España' => self::u(), $n => '' ) );
+		$pie = ( $gr ? 'Medido el ' : 'Parte del ' ) . self::fe( $d['fecha_dato'] ) . '. ';
+		if ( ! $gr ) { $pie .= 'La red publica un parte por semana y para cada invierno, de finales de noviembre a finales de enero.'; }
+		elseif ( 'zaragoza' === $s ) { $pie .= 'El Ayuntamiento publica datos muchos días, pero no todos.'; }
+		else { $pie .= 'El polen se cuenta al microscopio y se publica por tandas, con días o semanas de retraso.'; }
+		$h .= '<div class="cgem-m"><div class="cgem-c cgem-negro s7">' . self::negro( $d, $viejo ? 'Lo que más había en el último dato' : 'Lo que más hay en el aire', $pie ) . '</div><div class="cgem-c cgem-azul s5">';
+		// a la derecha: la prevision de su red si es reciente; si no, lo que toca este mes
+		$pv = array(); if ( ! $gr && $d['dias_de_retraso'] <= 8 ) { foreach ( $Z as $k => $z ) { if ( $z['ultimo'] && $z['ultimo']['prevision'] && self::con_escala( $k ) ) { $pv[ $k ] = $z['ultimo']['prevision']; } } }
+		if ( $pv ) {
+			$h .= '<p class="cgem-t">Previsión de la red para estos días</p><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">';
+			$q = array( 'alto' => 0, 'moderado' => 1, 'bajo' => 2, 'sin polen' => 3 ); uasort( $pv, function ( $a, $b ) use ( $q ) { return $q[ $a ] - $q[ $b ]; } );
+			foreach ( array_slice( $pv, 0, 5, true ) as $k => $v ) { $h .= '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b>' . self::may( $T[ $k ]['n'] ) . '</b>' . self::ni( $v ) . '</div>'; }
+			$h .= '</div><p class="cgem-d cgem-pie">La hace la Junta de Castilla y León para los días siguientes al parte.</p>';
+		} elseif ( $cal ) {
+			$a = array(); foreach ( $cal as $k => $z ) { if ( $z['calendario'][ $mes - 1 ] >= 2 || ( in_array( $mes, $z['meses_fuertes'], true ) && $z['calendario'][ $mes - 1 ] >= 1 ) ) { $a[ $k ] = $z['calendario'][ $mes - 1 ]; } }
+			arsort( $a );
+			$h .= '<p class="cgem-t">Lo habitual en ' . self::MES[ $mes - 1 ] . '</p>';
+			if ( $a ) { $h .= '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">'; $w = array( '', 'bajo', 'moderado', 'alto' ); foreach ( array_slice( $a, 0, 5, true ) as $k => $v ) { $h .= '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><b>' . self::may( $T[ $k ]['n'] ) . '</b>' . self::ni( $w[ $v ] ) . '</div>'; } $h .= '</div>'; }
+			else { $h .= '<p class="cgem-v cgem-md">Poco polen</p>'; }
+			$h .= '<p class="cgem-d cgem-pie">Es lo normal en ' . $n . ' en este mes, según las mediciones desde ' . ( $gr ? $d['desde'] : '2012' ) . '. No es una previsión.</p>';
+		} else { $h .= '<p class="cgem-t">Previsión</p><p class="cgem-l">Aún no la damos</p><p class="cgem-d cgem-pie">En ' . $n . ' solo hay mediciones abiertas desde ' . $d['desde'] . '. Con tan pocos años no podemos saber cuánto acertaría.</p>'; }
+		$h .= '</div></div>' . ( $gr ? self::tipos_lugar( $d ) : self::tipos_parte( $d ) );
+		if ( $gr ) {
+			$h .= self::sec( 'dia', 'Día a día, el último año', 'Donde la línea se corta no hay dato publicado.' ); $i = 0;
+			foreach ( $d['graficos'] as $k => $g ) { $h .= '<div class="cgem-c s12"' . ( $i++ ? ' style="margin-top:16px"' : '' ) . '><p class="cgem-t">' . $g['nombre'] . '</p>' . self::grafico( $g, $k, $n, $d['desde'] ) . '</div>'; }
+		} else { $h .= self::semanas( $d ); }
+		if ( $cal ) { $h .= self::cal_lugar( $cal, $n, $gr ? $d['desde'] : '2012' ) . self::anio_lugar( $d, $cal ); }
+		$h .= $gr ? self::tabla_escala() : self::sec( 'escala', 'Cómo se lee el nivel' ) . '<div class="cgem-c s12"><p class="cgem-d" style="font-size:16px">La red de Castilla y León no publica los granos por metro cúbico, solo el nivel de cada semana: nulo, bajo, moderado o alto. Lo damos tal como sale en su parte. Cada red pone sus propios cortes, así que un «moderado» de aquí no tiene por qué ser igual que uno de Madrid.</p></div>';
+		$q = array( '¿De dónde sale el dato?' => 'De la red de medición: ' . $d['fuente']['red'] . '. Los datos son abiertos y los ponemos con su fecha.' );
+		$q['¿Por qué el último dato no es de hoy?'] = $gr ? 'Porque el polen se cuenta al microscopio. Hace falta recoger el aire de todo el día, contar los granos y publicarlos. Por eso ponemos la fecha en cada cifra.' : 'Porque la red publica un parte por semana y descansa en invierno, de finales de noviembre a finales de enero.';
+		if ( $cal && isset( $cal['gramineas'] ) ) { $q[ '¿Cuándo hay polen de gramíneas en ' . $n . '?' ] = 'Sobre todo en ' . self::meses( $cal['gramineas']['meses_fuertes'] ) . ', según las mediciones desde ' . ( $gr ? $d['desde'] : '2012' ) . '.'; }
+		$h .= self::faq( $q ); $o = '';
+		foreach ( self::ciudades() as $c ) { if ( $c['slug'] !== $s ) { $o .= '<a class="cgem-chip" href="' . self::u( $c['slug'] . '/' ) . '">' . $c['nombre'] . '</a>'; } }
+		$h .= self::sec( 'otras', 'Otras ciudades' ) . '<div class="cgem-of"><a class="cgem-chip" href="' . self::u() . '"><b>Toda España</b></a>' . $o . '</div>';
+		return $h . self::reutilizar( 'Polen en ' . $n . ' hoy', self::u( $s . '/' ), 'ciudad/' . $s . '.csv', $d['fuente']['red'], 'El CSV trae los datos de ' . $n . ' de los dos últimos años.' )
+			. '<p class="cgem-fu">' . ( 'zaragoza' === $s ? '' : 'Mediciones: ' ) . $d['fuente']['nombre'] . ' (' . $d['fuente']['licencia'] . ')' . ( 'zaragoza' === $s ? '' : ', ' . $d['fuente']['red'] ) . '. Último dato, del ' . self::fe( $d['fecha_dato'], true ) . '. Esta página informa del polen en el aire y no sustituye al consejo de un alergólogo.</p>';
+	}
+
+	/** Con granos: los tipos del último recuento, los que dieron cero y los que llevan más de dos semanas sin salir. */
+	private static function tipos_lugar( $d ) {
+		$T = self::tipos(); $con = ''; $cero = ''; $sin = ''; $n = 0; $L = $d['tipos']; $f = strtotime( $d['fecha_dato'] );
+		usort( $L, function ( $a, $b ) { return $b['ultimo']['granos_m3'] <=> $a['ultimo']['granos_m3']; } );
+		foreach ( $L as $z ) {
+			$u = $z['ultimo']; $ch = '<a class="cgem-chip" style="background:#f2f2f4" href="' . self::u() . '#' . ( self::con_escala( $z['tipo'] ) ? 't-' . $T[ $z['tipo'] ]['slug'] : 'tipos' ) . '">' . $z['nombre'] . '</a>';
+			if ( ( $f - strtotime( $u['fecha'] ) ) / 86400 > 14 ) { $sin .= $ch; }
+			elseif ( $u['granos_m3'] > 0 ) { $n++; $con .= '<div class="cgem-c s4"><p class="cgem-t">' . $z['nombre'] . '</p><p class="cgem-v cgem-md">' . self::n( $u['granos_m3'], 1 ) . '<span>&nbsp;' . ( 1.0 === (float) $u['granos_m3'] ? 'grano' : 'granos' ) . '/m³</span></p>' . self::ni( $u['nivel'] ) . '<p class="cgem-d">' . self::fe( $u['fecha'] ) . '</p></div>'; }
+			else { $cero .= $ch; }
+		}
+		$p = ( $cero ? '<p class="cgem-t">A cero ese día</p><div class="cgem-of" style="margin:6px 0 16px">' . $cero . '</div>' : '' ) . ( $sin ? '<p class="cgem-t">Sin recuento en las últimas semanas</p><div class="cgem-of" style="margin-top:6px">' . $sin . '</div>' : '' );
+		$s = 1 === $n % 3 ? 's8' : ( 2 === $n % 3 ? 's4' : 's12' );
+		return self::sec( 'tipos', 'Tipo a tipo', 'La última medición de cada uno. Toca un tipo para saber qué planta es.' ) . '<div class="cgem-m">' . $con . ( $p ? '<div class="cgem-c ' . $s . '">' . $p . '</div>' : '' ) . '</div>';
+	}
+
+	/** Solo niveles: lo que dice el último parte. */
+	private static function tipos_parte( $d ) {
+		$T = self::tipos(); $f = ''; $sin = ''; $q = array( 'alto' => 0, 'moderado' => 1, 'bajo' => 2, 'sin polen' => 3 ); $L = array();
+		foreach ( $d['tipos'] as $z ) { if ( $z['ultimo'] ) { $L[] = $z; } else { $sin .= '<span>' . $z['nombre'] . '</span>'; } }
+		usort( $L, function ( $a, $b ) use ( $q ) { return $q[ $a['ultimo']['nivel'] ] - $q[ $b['ultimo']['nivel'] ]; } );
+		foreach ( $L as $z ) { $f .= '<tr><td><b><a href="' . self::u() . '#' . ( self::con_escala( $z['tipo'] ) ? 't-' . $T[ $z['tipo'] ]['slug'] : 'tipos' ) . '">' . $z['nombre'] . '</a></b></td><td>' . self::ni( $z['ultimo']['nivel'] ) . '</td><td>' . ( $z['ultimo']['prevision'] ? self::ni( $z['ultimo']['prevision'] ) : '' ) . '</td></tr>'; }
+		return self::sec( 'tipos', 'Tipo a tipo', 'Lo que dice el parte del ' . self::fe( $d['fecha_dato'] ) . ': el nivel medido y el que la red esperaba para los días siguientes.' ) . '<div class="cgem-c s12"><table class="cgem-tab"><thead><tr><th>Tipo</th><th>Medido</th><th>Esperado</th></tr></thead><tbody>' . $f . '</tbody></table>' . ( $sin ? '<p class="cgem-t" style="margin-top:18px">No aparecen en ese parte</p><div class="cgem-of" style="margin-top:6px">' . $sin . '</div>' : '' ) . '</div>';
+	}
+
+	private static function semanas( $d ) {
+		$T = self::tipos(); $c = array( '#e4e4e9', '#a9d9bd', '#f2b705', '#cb181d' ); $f = ''; $w = reset( $d['semanas'] ); $n = count( $w );
+		foreach ( $d['semanas'] as $k => $s ) {
+			$f .= '<div style="display:grid;grid-template-columns:140px 1fr;gap:10px;align-items:center;margin:7px 0"><b style="font-size:14px;line-height:1.2;position:sticky;left:0;background:#fff;padding:4px 6px 4px 0;z-index:1">' . self::may( $T[ $k ]['n'] ) . '</b><div style="display:grid;grid-template-columns:repeat(' . $n . ',1fr);gap:2px">';
+			foreach ( $s as $x ) { $f .= '<i style="display:block;height:24px;border-radius:4px;background:' . ( null === $x[1] ? '#f4f4f6' : $c[ $x[1] ] ) . '" title="' . self::fc( $x[0] ) . '"></i>'; }
+			$f .= '</div></div>';
+		}
+		return self::sec( 'semanas', 'Semana a semana', 'Los ' . $n . ' últimos partes, del ' . self::fe( $w[0][0], true ) . ' al ' . self::fe( $w[ $n - 1 ][0], true ) . '.' ) . '<div class="cgem-c s12"><div class="cgem-grf"><div style="min-width:620px">' . $f . '</div></div>' . str_replace( '>Casi nada<', '>Nulo<', self::LEY ) . '<p class="cgem-d">En las casillas casi blancas el tipo no sale en el parte.</p></div>';
+	}
+
+	private static function cal_lugar( $cal, $n, $desde ) {
+		$c = array( '#e4e4e9', '#a9d9bd', '#f2b705', '#cb181d' ); $f = '';
+		foreach ( $cal as $z ) { $f .= '<tr><th scope="row">' . $z['nombre'] . '</th>'; foreach ( $z['calendario'] as $i => $x ) { $f .= '<td><i style="background:' . $c[ $x ] . '" title="' . self::MES[ $i ] . '"></i></td>'; } $f .= '</tr>'; }
+		return self::sec( 'calendario', 'Qué polen toca cada mes', 'El nivel habitual en ' . $n . ' en el momento fuerte de cada mes, con las mediciones desde ' . $desde . '.' ) . '<div class="cgem-c s12"><table class="cgem-cal"><thead><tr><th></th><th>' . implode( '</th><th>', str_split( 'EFMAMJJASOND' ) ) . '</th></tr></thead><tbody>' . $f . '</tbody></table>' . self::LEY . '</div>';
+	}
+
+	private static function anio_lugar( $d, $cal ) {
+		$f = ''; $gr = 'granos' === $d['clase'];
+		foreach ( $cal as $z ) {
+			if ( $gr ) { $u = isset( $z['ultima_completa'] ) ? $z['ultima_completa'] : null; if ( ! $u || ! isset( $u['dias_alto_mediana'] ) ) { continue; } $f .= '<tr><td>' . $z['nombre'] . '</td><td>' . $u['temporada'] . '</td><td>' . $u['dias_alto'] . '</td><td>' . self::n( $u['dias_alto_mediana'], 1 ) . '</td><td>' . self::n( $u['pico'] ) . ' <small>(' . self::fc( $u['pico_fecha'] ) . ')</small></td></tr>'; }
+			else { $u = $z['semanas_alto']; $f .= '<tr><td>' . $z['nombre'] . '</td><td>' . $u['anio'] . '</td><td>' . $u['semanas'] . '</td><td>' . self::n( $u['mediana'], 1 ) . '</td></tr>'; }
+		}
+		return $f ? self::sec( 'ano', 'Último año completo en ' . $d['nombre'], $gr ? 'Días de nivel alto, frente a un año normal.' : 'Semanas con nivel alto, frente a un año normal desde 2012.' ) . '<div class="cgem-c s12" style="overflow-x:auto"><table class="cgem-tab"><thead><tr><th>Tipo</th><th>Año</th><th>' . ( $gr ? 'Días altos' : 'Semanas altas' ) . '</th><th>Normal</th>' . ( $gr ? '<th>Máximo</th>' : '' ) . '</tr></thead><tbody>' . $f . '</tbody></table>' . ( $gr ? '<p class="cgem-d" style="margin-top:12px">Solo cuentan los años con datos de al menos el 80 % de los días. El máximo va en granos por m³.</p>' : '' ) . '</div>' : '';
+	}
+
 	/* ------------------------------------------------------------ Incrustado */
 
 	private static function incrustado( $r ) {
 		$M = self::dato( 'madrid.json' ); $T = self::tipos();
 		if ( 'tipo' === $r[0] ) { $d = self::dato( 'madrid/tipo/' . $r[1] . '.json' ); $x = $d; $tit = 'Polen de ' . $T[ $r[1] ]['n'] . ' en Madrid'; }
+		elseif ( 'lugar' === $r[0] ) { $d = self::dato( 'ciudad/' . $r[1] . '.json' ); $x = $d ? self::domina( $d ) : null; if ( $x && isset( $d['empatan'] ) && count( $d['empatan'] ) > 1 ) { $x['nombre'] = count( $d['empatan'] ) . ' tipos de polen'; } $tit = 'Polen en ' . ( $d ? $d['nombre'] : '' ) . ' hoy'; }
 		else { $d = 'captador' === $r[0] ? self::dato( 'madrid/captador/' . $r[1] . '.json' ) : $M; $x = $d ? self::domina( $d ) : null; $tit = 'Polen en ' . ( $d ? self::en_cap( $d['nombre'] ) : 'Madrid' ) . ' hoy'; }
 		if ( ! $d ) { status_header( 503 ); exit; }
 		$u = $x ? $x['ultimo'] : null; $f = $u ? $u['fecha'] : $d['fecha_dato'];
 		header( 'Content-Type: text/html; charset=utf-8' ); header( 'X-Robots-Tag: noindex' ); header_remove( 'X-Frame-Options' );
-		echo '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . esc_html( $tit ) . '</title><style>' . file_get_contents( __DIR__ . '/inc/estilo.css' ) . 'body{margin:0;padding:10px 10px 44px;background:#fff;font-family:system-ui,sans-serif}.cgem{background:none!important;padding:0!important;margin:0!important;min-height:0!important}.pie{position:fixed;left:0;right:0;bottom:0;background:#0c2133;color:#fff;font-size:13px;line-height:34px;padding:0 12px;white-space:nowrap;overflow:hidden}.pie a{color:#fff}</style></head><body><div class="cgem"><div class="cgem-c cgem-negro"><p class="cgem-t">' . $tit . '</p><p class="cgem-v cgem-g">' . ( $u && $u['granos_m3'] > 0 ? ( 'tipo' === $r[0] ? self::n( $u['granos_m3'], 1 ) . '<span> granos/m³</span>' : $x['nombre'] ) : 'Sin polen' ) . '</p><p class="cgem-l">' . ( $u && $u['nivel'] && $u['granos_m3'] > 0 ? 'Nivel ' . $u['nivel'] . ': ' . self::granos( $u['granos_m3'] ) . ' por m³' : '' ) . '</p>' . ( $u && $u['nivel'] ? self::barra( $u['nivel'] ) : '' ) . '<p class="cgem-d cgem-pie">Medido el ' . self::fe( $f, true ) . '.</p></div></div><div class="pie">Datos: Red Palinocam · <a target="_top" href="' . esc_url( self::url_de( $r ) ) . '"><b>Ver en calentamientoglobal.es</b></a></div></body></html>';
+		echo '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . esc_html( $tit ) . '</title><style>' . file_get_contents( __DIR__ . '/inc/estilo.css' ) . 'body{margin:0;padding:10px 10px 44px;background:#fff;font-family:system-ui,sans-serif}.cgem{background:none!important;padding:0!important;margin:0!important;min-height:0!important}.pie{position:fixed;left:0;right:0;bottom:0;background:#0c2133;color:#fff;font-size:13px;line-height:34px;padding:0 12px;white-space:nowrap;overflow:hidden}.pie a{color:#fff}</style></head><body><div class="cgem"><div class="cgem-c cgem-negro"><p class="cgem-t">' . $tit . '</p><p class="cgem-v cgem-g">' . ( $u && ( ! isset( $u['granos_m3'] ) || $u['granos_m3'] > 0 ) ? ( 'tipo' === $r[0] ? self::n( $u['granos_m3'], 1 ) . '<span> granos/m³</span>' : $x['nombre'] ) : 'Sin polen' ) . '</p><p class="cgem-l">' . ( $u && $u['nivel'] && ! isset( $u['granos_m3'] ) ? 'Nivel ' . $u['nivel'] : ( $u && $u['nivel'] && $u['granos_m3'] > 0 ? 'Nivel ' . $u['nivel'] . ': ' . self::granos( $u['granos_m3'] ) . ' por m³' : '' ) ) . '</p>' . ( $u && $u['nivel'] ? self::barra( $u['nivel'] ) : '' ) . '<p class="cgem-d cgem-pie">Medido el ' . self::fe( $f, true ) . '.</p></div></div><div class="pie">Datos: ' . ( 'lugar' === $r[0] ? esc_html( $d['fuente']['red'] ) : 'Red Palinocam' ) . ' · <a target="_top" href="' . esc_url( self::url_de( $r ) ) . '"><b>Ver en calentamientoglobal.es</b></a></div></body></html>';
 		exit;
 	}
 
@@ -550,21 +724,25 @@ final class CG_Polen {
 		$T = self::tipos();
 		if ( 'hub' === $r[0] ) { return self::u(); }
 		if ( 'ciudad' === $r[0] ) { return self::u( 'madrid/' ); }
+		if ( 'lugar' === $r[0] ) { return self::u( $r[1] . '/' ); }
 		return self::u( 'madrid/' . ( 'tipo' === $r[0] ? $T[ $r[1] ]['slug'] : self::slug_cap( $r[1] ) ) . '/' );
 	}
 	private static function nuestra() { $r = self::ruta(); return $r && '404' !== $r[0] && ! is_404() ? $r : null; }
 
-	public static function titulo( $t ) {
+	public static function titulo( $t ) { try { return self::titulo_( $t ); } catch ( \Throwable $e ) { return $t; } }
+	private static function titulo_( $t ) {
 		$r = self::nuestra(); if ( ! $r ) { return $t; }
 		$T = self::tipos();
 		if ( 'hub' === $r[0] ) { return 'Polen en España hoy: niveles por ciudad y previsión'; }
 		if ( 'ciudad' === $r[0] ) { return 'Polen en Madrid hoy: niveles por tipo y previsión'; }
 		if ( 'tipo' === $r[0] ) { return 'Polen de ' . $T[ $r[1] ]['n'] . ' en Madrid' . ( self::con_escala( $r[1] ) ? ': nivel hoy y meses' : ': cuándo hay y cuánto' ); }
+		if ( 'lugar' === $r[0] ) { $d = self::dato( 'ciudad/' . $r[1] . '.json' ); return 'Polen en ' . ( $d ? $d['nombre'] : 'España' ) . ' hoy: niveles por tipo y calendario'; }
 		$d = self::dato( 'madrid/captador/' . $r[1] . '.json' );
 		return 'Polen en ' . ( $d ? self::en_cap( $d['nombre'] ) : 'Madrid' ) . ' hoy: niveles por tipo';
 	}
 
-	public static function descripcion( $s ) {
+	public static function descripcion( $s ) { try { return self::descripcion_( $s ); } catch ( \Throwable $e ) { return $s; } }
+	private static function descripcion_( $s ) {
 		$r = self::nuestra(); if ( ! $r ) { return $s; }
 		$M = self::dato( 'madrid.json' ); $T = self::tipos(); if ( ! $M ) { return $s; }
 		if ( 'hub' === $r[0] ) { $x = self::frase_dom( $M, ' en Madrid' ) . ' Mapa, calendario y qué es cada tipo de polen.'; }
@@ -572,6 +750,7 @@ final class CG_Polen {
 		elseif ( 'tipo' === $r[0] ) {
 			$d = self::dato( 'madrid/tipo/' . $r[1] . '.json' ); if ( ! $d ) { return $s; }
 			$u = $d['ultimo']; $x = self::may( $T[ $r[1] ]['n'] ) . ' en Madrid, ' . self::fe( $u['fecha'] ) . ': ' . ( $u['granos_m3'] > 0 ? ( $u['nivel'] ? 'nivel ' . $u['nivel'] . ', ' : '' ) . self::granos( $u['granos_m3'] ) . ' por m³' : 'sin polen' ) . '. Época fuerte: ' . self::meses( $d['meses_fuertes'] ) . '. Día a día y año a año.';
+		} elseif ( 'lugar' === $r[0] ) { $d = self::dato( 'ciudad/' . $r[1] . '.json' ); if ( ! $d ) { return $s; } $x = self::frase_lugar( $d ) . ' Calendario y año a año.';
 		} else { $d = self::dato( 'madrid/captador/' . $r[1] . '.json' ); if ( ! $d ) { return $s; } $x = self::frase_dom( $d, '' ) . ' Los 25 tipos medidos en ' . self::en_cap( $d['nombre'] ) . '.'; }
 		return wp_strip_all_tags( $x );
 	}
@@ -579,8 +758,10 @@ final class CG_Polen {
 	public static function canonica( $u ) { $r = self::nuestra(); return $r ? self::url_de( $r ) : $u; }
 
 	/** Los catorce tipos sin escala no se indexan: aportan poco por sí solos. */
-	public static function robots_meta( $a ) {
+	public static function robots_meta( $a ) { try { return self::robots_meta_( $a ); } catch ( \Throwable $e ) { return $a; } }
+	private static function robots_meta_( $a ) {
 		$r = self::nuestra();
+		if ( $r && 'hub' !== $r[0] && ! self::dato( 'madrid.json' ) ) { return $a; }
 		if ( $r && 'tipo' === $r[0] && ! self::con_escala( $r[1] ) ) { $a = (array) $a; unset( $a['noindex'] ); $a['index'] = 'noindex'; $a['follow'] = 'follow'; }
 		return $a;
 	}
@@ -598,6 +779,7 @@ final class CG_Polen {
 		$dia = self::prevs() && $P ? max( $M['fecha_dato'], $P['pasada_ecmwf'] ) : $M['fecha_dato'];
 		$L[ self::u() ] = $dia; $L[ self::u( 'madrid/' ) ] = $dia;
 		foreach ( $M['tipos'] as $z ) { if ( self::con_escala( $z['tipo'] ) ) { $L[ self::url_de( array( 'tipo', $z['tipo'] ) ) ] = self::prev( $z['tipo'] ) ? $dia : $z['ultimo']['fecha']; } }
+		$I = self::dato( 'index.json' ); foreach ( $I['ciudades'] as $c ) { if ( isset( $c['slug'] ) && 'madrid' !== $c['slug'] ) { $L[ self::u( $c['slug'] . '/' ) ] = $c['fecha_dato']; } }
 		foreach ( $M['captadores'] as $c ) { $L[ self::url_de( array( 'captador', $c['slug'] ) ) ] = $c['fecha_dato']; }
 		status_header( 200 ); header( 'Content-Type: application/xml; charset=utf-8' ); header( 'X-Robots-Tag: noindex' );
 		echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
@@ -606,14 +788,17 @@ final class CG_Polen {
 		exit;
 	}
 
-	public static function jsonld() {
+	public static function jsonld() { try { return self::jsonld_(); } catch ( \Throwable $e ) { return; } }
+	private static function jsonld_() {
 		$r = self::nuestra(); $M = $r ? self::dato( 'madrid.json' ) : null;
 		if ( ! $M ) { return; }
 		$u = self::url_de( $r ); $m = array( array( 'Polen en España', self::u() ) );
-		if ( 'hub' !== $r[0] ) { $m[] = array( 'Madrid', self::u( 'madrid/' ) ); }
-		if ( in_array( $r[0], array( 'tipo', 'captador' ), true ) ) { $m[] = array( preg_replace( '/:.*$/', '', self::titulo( '' ) ), $u ); }
+		if ( ! in_array( $r[0], array( 'hub', 'lugar' ), true ) ) { $m[] = array( 'Madrid', self::u( 'madrid/' ) ); }
+		if ( in_array( $r[0], array( 'tipo', 'captador', 'lugar' ), true ) ) { $m[] = array( preg_replace( '/:.*$/', '', self::titulo( '' ) ), $u ); }
+		$F = array( $M['generado'], '2010-01-01/' . $M['fecha_dato'], 'Comunidad de Madrid, España', $M['fuente']['url'], 'madrid.csv', 'https://creativecommons.org/licenses/by/4.0/' );
+		if ( 'lugar' === $r[0] ) { $d = self::dato( 'ciudad/' . $r[1] . '.json' ); if ( ! $d ) { return; } $F = array( $d['generado'], $d['desde'] . '-01-01/' . $d['fecha_dato'], $d['nombre'] . ', España', $d['fuente']['url'], 'ciudad/' . $d['slug'] . '.csv', 0 === strpos( $d['fuente']['licencia'], 'CC BY' ) ? $F[5] : 'https://www.zaragoza.es/sede/portal/aviso-legal' ); }
 		$G = array(
-			array( '@type' => 'Dataset', '@id' => $u . '#datos', 'name' => preg_replace( '/:.*$/', '', self::titulo( '' ) ), 'description' => self::descripcion( '' ), 'url' => $u, 'dateModified' => $M['generado'], 'temporalCoverage' => '2010-01-01/' . $M['fecha_dato'], 'spatialCoverage' => 'Comunidad de Madrid, España', 'license' => 'https://creativecommons.org/licenses/by/4.0/', 'isBasedOn' => $M['fuente']['url'], 'creator' => array( '@type' => 'Organization', 'name' => 'calentamientoglobal.es', 'url' => home_url( '/' ) ), 'variableMeasured' => 'Granos de polen por metro cúbico de aire', 'distribution' => array( array( '@type' => 'DataDownload', 'encodingFormat' => 'text/csv', 'contentUrl' => self::BASE . 'madrid.csv' ) ) ),
+			array( '@type' => 'Dataset', '@id' => $u . '#datos', 'name' => preg_replace( '/:.*$/', '', self::titulo( '' ) ), 'description' => self::descripcion( '' ), 'url' => $u, 'dateModified' => $F[0], 'temporalCoverage' => $F[1], 'spatialCoverage' => $F[2], 'license' => $F[5], 'isBasedOn' => $F[3], 'creator' => array( '@type' => 'Organization', 'name' => 'calentamientoglobal.es', 'url' => home_url( '/' ) ), 'variableMeasured' => 'Polen en el aire', 'distribution' => array( array( '@type' => 'DataDownload', 'encodingFormat' => 'text/csv', 'contentUrl' => self::BASE . $F[4] ) ) ),
 			array( '@type' => 'BreadcrumbList', 'itemListElement' => array_map( function ( $i, $x ) { return array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => $x[0], 'item' => $x[1] ); }, array_keys( $m ), $m ) ),
 		);
 		echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => $G ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
@@ -626,6 +811,7 @@ final class CG_Polen {
 			$q = array(); foreach ( self::$faq as $a => $b ) { $q[] = array( '@type' => 'Question', 'name' => $a, 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => $b ) ); }
 			echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $q ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>';
 		}
+		echo '<script>document.querySelectorAll(".cgem-grf").forEach(function(e){e.scrollLeft=e.scrollWidth})</script>';
 		?>
 <script>(function(){function ev(n,f){var p={herramienta:'polen',pagina_herramienta:location.pathname};if(f)p.formato=f;if(window.gtag)gtag('event',n,p);else{window.dataLayer=window.dataLayer||[];(function(){dataLayer.push(arguments)})('event',n,p)}}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.cgem [data-cgp]');if(!b)return;ev(b.dataset.cgp,b.dataset.f);if(!b.dataset.c)return;var t=b.textContent,ok=function(){b.textContent='Copiado';setTimeout(function(){b.textContent=t},2000)},viejo=function(){var a=document.createElement('textarea');a.value=b.dataset.c;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){}a.remove()};if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.c).then(ok,viejo);else viejo()});})();</script>

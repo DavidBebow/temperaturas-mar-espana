@@ -1,6 +1,6 @@
 """Ficha de cada ciudad con medicion fuera de Madrid: docs/polen/ciudad/<slug>.json y .csv, y su linea en docs/polen/index.json.
 Euskadi y Zaragoza dan granos/m3; Castilla y Leon, solo el nivel de cada semana. Va despues de polen.py y redes.py."""
-import csv, datetime as dt, importlib.util, io, json, pathlib, statistics as st, sys
+import csv, datetime as dt, importlib.util, io, json, os, pathlib, statistics as st, sys
 
 AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
@@ -85,12 +85,13 @@ def niveles(x, c):
     dom = max(hoy, key=lambda z: (NIV.index(z["ultimo"]["nivel"]), sum(NUM[v[0]] if v[0] else 0 for v in obs[z["tipo"]].values())))
     S = {k: [[d, NUM[obs[k][d][0]] if d in obs[k] and obs[k][d][0] else None] for d in fechas[-44:]] for k in ("gramineas", "olivo", "platano", "cipres", "urticaceas", "quercus") if k in obs}
     filas = [[d, pm.TIPOS[k][0], v[0], v[1]] for k, s in obs.items() for d, v in s.items()]
-    return {"clase": "niveles", "fecha_dato": f, "domina": dom["tipo"] if dom["ultimo"]["nivel"] != "sin polen" else None, "tipos": T, "semanas": S,
+    return {"clase": "niveles", "fecha_dato": f, "domina": dom["tipo"] if dom["ultimo"]["nivel"] != "sin polen" else None,
+            "empatan": [z["tipo"] for z in hoy if z["ultimo"]["nivel"] == dom["ultimo"]["nivel"]], "tipos": T, "semanas": S,
             "desde": fechas[0][:4]}, ["fecha", "tipo", "nivel", "prevision"], filas
 
 
 def main():
-    ahora = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"); hoy = dt.date.fromisoformat(ahora[:10])
+    ahora = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"); hoy = dt.date.fromisoformat(os.environ.get("HOY") or ahora[:10])
     ok = json.loads((redes.ARCH / "redes_ok.json").read_text(encoding="utf-8")) if (redes.ARCH / "redes_ok.json").exists() else {}
     I = json.loads((SAL / "index.json").read_text(encoding="utf-8")); X = {r: redes.leer(r) for r in FUENTE}
     for c, (r, q) in LUGAR.items():
@@ -106,7 +107,7 @@ def main():
         (SAL / "ciudad" / f"{slug(c)}.csv").write_text(b.getvalue(), encoding="utf-8")
         z = next((z for z in d["tipos"] if z["tipo"] == d["domina"]), None)
         I["ciudades"][c] = {"nombre": nom, "slug": slug(c), "clase": d["clase"], "red": FUENTE[r]["red"], "lat": la, "lon": lo, "fecha_dato": d["fecha_dato"],
-                            "domina": d["domina"], "nivel": z["ultimo"]["nivel"] if z else "sin polen", "granos_m3": z["ultimo"].get("granos_m3") if z else 0,
+                            "domina": d["domina"], "nivel": z["ultimo"]["nivel"] if z else "sin polen", "granos_m3": z["ultimo"].get("granos_m3") if z else 0, "empatan": len(d.get("empatan", [0])),
                             "tipos": {z["tipo"]: [z["ultimo"].get("granos_m3"), z["ultimo"]["nivel"], z["ultimo"]["fecha"]] for z in d["tipos"] if z["ultimo"]}}
     m = I["ciudades"]["madrid"]; k = m["domina"]
     m.update(slug="madrid", clase="granos", red="Red Palinocam", nivel=m["tipos"][k][1] if k else "sin polen", granos_m3=m["tipos"][k][0] if k else 0)
