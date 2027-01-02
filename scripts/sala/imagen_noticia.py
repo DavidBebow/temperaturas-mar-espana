@@ -1838,76 +1838,47 @@ def escena_pico(L, rng, n):
         L.linea([(bx + 40, by + dy), (tx - 90, by + dy - 6)], (70, 70, 76), 6)
 
 
-# 02-01-2027 (el río Mojave inunda un parque de casas móviles en Victorville): escena «riada_casas», agua marrón
-# de crecida entre casas móviles a medio cubrir, con cerros secos de desierto al fondo y cielo de temporal. SOBRIA.
+# 02-01-2027 (el río Mojave inunda un parque de casas móviles en Victorville). David: las dos primeras pruebas
+# «parecen una imagen de mala calidad»; esta va con el acabado de «ciudad_inundada»: nubarrón en dos capas, lluvia
+# translúcida, cerros de desierto en facetas, casas bajas con luz en las ventanas y el agua marrón en bandas.
 def escena_riada_casas(L, rng, n):
-    L.cielo([(0, (206, 208, 212)), (0.5, (188, 190, 194)), (1, (160, 160, 160))])
-    for k in range(5):
-        _nube(L, 760 + k * 190 + rng.uniform(-40, 40), 120 + rng.uniform(-30, 50), rng.uniform(90, 130), (150, 152, 160))
-    _loma(L, lambda x: 430 + 40 * math.sin(x / 260 + 1) + 16 * math.sin(x / 70), (190, 170, 140))                   # cerros secos
-    _loma(L, lambda x: 500 + 26 * math.sin(x / 180 + 2), (170, 148, 118))
-    agua, agua2 = (150, 112, 78), (132, 96, 66)
-    L.rect(0, 560, W, H, agua)                                                                                    # la crecida, marrón
-    for k in range(3):                                                                                            # postes de la luz
-        x0 = 980 + k * 250
-        L.rect(x0, 380, x0 + 8, 600, (78, 66, 56))
-        L.rect(x0 - 26, 396, x0 + 34, 402, (78, 66, 56))
-    casas = ((900, 600, 300, (226, 222, 210)), (1270, 640, 280, (206, 214, 216)), (760, 720, 320, (232, 214, 190)), (1180, 770, 330, (214, 220, 206)))
-    for x0, y0, a, col in casas:                                                                                  # casas móviles: cajas bajas y largas, con el agua por las ventanas
-        L.rect(x0, y0 - 84, x0 + a, y0 + 30, col)
-        L.rect(x0 - 6, y0 - 96, x0 + a + 6, y0 - 84, (120, 118, 116))                                              # tejado plano
+    L.cielo([(0, (236, 230, 226)), (0.55, (226, 208, 196)), (1, (206, 176, 160))])
+    for dx, dy, col in ((-40, -26, (176, 160, 168)), (0, 0, (104, 92, 112))):                                      # nubarrón, dos capas
+        for x, y, r in ((1010, 170, 80), (1130, 128, 118), (1290, 100, 140), (1450, 124, 128), (1590, 160, 112)):
+            L.circ(x + dx, y + dy, r, col)
+        L.rect(940 + dx, 160 + dy, W + 60, 246 + dy, col, radio=44)
+    _cordillera(L, [(620, 900), (760, 560), (900, 600), (1040, 470), (1180, 540), (1330, 440), (1470, 520), (1600, 470), (1700, 900)],
+                (226, 186, 158), (208, 164, 140))                                                                 # cerros secos, lejos
+    _cordillera(L, [(820, 900), (960, 610), (1100, 650), (1250, 560), (1400, 640), (1540, 580), (1700, 900)],
+                (196, 140, 110), (172, 116, 92))
+    for _ in range(90):                                                                                           # la lluvia
+        x, y = rng.uniform(900, 1640), rng.uniform(262, 680)
+        lon = rng.uniform(34, 76)
+        L.linea([(x, y), (x - 0.3 * lon, y + lon)], (250, 244, 238), 3.2, rng.uniform(0.35, 0.7))
+    L.linea([(1010, 720), (1010, 470)], (74, 52, 50), 9)                                                           # poste de la luz
+    L.linea([(972, 494), (1048, 494)], (74, 52, 50), 7)
+    L.linea([(1048, 494), (1640, 540)], (74, 52, 50), 2.5, 0.7)
+    for x0, an, col, tej in ((1060, 250, (244, 236, 224), (120, 86, 84)), (1350, 230, (226, 232, 232), (92, 78, 96))):   # dos casas móviles
+        L.rect(x0, 610, x0 + an, 730, col, radio=10)
+        L.rect(x0 - 10, 596, x0 + an + 10, 618, tej, radio=8)                                                      # tejado plano
+        L.rect(x0, 686, x0 + an, 694, (0, 0, 0), 0.10)                                                             # franja
         for c in range(3):
-            wx = x0 + a * (0.14 + 0.28 * c)
-            L.rect(wx, y0 - 62, wx + a * 0.14, y0 - 30, (70, 84, 96))
-        L.rect(0 if False else x0 - 10, y0 - 14, x0 + a + 10, y0 + 34, agua if y0 < 700 else agua2)                 # el agua tapa la parte baja
-    L.rect(0, 800, W, H, agua2)
-    for k in range(16):                                                                                           # la corriente
-        y0 = 585 + k * 20
-        x0 = rng.uniform(0, 500)
-        L.linea([(x0, y0), (x0 + rng.uniform(300, 900), y0 + rng.uniform(-6, 6))], (176, 140, 104), 3)
-    for k in range(5):                                                                                            # restos flotando
-        x0, y0 = rng.uniform(640, 1500), rng.uniform(830, 870)
-        L.linea([(x0, y0), (x0 + rng.uniform(40, 90), y0 - rng.uniform(4, 14))], (96, 70, 48), 7)
-
-
-# 02-01-2027 (segunda versión para el río Mojave): escena «rescate_riada», una lancha de rescate naranja con dos
-# personas cruza el agua de la crecida; detrás, tejados que asoman y lluvia. SOBRIA.
-def escena_rescate_riada(L, rng, n):
-    L.cielo([(0, (196, 210, 220)), (0.5, (172, 190, 204)), (1, (140, 160, 176))])
-    for k in range(70):                                                                                           # lluvia
-        x0, y0 = rng.uniform(560, W), rng.uniform(0, 520)
-        L.linea([(x0, y0), (x0 - 14, y0 + 44)], (214, 226, 234), 2)
-    _loma(L, lambda x: 440 + 30 * math.sin(x / 240 + 1), (150, 160, 160))                                          # cerros lejanos
-    agua, claro, oscuro = (176, 140, 100), (200, 168, 128), (150, 114, 80)
-    for x0, a, col, tej in ((900, 170, (232, 226, 214), (150, 84, 70)), (1120, 200, (214, 222, 226), (96, 108, 124)), (1380, 180, (236, 220, 196), (140, 96, 70))):
-        L.rect(x0, 470, x0 + a, 560, col)                                                                          # casas con el agua a media altura
-        L.poli([(x0 - 14, 470), (x0 + a / 2, 410), (x0 + a + 14, 470)], tej)
-        L.rect(x0 + a * 0.2, 490, x0 + a * 0.4, 522, (70, 84, 96))
-        L.rect(x0 + a * 0.6, 490, x0 + a * 0.8, 522, (70, 84, 96))
-    L.rect(0, 535, W, H, agua)                                                                                    # la crecida
-    for k in range(9):                                                                                            # ondas anchas
-        y0 = 580 + k * 36
-        pts = [(x, y0 + 10 * math.sin(x / 90 + k * 1.3)) for x in range(0, W + 40, 40)]
-        L.linea(pts, claro if k % 2 else oscuro, 4)
-    bx, by = 1150, 720                                                                                            # la lancha
-    nar = (236, 120, 40)
-    L.poli([(bx - 210, by - 34), (bx + 190, by - 34), (bx + 250, by - 6), (bx + 200, by + 26), (bx - 210, by + 26)], nar)
-    L.poli(_elipse(bx - 210, by - 4, 30, 30), nar)
-    L.linea([(bx - 200, by - 4), (bx + 210, by - 4)], (250, 250, 246), 5)
-    L.rect(bx - 250, by - 70, bx - 214, by - 10, (60, 64, 72))                                                     # motor
-    for dx, col in ((-90, (250, 214, 60)), (40, (60, 110, 170))):                                                  # dos personas: el rescatador, de amarillo
-        L.rect(bx + dx - 26, by - 110, bx + dx + 26, by - 34, col)
-        L.circ(bx + dx, by - 134, 24, (226, 190, 160))
-    L.poli(_elipse(bx - 90, by - 152, 26, 12), (230, 60, 50))                                                      # casco
-    for k in range(5):                                                                                            # estela
-        L.linea([(bx - 260 - k * 50, by + 20 + k * 6), (bx - 300 - k * 50, by + 26 + k * 6)], (236, 220, 196), 5)
+            wx = x0 + 26 + c * (an - 52 - 44) / 2
+            L.rect(wx, 634, wx + 44, 672, (250, 222, 140) if (c + x0) % 2 else (96, 110, 132), radio=5)
+        L.rect(x0 + an * 0.5 - 8, 560, x0 + an * 0.5 + 8, 598, tej)                                                # chimenea de chapa
+    _agua(L, [(700, (196, 150, 106), 0.4), (748, (172, 124, 84), 1.9), (802, (146, 100, 66), 3.1), (856, (116, 76, 50), 0.9)],
+          amp=11, largo=96, cresta=0.5)
+    for x0, an in ((1090, 70), (1300, 110), (1470, 70)):                                                          # reflejos
+        L.rect(x0, 738, x0 + an, 744, (250, 228, 160), 0.35, radio=3)
+    for x0, y0, an in ((980, 792, 90), (1420, 838, 120)):                                                          # maderas que arrastra la corriente
+        L.rect(x0, y0, x0 + an, y0 + 10, (92, 60, 42), radio=5)
 
 
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral, "pato": escena_pato, "casas_calor": escena_casas_calor, "anillos": escena_anillos, "buque_polar": escena_buque_polar, "elefante": escena_elefante, "pico": escena_pico, "riada_casas": escena_riada_casas, "rescate_riada": escena_rescate_riada}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral, "pato": escena_pato, "casas_calor": escena_casas_calor, "anillos": escena_anillos, "buque_polar": escena_buque_polar, "elefante": escena_elefante, "pico": escena_pico, "riada_casas": escena_riada_casas}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1937,7 +1908,6 @@ DESCRIPCION = {
     "elefante": "elefante asiático quieto al atardecer, SOBRIA: elefantes de Sumatra o de Asia, también cuando la noticia es triste",
     "pico": "pájaro carpintero blanco y negro de coronilla amarilla en un tronco, bosque nevado: picos, pájaros carpinteros",
     "riada_casas": "agua marrón de crecida entre casas bajas a medio cubrir, cerros secos, cielo de temporal, SOBRIA: ríos desbordados que inundan viviendas, rescates",
-    "rescate_riada": "lancha de rescate naranja con dos personas sobre el agua de una crecida, tejados que asoman, lluvia, SOBRIA: rescates en inundaciones",
     "ibis": "arrozal inundado entre lomas con pinos y dos ibis blancos de cara roja, SERENA: ibis y aves zancudas que se recuperan",
     "esponjas": "fondo marino con esponjas de cristal en forma de copa y peces de roca, SERENA: esponjas, arrecifes de aguas frías y fondos profundos",
     "ave_selva": "selva al anochecer con luna y un ave nocturna posada en un tronco, SERENA: saberes indígenas, aves de la Amazonía",
