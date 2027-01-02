@@ -1785,11 +1785,64 @@ def escena_buque_polar(L, rng, n):
     L.linea([(x0 - 200, y0 - 56), (x0 - 130, y0 - 170), (x0 - 120, y0 - 56)], (228, 170, 60), 6)                    # pórtico de popa
 
 
+# 02-01-2027 (muere el elefante de Sumatra Sogol): escena «elefante», SOBRIA: un elefante asiático de perfil, quieto,
+# al atardecer en el claro de una selva. Sin colores alegres.
+def escena_elefante(L, rng, n):
+    L.cielo([(0, (226, 222, 210)), (0.55, (204, 200, 186)), (1, (150, 152, 140))])
+    _sol(L, 1360, 300, 70, (238, 226, 196))
+    for k, (col, base) in enumerate((((150, 160, 146), 470), ((112, 128, 114), 540))):
+        _loma(L, lambda x, k=k, base=base: base + 30 * math.sin(x / (150 + 50 * k) + k * 1.7) + 14 * math.sin(x / 50 + k), col)
+    _loma(L, lambda x: 720 + 16 * math.sin(x / 300), (84, 96, 84))
+    g, o = (92, 92, 96), (72, 72, 78)
+    cx, cy = 1160, 560
+    L.poli(_elipse(cx, cy, 210, 130), g)                                                                           # cuerpo
+    for dx in (-140, -60, 70, 140):                                                                               # patas
+        L.rect(cx + dx - 28, cy + 60, cx + dx + 28, cy + 190, g if dx in (-140, 70) else o)
+    L.poli(_elipse(cx - 215, cy - 40, 95, 100), g)                                                                 # cabeza (mira a la izquierda)
+    L.poli(_elipse(cx - 150, cy - 30, 52, 76), o)                                                                  # oreja pequeña, asiática
+    pts = [(cx - 290, cy - 30), (cx - 318, cy + 60), (cx - 312, cy + 150), (cx - 288, cy + 190), (cx - 270, cy + 186),
+           (cx - 284, cy + 140), (cx - 282, cy + 60), (cx - 250, cy + 20)]
+    L.poli(pts, g)                                                                                                # trompa caída
+    L.poli([(cx - 268, cy + 30), (cx - 330, cy + 84), (cx - 258, cy + 52)], (232, 226, 206))                       # un solo colmillo
+    L.circ(cx - 240, cy - 56, 7, (30, 30, 34))
+    L.linea([(cx + 204, cy - 30), (cx + 232, cy + 40), (cx + 226, cy + 90)], o, 8)                                 # cola
+
+
+# 02-01-2027 (un pico tridáctilo en una reserva junto a San Petersburgo): escena «pico», un pájaro carpintero
+# blanco y negro con la coronilla amarilla, agarrado a un tronco en un bosque nevado.
+def escena_pico(L, rng, n):
+    L.cielo([(0, (230, 238, 244)), (0.6, (212, 226, 236)), (1, (190, 208, 222))])
+    for k in range(10):
+        x0 = 900 + k * 76 + rng.uniform(-16, 16)
+        _abeto(L, x0, 700 + rng.uniform(-20, 20), rng.uniform(200, 320), (120, 152, 150))
+    L.rect(0, 700, W, H, (150, 172, 192))                                                                          # nieve en sombra
+    L.rect(0, 700, W, 716, (236, 242, 248))
+    tx = 1150
+    L.rect(tx - 90, 0, tx + 90, H, (110, 84, 64))                                                                  # tronco
+    for k in range(26):
+        y0 = rng.uniform(0, H)
+        L.linea([(tx - 80 + rng.uniform(0, 150), y0), (tx - 80 + rng.uniform(0, 150), y0 + rng.uniform(30, 90))], (86, 64, 48), 4)
+    L.circ(tx + 20, 560, 20, (60, 44, 34))                                                                         # agujero
+    bx, by = tx - 150, 400                                                                                         # el pájaro, agarrado al lado izquierdo del tronco
+    negro, blanco = (36, 38, 44), (242, 242, 238)
+    L.poli(_elipse(bx, by, 62, 110), negro)                                                                        # cuerpo
+    L.poli(_elipse(bx + 26, by + 6, 30, 84), blanco)                                                               # pecho y vientre
+    L.poli(_elipse(bx - 26, by - 10, 14, 70), blanco)                                                              # franja blanca del dorso
+    L.poli([(bx - 30, by + 90), (bx + 40, by + 200), (bx + 70, by + 190), (bx + 20, by + 80)], negro)              # cola apoyada
+    L.circ(bx + 14, by - 120, 46, negro)                                                                           # cabeza
+    L.poli(_elipse(bx + 10, by - 152, 34, 16), (240, 208, 64))                                                     # coronilla amarilla
+    L.linea([(bx - 20, by - 112), (bx + 40, by - 128)], blanco, 8)                                                 # lista blanca
+    L.poli([(bx + 52, by - 130), (bx + 110, by - 122), (bx + 52, by - 110)], (70, 70, 76))                         # pico
+    L.circ(bx + 30, by - 128, 6, blanco)
+    for dy in (20, 60):                                                                                           # patas agarradas
+        L.linea([(bx + 40, by + dy), (tx - 90, by + dy - 6)], (70, 70, 76), 6)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral, "pato": escena_pato, "casas_calor": escena_casas_calor, "anillos": escena_anillos, "buque_polar": escena_buque_polar}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral, "pato": escena_pato, "casas_calor": escena_casas_calor, "anillos": escena_anillos, "buque_polar": escena_buque_polar, "elefante": escena_elefante, "pico": escena_pico}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1816,6 +1869,8 @@ DESCRIPCION = {
     "casas_calor": "casas de hastial escalonado (Bélgica, Países Bajos, Flandes) bajo un sol grande y una curva de temperatura que sube: año más cálido en Bélgica u Holanda",
     "anillos": "corte de un tronco con sus anillos de crecimiento ante un bosque: estudios con anillos de árboles, dendrocronología",
     "buque_polar": "buque oceanográfico entre témpanos: campañas científicas en la Antártida o el Ártico, expediciones polares",
+    "elefante": "elefante asiático quieto al atardecer, SOBRIA: elefantes de Sumatra o de Asia, también cuando la noticia es triste",
+    "pico": "pájaro carpintero blanco y negro de coronilla amarilla en un tronco, bosque nevado: picos, pájaros carpinteros",
     "ibis": "arrozal inundado entre lomas con pinos y dos ibis blancos de cara roja, SERENA: ibis y aves zancudas que se recuperan",
     "esponjas": "fondo marino con esponjas de cristal en forma de copa y peces de roca, SERENA: esponjas, arrecifes de aguas frías y fondos profundos",
     "ave_selva": "selva al anochecer con luna y un ave nocturna posada en un tronco, SERENA: saberes indígenas, aves de la Amazonía",
@@ -1891,7 +1946,7 @@ def escena_de(o: dict, tema: str | None = None) -> str:
     n = _norm(o.get("titulo"))
     elegida = next((escena for escena, rx in _RX_ESCENA if re.search(rx, n)), None)
     tema = tema if tema in T else tema_de(o)
-    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar", "rana", "ibis", "esponjas", "guepardo", "tapir", "gato_montes", "pato") \
+    if tema == "fauna" and elegida in (None, "bosque", "mar", "horizonte", "pinguino", "ciervo", "lince", "orangutan", "castor", "tiburon", "tortuga", "pepino_mar", "rana", "ibis", "esponjas", "guepardo", "tapir", "gato_montes", "pato", "elefante", "pico") \
             and re.search(r"\bmuer|\bmuri|mortandad|\bmata|abat|\bvarad|envenen|hambre|cadaver", n):
         return "ausencia"   # fauna que muere: nunca el bosque soleado ni el mar al atardecer
     return elegida or T[tema]["escena"]
