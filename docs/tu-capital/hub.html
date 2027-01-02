@@ -168,6 +168,13 @@ function init(IX,NA,FR){
   /* 1 · Marcador */
   var rec=CAP.filter(function(c){return ec(c)&&ec(c).seria_record;}).sort(function(a,b){
     return (ec(b).estimacion_tm-b.mas_calido.tm)-(ec(a).estimacion_tm-a.mas_calido.tm);});
+  /* Hasta tener 240 días del año (MIN_DIAS_ENCURSO en tu_capital.py) no hay estimación: se dice y no se pintan huecos. */
+  var HAY=!!(IX.fecha_datos_max&&IX.n_con_en_curso);
+  if(!HAY){
+    html+='<section id="marcador"><p class="eyebrow">Observatorio climático · serie larga</p>'+
+    '<h2>¿Cuánto se ha calentado tu capital?</h2>'+
+    '<p class="sub">El marcador de '+ANIO+' volverá a finales de agosto, cuando haya al menos 240 días con datos: antes, la estimación de cómo acabará el año no sería fiable. Mientras tanto, aquí tienes la serie completa de cada capital.</p></section>';
+  }else{
   html+='<section id="marcador"><p class="eyebrow">Observatorio climático · serie larga</p>'+
   '<h2>¿Acabará '+ANIO+' como el año más cálido en tu capital?</h2>'+
   '<p class="sub">La media de lo que va de '+ANIO+' frente a la normal 1991-2020 de cada capital, proyectada hasta el 31 de diciembre. Las cifras se recalculan cada día con los valores de AEMET.</p>'+
@@ -187,10 +194,11 @@ function init(IX,NA,FR){
     html+='<p class="note">Ninguna capital tiene todavía la horquilla de la estimación por encima de su récord.</p>';
   }
   html+='<p class="note">Cómo se estima: regresión entre la anomalía de cada año hasta la misma fecha y su media anual (años desde 1991) aplicada a lo que va de '+ANIO+'; la horquilla es el intervalo del 90 %. «Camino de récord» exige que toda la horquilla quede al menos 0,2 °C por encima del récord. Son estimaciones: el resto del año puede moverlas. <a href="'+WEB+'/metodologia/" target="_top">Metodología</a>.</p></section>';
+  }
 
   /* 2 · Mapa */
   html+='<section id="mapa"><div class="map-tools"><div><h3>El mapa de las 45 capitales</h3><p class="sub" style="margin:0">Pulsa un punto para ver su ficha y entrar en su página.</p></div>'+
-  '<div class="seg" id="seg-mode"><button type="button" data-m="cal" aria-pressed="true">Calentamiento desde 1970</button><button type="button" data-m="now" aria-pressed="false">'+ANIO+' hasta hoy frente a lo normal</button></div></div>'+
+  '<div class="seg" id="seg-mode"><button type="button" data-m="cal" aria-pressed="true">Calentamiento desde 1970</button>'+(HAY?'<button type="button" data-m="now" aria-pressed="false">'+ANIO+' hasta hoy frente a lo normal</button>':'')+'</div></div>'+
   '<div id="map" role="application" aria-label="Mapa de las 45 capitales"></div>'+
   '<div class="seg" id="seg-zone" style="margin-top:10px"><button type="button" data-z="pen" aria-pressed="true">Península y Baleares</button><button type="button" data-z="can" aria-pressed="false">Canarias</button></div></section>';
 
@@ -245,7 +253,7 @@ function init(IX,NA,FR){
   '<div class="tb-scroll"><table id="tb"><thead><tr></tr></thead><tbody></tbody></table></div></section>';
 
   /* 6 · Pie */
-  html+='<p class="foot">Fuente: '+esc(IX.fuente)+' · licencia '+esc(IX.licencia)+'. Series anuales hasta el último año completo; '+ANIO+' con datos hasta el '+esc(fecha(IX.fecha_datos_max))+'. '+
+  html+='<p class="foot">Fuente: '+esc(IX.fuente)+' · licencia '+esc(IX.licencia)+'. Series anuales hasta el último año completo'+(HAY?'; '+ANIO+' con datos hasta el '+esc(fecha(IX.fecha_datos_max)):'')+'. '+
   '<a href="'+WEB+'/prensa/tu-capital/" target="_top">Nota de prensa</a> · <a href="'+WEB+'/metodologia/" target="_top">Metodología</a> · <a href="https://calentamientoglobal.es/" target="_top">calentamientoglobal.es</a></p>';
 
   $('#app').innerHTML=html;
