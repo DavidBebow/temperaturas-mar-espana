@@ -1,21 +1,22 @@
-"""Sondeo a mano del ADS (CAMS): formato y tiempos. No escribe nada en el repositorio."""
-import os, time, zipfile
-import cdsapi, xarray as xr
-
-c = cdsapi.Client(url="https://ads.atmosphere.copernicus.eu/api", key=os.environ["EWDS_TOKEN"], quiet=True)
-for dias, var, pasos in (("2024-05-10/2024-05-12", ["grass_pollen", "olive_pollen"], range(0, 96, 3)),
-                         ("2024-01-02/2024-01-03", ["alder_pollen", "birch_pollen", "mugwort_pollen", "ragweed_pollen"], range(0, 24, 3)),
-                         ("2026-12-29/2026-12-30", ["hazel_pollen"], range(0, 24, 3))):
-    t = time.time()
-    try:
-        c.retrieve("cams-europe-air-quality-forecasts", {
-            "variable": var, "model": ["ensemble"], "level": ["0"], "date": [dias], "type": ["forecast"],
-            "time": ["00:00"], "leadtime_hour": [str(i) for i in pasos], "data_format": "netcdf_zip",
-            "area": [44, -10, 35, 5]}, "/tmp/a.zip")
-        z = zipfile.ZipFile("/tmp/a.zip"); print("ZIP", dias, z.namelist(), os.path.getsize("/tmp/a.zip"), f"{time.time()-t:.0f}s")
-        for n in z.namelist():
-            z.extract(n, "/tmp"); d = xr.open_dataset("/tmp/" + n, decode_times=False); print(d)
-            for v in d.coords: print("COORD", v, d[v].attrs, d[v].values[:4], d[v].values[-2:])
-            for v in d.data_vars: print("VAR", v, d[v].attrs, float(d[v].max()))
-    except Exception as e:
-        print("FALLO", dias, str(e)[:500], getattr(getattr(e, "response", None), "text", "")[:500])
+"""Sondeo a mano de las fuentes de Euskadi, Zaragoza y Castilla y Leon. No escribe nada en el repositorio."""
+import collections, json, requests
+g = lambda u, **k: requests.get(u, timeout=90, headers={"Accept": "application/json, text/csv, */*", "User-Agent": "calentamientoglobal.es"}, **k)
+def prueba(n, f):
+    try: f()
+    except Exception as e: print("FALLO", n, type(e).__name__, str(e)[:300])
+def eus():
+    for a in (2016, 2026, 2027):
+        for c in ("Bilbao", "Donostia", "Vitoria"):
+            r = g(f"https://opendata.euskadi.eus/contenidos/ds_informes_estudios/mediciones_polen_{a}/es_def/adjuntos/{c}.csv")
+            t = r.content.decode("latin-1").splitlines()
+            print("EUS", a, c, r.status_code, len(t))
+            if r.status_code == 200: print("  ", t[:3], t[-2:]) if a != 2026 else print("  ", "\n  ".join(x[:1500] for x in t[:4] + t[-3:]))
+def zar():
+    r = g("https://www.zaragoza.es/sede/servicio/informacion-polen.json"); print("ZAR", r.status_code, r.text[:2500])
+    r = g("https://www.zaragoza.es/sede/servicio/informacion-polen/Cupressaceae.json"); print("ZARC", r.status_code, r.text[:900], "...", r.text[-700:])
+def cyl():
+    for d in ("informacion-polinica-historica", "informacion-polinica-actual"):
+        r = g(f"https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/{d}/records?limit=3&order_by=fecha%20desc"); print("CYL", d, r.status_code, r.text[:1800])
+        for c in ("estaciones", "estacion", "tipos_polinicos", "tipo_polinico"):
+            r = g(f"https://analisis.datosabiertos.jcyl.es/api/explore/v2.1/catalog/datasets/{d}/records?select={c},count(*)%20as%20n,min(fecha)%20as%20a,max(fecha)%20as%20b&group_by={c}&limit=60"); print("  ", c, r.status_code, r.text[:2600])
+prueba("eus", eus); prueba("zar", zar); prueba("cyl", cyl)
