@@ -1870,11 +1870,44 @@ def escena_riada_casas(L, rng, n):
         L.linea([(x0, y0), (x0 + rng.uniform(40, 90), y0 - rng.uniform(4, 14))], (96, 70, 48), 7)
 
 
+# 02-01-2027 (segunda versión para el río Mojave): escena «rescate_riada», una lancha de rescate naranja con dos
+# personas cruza el agua de la crecida; detrás, tejados que asoman y lluvia. SOBRIA.
+def escena_rescate_riada(L, rng, n):
+    L.cielo([(0, (196, 210, 220)), (0.5, (172, 190, 204)), (1, (140, 160, 176))])
+    for k in range(70):                                                                                           # lluvia
+        x0, y0 = rng.uniform(560, W), rng.uniform(0, 520)
+        L.linea([(x0, y0), (x0 - 14, y0 + 44)], (214, 226, 234), 2)
+    _loma(L, lambda x: 440 + 30 * math.sin(x / 240 + 1), (150, 160, 160))                                          # cerros lejanos
+    agua, claro, oscuro = (176, 140, 100), (200, 168, 128), (150, 114, 80)
+    for x0, a, col, tej in ((900, 170, (232, 226, 214), (150, 84, 70)), (1120, 200, (214, 222, 226), (96, 108, 124)), (1380, 180, (236, 220, 196), (140, 96, 70))):
+        L.rect(x0, 470, x0 + a, 560, col)                                                                          # casas con el agua a media altura
+        L.poli([(x0 - 14, 470), (x0 + a / 2, 410), (x0 + a + 14, 470)], tej)
+        L.rect(x0 + a * 0.2, 490, x0 + a * 0.4, 522, (70, 84, 96))
+        L.rect(x0 + a * 0.6, 490, x0 + a * 0.8, 522, (70, 84, 96))
+    L.rect(0, 535, W, H, agua)                                                                                    # la crecida
+    for k in range(9):                                                                                            # ondas anchas
+        y0 = 580 + k * 36
+        pts = [(x, y0 + 10 * math.sin(x / 90 + k * 1.3)) for x in range(0, W + 40, 40)]
+        L.linea(pts, claro if k % 2 else oscuro, 4)
+    bx, by = 1150, 720                                                                                            # la lancha
+    nar = (236, 120, 40)
+    L.poli([(bx - 210, by - 34), (bx + 190, by - 34), (bx + 250, by - 6), (bx + 200, by + 26), (bx - 210, by + 26)], nar)
+    L.poli(_elipse(bx - 210, by - 4, 30, 30), nar)
+    L.linea([(bx - 200, by - 4), (bx + 210, by - 4)], (250, 250, 246), 5)
+    L.rect(bx - 250, by - 70, bx - 214, by - 10, (60, 64, 72))                                                     # motor
+    for dx, col in ((-90, (250, 214, 60)), (40, (60, 110, 170))):                                                  # dos personas: el rescatador, de amarillo
+        L.rect(bx + dx - 26, by - 110, bx + dx + 26, by - 34, col)
+        L.circ(bx + dx, by - 134, 24, (226, 190, 160))
+    L.poli(_elipse(bx - 90, by - 152, 26, 12), (230, 60, 50))                                                      # casco
+    for k in range(5):                                                                                            # estela
+        L.linea([(bx - 260 - k * 50, by + 20 + k * 6), (bx - 300 - k * 50, by + 26 + k * 6)], (236, 220, 196), 5)
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral, "pato": escena_pato, "casas_calor": escena_casas_calor, "anillos": escena_anillos, "buque_polar": escena_buque_polar, "elefante": escena_elefante, "pico": escena_pico, "riada_casas": escena_riada_casas}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral, "pato": escena_pato, "casas_calor": escena_casas_calor, "anillos": escena_anillos, "buque_polar": escena_buque_polar, "elefante": escena_elefante, "pico": escena_pico, "riada_casas": escena_riada_casas, "rescate_riada": escena_rescate_riada}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1904,6 +1937,7 @@ DESCRIPCION = {
     "elefante": "elefante asiático quieto al atardecer, SOBRIA: elefantes de Sumatra o de Asia, también cuando la noticia es triste",
     "pico": "pájaro carpintero blanco y negro de coronilla amarilla en un tronco, bosque nevado: picos, pájaros carpinteros",
     "riada_casas": "agua marrón de crecida entre casas bajas a medio cubrir, cerros secos, cielo de temporal, SOBRIA: ríos desbordados que inundan viviendas, rescates",
+    "rescate_riada": "lancha de rescate naranja con dos personas sobre el agua de una crecida, tejados que asoman, lluvia, SOBRIA: rescates en inundaciones",
     "ibis": "arrozal inundado entre lomas con pinos y dos ibis blancos de cara roja, SERENA: ibis y aves zancudas que se recuperan",
     "esponjas": "fondo marino con esponjas de cristal en forma de copa y peces de roca, SERENA: esponjas, arrecifes de aguas frías y fondos profundos",
     "ave_selva": "selva al anochecer con luna y un ave nocturna posada en un tronco, SERENA: saberes indígenas, aves de la Amazonía",
