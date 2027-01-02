@@ -682,6 +682,15 @@ def subir_imagen(o: dict) -> dict | None:
             pass
 
 
+# 02-01-2027: la dirección de la entrada se fija aquí, limpia. WordPress la sacaba del título y un «CO₂» la
+# dejaba con «%e2%82%82» dentro. Solo letras sin acento, números y guiones; subíndices y superíndices, a cifra normal.
+def slug_limpio(titulo: str) -> str:
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(titulo or ""))
+    t = "".join(c for c in t if not unicodedata.combining(c)).lower()
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:120].strip("-")
+
+
 def crear_borrador(o: dict, it: dict) -> dict:
     cat = []
     try:   # «_categoria» y «_html»: los ponen las noticias escritas desde la fuente original (noticia_de_fuente.py)
@@ -692,7 +701,7 @@ def crear_borrador(o: dict, it: dict) -> dict:
         pass
     clave = secrets.token_hex(24)
     img = subir_imagen(o)
-    datos = {"status": "draft", "title": o["titulo"], "content": o.get("_html") or montar_html(o, it),
+    datos = {"status": "draft", "slug": slug_limpio(o["titulo"]), "title": o["titulo"], "content": o.get("_html") or montar_html(o, it),
              "excerpt": f'{o.get("seo_descripcion") or ""}', "categories": cat,
              "meta": {"rank_math_title": o.get("seo_titulo") or "", "rank_math_description": o.get("seo_descripcion") or "",
                       "rank_math_focus_keyword": o.get("seo_palabra_clave") or "",
