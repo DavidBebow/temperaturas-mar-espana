@@ -1732,11 +1732,64 @@ def escena_casas_calor(L, rng, n):
         L.linea([(0, 816 + k * 11), (W, 816 + k * 11)], (140, 76, 54), 2)
 
 
+# 02-01-2027 (la rotación de la Tierra reconstruida con anillos de árboles): escena «anillos», el corte de un
+# tronco con sus anillos de crecimiento delante de un bosque.
+def escena_anillos(L, rng, n):
+    L.cielo([(0, (236, 240, 218)), (0.6, (206, 224, 190)), (1, (150, 186, 140))])
+    _loma(L, lambda x: 470 + 30 * math.sin(x / 210 + 1), (150, 190, 150))
+    for k in range(11):
+        x0 = 900 + k * 66 + rng.uniform(-14, 14)
+        _abeto(L, x0, 560 + rng.uniform(-20, 30), rng.uniform(150, 240), (74, 122, 86))
+    _loma(L, lambda x: 640 + 26 * math.sin(x / 260), (96, 140, 92))
+    cx, cy, r = 1180, 520, 270
+    L.poli(_elipse(cx, cy, r + 26, (r + 26) * 0.94), (96, 66, 44))                                                  # corteza
+    L.poli(_elipse(cx, cy, r, r * 0.94), (232, 200, 150))                                                           # madera
+    k, rr = 0, r - 12
+    while rr > 10:                                                                                                # anillos, unos anchos y otros estrechos
+        pts = _elipse(cx + 6 * math.sin(k), cy + 4 * math.cos(k * 1.3), rr, rr * 0.94)
+        L.linea(pts + [pts[0]], (176, 128, 84) if k % 2 else (196, 152, 104), 4 if k % 5 == 0 else 2)
+        rr -= rng.uniform(9, 22)
+        k += 1
+    L.circ(cx + 4, cy + 2, 7, (140, 96, 60))
+    L.linea([(cx + 20, cy - 6), (cx + r * 0.72, cy - r * 0.3)], (150, 100, 64), 3)                                 # una grieta
+
+
+# 02-01-2027 (científicos de Vigo repiten una campaña antártica de 1995): escena «buque_polar», un buque
+# oceanográfico entre témpanos.
+def escena_buque_polar(L, rng, n):
+    L.cielo([(0, (226, 238, 246)), (0.55, (200, 222, 238)), (1, (160, 196, 222))])
+    for base, col in ((520, (238, 244, 250)), (560, (214, 230, 242))):                                             # montañas heladas al fondo
+        pts = [(600, 620)]
+        x0 = 600
+        while x0 < W:
+            pts.append((x0, base - rng.uniform(40, 170)))
+            x0 += rng.uniform(70, 130)
+        pts += [(W, 620)]
+        L.poli(pts, col)
+    L.rect(0, 610, W, H, (52, 96, 140))                                                                            # el mar
+    for k in range(8):
+        y0 = 640 + k * 34
+        L.linea([(rng.uniform(0, 200), y0), (W, y0 + rng.uniform(-5, 5))], (80, 126, 168), 3)
+    for x0, y0, a in ((720, 700, 90), (1480, 760, 120), (900, 830, 60)):                                            # témpanos
+        L.poli([(x0 - a, y0), (x0 - a * 0.6, y0 - a * 0.7), (x0 - a * 0.1, y0 - a * 0.45), (x0 + a * 0.3, y0 - a * 0.9), (x0 + a, y0)], (244, 250, 254))
+        L.poli([(x0 - a, y0), (x0 + a, y0), (x0 + a * 0.7, y0 + a * 0.2), (x0 - a * 0.7, y0 + a * 0.2)], (190, 220, 238))
+    x0, y0 = 1120, 690                                                                                             # el buque
+    L.poli([(x0 - 230, y0 - 50), (x0 + 250, y0 - 50), (x0 + 200, y0 + 20), (x0 - 200, y0 + 20)], (34, 58, 96))      # casco
+    L.rect(x0 - 200, y0 - 56, x0 + 236, y0 - 44, (214, 84, 60))                                                    # franja
+    L.rect(x0 - 40, y0 - 130, x0 + 140, y0 - 56, (244, 246, 248))                                                  # superestructura
+    L.rect(x0 + 10, y0 - 176, x0 + 110, y0 - 130, (244, 246, 248))
+    for k in range(5):
+        L.rect(x0 - 24 + k * 32, y0 - 110, x0 - 6 + k * 32, y0 - 92, (60, 100, 140))
+    L.rect(x0 + 54, y0 - 250, x0 + 62, y0 - 176, (60, 70, 86))                                                     # mástil
+    L.circ(x0 + 58, y0 - 256, 12, (244, 246, 248))
+    L.linea([(x0 - 200, y0 - 56), (x0 - 130, y0 - 170), (x0 - 120, y0 - 56)], (228, 170, 60), 6)                    # pórtico de popa
+
+
 ESCENAS = {"riada": escena_riada, "bosque": escena_bosque, "ciudad": escena_ciudad, "horizonte": escena_horizonte, "mar": escena_mar,
            "incendio": escena_incendio, "tormenta": escena_tormenta, "embalse": escena_embalse, "hielo": escena_hielo, "sequia": escena_sequia,
            "vertido": escena_vertido, "mina": escena_mina, "planeta": escena_planeta,
            "tala": escena_tala, "reciclaje": escena_reciclaje, "ausencia": escena_ausencia, "arroyo": escena_arroyo,
-           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral, "pato": escena_pato, "casas_calor": escena_casas_calor}
+           "nieve": escena_nieve, "pinguino": escena_pinguino, "ciervo": escena_ciervo, "lince": escena_lince, "orangutan": escena_orangutan, "ciudad_inundada": escena_ciudad_inundada, "castor": escena_castor, "tiburon": escena_tiburon, "tortuga": escena_tortuga, "pepino_mar": escena_pepino_mar, "rana": escena_rana, "duna_caballo": escena_duna_caballo, "ave_selva": escena_ave_selva, "ibis": escena_ibis, "esponjas": escena_esponjas, "lago_glaciar": escena_lago_glaciar, "tornado": escena_tornado, "guepardo": escena_guepardo, "tapir": escena_tapir, "gato_montes": escena_gato_montes, "coral": escena_coral, "pato": escena_pato, "casas_calor": escena_casas_calor, "anillos": escena_anillos, "buque_polar": escena_buque_polar}
 # Para que quien redacta la noticia elija escena y tono (primicias.py lo pasa al modelo): una línea por escena.
 DESCRIPCION = {
     "arroyo": "cauce seco con una última poza y anguilas varadas en el barro: ríos y arroyos que se secan, peces que mueren por falta de agua",
@@ -1761,6 +1814,8 @@ DESCRIPCION = {
     "coral": "arrecife somero con corales de colores a un lado y blancos al otro: blanqueamiento de corales, arrecifes en riesgo",
     "pato": "laguna tranquila dentro de la selva con dos patos oscuros de cabeza blanca, SERENA: patos y aves acuáticas de bosque",
     "casas_calor": "casas de hastial escalonado (Bélgica, Países Bajos, Flandes) bajo un sol grande y una curva de temperatura que sube: año más cálido en Bélgica u Holanda",
+    "anillos": "corte de un tronco con sus anillos de crecimiento ante un bosque: estudios con anillos de árboles, dendrocronología",
+    "buque_polar": "buque oceanográfico entre témpanos: campañas científicas en la Antártida o el Ártico, expediciones polares",
     "ibis": "arrozal inundado entre lomas con pinos y dos ibis blancos de cara roja, SERENA: ibis y aves zancudas que se recuperan",
     "esponjas": "fondo marino con esponjas de cristal en forma de copa y peces de roca, SERENA: esponjas, arrecifes de aguas frías y fondos profundos",
     "ave_selva": "selva al anochecer con luna y un ave nocturna posada en un tronco, SERENA: saberes indígenas, aves de la Amazonía",
