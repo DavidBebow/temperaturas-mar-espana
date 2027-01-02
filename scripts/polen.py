@@ -213,8 +213,17 @@ def main():
         for a, i in fuentes._ANIOS.items():
             fuentes.palinocam(fuentes.texto(fuentes.bajar(fuentes._HIST.format(i, a))), obs)
     try:
+        # El 1 de enero el fichero vivo empieza vacio y lo que falte por contar del año pasado llega a su fichero anual.
+        ult = max(fuentes._ANIOS)
+        nuevo = fuentes.palinocam(fuentes.texto(fuentes.bajar(fuentes._HIST.format(fuentes._ANIOS[ult], ult))), {})
         t = fuentes.texto(fuentes.bajar(fuentes.VIVO))
-        nuevo = fuentes.palinocam(t, {})
+        assert "granos_de_polen_x_metro_cubico" in t[:400], "el fichero vivo no trae su cabecera: " + t[:80]
+        vivo = fuentes.palinocam(t, {})
+        print("fichero vivo:", {c: max(max(s) for s in x.values()) for c, x in vivo.items()} or "aun sin datos")
+        print("fichero", ult, {c: max(max(s) for s in x.values()) for c, x in nuevo.items()})
+        for c, x in vivo.items():
+            for k, s in x.items():
+                nuevo.setdefault(c, {}).setdefault(k, {}).update(s)
         assert len(nuevo) >= 8, f"solo {len(nuevo)} captadores"
         for c, x in nuevo.items():
             for k, s in x.items():
