@@ -1,6 +1,6 @@
 # Cuenca cerró diciembre de 2026 con 6,9 °C de media: un mes que en 1961-1990 ocurría una vez cada 14 años y ahora es 3,6 veces más probable
 
-**Dato:** Un mes así ocurría una vez cada 14 años en 1961-1990 y ahora una vez cada 3,9 años: es 3,6 veces más probable (intervalo 1,7-15). Serie: serie mensual de la estación de AEMET de Cuenca.  
+**Dato:** Un mes así ocurría una vez cada 14 años en 1961-1990 y ahora una vez cada 4,0 años: es 3,6 veces más probable (intervalo 1,7-15). Serie: serie mensual de la estación de AEMET de Cuenca.  
 **Fecha del dato:** 31 de diciembre de 2026  
 **Ámbito:** provincial · **Territorio:** Cuenca  
 **Citabilidad:** alta · **Exclusivo:** sí
