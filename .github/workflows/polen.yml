@@ -38,6 +38,8 @@ jobs:
       - name: Euskadi, Zaragoza y Castilla y Leon
         continue-on-error: true
         run: python scripts/polen/redes.py ${{ inputs.historia && '--historia' || '' }}
+      - name: Ficha de cada ciudad
+        run: python scripts/polen/ciudades.py
       - name: Prevision experimental de Madrid
         continue-on-error: true
         run: python scripts/polen/prevision.py hoy
